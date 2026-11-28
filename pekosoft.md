@@ -878,7 +878,7 @@ Pekosoft is free and ad-free. Donations are welcome through the bitcoin-only add
 - **Circle Of Fifths** - For exploring harmony.
 - **Drum Machine** - For making beats.
 - **Reference** - For looking up music and timing references.
-- **System** - For viewing client information.
+- **System** - For viewing computer specs.
 - **Tuner** - For tuning instruments.
 - **Notepad** - For writing and keeping session notes.
 - **Audio Calculator** - For calculating resolution and size.

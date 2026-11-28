@@ -76,7 +76,7 @@
         <svg class="large-icon" aria-hidden="true"><use href="/icons.svg#system" /></svg>
         <h1>System</h1>
       </a>
-      <p>For viewing client information.</p>
+      <p>For viewing computer specs.</p>
     </div>
     <div class="item">
       <a href="/tuner" title="Tuner">

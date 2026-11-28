@@ -20,7 +20,7 @@
         <svg class="large-icon" aria-hidden="true"><use href="/icons.svg#player" /></svg>
         <h1>Player</h1>
       </a>
-      <p>For playing audio.</p>
+      <p>For playing, recording and editing audio.</p>
     </div>
     <div class="item">
       <a href="/visualizer" title="Visualizer">

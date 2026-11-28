@@ -870,7 +870,7 @@ Pekosoft is free and ad-free. Donations are welcome through the bitcoin-only add
 
 ### Beta tools
 
-- **Player** - For playing, recording, and inspecting audio.
+- **Player** - For playing, recording and editing audio.
 - **Visualizer** - For visualizing tempo.
 - **BPM Circle** - For visualizing note values.
 - **BPM Curve** - For creating tempo curves.

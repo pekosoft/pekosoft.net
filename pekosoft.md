@@ -34,6 +34,9 @@ The following tools are listed on `beta.php` as tests, experiments, and works in
 - **Piano**
 - **Icons**
 
+The front page and Beta page share the tool-card grid in `css/index.css`, with
+16px row and column gaps on a `--black` background.
+
 ## What Pekosoft stands for
 
 Pekosoft is built around a clear set of values:

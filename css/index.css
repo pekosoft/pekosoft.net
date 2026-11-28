@@ -1374,6 +1374,8 @@ li h1 img {
 
 .index-page .releases {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  background-color: var(--black);
 }
 
 .index-demo {
@@ -1428,16 +1430,6 @@ li h1 img {
   border: 0;
   padding: 8px;
   background-color: var(--grey1);
-}
-
-.release-placeholder {
-  display: none;
-}
-
-@media (min-width: 768px) {
-  .release-placeholder {
-    display: block;
-  }
 }
 
 .assets {

@@ -113,8 +113,6 @@
       </a>
       <p>For previewing and editing icons.</p>
     </div>
-    <div class="item release-placeholder" aria-hidden="true"></div>
-    <div class="item release-placeholder" aria-hidden="true"></div>
   </div>
 
   <div class="index-site-info">

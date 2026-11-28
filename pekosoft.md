@@ -35,7 +35,7 @@ The following tools are listed on `beta.php` as tests, experiments, and works in
 - **Icons**
 
 The front page and Beta page share the tool-card grid in `css/index.css`, with
-16px row and column gaps on a `--black` background.
+16px transparent row and column gaps that reveal the page background.
 
 ## What Pekosoft stands for
 

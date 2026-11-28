@@ -18,6 +18,7 @@
 }
 
 .metronome-wrapper {
+  --metronome-arm-width: calc(4px * var(--metronome-scale, 1));
   width: calc(330px * var(--metronome-scale, 1));
   height: calc(402px * var(--metronome-scale, 1));
   display: flex;
@@ -72,7 +73,7 @@
 }
 
 .pendulum {
-  width: calc(4px * var(--metronome-scale, 1));
+  width: var(--metronome-arm-width);
   height: calc(324px * var(--metronome-scale, 1));
   background-color: var(--white);
   position: absolute;
@@ -102,7 +103,7 @@
   bottom: calc(80px * var(--metronome-scale, 1));
   left: 50%;
   transform: translateX(-50%);
-  clip-path: polygon(0% 100%, 49% 100%, 49% 5%, 51% 5%, 51% 100%, 100% 100%, 80% 0%, 20% 0%);
+  clip-path: polygon(0% 100%, calc(50% - var(--metronome-arm-width) / 2) 100%, calc(50% - var(--metronome-arm-width) / 2) 5%, calc(50% + var(--metronome-arm-width) / 2) 5%, calc(50% + var(--metronome-arm-width) / 2) 100%, 100% 100%, 80% 0%, 20% 0%);
 }
 
 .metronome-base {

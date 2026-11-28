@@ -871,7 +871,7 @@ Pekosoft is free and ad-free. Donations are welcome through the bitcoin-only add
 ### Beta tools
 
 - **Player** - For playing, recording, and inspecting audio.
-- **Visualizer** - For visualizing BPM.
+- **Visualizer** - For visualizing tempo.
 - **BPM Circle** - For playing and visualizing note values.
 - **BPM Curve** - For creating tempo curves.
 - **Clock** - For viewing local time and date.

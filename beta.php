@@ -27,7 +27,7 @@
         <svg class="large-icon" aria-hidden="true"><use href="/icons.svg#visualizer" /></svg>
         <h1>Visualizer</h1>
       </a>
-      <p>For visualizing audio.</p>
+      <p>For visualizing tempo</p>
     </div>
     <div class="item">
       <a href="/bpm_circle" title="BPM Circle">

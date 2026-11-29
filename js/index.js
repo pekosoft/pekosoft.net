@@ -916,10 +916,16 @@ function markActiveTocButton() {
   if (!tocButtons.length) return;
 
   const currentUrl = new URL(window.location.href);
+  const currentPath = normalizeNavigationPath(currentUrl.pathname);
+  const contextTool = ['/about', '/help', '/history'].includes(currentPath) ? currentUrl.searchParams.get('t') : '';
+  const contextToolPath = contextTool ? normalizeNavigationPath(contextTool === 'index' ? '/' : `/${contextTool}`) : '';
 
   tocButtons.forEach(button => {
     const buttonUrl = new URL(button.dataset.href || '', window.location.origin);
-    const isCurrent = isCurrentNavigationUrl(buttonUrl, currentUrl);
+    // On Help, History and About, the tool list entry (not the Tool context button) stays marked.
+    const isContextTool = Boolean(contextToolPath) && !button.dataset.helpKind &&
+      normalizeNavigationPath(buttonUrl.pathname) === contextToolPath;
+    const isCurrent = isContextTool || isCurrentNavigationUrl(buttonUrl, currentUrl);
 
     if (isCurrent) {
       button.setAttribute('aria-current', 'page');

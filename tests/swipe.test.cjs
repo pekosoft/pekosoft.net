@@ -111,12 +111,12 @@ test('Contact remains in the TOC and both Play sequences', () => {
   assert.equal([...script.matchAll(/^\s*'\/contact',?\s*$/gm)].length, 2);
 });
 
-test('the current page and its Tool entry are marked in the TOC', () => {
+test('the current page, its Tool entry and the tool of contextual pages are marked in the TOC', () => {
   const script = fs.readFileSync(path.join(root, 'js', 'index.js'), 'utf8');
   const functions = script.slice(script.indexOf('function normalizeNavigationPath('), script.indexOf('function syncSidebarFooterHeight('));
   for (const [url, selected] of [
-    ['/tap_pad', ['Tap Pad', 'Tool']], ['/help?t=tap_pad', ['Help']],
-    ['/history?t=tap_pad', ['History']], ['/contact', ['Contact']]
+    ['/tap_pad', ['Tap Pad', 'Tool']], ['/help?t=tap_pad', ['Tap Pad', 'Help']],
+    ['/history?t=tap_pad', ['Tap Pad', 'History']], ['/contact', ['Contact']]
   ]) {
     const buttons = [
       ['/', 'Pekosoft'], ['/tap_pad', 'Tap Pad'], ['/tap_pad', 'Tool', 'page'],

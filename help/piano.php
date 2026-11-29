@@ -214,7 +214,17 @@
   </svg>
   <div class="justify">
     <h1>Timeline <span class="object">module</span></h1>
-    The Timeline module shows the piano roll view of played and recorded notes.
+    The Timeline module shows the last eight seconds of played and recorded notes. Scroll vertically to see all 88 pitches.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help">
+    <use href="/icons.svg#ruler"></use>
+  </svg>
+  <div class="justify">
+    <h1>Rulers <span class="object">button</span></h1>
+    Shows note names and time in seconds before the current moment. Defaults to the Rulers setting.
   </div>
 </div>
 

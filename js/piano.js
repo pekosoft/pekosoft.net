@@ -196,6 +196,8 @@ class Piano {
     this.isRecording = false;
     this.isPlaying = false;
     localStorage.removeItem('piano.settings');
+    localStorage.removeItem('piano.rulers');
+    this.timelineRulers.setVisible(window.PekoRulers.getGlobal(), false);
     localStorage.removeItem('piano.recording');
     this.recordedNotes = [];
     this.toneType = 'sine';
@@ -620,12 +622,40 @@ class Piano {
   }
 
   resizeCanvases() {
+    const height = this.rollScroll.clientHeight;
+    if (!height) return;
+    this.rollView.style.height = `${height}px`;
+    if (this.centerRollOnResize) {
+      const middleC = this.rollKeys.findIndex(key => key.midi === 60);
+      this.rollScroll.scrollTop = (middleC + 0.5) * this.rollRowHeight - height / 2;
+      this.centerRollOnResize = false;
+    }
     this.resizeCanvas(this.pianoRollCanvas, this.pianoRollCtx);
+    this.renderRollGuides();
   }
 
   initTimelineCanvases() {
     this.pianoRollCanvas = document.getElementById('piano-roll');
     this.pianoRollCtx = this.pianoRollCanvas.getContext('2d');
+    this.rollScroll = document.getElementById('piano-roll-scroll');
+    this.rollView = document.getElementById('piano-roll-view');
+    this.rollGuidePlot = document.getElementById('piano-roll-guides');
+    this.rollRowHeight = 24;
+    this.rollKeys = [...this.keys].reverse();
+    document.getElementById('piano-roll-rows').style.height = `${this.rollKeys.length * this.rollRowHeight}px`;
+    this.centerRollOnResize = true;
+    this.timelineRulers = window.PekoSvgTimeline.createRulerLayout({
+      container: document.getElementById('timeline-container'),
+      scrollElement: this.rollScroll,
+      cornerRuler: document.getElementById('piano-timeline-ruler-corner'),
+      verticalRuler: document.getElementById('piano-timeline-vertical-ruler'),
+      horizontalRuler: document.getElementById('piano-timeline-horizontal-ruler'),
+      button: document.getElementById('rulers-button'),
+      storageKey: 'piano.rulers',
+      onVisibilityChange: () => this.scheduleCanvasResize()
+    });
+    this.rollScroll.addEventListener('scroll', () => this.renderRollGuides(), { passive: true });
+    new ResizeObserver(() => this.scheduleCanvasResize()).observe(this.rollScroll);
     this.resizeCanvases();
     this.drawPianoRoll();
   }
@@ -639,6 +669,7 @@ class Piano {
     guidesButton.addEventListener('click', () => {
       this.timelineGuides = !this.timelineGuides;
       guidesButton.classList.toggle('button-on', this.timelineGuides);
+      this.renderRollGuides();
       this.saveSettings();
       this.updateActionButtonStates();
     });
@@ -646,11 +677,60 @@ class Piano {
       this.timelineBright = !this.timelineBright;
       localStorage.setItem('piano.timeline_bright', String(this.timelineBright));
       brightButton.classList.toggle('button-on', this.timelineBright);
+      this.renderRollGuides();
     });
     window.addEventListener('pekosoft:bright-guides-global-change', (event) => {
       this.timelineBright = !!event.detail?.enabled;
       brightButton.classList.toggle('button-on', this.timelineBright);
+      this.renderRollGuides();
     });
+  }
+
+  renderRollGuides() {
+    const width = this.rollScroll.clientWidth;
+    const height = this.rollScroll.clientHeight;
+    if (!width || !height) return;
+
+    const utils = window.PekoSvgTimeline;
+    const color = this.timelineBright ? 'var(--white)' : 'var(--grey1)';
+    const bright = this.timelineBright;
+    const horizontal = [];
+    const seconds = this.rollWindowMs / 1000;
+    const step = width >= seconds * 48 ? 1 : 2;
+    for (let age = step; age < seconds; age += step) {
+      horizontal.push({ position: width * (1 - age / seconds), label: `-${age} s` });
+    }
+    const vertical = [];
+    const labels = [];
+    this.rollKeys.forEach((key, index) => {
+      const y = index * this.rollRowHeight - this.rollScroll.scrollTop;
+      if (y > 0 && y < height) vertical.push({ position: y });
+      const center = y + this.rollRowHeight / 2;
+      if (center >= 6 && center <= height - 6) labels.push({ position: center, label: key.note });
+    });
+    this.timelineRulers.render({
+      width, height, color, bright, cornerTitle: 'Note',
+      drawVertical: (svg, size) => utils.drawVerticalRuler(svg, { ...size, color, ticks: vertical, labels }),
+      drawHorizontal: (svg, size) => utils.drawHorizontalRuler(svg, { ...size, color, ticks: horizontal })
+    });
+    const plot = this.rollGuidePlot;
+    plot.replaceChildren();
+    if (this.timelineGuides) {
+      utils.drawTickExtensions(plot, {
+        width, height, color, vertical, horizontal: this.timelineRulers.getVisible() ? horizontal : []
+      });
+    }
+    if (bright) {
+      const frame = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      const inset = utils.getGuideStrokeWidth() / 2;
+      const edges = `M ${width - inset} ${inset} V ${height - inset} H ${inset}`;
+      frame.setAttribute('d', this.timelineRulers.getVisible() ? edges : edges + ` V ${inset} Z`);
+      frame.setAttribute('fill', 'none');
+      frame.setAttribute('stroke', color);
+      frame.setAttribute('stroke-width', inset * 2);
+      frame.setAttribute('shape-rendering', 'crispEdges');
+      plot.appendChild(frame);
+    }
   }
 
   drawPianoRoll() {
@@ -660,11 +740,8 @@ class Piano {
     const height = this.pianoRollCanvas.height / window.devicePixelRatio;
     const now = performance.now();
     const windowStart = now - this.rollWindowMs;
-    const midiValues = this.keys.map(key => key.midi);
-    const minMidi = Math.min(...midiValues);
-    const maxMidi = Math.max(...midiValues);
-    const rowCount = maxMidi - minMidi + 1;
-    const rowHeight = height / rowCount;
+    const maxMidi = this.rollKeys[0].midi;
+    const rowHeight = this.rollRowHeight;
 
     this.rollNotes = this.rollNotes.filter(note => {
       const noteEnd = note.endTime ?? now;
@@ -672,27 +749,6 @@ class Piano {
     });
 
     this.pianoRollCtx.clearRect(0, 0, width, height);
-
-    if (this.timelineGuides) {
-      this.pianoRollCtx.lineWidth = 1;
-      this.pianoRollCtx.strokeStyle = this.timelineBright ? '#fff' : 'rgba(255, 255, 255, 0.08)';
-      for (let row = 0; row <= rowCount; row++) {
-        const y = row * rowHeight;
-        this.pianoRollCtx.beginPath();
-        this.pianoRollCtx.moveTo(0, y);
-        this.pianoRollCtx.lineTo(width, y);
-        this.pianoRollCtx.stroke();
-      }
-      if (this.timelineBright) {
-        this.pianoRollCtx.beginPath();
-        this.pianoRollCtx.moveTo(0.5, 0.5);
-        this.pianoRollCtx.lineTo(width - 0.5, 0.5);
-        this.pianoRollCtx.lineTo(width - 0.5, height - 0.5);
-        this.pianoRollCtx.lineTo(0.5, height - 0.5);
-        this.pianoRollCtx.closePath();
-        this.pianoRollCtx.stroke();
-      }
-    }
 
     this.pianoRollCtx.fillStyle = colorPrimary;
     this.rollNotes.forEach((noteEvent) => {
@@ -705,7 +761,7 @@ class Piano {
       const x = ((noteStart - windowStart) / this.rollWindowMs) * width;
       const noteWidth = ((noteEnd - noteStart) / this.rollWindowMs) * width;
       const rowIndex = maxMidi - noteEvent.midi;
-      const y = rowIndex * rowHeight;
+      const y = rowIndex * rowHeight - this.rollScroll.scrollTop;
 
       this.pianoRollCtx.globalAlpha = noteEvent.endTime ? 0.7 : 0.95;
       this.pianoRollCtx.fillRect(x, y + 1, Math.max(2, noteWidth), Math.max(2, rowHeight - 2));

@@ -912,7 +912,7 @@ function markActiveFooterLink() {
 }
 
 function markActiveTocButton() {
-  const tocButtons = document.querySelectorAll('#toc .toc-button[data-href]');
+  const tocButtons = document.querySelectorAll('#toc button[data-href]');
   if (!tocButtons.length) return;
 
   const currentUrl = new URL(window.location.href);
@@ -1871,7 +1871,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  document.querySelectorAll(".toc-button[data-href]").forEach(btn => {
+  document.querySelectorAll("#toc button[data-href]").forEach(btn => {
     btn.addEventListener("click", () => {
       location.href = btn.dataset.href;
     });

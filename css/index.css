@@ -1307,6 +1307,9 @@ html.modules-page body:not(.layout-two-columns) {
 /* BUTTONS */
 
 .square {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: var(--size2);
   min-width: var(--size2);
   padding: 0;
@@ -1427,8 +1430,9 @@ li h1 img {
 
 .item {
   border: 0;
-  padding: 8px;
+  padding: 12px 8px 8px;
   background-color: var(--grey1);
+  text-align: center;
 }
 
 .assets {

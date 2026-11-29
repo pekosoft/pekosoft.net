@@ -103,15 +103,30 @@
       createButton('play-site-button', 'Play all pages', 'Play all pages', 'play');
     const next = nativeNext ||
       createButton('next-site-button', 'Next page', 'Show next page', 'skip_next');
+    // Reuse the site's existing square icon-button class from Menu.
+    const squareClass = document.getElementById('toggle-menu-button')?.classList.contains('square') ?
+      'square' : 'settings-toggle';
     for (const [control, entry] of [[home, 'Home'], [previous, 'Previous page'], [play, 'Play'], [next, 'Next page']]) {
       Object.assign(control.dataset, { helpRelease: 'index', helpEntry: entry, helpKind: 'button' });
+      control.classList.remove('toc-button', 'square', 'settings-toggle');
+      control.classList.add(squareClass);
     }
     // Move existing controls, retaining their handlers and playback sequence.
     play.replaceChildren(createIcon('play'));
     play.setAttribute('aria-label', 'Play all pages');
     play.title = 'Play all pages';
     toolbar.replaceChildren(home, previous, play, next);
-    toc.prepend(toolbar);
+    const content = toc.querySelector('.toc-content') || toc.querySelector('ul');
+    if (!content) throw new Error('TOC content was not found.');
+    if (content.tagName === 'UL') {
+      const item = document.createElement('li');
+      item.className = 'toc-controls-item';
+      item.setAttribute('role', 'presentation');
+      item.append(toolbar);
+      content.prepend(item);
+    } else {
+      content.prepend(toolbar);
+    }
 
     const normalize = ref => {
       const url = new URL(ref, window.location.href);

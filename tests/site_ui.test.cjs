@@ -17,6 +17,12 @@ function fixture({ url = '/', refs = ['/', '/first', '/?brand=one'], saved = {},
       get className() { return this.attributes.class || ''; },
       set className(value) { this.attributes.class = value; },
       classList: {
+        add(...names) {
+          node.className = [...new Set([...node.className.split(' ').filter(Boolean), ...names])].join(' ');
+        },
+        remove(...names) {
+          node.className = node.className.split(' ').filter(name => name && !names.includes(name)).join(' ');
+        },
         contains(name) { return node.className.split(' ').includes(name); },
         toggle(name, on) {
           const names = new Set(node.className.split(' ').filter(Boolean));
@@ -64,6 +70,8 @@ function fixture({ url = '/', refs = ['/', '/first', '/?brand=one'], saved = {},
       querySelector(selector) {
         const descendants = this.querySelectorAll('*');
         if (selector === '.toc-controls') return descendants.find(child => child.classList.contains('toc-controls'));
+        if (selector === '.toc-content') return descendants.find(child => child.classList.contains('toc-content'));
+        if (selector === 'ul') return descendants.find(child => child.tagName === 'UL');
         if (selector === 'a[href="/"]' || selector === 'li a[href="/"]') {
           return descendants.find(child => child.tagName === 'A' && new URL(child.href).pathname === '/' &&
             !new URL(child.href).search && (selector[0] !== 'l' || child.closest('li')));
@@ -98,13 +106,15 @@ function fixture({ url = '/', refs = ['/', '/first', '/?brand=one'], saved = {},
   const toc = element('nav');
   toc.id = 'toc';
   document.body.append(toc);
+  const list = element('ul');
+  toc.append(list);
   for (const ref of refs) {
     const item = element('li');
     const link = element('a');
     link.href = new URL(ref, location.href).href;
     link.origin = location.origin;
     item.append(link);
-    toc.append(item);
+    list.append(item);
   }
   const controls = element();
   document.body.append(controls);
@@ -130,7 +140,7 @@ function fixture({ url = '/', refs = ['/', '/first', '/?brand=one'], saved = {},
   };
   vm.runInNewContext(source.replace("  document.addEventListener('DOMContentLoaded', () => {",
     "  globalThis.features = { setupBackground, setupNavigation, markExternalLinks };\n  document.addEventListener('DOMContentLoaded', () => {"), context);
-  return { ...context, features: context.features, controls, toc, values, timers, destinations, element };
+  return { ...context, features: context.features, controls, toc, list, values, timers, destinations, element };
 }
 
 test('Background defaults off, persists a toggle and restores off when storage is reset', () => {
@@ -206,7 +216,12 @@ test('Navigation preserves brand queries, wraps and places Home only in the tool
   page.document.getElementById('prev-site-button').click();
   assert.equal(page.destinations.pop(), 'http://localhost:8000/first');
   assert.equal(page.toc.querySelectorAll('a[href]').filter(link => new URL(link.href).pathname === '/' && !new URL(link.href).search).length, 1);
-  assert.equal(page.toc.children[0].children.length, 4);
+  const toolbarItem = page.list.children[0];
+  assert.equal(toolbarItem.getAttribute('role'), 'presentation');
+  assert.equal(toolbarItem.children[0].className, 'toc-controls');
+  assert.equal(toolbarItem.children[0].children.length, 4);
+  assert.deepEqual(toolbarItem.children[0].children.map(control => control.className),
+    Array(4).fill('settings-toggle'));
 });
 
 test('Playback has one timer, advances with its query and Escape cancels it', () => {
@@ -250,23 +265,59 @@ test('Existing Play is moved, not rebound, and previous navigation stops its con
   assert.equal(page.destinations.pop(), 'http://localhost:8000/');
 });
 
+test('An existing toolbar moves into the list without replacing its controls', () => {
+  const page = fixture();
+  const toolbar = page.element();
+  toolbar.className = 'toc-controls';
+  const home = page.element('a');
+  home.href = 'http://localhost:8000/';
+  home.origin = 'http://localhost:8000';
+  const playback = page.element();
+  const buttons = ['prev-site-button', 'play-site-button', 'next-site-button'].map(id => {
+    const button = page.element('button');
+    button.id = id;
+    return button;
+  });
+  let clicks = 0;
+  buttons[1].addEventListener('click', () => { clicks++; });
+  playback.append(...buttons);
+  toolbar.append(home, playback);
+  page.toc.prepend(toolbar);
+
+  page.features.setupNavigation();
+  assert.equal(page.list.children[0].children[0], toolbar);
+  assert.deepEqual(toolbar.children, [home, ...buttons]);
+  buttons[1].click();
+  assert.equal(clicks, 1);
+});
+
 test('A button-based front-page link moves to Home with its original Beta destination and handler', () => {
   const page = fixture({ refs: ['/player', '/tuner'], url: '/beta' });
+  const content = page.element();
+  content.className = 'toc-content';
   const column = page.element();
+  const menu = page.element('button');
+  menu.id = 'toggle-menu-button';
+  menu.className = 'square';
+  page.document.body.append(menu);
   const home = page.element('button');
+  home.className = 'toc-button';
   home.dataset.href = '/beta';
   home.setAttribute('aria-current', 'page');
   home.addEventListener('click', () => page.window.location.assign(home.dataset.href));
   column.append(home);
-  page.toc.append(column);
+  content.append(column);
+  page.toc.prepend(content);
   const query = page.toc.querySelector.bind(page.toc);
-  page.toc.querySelector = selector => selector.startsWith('.toc-content') ? home : query(selector);
+  page.toc.querySelector = selector =>
+    selector === '.toc-content .toc-column:first-child > .toc-button[data-href]' ? home : query(selector);
   page.features.setupNavigation();
-  assert.equal(page.toc.children[0].children[0], home);
+  assert.equal(content.children[0].children[0], home);
+  assert.equal(home.className, 'square');
   assert.equal(home.events.click.length, 1);
   home.click();
   assert.equal(page.destinations.pop(), 'http://localhost:8000/beta');
-  assert.equal(page.toc.children.includes(column), false);
+  assert.equal(content.children.includes(column), false);
 });
 
 test('External text links get one decorative marker, unlike internal and image links', () => {

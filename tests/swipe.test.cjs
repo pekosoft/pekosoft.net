@@ -24,7 +24,7 @@ function createSwipe(url, links = officialLinks) {
     window: { location },
     document: {
       querySelector: () => header,
-      querySelectorAll: selector => selector === '#toc .toc-button[data-href]'
+      querySelectorAll: selector => selector === '#toc button[data-href]'
         ? links.map(href => ({ getAttribute: () => href })) : [],
       addEventListener() {}
     },

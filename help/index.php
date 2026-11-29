@@ -188,7 +188,7 @@
 
 <div class="feature-row border">
   <svg class="standard-image-help">
-    <use href="/icons.svg#clock"></use>
+    <use href="/icons.svg#calendar"></use>
   </svg>
   <div class="justify">
     <h1>History <span class="object">pages</span></h1>

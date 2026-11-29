@@ -89,7 +89,7 @@ $hasPlaylistModule = in_array('playlist', $availableModules, true);
       <div class="toc-column">
           <button class="toc-button" data-href="<?php echo $releaseHref; ?>" title="Tool" aria-label="Tool" data-help-release="index" data-help-kind="page"><svg class="icons" role="img"><use href="/icons.svg#release"></use></svg>Tool</button>
           <button class="toc-button" data-href="/help?t=<?php echo $release; ?>" title="Help" aria-label="Help" data-help-release="index" data-help-kind="page"><svg class="icons" role="img"><use href="/icons.svg#help"></use></svg>Help</button>
-          <button class="toc-button" data-href="/history?t=<?php echo $release; ?>" title="History" aria-label="History" data-help-release="index" data-help-kind="page"><svg class="icons" role="img"><use href="/icons.svg#clock"></use></svg>History</button>
+          <button class="toc-button" data-href="/history?t=<?php echo $release; ?>" title="History" aria-label="History" data-help-release="index" data-help-kind="page"><svg class="icons" role="img"><use href="/icons.svg#calendar"></use></svg>History</button>
           <button class="toc-button" data-href="/about?t=<?php echo $release; ?>" title="About" aria-label="About" data-help-release="index" data-help-kind="page"><svg class="icons" role="img"><use href="/icons.svg#about"></use></svg>About</button>
       </div>
       <?php endif; ?>

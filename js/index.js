@@ -916,15 +916,12 @@ function markActiveTocButton() {
   if (!tocButtons.length) return;
 
   const currentUrl = new URL(window.location.href);
-  let currentMarked = false;
 
   tocButtons.forEach(button => {
     const buttonUrl = new URL(button.dataset.href || '', window.location.origin);
-    const isCurrentPage = isCurrentNavigationUrl(buttonUrl, currentUrl);
-    const isCurrent = !currentMarked && isCurrentPage;
+    const isCurrent = isCurrentNavigationUrl(buttonUrl, currentUrl);
 
     if (isCurrent) {
-      currentMarked = true;
       button.setAttribute('aria-current', 'page');
     } else {
       button.removeAttribute('aria-current');

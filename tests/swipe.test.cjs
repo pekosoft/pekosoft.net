@@ -111,17 +111,18 @@ test('Contact remains in the TOC and both Play sequences', () => {
   assert.equal([...script.matchAll(/^\s*'\/contact',?\s*$/gm)].length, 2);
 });
 
-test('only the current page is marked in the TOC, including contextual pages', () => {
+test('the current page and its Tool entry are marked in the TOC', () => {
   const script = fs.readFileSync(path.join(root, 'js', 'index.js'), 'utf8');
   const functions = script.slice(script.indexOf('function normalizeNavigationPath('), script.indexOf('function syncSidebarFooterHeight('));
   for (const [url, selected] of [
-    ['/tap_pad', 'Tap Pad'], ['/help?t=tap_pad', 'Help'], ['/history?t=tap_pad', 'History'], ['/contact', 'Contact']
+    ['/tap_pad', ['Tap Pad', 'Tool']], ['/help?t=tap_pad', ['Help']],
+    ['/history?t=tap_pad', ['History']], ['/contact', ['Contact']]
   ]) {
     const buttons = [
-      ['/', 'Pekosoft'], ['/tap_pad', 'Tap Pad'], ['/tap_pad', 'Tool'],
-      ['/help?t=tap_pad', 'Help'], ['/history?t=tap_pad', 'History'], ['/contact', 'Contact']
-    ].map(([href, label]) => ({
-      dataset: { href }, label, attributes: {},
+      ['/', 'Pekosoft'], ['/tap_pad', 'Tap Pad'], ['/tap_pad', 'Tool', 'page'],
+      ['/help?t=tap_pad', 'Help', 'page'], ['/history?t=tap_pad', 'History', 'page'], ['/contact', 'Contact']
+    ].map(([href, label, helpKind]) => ({
+      dataset: helpKind ? { href, helpKind } : { href }, label, attributes: {},
       setAttribute(name, value) { this.attributes[name] = value; },
       removeAttribute(name) { delete this.attributes[name]; }
     }));
@@ -130,7 +131,7 @@ test('only the current page is marked in the TOC, including contextual pages', (
       document: { querySelectorAll: () => buttons }
     };
     vm.runInNewContext(`${functions}\nmarkActiveTocButton();`, context);
-    assert.deepEqual(buttons.filter(button => button.attributes['aria-current'] === 'page').map(button => button.label), [selected], url);
+    assert.deepEqual(buttons.filter(button => button.attributes['aria-current'] === 'page').map(button => button.label), selected, url);
   }
 });
 

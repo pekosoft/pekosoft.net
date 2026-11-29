@@ -594,12 +594,40 @@ window.PekoTables = {
 };
 
 function setupResizableTables() {
-  document.querySelectorAll('table').forEach((table) => {
+  document.querySelectorAll('table').forEach((table, tableIndex) => {
     if (table.dataset.resizableColumns === 'true') return;
-    if (!table.tHead || !table.tHead.querySelector('th')) return;
+    if (!table.tHead) return;
 
     const getVisibleHeaders = () => [...table.querySelectorAll('thead th')]
       .filter((header) => getComputedStyle(header).display !== 'none');
+    const tableKey = table.id || table.dataset.cardsKey || tableIndex;
+    const storageKey = `table.column_widths:${location.pathname}:${tableKey}`;
+    const columnKey = (header) => JSON.stringify([
+      table.dataset.referenceMode || '',
+      header.dataset.columnLabel || header.id || header.cellIndex
+    ]);
+    const readWidths = () => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey));
+        if (saved && typeof saved === 'object' && !Array.isArray(saved)) return saved;
+      } catch {
+        // Keep resizing available if storage is blocked or contains invalid JSON.
+      }
+      return {};
+    };
+    const saveWidths = (resetHeader) => {
+      const saved = readWidths();
+      for (const header of getVisibleHeaders()) {
+        const width = Number(header.dataset.columnWidth);
+        if (header === resetHeader) delete saved[columnKey(header)];
+        else if (Number.isFinite(width) && width > 0) saved[columnKey(header)] = width;
+      }
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(saved));
+      } catch {
+        // The current layout still works when storage is unavailable.
+      }
+    };
     let resizingHeader = null;
     let startX = 0;
     let startWidth = 0;
@@ -633,16 +661,22 @@ function setupResizableTables() {
       const headers = getVisibleHeaders();
       if (!headers.length) return;
 
-      headers.forEach((header) => {
-        const width = Math.round(header.getBoundingClientRect().width);
-        if (width > 0 && !header.dataset.defaultColumnWidth) {
-          header.dataset.defaultColumnWidth = String(width);
-        }
-        if (width > 0 && !header.dataset.columnWidth) {
+      // Measure defaults before applying saved widths to any header.
+      const newHeaders = headers.filter((header) => !header.dataset.defaultColumnWidth);
+      const measured = newHeaders.map((header) => Math.round(header.getBoundingClientRect().width));
+      if (newHeaders.length) {
+        const saved = readWidths();
+        newHeaders.forEach((header, index) => {
+          const naturalWidth = measured[index];
+          if (!naturalWidth) return;
+          header.dataset.defaultColumnWidth = String(naturalWidth);
+          const stored = saved[columnKey(header)];
+          const width = Number.isFinite(stored) && stored > 0
+            ? stored : Number(header.dataset.columnWidth) || naturalWidth;
           header.dataset.columnWidth = String(width);
           header.style.width = `${width}px`;
-        }
-      });
+        });
+      }
 
       const totalWidth = headers.reduce((width, header) => {
         return width + Number(header.dataset.columnWidth || 0);
@@ -662,6 +696,7 @@ function setupResizableTables() {
       if (!resizingHeader) return;
       setResizingColumn(resizingHeader, false);
       resizingHeader = null;
+      if (resizeMoved) saveWidths();
     };
 
     const updateResizeGuide = (header) => {
@@ -684,6 +719,11 @@ function setupResizableTables() {
 
     const reset = () => {
       finishResize();
+      try {
+        localStorage.removeItem(storageKey);
+      } catch {
+        // Reset the visible table even when storage is unavailable.
+      }
       table.classList.remove('resizable-columns');
       table.style.removeProperty('width');
       table.querySelectorAll('thead th').forEach((header) => {
@@ -707,6 +747,7 @@ function setupResizableTables() {
       header.dataset.columnWidth = String(defaultWidth);
       header.style.width = `${defaultWidth}px`;
       table.style.width = `${Math.max(getMinimumTableWidth(), Math.round(table.getBoundingClientRect().width + defaultWidth - currentWidth))}px`;
+      saveWidths(header);
     };
 
     table.addEventListener('pointermove', (event) => {

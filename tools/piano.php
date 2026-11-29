@@ -89,7 +89,25 @@
 
   <div id="timeline-container" class="container">
     <div class="module-body canvas-container border">
-      <canvas id="piano-roll"></canvas>
+      <div class="timeline-ruler-layout">
+        <div class="timeline-ruler-corner" aria-hidden="true">
+          <svg id="piano-timeline-ruler-corner" preserveAspectRatio="none"></svg>
+        </div>
+        <div class="timeline-horizontal-ruler" aria-hidden="true">
+          <svg id="piano-timeline-horizontal-ruler" preserveAspectRatio="none"></svg>
+        </div>
+        <div class="timeline-vertical-ruler" aria-hidden="true">
+          <svg id="piano-timeline-vertical-ruler" preserveAspectRatio="none"></svg>
+        </div>
+        <div id="piano-roll-scroll" class="timeline-scroll" tabindex="0" role="region" aria-label="Scrollable piano roll">
+          <div id="piano-roll-rows">
+            <div id="piano-roll-view">
+              <svg id="piano-roll-guides" aria-hidden="true"></svg>
+              <canvas id="piano-roll"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="module-footer wrapper colored">
       <button id="timeline-guides-button" class="button-on" title="Toggle piano roll guides">
@@ -99,6 +117,10 @@
       <button id="timeline-bright-button" title="Toggle bright guides">
         <svg class="icons" role="img"><use href="/icons.svg#sun" /></svg>
         <span class="button-text">Bright</span>
+      </button>
+      <button id="rulers-button" class="square" type="button" title="Toggle rulers">
+        <svg class="icons" role="img"><use href="/icons.svg#ruler" /></svg>
+        <span class="button-text">Rulers</span>
       </button>
     </div>
   </div>

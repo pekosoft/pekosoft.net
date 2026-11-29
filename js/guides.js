@@ -42,6 +42,7 @@
     "audio_calculator.rulers",
     "bpm_calculator.rulers",
     "metronome.rulers",
+    "piano.rulers",
     "player.rulers",
     "tap_pad.rulers",
     "turntable.rulers"

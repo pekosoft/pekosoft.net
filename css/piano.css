@@ -102,35 +102,31 @@
   display: none;
 }
 
-#timeline-container #piano-roll {
+#timeline-container .canvas-container {
+  height: 256px;
+  flex: 1 1 256px;
+}
+
+#timeline-container #piano-roll-scroll {
+  display: block;
+  overflow: hidden auto;
+}
+
+#piano-roll-view {
+  position: sticky;
+  top: 0;
+}
+
+#timeline-container #piano-roll,
+#timeline-container #piano-roll-guides {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  min-height: 256px;
-}
-
-#timeline-container .canvas-container {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) auto;
-  min-height: 0;
-  justify-content: stretch;
-  align-content: stretch;
-}
-
-#timeline-container.module-maximized .canvas-container {
-  height: 100%;
-  min-height: 0;
-}
-
-#timeline-container.module-maximized #piano-roll {
-  height: 100%;
-  max-height: none;
+  max-width: none;
   margin: 0;
-  border: none;
-}
-
-#timeline-container canvas.hidden {
-  display: none;
+  border: 0;
+  background: transparent;
 }
 
 .note-label {

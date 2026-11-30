@@ -1,6 +1,7 @@
 'use strict';
 
 const TABLE_COLUMN_WIDTHS_STORAGE_PREFIX = 'site.table-column-widths.v1:';
+const TABLE_COLUMN_MIN_WIDTH = 24;
 
 function getTableColumnWidthsStorageKey(table) {
   const explicitKey = table.dataset.columnWidthsKey || table.id;
@@ -250,13 +251,13 @@ function setupResizableTables() {
     table.addEventListener('pointermove', (event) => {
       if (resizingHeader) {
         if (Math.abs(event.clientX - startX) > 3) resizeMoved = true;
-        const width = Math.max(24, startWidth + event.clientX - startX);
+        const width = Math.max(TABLE_COLUMN_MIN_WIDTH, startWidth + event.clientX - startX);
         const widthChange = width - startWidth;
         resizingHeader.dataset.columnWidth = String(Math.round(width));
         resizingHeader.style.width = `${Math.round(width)}px`;
 
         if (resizeFillHeader) {
-          const fillWidth = Math.max(48, resizeFillStartWidth - widthChange);
+          const fillWidth = Math.max(TABLE_COLUMN_MIN_WIDTH, resizeFillStartWidth - widthChange);
           const absorbedChange = resizeFillStartWidth - fillWidth;
           resizeFillHeader.dataset.columnWidth = String(Math.round(fillWidth));
           resizeFillHeader.style.width = `${Math.round(fillWidth)}px`;

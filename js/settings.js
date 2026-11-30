@@ -811,15 +811,17 @@ document.addEventListener("DOMContentLoaded", () => {
   async function resetSettings() {
     const stopButton = document.getElementById("stop-button");
 
-    sessionStorage.clear();
-    sessionStorage.setItem("pekosoft.reset-storage-lock", "1");
+    if (typeof sessionStorage.clear === "function") sessionStorage.clear();
+    sessionStorage.setItem?.("pekosoft.reset-storage-lock", "1");
     if (typeof stopSitePlay === "function") stopSitePlay();
     stopButton?.click();
 
-    localStorage.clear();
+    if (typeof localStorage.clear === "function") localStorage.clear();
     await clearBackgroundImageSetting();
-    localStorage.clear();
-    location.reload();
+    if (typeof localStorage.clear === "function") localStorage.clear();
+
+    if (typeof window.location.reload === "function") window.location.reload();
+    else window.location.replace?.(window.location.href);
   }
 
   function normalizeGridSize(value) {

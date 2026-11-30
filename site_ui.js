@@ -11,7 +11,7 @@
     icon.setAttribute('aria-hidden', 'true');
     icon.setAttribute('focusable', 'false');
     const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-    use.setAttribute('href', `/icons.svg#${name}`);
+    use.setAttribute('href', `/icons.svg?v=${options.iconVersion}#${name}`);
     icon.append(use);
     return icon;
   }
@@ -32,7 +32,7 @@
     // The Tree page shares Settings actions directly, without a sidebar.
     const mode = document.getElementById('toggle-mode-button');
     if (!controls && !mode) return;
-    const button = createButton('toggle-background-button', 'Background', 'Toggle background', 'photo');
+    const button = createButton('toggle-background-button', 'Background', 'Toggle background', 'image');
     button.className = 'toc-button';
     button.dataset.helpRelease = 'index';
     button.dataset.helpEntry = 'Background';

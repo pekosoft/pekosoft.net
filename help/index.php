@@ -583,7 +583,7 @@
 </div>
 
 <div class="feature-row border">
-  <svg class="standard-image-help"><use href="/icons.svg#photo"></use></svg>
+  <svg class="standard-image-help"><use href="/icons.svg?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg'); ?>#image"></use></svg>
   <div class="justify"><h1>Background <span class="object">option</span></h1>Shows or hides the background. Remembers the choice across pages. A selected bitmap replaces the supplied background. Reset turns Background off and removes the selected bitmap. <span class="default">Default: off.</span></div>
 </div>
 

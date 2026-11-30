@@ -51,6 +51,14 @@ function createFeed(t, count) {
   return { documentRoot, runs };
 }
 
+test('shared icon URLs use the sprite modification time', () => {
+  const result = renderPhp('site_ui.php');
+  const version = Math.floor(fs.statSync(path.join(root, 'icons.svg')).mtimeMs / 1000);
+  assert.equal(result.status, 200);
+  assert.equal(result.diagnostics, '');
+  assert.match(result.body, new RegExp(`data-icon-version="${version}"`));
+});
+
 test('updates pagination preserves defaults, limits, page boundaries and total count', t => {
   const { documentRoot, runs } = createFeed(t, 125);
   for (const [query, expected] of [

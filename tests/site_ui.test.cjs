@@ -96,7 +96,7 @@ function fixture({ url = '/', refs = ['/', '/first', '/?brand=one'], saved = {},
   const destinations = [];
   location.assign = ref => destinations.push(new URL(ref, location.href).href);
   const document = element();
-  document.currentScript = { dataset: { background, rootInversion: String(rootInversion) } };
+  document.currentScript = { dataset: { background, iconVersion: '123', rootInversion: String(rootInversion) } };
   document.documentElement = element('html');
   document.body = element('body');
   document.append(document.body);
@@ -183,6 +183,7 @@ test('Background sits immediately before Reset in flat, wrapped and inline Setti
     if (layout === 'inline') page.document.querySelector = () => null;
     page.features.setupBackground();
     const button = page.document.getElementById('toggle-background-button');
+    assert.equal(button.children[0].children[0].getAttribute('href'), '/icons.svg?v=123#image', layout);
     const siblings = reset.parentElement.children;
     assert.equal(siblings[siblings.indexOf(reset) - 1], button, layout);
     assert.deepEqual(page.controls.children.slice(0, 2), [mode, share], layout);

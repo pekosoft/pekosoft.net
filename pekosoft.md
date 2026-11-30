@@ -215,7 +215,7 @@ The root `site_ui.php`, `site_ui.css` and `site_ui.js` files are the canonical
 navigation and Settings components for all nine sites. Distribute identical
 runtime copies with `tests/sync_site_ui.ps1`. Keep site-specific background
 choices in `data/site_ui.json`, not conditional branches in the component.
-The loader versions styles, scripts and the configured image with `filemtime`.
+The loader versions styles, scripts, shared icons and the configured image with `filemtime`.
 
 TOC and Settings use opaque `--black` surfaces with 4px `--grey1` borders and
 `--grey1` row hovers. Rows use Arial bold at 24px, 42px minimum height, 10px

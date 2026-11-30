@@ -18,9 +18,14 @@ test('calculator icons remain unique standalone monochrome geometry', () => {
 });
 
 test('updated interface icons remain unique standalone monochrome geometry', () => {
-  for (const id of ['clock', 'countdown', 'release', 'help', 'bars', 'loop', 'beat', 'snare', 'hi_hat', 'maraca', 'tambourine', 'bongos', 'knob', 'arrow_up_down', 'center', 'asterisk', 'ip', 'external', 'pulse', 'cassette', 'bitmeter', 'cable', 'lightning', 'ohm', 'shield', 'puzzle']) {
+  for (const id of ['clock', 'countdown', 'release', 'help', 'bars', 'loop', 'beat', 'snare', 'hi_hat', 'maraca', 'tambourine', 'bongos', 'knob', 'arrow_up_down', 'center', 'asterisk', 'image', 'ip', 'external', 'pulse', 'cassette', 'bitmeter', 'cable', 'lightning', 'ohm', 'shield', 'puzzle']) {
     assert.doesNotMatch(content(id), /<(?:text|use|image)\b|\b(?:fill|stroke|style)\s*=|\bfont-/i, id);
   }
+});
+
+test('Background Help uses the image icon', () => {
+  const help = fs.readFileSync(path.join(__dirname, '..', 'help', 'index.php'), 'utf8');
+  assert.match(help, /#image"><\/use><\/svg>\s*<div class="justify"><h1>Background /);
 });
 
 test('Metronome and Turntable Bend controls use the dedicated icon', () => {

@@ -902,6 +902,12 @@
   </g>
 </symbol>
 
+<symbol id="image" viewBox="0 0 512 512">
+  <path fill-rule="evenodd" d="M0 64h512v384H0ZM32 96v320h448V96Z" />
+  <path d="M48 384 160 224l80 96 64-80 160 144v16H48Z" />
+  <circle cx="368" cy="176" r="32" />
+</symbol>
+
 <symbol id="increase" viewBox="0 0 512 512">
   <polygon points="360 256 48 412 48 464 464 256 48 48 48 100 360 256" />
 </symbol>

@@ -15,4 +15,5 @@ if ($interfaceBackground !== 'gradient') {
 <link rel="stylesheet" href="/site_ui.css?v=<?php echo filemtime(__DIR__ . '/site_ui.css'); ?>">
 <script src="/site_ui.js?v=<?php echo filemtime(__DIR__ . '/site_ui.js'); ?>" defer
   data-background="<?php echo htmlspecialchars($interfaceBackground, ENT_QUOTES, 'UTF-8'); ?>"
+  data-icon-version="<?php echo filemtime(__DIR__ . '/icons.svg'); ?>"
   data-root-inversion="<?php echo !empty($interfaceConfig['rootInversion']) ? 'true' : 'false'; ?>"></script>

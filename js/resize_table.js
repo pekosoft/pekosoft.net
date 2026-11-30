@@ -96,10 +96,15 @@ function setupResizableTables() {
     let resizeFillStartWidth = 0;
 
     const getResizeEdgeWidth = (event) => event.pointerType === 'touch' ? 24 : 8;
+    const isUpdatesTable = () => Boolean(
+      table.closest?.('.updates-scroll')
+      || table.id === 'updates-table'
+      || table.closest?.('#updates')
+    );
     const getMinimumTableWidth = () => {
+      if (isUpdatesTable()) return 0;
       const minimumWidth = getComputedStyle(table).minWidth;
-      const allowNarrowTable = Boolean(table.closest?.('.updates-scroll'));
-      return Math.max(allowNarrowTable ? 0 : (table.parentElement?.clientWidth || 0),
+      return Math.max(table.parentElement?.clientWidth || 0,
         minimumWidth?.endsWith('px') ? parseFloat(minimumWidth) : 0);
     };
     const rebaseColumnWidths = (headers, updateDefaults = false) => {
@@ -163,7 +168,7 @@ function setupResizableTables() {
       let syncedWidth = headers.reduce((width, header) => {
         return width + Number(header.dataset.columnWidth || 0);
       }, 0);
-      const updatesWidth = table.closest?.('.updates-scroll')?.clientWidth || 0;
+      const updatesWidth = (isUpdatesTable() ? table.parentElement?.clientWidth : 0) || 0;
       if (updatesWidth > syncedWidth && headers.length) {
         const fillHeader = headers[0];
         const fillWidth = Number(fillHeader.dataset.columnWidth || 0) + updatesWidth - syncedWidth;
@@ -185,7 +190,7 @@ function setupResizableTables() {
 
     const fillUpdatesTableWidth = (excludedHeader = null) => {
       const headers = getVisibleHeaders();
-      const availableWidth = table.closest?.('.updates-scroll')?.clientWidth || 0;
+      const availableWidth = (isUpdatesTable() ? table.parentElement?.clientWidth : 0) || 0;
       if (!availableWidth || !headers.length) return;
 
       const totalWidth = headers.reduce((width, header) => width + Number(header.dataset.columnWidth || 0), 0);
@@ -319,7 +324,7 @@ function setupResizableTables() {
       resizeFillHeader = null;
       resizeFillStartWidth = 0;
 
-      if (table.closest?.('.updates-scroll') && headers.length > 1) {
+      if (isUpdatesTable() && headers.length > 1) {
         resizeFillHeader = headers[0] !== header ? headers[0] : headers[headers.length - 1];
         resizeFillStartWidth = resizeFillHeader.getBoundingClientRect().width;
       }

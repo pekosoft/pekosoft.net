@@ -820,8 +820,9 @@ document.addEventListener("DOMContentLoaded", () => {
     await clearBackgroundImageSetting();
     if (typeof localStorage.clear === "function") localStorage.clear();
 
-    if (typeof window.location.reload === "function") window.location.reload();
-    else window.location.replace?.(window.location.href);
+    const pageLocation = typeof window !== "undefined" ? window.location : location;
+    if (typeof pageLocation.reload === "function") pageLocation.reload();
+    else pageLocation.replace?.(pageLocation.href);
   }
 
   function normalizeGridSize(value) {

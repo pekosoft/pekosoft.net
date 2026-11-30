@@ -20,6 +20,9 @@ function createPendulum() {
     pendulumBeatInterval: 0,
     pendulumPreviousInterval: 0,
     pendulumFrame: null,
+    signatureBeatEvents: [],
+    signatureBeatActiveIndex: -1,
+    updateBaseSignatureCircles() {},
     window: {
       requestAnimationFrame: () => 1,
       cancelAnimationFrame: id => { context.cancelledFrame = id; }

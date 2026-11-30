@@ -17,7 +17,8 @@ const tabGroups = [
   ] },
   { file: 'tools\\reference.php', module: 'tool', title: 'Instrument', tabs: [
     ['table-bpm-button', 'BPM'], ['table-tempi-button', 'Italian Tempi'], ['table-notes-button', 'Notes'],
-    ['table-scales-button', 'Scales'], ['table-chords-button', 'Chords']
+    ['table-scales-button', 'Scales'], ['table-chords-button', 'Chords'],
+    ['table-prefixes-button', 'Metric Prefixes'], ['table-cables-button', 'Cables']
   ] },
   { file: 'meters.php', module: 'meters', title: 'Meters', tabs: [
     ['tool-spectroscope-button', 'Spectroscope'], ['tool-level-button', 'Level meter'],

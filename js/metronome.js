@@ -74,6 +74,9 @@ let pendulumFrame = null;
 let metronomeTimer = null;
 let beatCount = 0;
 let beatInBar = -1;
+let signatureBeatEvents = [];
+let signatureBeatFlashIndex = -1;
+let signatureBeatFlashUntil = 0;
 let lastTickTime = null;
 let nextTickTime = 0;
 let beatHistory = [];
@@ -405,7 +408,7 @@ function updateBaseSignatureCircles() {
   }
 
   for (let index = 0; index < beatsPerBar; index++) {
-    const isActiveBeat = isPlaying && index === beatInBar;
+    const isActiveBeat = isPlaying && index === signatureBeatFlashIndex && audioContext.currentTime <= signatureBeatFlashUntil;
     const isMutedBeat = isBeatMuted(index);
     const circle = circles.children[index];
     circle.dataset.beatIndex = String(index);
@@ -608,9 +611,34 @@ function schedulePendulumBeat(time, interval) {
   pendulumDirection *= -1;
 }
 
+function scheduleSignatureBeat(time, index, interval) {
+  signatureBeatEvents.push({ time, index, interval });
+}
+
+function updateSignatureBeatFlash(now) {
+  let changed = false;
+  while (signatureBeatEvents.length && signatureBeatEvents[0].time <= now) {
+    const beat = signatureBeatEvents.shift();
+    const flashDuration = Math.min(0.08, beat.interval * 0.3);
+    if (now <= beat.time + flashDuration) {
+      signatureBeatFlashIndex = beat.index;
+      signatureBeatFlashUntil = beat.time + flashDuration;
+      changed = true;
+    }
+  }
+  if (signatureBeatFlashIndex >= 0 && now > signatureBeatFlashUntil) {
+    signatureBeatFlashIndex = -1;
+    signatureBeatFlashUntil = 0;
+    changed = true;
+  }
+  if (changed) updateBaseSignatureCircles();
+}
+
 function animatePendulum() {
   if (!isPlaying || pendulumBeatTime === null) return;
-  const elapsed = audioContext.currentTime - pendulumBeatTime;
+  const now = audioContext.currentTime;
+  updateSignatureBeatFlash(now);
+  const elapsed = now - pendulumBeatTime;
   const interval = elapsed < 0 ? pendulumPreviousInterval : pendulumBeatInterval;
   const motion = emulatePendulum
     ? Math.sin(Math.PI * elapsed / interval)
@@ -625,6 +653,7 @@ function tick(time, interval) {
   beatCount = beatHistory.length + 1;
   beatInBar = (beatCount - 1) % signature.beatsPerBar;
   schedulePendulumBeat(time, interval);
+  scheduleSignatureBeat(time, beatInBar, interval);
   if (!isBeatMuted(beatInBar)) {
     playClick(time, accentOn && beatInBar === 0);
   }
@@ -683,6 +712,9 @@ function stopMetronome() {
   nextTickTime = 0;
   beatCount = 0;
   beatInBar = -1;
+  signatureBeatEvents = [];
+  signatureBeatFlashIndex = -1;
+  signatureBeatFlashUntil = 0;
   lastTickTime = null;
   clearBlink();
   if (pendulumFrame !== null) window.cancelAnimationFrame(pendulumFrame);
@@ -698,6 +730,9 @@ function clearBeatSessionData() {
   beatHistory = [];
   beatCount = 0;
   beatInBar = -1;
+  signatureBeatEvents = [];
+  signatureBeatFlashIndex = -1;
+  signatureBeatFlashUntil = 0;
   lastTickTime = null;
   nextTickTime = 0;
   lastTop = { x: METRONOME_GRAPH_OFFSET, y: 0 };

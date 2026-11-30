@@ -106,6 +106,10 @@
   background: var(--grey1);
 }
 
+#toc :is(a, button) {
+  color: var(--white);
+}
+
 #toc :is(a, button)[aria-current="page"],
 #toc .button-on, #settings-panel .button-on {
   color: var(--color1);

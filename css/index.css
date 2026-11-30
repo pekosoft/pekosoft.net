@@ -602,6 +602,10 @@ html.modules-page body:not(.layout-two-columns) {
   height: 0;
 }
 
+body:not(.hide-module-headers) .container > .module-header ~ .module-body {
+  border-top: 0;
+}
+
 body:not(.hide-module-footers) .container > .module-body:has(+ .module-footer) {
   border-bottom: 0;
 }

@@ -21,6 +21,7 @@
   </div>
 </div>
 
+<script src="/js/resize_table.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/resize_table.js'); ?>"></script>
 <script src="/js/index.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/index.js'); ?>"></script>
 <script src="/js/user.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/user.js'); ?>"></script>
 <script src="/js/settings.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/settings.js'); ?>"></script>

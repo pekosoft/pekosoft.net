@@ -160,6 +160,10 @@ body {
   isolation: isolate;
 }
 
+:where(.standard, .padded, .home-feature):not(:where(.module-body, .updates)) {
+  background-color: var(--black);
+}
+
 .updates {
   background: transparent;
 }

@@ -2058,6 +2058,7 @@ html.invert-colors .container:fullscreen {
 }
 
 .index-site-info {
+  background-color: var(--black);
   max-width: var(--maxwidth);
   margin: 16px auto 0;
   padding: 24px 8px;
@@ -2475,6 +2476,7 @@ button.grey .icons {
 /* Help */
 
 .feature-row {
+  background-color: var(--black);
   display: flex;
   align-items: flex-start;
   gap: 20px;

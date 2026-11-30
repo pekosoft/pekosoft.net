@@ -78,10 +78,10 @@ if ($requestedRelease !== '' && !is_file($_SERVER['DOCUMENT_ROOT'] . "/history/$
 
           echo "</div>";
         } else {
-          echo nl2br(htmlspecialchars($historyContent, ENT_QUOTES, 'UTF-8'));
+          echo "<div class='feature-row border'><div class='justify'>" . nl2br(htmlspecialchars($historyContent, ENT_QUOTES, 'UTF-8')) . "</div></div>";
         }
       } else {
-        echo "<p>History content not found for this release.</p>";
+        echo "<div class='feature-row border'><p>History content not found for this release.</p></div>";
       }
       ?>
     </div>

@@ -1,6 +1,10 @@
 /* Pekosoft Bitcoin */
 /* pekosoft.net/css/bitcoin.css */
 
+.donation-panel {
+  background-color: var(--black);
+}
+
 .bitcoin-address {
   font-family: Consolas, monospace;
   font-size: 14px;

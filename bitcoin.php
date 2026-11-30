@@ -25,7 +25,7 @@
     </div>
 
     <div class="three-columns column-middle">
-      <div class="border">
+      <div class="donation-panel border">
         <div class="link-wrapper">
           <a href="bitcoin:<?php echo $bitcoinAddress; ?>">
             <svg class="standard-image assets bitcoin-qr" viewBox="0 0 812 812" role="img" aria-label="Bitcoin QR">

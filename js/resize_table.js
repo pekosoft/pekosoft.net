@@ -433,7 +433,7 @@ function setupResizableTables() {
 }
 
 document.addEventListener('click', (event) => {
-  if (event.target.closest?.('#reset-button')) resetResizableTables();
+  if (event?.target?.closest?.('#reset-button')) resetResizableTables();
 });
 
 document.addEventListener('DOMContentLoaded', () => window.requestAnimationFrame(setupResizableTables));

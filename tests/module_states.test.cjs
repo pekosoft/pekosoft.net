@@ -23,6 +23,25 @@ test('More uses regular control spacing and borders and indicates its open state
   assert.match(rule('.module-more-btn.button-on .icons'), /fill:\s*var\(--color1\)/);
 });
 
+test('text-mode footer buttons have a black background and no border', () => {
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'css', 'index.css'), 'utf8');
+  const rule = styles.match(/\.show-button-text \.module-footer > button:not\(\.transparent\):not\(\.icon-only\):not\(\.knob-control\)\s*\{([^}]*)\}/);
+  assert.ok(rule);
+  assert.match(rule[1], /background:\s*var\(--black\)\s*;/);
+  assert.match(rule[1], /border:\s*0\s*;/);
+});
+
+test('visible footers meet borderless module bodies with a compensated paint overlap', () => {
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'css', 'index.css'), 'utf8');
+  const rule = styles.match(/body:not\(\.hide-module-footers\) \.container > \.module-body:has\(\+ \.module-footer\)\s*\{([^}]*)\}/);
+  assert.ok(rule);
+  assert.match(rule[1], /border-bottom:\s*0\s*;/);
+  const footerRule = styles.match(/body:not\(\.hide-module-footers\) \.container > \.module-body \+ \.module-footer\s*\{([^}]*)\}/);
+  assert.ok(footerRule);
+  assert.match(footerRule[1], /margin-top:\s*-1px\s*;/);
+  assert.match(footerRule[1], /padding-top:\s*5px\s*;/);
+});
+
 function extractSource(startMarker, endMarker) {
   const start = source.indexOf(startMarker);
   const end = source.indexOf(endMarker, start);

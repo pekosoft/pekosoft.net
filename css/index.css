@@ -602,6 +602,16 @@ html.modules-page body:not(.layout-two-columns) {
   height: 0;
 }
 
+body:not(.hide-module-footers) .container > .module-body:has(+ .module-footer) {
+  border-bottom: 0;
+}
+
+body:not(.hide-module-footers) .container > .module-body + .module-footer {
+  /* Overlap the paint edge so fractional zoom cannot expose a seam. */
+  margin-top: -1px;
+  padding-top: 5px;
+}
+
 /* Keep fixed-height modules behaving like normal modules: content fills body, footer stays at bottom. */
 #timeline-container .canvas-container {
   flex: 1;
@@ -882,7 +892,6 @@ html.modules-page body:not(.layout-two-columns) {
 
 #meters-container .module-footer {
   flex: 0;
-  margin-top: 0;
 }
 
 #meters-container .meters-ruler-layout {
@@ -2390,7 +2399,8 @@ a:has(> svg.icons) {
   width: 100%;
   min-width: 0;
   flex: 1 1 0;
-  border: 1px solid var(--black);
+  background: var(--black);
+  border: 0;
 }
 
 @container controls (min-width: 900px) {

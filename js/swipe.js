@@ -95,7 +95,7 @@ let swipeLocked = false;
 let swipeHorizontal = false;
 
 const swipeLockThreshold = 16;
-const swipeCommitThreshold = 64;
+const swipeCommitThreshold = 60;
 
 function resetSwipe() {
   startX = null;

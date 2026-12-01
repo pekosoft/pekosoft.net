@@ -95,7 +95,7 @@ let swipeLocked = false;
 let swipeHorizontal = false;
 
 const swipeLockThreshold = 16;
-const swipeCommitThreshold = 75;
+const swipeCommitThreshold = 64;
 
 function resetSwipe() {
   startX = null;
@@ -204,7 +204,7 @@ if (scopeEl) {
     const deltaY = endY - startY;
 
     // Horizontal swipe with threshold
-    if (swipeHorizontal && Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > swipeCommitThreshold) {
+    if (swipeHorizontal && Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) >= swipeCommitThreshold) {
       deltaX > 0 ? navigateByDirection("backward") : navigateByDirection("forward");
       return;
     }

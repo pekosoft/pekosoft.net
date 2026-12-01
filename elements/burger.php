@@ -124,7 +124,7 @@ $hasPlaylistModule = in_array('playlist', $availableModules, true);
       <?php endif; ?>
 
       <div class="toc-column">
-        <button class="toc-button" data-href="/bitcoin" title="Buy Us Coffee" aria-label="Buy Us Coffee">
+        <button class="toc-button" data-href="/buy_us_coffee" title="Buy Us Coffee" aria-label="Buy Us Coffee">
           <svg class="icons" role="img">
             <use href="/icons.svg#qr"></use>
           </svg>

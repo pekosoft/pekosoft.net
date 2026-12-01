@@ -675,8 +675,8 @@ Examples of root-level tool and site files include:
 Special page note:
 
 - Shared TOC links use this order: Buy Us Coffee, Contact, Updates. Omit Demo from the TOC, retaining its front-page embed and standalone `/demo` URL. Share is in Settings, not the TOC. Preserve this arrangement in both official and Beta navigation.
-- `bitcoin.php` is a standalone donation page linked from the main TOC as **BUY US COFFEE**.
-- On `bitcoin.php`, the tool menu (Tool, Help, History, About) is intentionally hidden.
+- `buy_us_coffee.php` is a standalone donation page linked from the main TOC as **BUY US COFFEE**.
+- On `buy_us_coffee.php`, the tool menu (Tool, Help, History, About) is intentionally hidden.
 - `contact.php` is a standalone Contact page at `/contact`, linked from both the official and Beta TOCs and included in their Play sequences. It uses General, Bug report and Feature request categories and sends to `ole@peko.net`. Its implementation URL redirects with HTTP 308 to preserve form POSTs.
 - Contact uses PHP `mail()`. Production hosting must provide a working mail transport and authorize the sender `contact@pekosoft.net`. Visitor email addresses are used only in Reply-To, never as From.
 - Contact submissions use server-side validation, session tokens, a honeypot and a one-minute session send limit. Mail failures are logged and shown explicitly, with the submitted text preserved.

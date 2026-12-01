@@ -54,7 +54,7 @@ function pageFromPathname(pathname) {
 function getNavPages() {
   // Nav links moved from footer to TOC buttons (data-href, not href)
   const tocButtons = Array.from(document.querySelectorAll("#toc button[data-href]"));
-  const excludedPages = ["bitcoin", "contact", "updates"];
+  const excludedPages = ["buy_us_coffee", "contact", "updates"];
   const pages = [];
   tocButtons.forEach((btn) => {
     const href = btn.getAttribute("data-href") || "";

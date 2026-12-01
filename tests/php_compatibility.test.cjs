@@ -322,7 +322,7 @@ test('demo presents the four official tools with only playback controls and clea
 
   const routing = fs.readFileSync(path.join(root, '.htaccess'), 'utf8');
   assert.match(routing, /RewriteRule \^demo\\\.php\$ \/demo \[R=301,L\]/);
-  assert.match(routing, /RewriteRule \^\(beta\|bitcoin\|contact\|updates\|about\|help\|history\|dev\|demo\)\$ \/\$1\.php \[END\]/);
+  assert.match(routing, /RewriteRule \^\(beta\|buy_us_coffee\|contact\|updates\|about\|help\|history\|dev\|demo\)\$ \/\$1\.php \[END\]/);
 });
 
 test('demo Calculator scrolls its original double note after the individual notes and repeats seamlessly', () => {
@@ -356,7 +356,7 @@ test('TOC omits Demo and Share stays in Settings on official and beta pages', ()
     assert.equal(result.diagnostics, '', file);
     const toc = result.body.slice(result.body.indexOf('<div id="toc"'), result.body.indexOf('<div id="settings-menu-container"'));
     assert.doesNotMatch(toc, /data-href="\/demo"/, file);
-    assert.match(toc, /data-href="\/bitcoin"[\s\S]*data-href="\/contact"[\s\S]*data-href="\/updates"/, file);
+    assert.match(toc, /data-href="\/buy_us_coffee"[\s\S]*data-href="\/contact"[\s\S]*data-href="\/updates"/, file);
     assert.match(result.body, /id="settings-panel"[\s\S]*id="toggle-fullscreen-button"[\s\S]*id="share-settings-button"[\s\S]*id="play-site-button"/, file);
     const shareButton = result.body.match(/<button id="share-settings-button"[^>]*>/)[0];
     assert.doesNotMatch(shareButton, /data-href=/, file);
@@ -367,7 +367,7 @@ test('TOC omits Demo and Share stays in Settings on official and beta pages', ()
 
 test('TOC omits empty groups on standalone pages and preserves release and module navigation', () => {
   for (const [file, query, hasReleaseMenu, hasModules] of [
-    ['bitcoin.php', '', false, false],
+    ['buy_us_coffee.php', '', false, false],
     ['contact.php', '', false, false],
     ['updates.php', '', false, false],
     ['help.php', 't=index', true, false],
@@ -384,7 +384,7 @@ test('TOC omits empty groups on standalone pages and preserves release and modul
     assert.equal(toc.includes('id="toc-module-items"'), hasModules, file);
     if (hasModules) assert.match(toc, /id="tool-toggle-toc-button"/, file);
     assert.doesNotMatch(toc, /data-href="\/demo"/, file);
-    for (const href of ['/bitcoin', '/contact', '/updates']) {
+    for (const href of ['/buy_us_coffee', '/contact', '/updates']) {
       assert.ok(toc.includes(`data-href="${href}"`), `${file}: ${href}`);
     }
   }

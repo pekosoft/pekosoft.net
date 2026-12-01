@@ -1279,7 +1279,7 @@ const OFFICIAL_SITE_PLAY_SEQUENCE = [
   '/about?t=bpm_calculator',
   '/about?t=metronome',
   '/about?t=turntable',
-  '/bitcoin',
+  '/buy_us_coffee',
   '/contact',
   '/updates'
 ];

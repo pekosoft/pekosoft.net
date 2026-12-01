@@ -245,6 +245,10 @@ html:not(.site-background-enabled) .background-bitmap {
   visibility: hidden;
 }
 
+.footer-socials .icons {
+  fill: var(--white);
+}
+
 .external-link-icon {
   display: inline-block;
   flex: 0 0 16px;

@@ -1307,7 +1307,7 @@ body:not(.hide-module-footers) .container > .module-body + .module-footer {
 .padded {
   max-width: var(--maxwidth);
   margin: 16px auto 0;
-  padding: 8px;
+  padding: var(--text-panel-padding);
 }
 
 .table-container {
@@ -1443,7 +1443,7 @@ li h1 img {
 
 .item {
   border: 0;
-  padding: 12px 8px 8px;
+  padding: var(--text-panel-padding);
   background-color: var(--grey1);
   text-align: center;
 }
@@ -2483,7 +2483,7 @@ button.grey .icons {
   margin-bottom: 16px;
   scroll-margin-top: 64px;
   text-align: left;
-  padding: 16px;
+  padding: var(--text-panel-padding);
 }
 
 .feature-row[hidden] {
@@ -2507,13 +2507,12 @@ button.grey .icons {
   .feature-row {
     display: block;
     position: relative;
-    padding: 12px;
   }
 
   .standard-image-help {
     position: absolute;
-    left: 12px;
-    top: 12px;
+    left: var(--text-panel-padding);
+    top: var(--text-panel-padding);
     width: 80px;
     height: 80px;
     margin: 0;

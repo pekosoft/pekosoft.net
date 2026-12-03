@@ -54,7 +54,7 @@
 
       <button id="hold-button" class="square" title="Freeze detected readout">
         <svg class="icons">
-          <use href="/icons.svg#stop" />
+          <use href="/icons.svg#snowflake" />
         </svg>
         <span class="button-text">Hold</span>
       </button>

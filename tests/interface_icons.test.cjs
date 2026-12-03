@@ -121,6 +121,14 @@ test('Meters Freeze and General Help use the snowflake icon', () => {
   assert.match(help, /#snowflake"><\/use><\/svg>\s*<div class="justify">\s*<h1>Meter freeze /);
 });
 
+test('Tuner Instrument Hold and Help use the snowflake icon', () => {
+  const template = fs.readFileSync(path.join(__dirname, '..', 'tools', 'tuner.php'), 'utf8');
+  const button = template.match(/<button id="hold-button"[\s\S]*?<\/button>/)[0];
+  assert.match(button, /href="\/icons\.svg#snowflake"/);
+  const help = fs.readFileSync(path.join(__dirname, '..', 'help', 'tuner.php'), 'utf8');
+  assert.match(help, /#snowflake"><\/use>\s*<\/svg>\s*<div class="justify">\s*<h1>Hold /);
+});
+
 test('UK uses a centered cross and matching counterchanged flag halves', () => {
   const icon = content('uk');
   assert.match(icon, /M224 96h64v128h224v64H288v128h-64V288H0v-64h224Z/);

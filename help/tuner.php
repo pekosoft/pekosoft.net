@@ -30,7 +30,7 @@
 
 <div class="feature-row border">
   <svg class="standard-image-help">
-    <use href="/icons.svg#stop"></use>
+    <use href="/icons.svg#snowflake"></use>
   </svg>
   <div class="justify">
     <h1>Hold <span class="object">button</span></h1>

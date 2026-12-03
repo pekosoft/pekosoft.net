@@ -205,7 +205,9 @@ alignment. Scope column-specific alignment rules to `td` so they never override
 headers.
 
 All tables use 4px `--grey1` borders, `--black` body and header backgrounds and
-`--grey1` hovered-row backgrounds. Every column supports header-edge resizing with a 4px
+`--grey1` hovered-row backgrounds. Table-view icons are 16px square; landscape
+wordmarks retain their proportions at 16px high. Cards, photos and cover artwork
+keep their existing sizes. Every column supports header-edge resizing with a 4px
 `--color1` guide drawn continuously above horizontal borders and double-click or
 double-tap to restore its default width.
 
@@ -243,8 +245,32 @@ Pekosoft's supplied background is a gradient from `--color2` to `--color1`,
 following the current accent colors. A custom bitmap still replaces it and is
 removed by Global Reset. Background photos, including custom bitmaps, have a
 80% black overlay; the gradient remains unchanged. Background hides both when off.
-External text links use one decorative `#external` indicator.
+External text links use one decorative `#external` indicator after a single
+normal text space, attached to their final word without separate flex/grid alignment.
+Decorative images do not suppress markers on links with visible text; image-only
+and meaningful-image links remain unmarked.
 Keep the complete cross-site presentation rules in the shared `SITES.md`.
+
+The shared overview controller opts in only on `[data-overview]` containers.
+Use a stable page key in `data-overview`, a server-rendered `data-overview-view`,
+a GET `data-overview-form` with one `data-overview-toggle` button and SVG, and
+`data-overview-items` / `data-overview-table` panels. Grid and List share the
+items; Table uses a real table with the site's existing column controls.
+Overview content aligns with its heading without an outer padded frame.
+Grid, List and Table use 4px borders. Tables retain visible left and right outer
+borders, including while horizontally scrolled. Table icons have a dedicated
+centered column, while headers and values align left and stay on one line. Optional
+`.overview-logo` images support landscape artist wordmarks in all three views.
+Use `data-column-preserve-width="true"` with a supporting table resizer to keep
+the icon column's width unchanged when available space changes while allowing
+manual resizing.
+The heading button shows the current view and cycles Grid, List, Table.
+Preferences are per overview under `site.overview-view.v1:`. Explicit `view`
+queries win; other query parameters and fragments are preserved. Reset removes
+the view query before the existing Settings handler reloads the page.
+Optional `data-overview-entry` keys keep entry anchors on the visible panel.
+Focus Studios adopts this first for Software, Hardware and Artists. Other
+pages, including Updates and Pekosoft's tools, remain unchanged until opted in.
 
 Updates pagination uses the shared `site_ui.css` rules on all nine sites.
 Its `--grey1` bar is at least 48px high, with vertically centered text and

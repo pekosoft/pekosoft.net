@@ -249,17 +249,227 @@ html:not(.site-background-enabled) .background-bitmap {
   fill: var(--white);
 }
 
+table:not(.table-cards) {
+  --table-icon-size: 16px;
+}
+
+table:not(.table-cards) :is(.icons, .icons-small, .icon-small, .entry-metadata-icon, .external-link-icon) {
+  flex: 0 0 var(--table-icon-size);
+  width: var(--table-icon-size);
+  height: var(--table-icon-size);
+}
+
+.overview-view-control {
+  flex: none;
+  margin: 0;
+}
+
+.overview-view-control button {
+  color: var(--color1);
+}
+
+.overview-view-control .icons {
+  fill: currentColor;
+}
+
+.overview-view-control button:focus-visible {
+  outline: 4px solid var(--color1);
+  outline-offset: 2px;
+}
+
+[data-overview] [data-overview-items][hidden],
+[data-overview] [data-overview-table][hidden] {
+  display: none;
+}
+
+[data-overview] [data-overview-content] {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+
+[data-overview] .overview-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 16px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+[data-overview] .overview-items > li {
+  min-width: 0;
+  border: 4px solid var(--grey1);
+  background: var(--black);
+}
+
+[data-overview] .overview-items > li:hover,
+[data-overview] .overview-items > li:focus-within {
+  background: var(--grey1);
+}
+
+[data-overview] .overview-items > li > :is(a, .overview-item-content) {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 16px;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: 16px;
+  text-align: center;
+}
+
+[data-overview] .overview-item-label {
+  min-width: 0;
+  margin: 0;
+  font-size: 22px;
+  font-weight: normal;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+[data-overview] .overview-items .icons {
+  flex: none;
+  width: 96px;
+  height: 96px;
+  fill: var(--white);
+}
+
+[data-overview] .overview-logo {
+  display: block;
+  flex: none;
+  width: min(100%, 180px);
+  height: 96px;
+  object-fit: contain;
+}
+
+[data-overview-view="list"] .overview-items {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  border: 4px solid var(--grey1);
+}
+
+[data-overview-view="list"] .overview-items > li {
+  border: 0;
+  border-bottom: 4px solid var(--grey1);
+}
+
+[data-overview-view="list"] .overview-items > li:last-child {
+  border-bottom: 0;
+}
+
+[data-overview-view="list"] .overview-items > li > :is(a, .overview-item-content) {
+  flex-direction: row;
+  gap: 16px;
+  padding: 12px 6px;
+  text-align: left;
+}
+
+[data-overview-view="list"] .overview-items .icons {
+  width: 32px;
+  height: 32px;
+}
+
+[data-overview-view="list"] .overview-items .overview-logo {
+  width: 96px;
+  height: 32px;
+}
+
+[data-overview="artists"][data-overview-view="list"] .overview-items .icons {
+  width: 96px;
+}
+
+[data-overview] .overview-table .overview-logo {
+  width: auto;
+  max-width: 100%;
+  height: var(--table-icon-size);
+}
+
+[data-overview] .table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+[data-overview] .table-scroll:has(> .overview-table) {
+  border: 0 solid var(--grey1);
+  border-left-width: 4px;
+  border-right-width: 4px;
+  padding: 0;
+}
+
+[data-overview] .table-scroll > .overview-table {
+  border: 4px solid var(--grey1);
+}
+
+[data-overview] .table-scroll:has(> .overview-table) > .overview-table {
+  border-left: 0;
+  border-right: 0;
+}
+
+[data-overview] .overview-table :is(th, td) {
+  border: 4px solid var(--grey1);
+  padding: 6px;
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+[data-overview] .overview-table th[data-column-key="website"] {
+  width: 40%;
+}
+
+[data-overview="software"] .overview-table th[data-column-key="website"],
+[data-overview="hardware"] .overview-table th[data-column-key="website"] {
+  width: 25%;
+}
+
+[data-overview] .overview-table th[data-column-key="vendor"] {
+  width: 20%;
+}
+
+[data-overview] .overview-table th[data-column-key="use"] {
+  width: 30%;
+}
+
+[data-overview="software"] .overview-table th[data-column-key="use"] {
+  width: 25%;
+}
+
+[data-overview] .overview-table .overview-icon-column {
+  width: 30px;
+  text-align: center;
+}
+
+[data-overview="artists"] .overview-table .overview-icon-column {
+  width: 100px;
+}
+
+[data-overview] .overview-icon-column .icons {
+  margin: 0 auto;
+  fill: var(--white);
+}
+
+[data-overview] .overview-icon-column .overview-logo {
+  margin: 0 auto;
+}
+
+.external-link-tail {
+  white-space: nowrap;
+}
+
 .external-link-icon {
   display: inline-block;
-  flex: 0 0 16px;
   width: 16px;
   height: 16px;
-  margin: 0 0 0 4px;
+  margin: 0;
   fill: currentColor;
   vertical-align: middle;
 }
 
-a:has(> .external-link-icon):not(:has(img, svg:not(.external-link-icon))):hover {
+a:has(.external-link-icon):not(:has(img, svg:not(.external-link-icon))):hover {
   color: var(--black);
   background: var(--white);
 }

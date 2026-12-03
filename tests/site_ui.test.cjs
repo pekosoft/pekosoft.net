@@ -11,7 +11,20 @@ function fixture({ url = '/', refs = ['/', '/first', '/?brand=one'], saved = {},
   const nodes = [];
   function element(tag = 'div') {
     const node = {
-      tagName: tag.toUpperCase(), children: [], attributes: {}, dataset: {}, style: {}, events: {},
+      tagName: tag.toUpperCase(), nodeType: tag === '#text' ? 3 : 1,
+      children: [], attributes: {}, dataset: {}, style: {}, events: {},
+      get textContent() { return this.nodeType === 3 ? this.data : this.children.map(child => child.textContent).join(''); },
+      set textContent(value) {
+        const text = element('#text');
+        text.data = value;
+        this.replaceChildren(text);
+      },
+      splitText(offset) {
+        const text = element('#text');
+        text.data = this.data.slice(offset);
+        this.data = this.data.slice(0, offset);
+        return text;
+      },
       get parentElement() { return this.parent; },
       get firstChild() { return this.children[0] || null; },
       get className() { return this.attributes.class || ''; },
@@ -33,6 +46,10 @@ function fixture({ url = '/', refs = ['/', '/first', '/?brand=one'], saved = {},
       },
       setAttribute(name, value) { this.attributes[name] = String(value); },
       getAttribute(name) { return this.attributes[name] ?? null; },
+      removeAttribute(name) {
+        delete this.attributes[name];
+        if (name === 'id') delete this.id;
+      },
       addEventListener(name, callback) { (this.events[name] ||= []).push(callback); },
       fire(name, event = {}) { for (const callback of this.events[name] || []) callback(event); },
       click() { this.fire('click'); },
@@ -55,20 +72,29 @@ function fixture({ url = '/', refs = ['/', '/first', '/?brand=one'], saved = {},
         this.parent = null;
       },
       after(child) { this.parent.append(child); },
+      replaceWith(child) {
+        this.parent.insertBefore(child, this);
+        this.remove();
+      },
       closest(selector) {
         if (selector === 'li' && this.tagName === 'LI' ||
-            selector === '.toc-controls' && this.classList.contains('toc-controls')) return this;
+            selector === '.toc-controls' && this.classList.contains('toc-controls') ||
+            selector === 'svg' && this.tagName === 'SVG' ||
+            selector === '[data-overview-table]' && this.dataset.overviewTable !== undefined) return this;
         return this.parent?.closest(selector) || null;
       },
       matches(selector) { return selector === 'a[href]' && this.tagName === 'A'; },
       querySelectorAll(selector) {
         const descendants = this.children.flatMap(child => [child, ...child.querySelectorAll('*')]);
-        if (selector === '*') return descendants;
+        if (selector === '*') return descendants.filter(child => child.nodeType === 1);
         if (selector === 'a[href]') return descendants.filter(child => child.tagName === 'A');
         return [];
       },
       querySelector(selector) {
         const descendants = this.querySelectorAll('*');
+        if (selector === 'img:not([alt=""])') {
+          return descendants.find(child => child.tagName === 'IMG' && child.getAttribute('alt') !== '');
+        }
         if (selector === '.toc-controls') return descendants.find(child => child.classList.contains('toc-controls'));
         if (selector === '.toc-content') return descendants.find(child => child.classList.contains('toc-content'));
         if (selector === 'ul') return descendants.find(child => child.tagName === 'UL');
@@ -79,8 +105,9 @@ function fixture({ url = '/', refs = ['/', '/first', '/?brand=one'], saved = {},
         if (selector === 'li a[aria-current="page"]') {
           return descendants.find(child => child.tagName === 'A' && child.getAttribute('aria-current') === 'page' && child.closest('li'));
         }
-        return descendants.find(child => child.tagName === 'IMG' || child.className === 'external-link-icon' ||
-          child.getAttribute('href')?.endsWith('#external'));
+        return descendants.find(child => selector.includes('img') && child.tagName === 'IMG' ||
+          selector.includes('.external-link-icon') && child.classList.contains('external-link-icon') ||
+          selector.includes('use[href$="#external"]') && child.getAttribute('href')?.endsWith('#external'));
       }
     };
     nodes.push(node);
@@ -103,6 +130,18 @@ function fixture({ url = '/', refs = ['/', '/first', '/?brand=one'], saved = {},
   document.getElementById = id => nodes.find(node => node.id === id);
   document.createElement = element;
   document.createElementNS = (namespace, tag) => element(tag);
+  document.createTreeWalker = root => {
+    const textNodes = [];
+    const collect = node => {
+      for (const child of node.children) {
+        if (child.nodeType === 3) textNodes.push(child);
+        else collect(child);
+      }
+    };
+    collect(root);
+    let index = 0;
+    return { nextNode: () => textNodes[index++] || null };
+  };
   const toc = element('nav');
   toc.id = 'toc';
   document.body.append(toc);
@@ -132,14 +171,18 @@ function fixture({ url = '/', refs = ['/', '/first', '/?brand=one'], saved = {},
   let nextTimer = 0;
   const window = element();
   window.location = location;
+  window.history = {
+    state: null,
+    replaceState(state, title, url) { location.href = new URL(url, location.href).href; }
+  };
   const context = {
-    document, window, localStorage, URL, console,
+    document, window, localStorage, URL, console, NodeFilter: { SHOW_TEXT: 4 },
     MutationObserver: class { observe() {} },
     setTimeout(callback) { const id = ++nextTimer; timers.set(id, callback); return id; },
     clearTimeout(id) { timers.delete(id); }
   };
   vm.runInNewContext(source.replace("  document.addEventListener('DOMContentLoaded', () => {",
-    "  globalThis.features = { setupBackground, setupNavigation, markExternalLinks };\n  document.addEventListener('DOMContentLoaded', () => {"), context);
+    "  globalThis.features = { setupBackground, setupNavigation, setupOverviewViews, markExternalLinks };\n  document.addEventListener('DOMContentLoaded', () => {"), context);
   return { ...context, features: context.features, controls, toc, list, values, timers, destinations, element };
 }
 
@@ -328,16 +371,146 @@ test('External text links get one decorative marker, unlike internal and image l
   const links = ['/first', 'https://other.example/text', 'https://other.example/image', 'https://site.example/about'].map(href => {
     const link = page.element('a');
     link.href = new URL(href, page.window.location.href).href;
-    link.textContent = 'Destination';
+    link.textContent = 'Destination \n';
     page.document.body.append(link);
     return link;
   });
   links[2].append(page.element('img'));
   page.features.markExternalLinks(page.document);
   page.features.markExternalLinks(page.document);
-  assert.equal(links[0].children.length, 0);
+  assert.equal(links[0].children.length, 1);
   assert.equal(links[1].children.length, 1);
-  assert.equal(links[1].children[0].getAttribute('aria-hidden'), 'true');
-  assert.equal(links[2].children.length, 1);
-  assert.equal(links[3].children.length, 0);
+  assert.equal(links[1].children[0].children[1].children[0].data, 'Destination ');
+  assert.equal(links[1].children[0].children[1].children[1].getAttribute('aria-hidden'), 'true');
+  assert.equal(links[2].children.length, 2);
+  assert.equal(links[3].children.length, 1);
+});
+
+test('External markers stay with the final label text rather than becoming a separate flex item', () => {
+  const page = fixture();
+  const link = page.element('a');
+  link.href = 'https://other.example/equipment';
+  const icon = page.element('svg');
+  const label = page.element('span');
+  label.textContent = 'Equipment name \n';
+  link.append(icon, label);
+  page.document.body.append(link);
+  page.features.markExternalLinks(page.document);
+  page.features.markExternalLinks(page.document);
+  assert.deepEqual(link.children, [icon, label]);
+  assert.equal(label.children[0].children[0].data, 'Equipment ');
+  assert.equal(label.children[0].children[1].children[0].data, 'name ');
+  assert.equal(label.children[0].children[1].children[1].className, 'external-link-icon');
+  assert.equal(label.children[0].children.length, 2);
+});
+
+test('Decorative images preserve external markers on text links', () => {
+  const page = fixture();
+  const link = page.element('a');
+  link.href = 'https://other.example/artist';
+  const logo = page.element('img');
+  logo.setAttribute('alt', '');
+  const label = page.element('span');
+  label.textContent = 'Artist name';
+  link.append(logo, label);
+  page.document.body.append(link);
+
+  const imageOnlyLink = page.element('a');
+  imageOnlyLink.href = 'https://other.example/logo';
+  const imageOnly = page.element('img');
+  imageOnly.setAttribute('alt', '');
+  imageOnlyLink.append(imageOnly);
+  page.document.body.append(imageOnlyLink);
+
+  page.features.markExternalLinks(page.document);
+  page.features.markExternalLinks(page.document);
+  assert.deepEqual(link.children, [logo, label]);
+  assert.equal(label.children[0].children[1].children[0].data, 'name ');
+  assert.equal(label.children[0].children[1].children[1].className, 'external-link-icon');
+  assert.deepEqual(imageOnlyLink.children, [imageOnly]);
+});
+
+test('Existing external markers are reused beside trimmed text without duplication', () => {
+  const page = fixture();
+  const link = page.element('a');
+  link.href = 'https://other.example/venue';
+  link.textContent = 'Venue ';
+  const icon = page.element('svg');
+  icon.className = 'external-link-icon';
+  link.append(icon);
+  page.document.body.append(link);
+  page.features.markExternalLinks(page.document);
+  page.features.markExternalLinks(page.document);
+  assert.equal(link.children.length, 1);
+  assert.equal(link.children[0].children[1].children[0].data, 'Venue ');
+  assert.equal(link.children[0].children[1].children[1], icon);
+});
+
+function overviewFixture(options) {
+  const page = fixture(options);
+  const overview = page.element('main');
+  overview.dataset.overview = 'hardware';
+  overview.dataset.overviewView = 'grid';
+  const form = page.element('form');
+  const button = page.element('button');
+  const icon = page.element('use');
+  button.querySelector = selector => selector === 'use' ? icon : null;
+  const items = page.element('ul');
+  const table = page.element('div');
+  table.dataset.overviewTable = '';
+  const entries = [page.element('li'), page.element('tr')];
+  entries.forEach(entry => { entry.dataset.overviewEntry = 'entry'; });
+  items.append(entries[0]);
+  table.append(entries[1]);
+  const controls = {
+    '[data-overview-form]': form, '[data-overview-toggle]': button,
+    '[data-overview-items]': items, '[data-overview-table]': table
+  };
+  overview.querySelector = selector => controls[selector] || null;
+  overview.querySelectorAll = selector => selector === '[data-overview-entry]' ? entries : [];
+  page.document.querySelectorAll = selector => selector === '[data-overview]' ? [overview] : [];
+  return { ...page, overview, form, button, icon, items, table, entries };
+}
+
+test('Overview views restore per-page preferences and cycle without losing query or fragment state', () => {
+  const page = overviewFixture({
+    url: '/hardware?filter=one#entry',
+    saved: { 'site.overview-view.v1:hardware': 'list', 'site.overview-view.v1:software': 'table' }
+  });
+  page.features.setupOverviewViews();
+  assert.equal(page.overview.dataset.overviewView, 'list');
+  assert.equal(page.items.hidden, false);
+  assert.equal(page.table.hidden, true);
+  assert.equal(page.button.value, 'table');
+  assert.match(page.button.getAttribute('aria-label'), /^List view\. Switch to Table view\./);
+  let prevented = false;
+  page.form.fire('submit', { preventDefault() { prevented = true; } });
+  assert.equal(prevented, true);
+  assert.equal(page.overview.dataset.overviewView, 'table');
+  assert.equal(page.items.hidden, true);
+  assert.equal(page.table.hidden, false);
+  assert.equal(page.icon.getAttribute('href'), '/icons.svg?v=123#view_table');
+  assert.equal(page.values.get('site.overview-view.v1:hardware'), 'table');
+  assert.equal(page.values.get('site.overview-view.v1:software'), 'table');
+  assert.equal(page.window.location.searchParams.get('filter'), 'one');
+  assert.equal(page.window.location.searchParams.get('view'), 'table');
+  assert.equal(page.window.location.hash, '#entry');
+  assert.equal(page.entries[0].id, undefined);
+  assert.equal(page.entries[1].id, 'entry');
+  page.form.fire('submit', { preventDefault() {} });
+  assert.equal(page.overview.dataset.overviewView, 'grid');
+  assert.equal(page.entries[0].id, 'entry');
+  assert.equal(page.entries[1].id, undefined);
+});
+
+test('An explicit overview view overrides preferences, and Reset clears it from the URL', () => {
+  const page = overviewFixture({ url: '/hardware?view=grid&filter=one',
+    saved: { 'site.overview-view.v1:hardware': 'table' } });
+  const reset = page.element('button');
+  reset.id = 'reset-settings-button';
+  page.features.setupOverviewViews();
+  assert.equal(page.overview.dataset.overviewView, 'grid');
+  reset.click();
+  assert.equal(page.window.location.searchParams.has('view'), false);
+  assert.equal(page.window.location.searchParams.get('filter'), 'one');
 });

@@ -213,6 +213,77 @@
     schedule();
   }
 
+  function setupOverviewViews() {
+    const views = ['grid', 'list', 'table'];
+    const names = { grid: 'Grid', list: 'List', table: 'Table' };
+    for (const overview of document.querySelectorAll('[data-overview]')) {
+      const form = overview.querySelector('[data-overview-form]');
+      const button = overview.querySelector('[data-overview-toggle]');
+      const icon = button?.querySelector('use');
+      const items = overview.querySelector('[data-overview-items]');
+      const table = overview.querySelector('[data-overview-table]');
+      if (button?.disabled) continue;
+      if (!form || !button || !icon || !items || !table) {
+        console.error('Overview view controls are incomplete:', overview.dataset.overview);
+        continue;
+      }
+      const key = `site.overview-view.v1:${overview.dataset.overview}`;
+      let saved;
+      try {
+        saved = localStorage.getItem(key);
+      } catch (error) {
+        console.warn('Unable to restore overview view:', error);
+      }
+      if (saved && !views.includes(saved)) {
+        console.warn('Ignoring invalid saved overview view:', saved);
+        saved = null;
+      }
+      const apply = view => {
+        overview.dataset.overviewView = view;
+        items.hidden = view === 'table';
+        table.hidden = view !== 'table';
+        const next = views[(views.indexOf(view) + 1) % views.length];
+        button.value = next;
+        const label = `${names[view]} view. Switch to ${names[next]} view.`;
+        button.title = label;
+        button.setAttribute('aria-label', label);
+        icon.setAttribute('href', `/icons.svg?v=${options.iconVersion}#view_${view}`);
+        const entries = overview.querySelectorAll('[data-overview-entry]');
+        entries.forEach(entry => entry.removeAttribute('id'));
+        entries.forEach(entry => {
+          if (Boolean(entry.closest('[data-overview-table]')) === (view === 'table')) {
+            entry.id = entry.dataset.overviewEntry;
+          }
+        });
+        const url = new URL(window.location.href);
+        url.searchParams.set('view', view);
+        window.history.replaceState(window.history.state, '', url);
+      };
+      const requested = new URL(window.location.href).searchParams.get('view');
+      const initial = requested || saved || overview.dataset.overviewView;
+      if (!views.includes(initial)) {
+        console.error('Invalid overview view:', initial);
+        continue;
+      }
+      apply(initial);
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        const view = button.value;
+        apply(view);
+        try {
+          localStorage.setItem(key, view);
+        } catch (error) {
+          console.warn('Unable to save overview view:', error);
+        }
+      });
+      document.getElementById('reset-settings-button')?.addEventListener('click', () => {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('view');
+        window.history.replaceState(window.history.state, '', url);
+      }, { capture: true });
+    }
+  }
+
   function markExternalLinks(root) {
     const internalHosts = new Set([window.location.hostname]);
     const canonical = document.querySelector('link[rel="canonical"]');
@@ -222,14 +293,35 @@
     for (const link of links) {
       const url = new URL(link.href, window.location.href);
       if (!/^https?:$/.test(url.protocol) || internalHosts.has(url.hostname) ||
-          !link.textContent.trim() || link.querySelector('img, .external-link-icon, use[href$="#external"]')) continue;
-      link.append(createIcon('external', 'external-link-icon'));
+          !link.textContent.trim() || link.querySelector('img:not([alt=""])')) continue;
+      const existingIcon = link.querySelector('.external-link-icon, use[href$="#external"]')?.closest('svg');
+      if (existingIcon?.parentElement.classList.contains('external-link-tail')) continue;
+      const walker = document.createTreeWalker(link, NodeFilter.SHOW_TEXT);
+      let lastText;
+      let node;
+      while ((node = walker.nextNode())) {
+        if (node.data.trim() && !node.parentElement.closest('svg')) lastText = node;
+      }
+      if (!lastText) continue;
+      lastText.data = lastText.data.trimEnd();
+      const label = document.createElement('span');
+      label.className = 'external-link-label';
+      lastText.replaceWith(label);
+      const icon = existingIcon || createIcon('external', 'external-link-icon');
+      icon.classList.add('external-link-icon');
+      const lastWord = lastText.splitText(lastText.data.search(/\S+$/));
+      lastWord.data += ' ';
+      const tail = document.createElement('span');
+      tail.className = 'external-link-tail';
+      tail.append(lastWord, icon);
+      label.append(lastText, tail);
     }
   }
 
   document.addEventListener('DOMContentLoaded', () => {
     setupBackground();
     setupNavigation();
+    setupOverviewViews();
     markExternalLinks(document);
     new MutationObserver(records => {
       for (const record of records) {

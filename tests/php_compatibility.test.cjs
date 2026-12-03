@@ -456,7 +456,7 @@ test('tool Help links shared Meters documentation to General Help without legacy
     assert.equal(result.diagnostics, '', release);
     assert.match(result.body, /<h1>Meters <span class="object">module<\/span><\/h1>/, release);
     assert.match(result.body, /href="\/help\?t=index&amp;e=meters&amp;k=module"/, release);
-    assert.doesNotMatch(result.body, /<h1>(Spectroscope|Level|Oscilloscope|Wavescope) <span class="object">button<\/span>/, release);
+    assert.doesNotMatch(result.body, /<h1>(Spectroscope|Spectrogram|Level|Oscilloscope|Wavescope) <span class="object">button<\/span>/, release);
   }
 });
 
@@ -467,7 +467,8 @@ test('meter contextual Help targets the matching General Help entries', () => {
   assert.equal(help.diagnostics, '');
   assert.equal(tool.diagnostics, '');
   for (const [id, heading] of [
-    ['tool-spectroscope-button', 'Spectroscope'], ['tool-level-button', 'Level'],
+    ['tool-spectroscope-button', 'Spectroscope'], ['tool-spectrogram-button', 'Spectrogram'],
+    ['tool-level-button', 'Level'],
     ['tool-oscilloscope-button', 'Oscilloscope'], ['tool-wavescope-button', 'Wavescope'],
     ['tool-phasescope-button', 'Phasescope'], ['tool-bit-meter-button', 'Bit'],
     ['meters-play-button', 'Meter play'], ['meters-next-button', 'Next meter'],

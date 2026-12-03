@@ -9,6 +9,7 @@
 
   const canvasByMode = {
     spectroscope: document.getElementById('frequency-analyzer'),
+    spectrogram: document.getElementById('spectrogram'),
     level: document.getElementById('volume-meter'),
     oscilloscope: document.getElementById('waveform'),
     wavescope: document.getElementById('wavescope'),
@@ -18,6 +19,7 @@
 
   const buttonByMode = {
     spectroscope: document.getElementById('tool-spectroscope-button'),
+    spectrogram: document.getElementById('tool-spectrogram-button'),
     level: document.getElementById('tool-level-button'),
     oscilloscope: document.getElementById('tool-oscilloscope-button'),
     wavescope: document.getElementById('tool-wavescope-button'),
@@ -316,6 +318,23 @@
         }))
       };
     }
+    if (mode === 'spectrogram') {
+      const top = getSpectrogramTopFrequency(source);
+      return {
+        horizontal: Array.from({ length: 5 }, (_, index) => {
+          const seconds = (index - 4) * (spectrogramDuration / 5);
+          return { position: (1 + seconds / spectrogramDuration) * (width - 1),
+            label: seconds + ' s', labelPosition: seconds === 0 ? 'before' : 'after' };
+        }),
+        vertical: [top, 10000, 5000, 2000, 1000, 500, 200, 100, 50, 20]
+          .filter((frequency, index) => index === 0 || frequency < top * 0.8)
+          .map((frequency) => ({
+            position: (height - 1) * Math.log(top / frequency) / Math.log(top / 20),
+            label: frequency >= 1000 ? frequency / 1000 + 'k' : String(frequency),
+            labelPosition: frequency === top ? 'below' : 'above'
+          }))
+      };
+    }
     if (mode === 'spectroscope') {
       const sampleRate = source?.sampleRate || 44100;
       return {
@@ -435,10 +454,12 @@
     verticalRuler.setAttribute('aria-label', mode === 'level'
       ? 'Meter channel ruler'
       : mode === 'bit_meter' ? 'Meter bit position ruler'
-      : mode === 'phasescope' ? 'Meter mid amplitude ruler' : 'Meter decibel ruler');
+      : mode === 'phasescope' ? 'Meter mid amplitude ruler'
+        : mode === 'spectrogram' ? 'Spectrogram frequency ruler' : 'Meter decibel ruler');
     horizontalRuler.setAttribute('aria-label', mode === 'phasescope'
       ? 'Meter side amplitude ruler'
-      : mode === 'bit_meter' ? 'Meter bit occurrence ruler' : 'Meter horizontal ruler');
+      : mode === 'bit_meter' ? 'Meter bit occurrence ruler'
+        : mode === 'spectrogram' ? 'Spectrogram time ruler' : 'Meter horizontal ruler');
     timelineUtils.syncViewBox(verticalRuler, 48, height);
     timelineUtils.drawVerticalRuler(verticalRuler, {
       width: 48, height, ticks: ticks.vertical.map(tick => ({ ...tick, drawLine: tick.position > 0 })),
@@ -466,8 +487,138 @@
     timelineUtils.drawRulerCorner(rulerCorner, {
       width: 48, height: 24, color: guideColor, bright: brightGuides,
       title: mode === 'level' ? '' : mode === 'phasescope' ? 'M/S'
-        : mode === 'bit_meter' ? 'Bit' : 'dB', sideBorders: true
+        : mode === 'bit_meter' ? 'Bit' : mode === 'spectrogram' ? 'Hz' : 'dB', sideBorders: true
     });
+  }
+
+  const spectrogramDuration = 10;
+  const spectrogramRate = 30;
+  const spectrogramColumns = spectrogramDuration * spectrogramRate;
+  const spectrogramRows = 192;
+  const spectrogramFloor = -90;
+  const spectrogramState = {
+    analyser: null,
+    sampleRate: 0,
+    next: 0,
+    count: 0,
+    nextCaptureMs: null,
+    levels: new Uint8Array(spectrogramColumns * spectrogramRows),
+    bins: new Float32Array(0),
+    bands: [],
+    image: null,
+    context: null,
+    strip: null,
+    palette: null,
+    color: null
+  };
+
+  function getSpectrogramTopFrequency(source) {
+    return Math.min(20000, (source?.sampleRate || 44100) / 2);
+  }
+
+  function getSpectrogramFrequency(ratio, source) {
+    return 20 * Math.pow(getSpectrogramTopFrequency(source) / 20, 1 - ratio);
+  }
+
+  function resetSpectrogram() {
+    const state = spectrogramState;
+    state.next = 0;
+    state.count = 0;
+    state.nextCaptureMs = null;
+    state.levels.fill(0);
+  }
+
+  function syncSpectrogramSource(source) {
+    const state = spectrogramState;
+    const analyser = source?.analyser ?? null;
+    const sampleRate = source?.sampleRate ?? 0;
+    const binCount = analyser?.frequencyBinCount ?? 0;
+    if (state.analyser === analyser && state.sampleRate === sampleRate
+      && state.bins.length === binCount) return;
+    resetSpectrogram();
+    state.analyser = analyser;
+    state.sampleRate = sampleRate;
+    state.bins = new Float32Array(binCount);
+    const binHz = analyser ? sampleRate / analyser.fftSize : 0;
+    state.bands = binCount > 1 ? Array.from({ length: spectrogramRows }, (_, row) => {
+      const low = getSpectrogramFrequency((row + 1) / spectrogramRows, source) / binHz;
+      const high = getSpectrogramFrequency(row / spectrogramRows, source) / binHz;
+      const clampBin = (bin) => Math.max(1, Math.min(binCount - 1, bin));
+      const first = clampBin(Math.ceil(low));
+      const last = clampBin(Math.floor(high));
+      const nearest = clampBin(Math.round((low + high) / 2));
+      return first <= last ? [first, last] : [nearest, nearest];
+    }) : [];
+  }
+
+  function paintSpectrogramColumn(column, source) {
+    const state = spectrogramState;
+    for (let row = 0; row < spectrogramRows; row++) {
+      const level = state.levels[column * spectrogramRows + row];
+      const color = getMeterColor(source, level / 255);
+      state.strip.data.set([color.r, color.g, color.b, level], row * 4);
+    }
+    state.context.putImageData(state.strip, column, 0);
+  }
+
+  function renderSpectrogram(ctx, canvas, source, timestamp = null) {
+    const state = spectrogramState;
+    syncSpectrogramSource(source);
+    resizeCanvasToDisplaySize(canvas, ctx);
+    const dpr = window.devicePixelRatio || 1;
+    const width = canvas.width / dpr;
+    const height = canvas.height / dpr;
+    if (timestamp === null) state.nextCaptureMs = null;
+
+    let updatedColumn = null;
+    const interval = 1000 / spectrogramRate;
+    if (timestamp !== null && state.bands.length
+      && (state.nextCaptureMs === null || timestamp + 0.5 >= state.nextCaptureMs)) {
+      state.nextCaptureMs = state.nextCaptureMs === null || timestamp - state.nextCaptureMs >= interval
+        ? timestamp + interval : state.nextCaptureMs + interval;
+      state.analyser.getFloatFrequencyData(state.bins);
+      updatedColumn = state.next;
+      state.bands.forEach(([first, last], row) => {
+        let level = spectrogramFloor;
+        for (let bin = first; bin <= last; bin++) level = Math.max(level, state.bins[bin]);
+        state.levels[updatedColumn * spectrogramRows + row] =
+          Math.max(0, Math.min(255, Math.round(255 * (1 - level / spectrogramFloor))));
+      });
+      state.next = (state.next + 1) % spectrogramColumns;
+      state.count = Math.min(spectrogramColumns, state.count + 1);
+    }
+
+    // The ring texture stores color only; guides are composited separately.
+    if (state.count && !state.image) {
+      state.image = document.createElement('canvas');
+      state.image.width = spectrogramColumns;
+      state.image.height = spectrogramRows;
+      state.context = state.image.getContext('2d');
+      state.strip = state.context.createImageData(1, spectrogramRows);
+    }
+    ctx.clearRect(0, 0, width, height);
+    if (state.count) {
+      if (state.palette !== source.palette || state.color !== multicolorOn) {
+        state.palette = source.palette;
+        state.color = multicolorOn;
+        for (let column = 0; column < state.count; column++) paintSpectrogramColumn(column, source);
+      } else if (updatedColumn !== null) {
+        paintSpectrogramColumn(updatedColumn, source);
+      }
+      const first = (state.next - state.count + spectrogramColumns) % spectrogramColumns;
+      const run = Math.min(state.count, spectrogramColumns - first);
+      const step = width / spectrogramColumns;
+      const left = (spectrogramColumns - state.count) * step;
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(state.image, first, 0, run, spectrogramRows, left, 0, run * step, height);
+      if (run < state.count) {
+        const rest = state.count - run;
+        ctx.drawImage(state.image, 0, 0, rest, spectrogramRows, left + run * step, 0, rest * step, height);
+      }
+      ctx.restore();
+    }
+    drawGuidesBehind('spectrogram', ctx, width, height, source);
   }
 
   const timeArray = new Uint8Array(2048);
@@ -626,6 +777,18 @@
   function getCrosshairReadout(x, y, width, height, source, mode = activeMode) {
     if (missingStereoChannels(mode, source)) return 'Stereo unavailable';
     const sampleRate = source?.sampleRate || 44100;
+    if (mode === 'spectrogram') {
+      const column = Math.min(spectrogramColumns - 1, Math.floor(x / width * spectrogramColumns));
+      const row = Math.min(spectrogramRows - 1, Math.floor(y / height * spectrogramRows));
+      const offset = spectrogramColumns - column - 1;
+      const state = spectrogramState;
+      const index = (state.next - 1 - offset + spectrogramColumns) % spectrogramColumns;
+      const level = offset < state.count ? state.levels[index * spectrogramRows + row] : null;
+      const signal = level === null ? '-' : level === 0 ? '≤ ' + spectrogramFloor + ' dB'
+        : (spectrogramFloor * (1 - level / 255)).toFixed(1) + ' dB';
+      return 'Frequency: ' + getSpectrogramFrequency(y / height, source).toFixed(1)
+        + ' Hz\nTime: ' + (-offset / spectrogramRate).toFixed(3) + ' s\nLevel: ' + signal;
+    }
     if (mode === 'spectroscope') {
       const frequency = 20 * Math.pow(Math.max(21, sampleRate / 2) / 20, x / width);
       const index = Math.min(31, Math.floor(x / width * 32));
@@ -781,6 +944,7 @@
     }
     frozen = !!nextState;
     frozenSource = frozen ? getSourceConfig() : null;
+    spectrogramState.nextCaptureMs = null;
     wavescopeState.lastPushMs = 0;
     freezeButton.classList.toggle('button-on', frozen);
     freezeButton.setAttribute('aria-pressed', String(frozen));
@@ -1705,6 +1869,10 @@
 
   function clearMeterFrame(modeToClear = activeMode) {
     if (frozen) return;
+    if (modeToClear === 'spectrogram') {
+      resetSpectrogram();
+      meterNeedsRedraw = true;
+    }
     if (modeToClear === 'level') {
       pausedFrameState.levelReady = false;
       levelDisplayState.left = 0;
@@ -1842,6 +2010,10 @@
   }
 
   function drawIdleMeterFrame(canvas, ctx, source, mode = activeMode) {
+    if (mode === 'spectrogram') {
+      renderSpectrogram(ctx, canvas, source);
+      return;
+    }
     if (missingStereoChannels(mode, source)) {
       if (!missingStereoWarnings.has(source.analyser)) {
         console.warn('Stereo meters require separate left and right analysers.');
@@ -1942,6 +2114,7 @@
     const source = getSourceConfig();
     const sourceIsActive = Boolean(source && (!source.isActive || source.isActive()));
     const modes = getDisplayedModes();
+    if (!modes.includes('spectrogram')) spectrogramState.nextCaptureMs = null;
     modes.forEach((mode) => {
       drawMeterRulers(source, mode);
       if (mode === 'spectroscope' && spectrumDisplayState.analyser !== (source?.analyser ?? null)) {
@@ -1951,6 +2124,8 @@
         spectrumDisplayState.lastUpdateMs = 0;
         pausedFrameState.spectrumReady = false;
       }
+      if (mode === 'spectrogram' && (spectrogramState.analyser !== (source?.analyser ?? null)
+        || spectrogramState.sampleRate !== (source?.sampleRate ?? 0))) meterNeedsRedraw = true;
       const releaseIsActive = Boolean(source && !sourceIsActive && (
         (mode === 'spectroscope' && spectrumDisplayState.peaks.some((value) => value > 0))
         || (mode === 'level' && (levelDisplayState.left > 0 || levelDisplayState.right > 0
@@ -1975,6 +2150,8 @@
             renderWavescope(ctx, canvas, source);
           } else if (mode === 'spectroscope') {
             renderSpectrum(ctx, canvas, source);
+          } else if (mode === 'spectrogram') {
+            renderSpectrogram(ctx, canvas, source, timestamp);
           } else if (mode === 'level') {
             renderLevel(ctx, canvas, source);
           } else if (mode === 'phasescope') {
@@ -2132,6 +2309,7 @@
       });
       applyAllMetersMode(false, false);
       applyFreeze(false);
+      clearMeterFrame('spectrogram');
       clearMeterFrame('level');
       clearMeterFrame('wavescope');
       clearMeterFrame('phasescope');

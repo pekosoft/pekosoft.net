@@ -7,6 +7,12 @@
         </svg>
         <span class="button-text">SPECTRO</span>
       </button>
+      <button id="tool-spectrogram-button" class="square" title="Spectrogram" data-module-tab="Spectrogram" data-help-release="index" data-help-entry="Spectrogram">
+        <svg class="icons">
+          <use href="/icons.svg#grid" />
+        </svg>
+        <span class="button-text">Spectrogram</span>
+      </button>
       <button id="tool-level-button" class="square" title="Level meter" data-module-tab="Level meter" data-help-release="index">
         <svg class="icons">
           <use href="/icons.svg#meter" />
@@ -60,6 +66,18 @@
           <div class="timeline-scroll meter-plot">
             <canvas id="frequency-analyzer" class="meter-canvas" width="4096" height="512" role="img" aria-label="Spectroscope"></canvas>
             <div class="meters-crosshair" hidden><div id="meters-crosshair-tooltip-spectroscope" class="meters-crosshair-tooltip" role="tooltip"></div></div>
+          </div>
+        </div>
+      </div>
+      <div id="meters-frame-spectrogram" class="meter-frame">
+        <div class="meter-mode-label">Spectrogram</div>
+        <div class="timeline-ruler-layout meters-ruler-layout">
+          <div class="meters-ruler-corner"><svg id="meters-ruler-corner-spectrogram" aria-hidden="true"></svg></div>
+          <div class="meters-horizontal-ruler"><svg id="meters-horizontal-ruler-spectrogram" aria-label="Spectrogram time ruler"></svg></div>
+          <div class="meters-vertical-ruler"><svg id="meters-vertical-ruler-spectrogram" aria-label="Spectrogram frequency ruler"></svg></div>
+          <div class="timeline-scroll meter-plot">
+            <canvas id="spectrogram" class="meter-canvas" width="4096" height="512" role="img" aria-label="Spectrogram showing audio frequency over time"></canvas>
+            <div class="meters-crosshair" hidden><div id="meters-crosshair-tooltip-spectrogram" class="meters-crosshair-tooltip" role="tooltip"></div></div>
           </div>
         </div>
       </div>

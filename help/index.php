@@ -330,7 +330,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#meter"></use></svg>
   <div class="justify">
     <h1>Meters <span class="object">module</span></h1>
-    Displays the current tool's audio signal. Choose Spectroscope, Level, Oscilloscope or Wavescope to inspect different aspects of the signal. Visible meters update up to 60 times per second. Use All to show multiple meter views together and toggle each view with its meter button. Play cycles through single-meter views, and Next advances once. Freeze, Crosshair, Guides, Bright, Rulers and Color adjust the view without changing the audio. Save and Copy export the selected plot. <span class="default">Default: Oscilloscope.</span>
+    Displays the current tool's audio signal. Choose Spectroscope, Spectrogram, Level, Oscilloscope or Wavescope to inspect different aspects of the signal. Visible meters update up to 60 times per second. Use All to show multiple meter views together and toggle each view with its meter button. Play cycles through single-meter views, and Next advances once. Freeze, Crosshair, Guides, Bright, Rulers and Color adjust the view without changing the audio. Save and Copy export the selected plot. <span class="default">Default: Oscilloscope.</span>
   </div>
 </div>
 
@@ -339,6 +339,15 @@
   <div class="justify">
     <h1>Spectroscope <span class="object">button</span></h1>
     Shows signal levels across 32 logarithmic frequency bands from 20 Hz to the Nyquist frequency, which is half the audio sample rate. Each bar shows the live level in its band. Its peak marker shows a recent high and falls more slowly than the bar. The rulers show frequency and decibels.
+  </div>
+</div>
+
+<div class="feature-row border"><svg class="standard-image-help">
+    <use href="/icons.svg#grid" />
+  </svg>
+  <div class="justify">
+    <h1>Spectrogram <span class="object">button</span></h1>
+    Shows the last 10 seconds of captured audio. New audio appears on the right, low frequencies are at the bottom, and brighter colors mark stronger frequencies. Pausing playback holds the history. Use Freeze to hold the display while audio keeps playing.
   </div>
 </div>
 
@@ -386,7 +395,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#play"></use></svg>
   <div class="justify">
     <h1>Meter play <span class="object">button</span></h1>
-    The Play button in Meters selects the next meter immediately and then every 10 seconds, cycling through Spectroscope, Level, Oscilloscope and Wavescope before returning to Spectroscope. It does not start or stop audio playback. Selecting a meter tab or switching to All mode stops cycling. Play is unavailable in All mode. Next and Freeze do not stop the cycle. Press Play again to stop cycling. Reset and page reload stop cycling. <span class="default">Default: off.</span>
+    The Play button in Meters selects the next meter immediately and then every 10 seconds, cycling through Spectroscope, Spectrogram, Level, Oscilloscope and Wavescope before returning to Spectroscope. It does not start or stop audio playback. Selecting a meter tab or switching to All mode stops cycling. Play is unavailable in All mode. Next and Freeze do not stop the cycle. Press Play again to stop cycling. Reset and page reload stop cycling. <span class="default">Default: off.</span>
   </div>
 </div>
 
@@ -394,7 +403,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#skip_right"></use></svg>
   <div class="justify">
     <h1>Next meter <span class="object">button</span></h1>
-    Selects the next Meters view in tab order: Spectroscope, Level, Oscilloscope and Wavescope, then back to Spectroscope. Unavailable in All mode. Play, Freeze and audio playback are unchanged.
+    Selects the next Meters view in tab order: Spectroscope, Spectrogram, Level, Oscilloscope and Wavescope, then back to Spectroscope. Unavailable in All mode. Play, Freeze and audio playback are unchanged.
   </div>
 </div>
 
@@ -403,7 +412,7 @@
   <div class="justify">
     <h1>Meter crosshair <span class="object">button</span></h1>
     Shows crosshair lines across the Meters plot. With a mouse, the lines follow the pointer and hide when it leaves. On phone, tap or drag the plot to position the lines. They stay after you lift your finger, and pinch zoom remains available. Crosshair also works while frozen and is independent of Guides, Bright and Rulers. The cursor always stays crosshair, even when the lines are off. <span class="default">Default: off.</span>
-    A tooltip follows the crosshair and stays within the plot. Spectroscope shows frequency, cursor decibels and the displayed bar level.
+    A tooltip follows the crosshair and stays within the plot. Spectroscope shows frequency, cursor decibels and the displayed bar level. Spectrogram shows frequency, time and the recorded level.
     Level shows the channel, cursor dBFS and displayed level. Oscilloscope shows time, signed cursor amplitude and the sample value.
     Wavescope shows time before the newest sample, channel, cursor amplitude and the displayed minimum-to-maximum range.
     FS is normalized full-scale amplitude. Cursor values describe the pointer position, not the measured signal.
@@ -433,7 +442,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#ruler"></use></svg>
   <div class="justify">
     <h1>Meter rulers <span class="object">button</span></h1>
-    The Rulers button in Meters shows or hides scales independently of Guides. Spectroscope shows frequency and decibel rulers. Level shows a decibel ruler, including -3 dB where space permits, and channel labels, L and R for left and right or M for mono. Crowded Level references are omitted together with their ticks and guides. Oscilloscope shows milliseconds across its sample window. Wavescope shows seconds back from the newest captured signal at 0 s, excluding silence and paused updates. Both show decibel rulers, with channel labels for stereo Wavescope. When Guides and Rulers are both on, guides align with ruler ticks. Bright changes both guide and ruler contrast. The local Rulers button overrides the Settings Rulers option for Meters only. <span class="default">Default: on.</span>
+    The Rulers button in Meters shows or hides scales independently of Guides. Spectroscope shows frequency and decibel rulers. Spectrogram shows seconds and frequency (Hz). Level shows a decibel ruler, including -3 dB where space permits, and channel labels, L and R for left and right or M for mono. Crowded Level references are omitted together with their ticks and guides. Oscilloscope shows milliseconds across its sample window. Wavescope shows seconds back from the newest captured signal at 0 s, excluding silence and paused updates. Both show decibel rulers, with channel labels for stereo Wavescope. When Guides and Rulers are both on, guides align with ruler ticks. Bright changes both guide and ruler contrast. The local Rulers button overrides the Settings Rulers option for Meters only. <span class="default">Default: on.</span>
   </div>
 </div>
 

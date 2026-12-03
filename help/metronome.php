@@ -212,6 +212,15 @@
 </div>
 
 <div class="feature-row border"><svg class="standard-image-help">
+    <use href="/icons.svg#check"></use>
+  </svg>
+  <div class="justify">
+    <h1>Set <span class="object">button</span></h1>
+    Sets the current BPM as the shared default BPM.
+  </div>
+</div>
+
+<div class="feature-row border"><svg class="standard-image-help">
     <use href="/icons.svg#reset"></use>
   </svg>
   <div class="justify">

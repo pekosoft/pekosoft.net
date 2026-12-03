@@ -1286,6 +1286,17 @@ selectNoneButton.addEventListener('click', () => {
   setSelectedNote(null);
 });
 
+const setDefaultBpmButton = document.getElementById('set-default-bpm-button');
+if (setDefaultBpmButton) {
+  setDefaultBpmButton.addEventListener('click', () => {
+    const bpm = parseFloat(Math.min(Math.max(state.bpm, minBPM), maxBPM).toFixed(3));
+    const defaultBpmInput = document.getElementById('default_bpm');
+    if (!Number.isFinite(bpm) || !defaultBpmInput) return;
+    defaultBpmInput.value = String(bpm);
+    defaultBpmInput.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+}
+
 resetButton.addEventListener('click', () => {
   stopPlayback();
   timelineStartTime = 0;

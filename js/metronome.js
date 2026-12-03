@@ -1196,6 +1196,17 @@ if (stopButton) {
   });
 }
 
+const setDefaultBpmButton = document.getElementById('set-default-bpm-button');
+if (setDefaultBpmButton) {
+  setDefaultBpmButton.addEventListener('click', () => {
+    const bpm = getValidatedBPM();
+    const defaultBpmInput = document.getElementById('default_bpm');
+    if (bpm === null || !defaultBpmInput) return;
+    defaultBpmInput.value = String(bpm);
+    defaultBpmInput.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+}
+
 resetButton.addEventListener('click', () => {
   stopMetronome();
   finishTempoBend();

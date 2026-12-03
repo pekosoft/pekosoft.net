@@ -257,10 +257,12 @@ a GET `data-overview-form` with one `data-overview-toggle` button and SVG, and
 `data-overview-items` / `data-overview-table` panels. Grid and List share the
 items; Table uses a real table with the site's existing column controls.
 Overview content aligns with its heading without an outer padded frame.
-Grid, List and Table use 4px borders. Tables retain visible left and right outer
-borders, including while horizontally scrolled. Table icons have a dedicated
-centered column, while headers and values align left and stay on one line. Optional
-`.overview-logo` images support landscape artist wordmarks in all three views.
+Grid and Table use 4px borders. List uses compact icon-and-text links in
+responsive columns on a black background, without a frame or row dividers.
+Tables retain visible left and right outer borders, including while horizontally
+scrolled. Table icons have a dedicated centered column, while headers and values
+align left and stay on one line. Optional `.overview-logo` images support
+landscape artist wordmarks in all three views.
 Use `data-column-preserve-width="true"` with a supporting table resizer to keep
 the icon column's width unchanged when available space changes while allowing
 manual resizing.

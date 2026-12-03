@@ -347,24 +347,26 @@ table:not(.table-cards) :is(.icons, .icons-small, .icon-small, .entry-metadata-i
 }
 
 [data-overview-view="list"] .overview-items {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0;
-  border: 4px solid var(--grey1);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px 32px;
+  padding: var(--text-panel-padding);
+  background: var(--black);
 }
 
-[data-overview-view="list"] .overview-items > li {
+[data-overview-view="list"] .overview-items > li,
+[data-overview-view="list"] .overview-items > li:hover,
+[data-overview-view="list"] .overview-items > li:focus-within {
   border: 0;
-  border-bottom: 4px solid var(--grey1);
-}
-
-[data-overview-view="list"] .overview-items > li:last-child {
-  border-bottom: 0;
+  background: transparent;
 }
 
 [data-overview-view="list"] .overview-items > li > :is(a, .overview-item-content) {
   flex-direction: row;
-  gap: 16px;
-  padding: 12px 6px;
+  gap: 12px;
+  width: fit-content;
+  max-width: 100%;
+  height: auto;
+  padding: 0;
   text-align: left;
 }
 

@@ -90,7 +90,21 @@ function plan(root, mode, base, sha, generateFeed = false) {
     if (!base || !/^[a-f0-9]{40}$/.test(base) || !/^[a-f0-9]{40}$/.test(sha)) {
       throw new Error('A successful deployment baseline and current commit are required.');
     }
-    git(['merge-base', '--is-ancestor', base, sha]);
+    try {
+      git(['merge-base', '--is-ancestor', base, sha]);
+    } catch (error) {
+      // A message-only amend changes the SHA, but not the deployed files.
+      let deployedTree;
+      try {
+        deployedTree = git(['rev-parse', '--verify', base + '^{tree}']).trim();
+      } catch {
+        git(['fetch', '--no-tags', 'origin', base]);
+        deployedTree = git(['rev-parse', '--verify', base + '^{tree}']).trim();
+      }
+      if (!git(['log', '--format=%T', sha]).split(/\r?\n/).includes(deployedTree)) {
+        throw new Error('Deployed commit is not an ancestor and no matching deployed tree was found.', { cause: error });
+      }
+    }
     const records = git(['diff', '--name-status', '--no-renames', '-z', base, sha]).split('\0');
     for (let index = 0; index < records.length - 1; index += 2) {
       const status = records[index];

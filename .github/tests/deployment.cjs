@@ -121,6 +121,35 @@ test('Incremental plans recover failed commits, handle spaces and renames, and f
   }
 });
 
+test('Incremental deployment recovers an identical amended baseline but rejects divergent deployed content', t => {
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'deployment-amend-'));
+  t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
+  command(['init', '-q'], fixture);
+  write(fixture, '.ftpignore', '.git/\n.github/\n');
+  write(fixture, 'obsolete.php');
+  const before = commit(fixture);
+  write(fixture, 'index.php');
+  const baseline = commit(fixture);
+  command(['reset', '--hard', before], fixture);
+  write(fixture, 'unrelated.php');
+  const divergent = commit(fixture);
+  assert.throws(() => deploy.plan(fixture, 'changed', baseline, divergent), /no matching deployed tree/);
+
+  command(['reset', '--hard', baseline], fixture);
+  command(['-c', 'user.name=Deployment Test', '-c', 'user.email=test@example.invalid',
+    '-c', 'commit.gpgsign=false', 'commit', '--amend', '-qm', 'Amended only message'], fixture);
+  assert.notEqual(command(['rev-parse', 'HEAD'], fixture), baseline);
+  fs.unlinkSync(path.join(fixture, 'obsolete.php'));
+  write(fixture, 'index.php', 'new change');
+  const head = commit(fixture);
+
+  const checkout = path.join(fixture, 'checkout');
+  command(['clone', '--quiet', '--no-local', fixture, checkout], fixture);
+  assert.notEqual(spawnSync('git', ['cat-file', '-t', baseline], { cwd: checkout }).status, 0);
+  assert.deepEqual(deploy.plan(checkout, 'changed', baseline, head),
+    { uploads: ['index.php'], deletes: ['obsolete.php'] });
+});
+
 test('Transfer commands quote paths, create nested directories once and verify destination before uploads', () => {
   const script = deploy.batch({ uploads: ['nested/deeper/a.php', 'nested/deeper/b.php', 'space $`".php'], deletes: ['old.php'] }, '/home/site.example');
   assert.match(script, /set cmd:fail-exit yes/);

@@ -33,7 +33,7 @@ function createMeter(initialStorage = {}) {
     measureText: text => ({ width: text.length * 6 }),
     fillRect: (...args) => draws.push({ args, color: context2d.fillStyle, composite: context2d.globalCompositeOperation }),
     fillText: (text, ...position) => draws.push({ text, position }),
-    createImageData: (width, height) => ({ data: new Uint8ClampedArray(width * height * 4) }),
+    createImageData: (width, height) => ({ width, height, data: new Uint8ClampedArray(width * height * 4) }),
     putImageData: (image, x, y) => pixelWrites.push({ data: image.data.slice(), x, y }),
     drawImage: (...args) => bitmapDraws.push(args),
     save() { this.savedComposite = this.globalCompositeOperation; },
@@ -1063,4 +1063,55 @@ test('Spectrogram keeps a bounded scrolling history and clears it for a new sour
   source.isActive = () => false;
   meter.tick(11000);
   assert.equal(meter.spectrogramState.count, 0);
+});
+
+test('Stereo Spectrogram keeps independent, time-aligned L/R history and returns to one lane for mono', () => {
+  const meter = createMeter({ 'meters.player.mode': 'spectrogram' });
+  function createAnalyser(bin) {
+    return {
+      fftSize: 2048, frequencyBinCount: 1024, reads: 0,
+      getFloatFrequencyData(target) {
+        this.reads++;
+        target.fill(-Infinity);
+        target[bin] = -24;
+      }
+    };
+  }
+  const left = createAnalyser(43);
+  const right = createAnalyser(170);
+  const combined = createAnalyser(100);
+  const source = { analyser: combined, analyserLeft: left, analyserRight: right,
+    channelCount: 2, sampleRate: 48000, isActive: () => true };
+  meter.window.__pekosoftMetersSource = source;
+  meter.tick(100);
+  const laneHeight = 254;
+  const leftTone = laneHeight * Math.log(20000 / (43 * 48000 / 2048)) / Math.log(1000);
+  const rightTone = laneHeight * Math.log(20000 / (170 * 48000 / 2048)) / Math.log(1000);
+  const read = y => meter.getCrosshairReadout(599, y, 600, 512, source);
+  assert.deepEqual([left.reads, right.reads, combined.reads], [1, 1, 0]);
+  assert.match(read(leftTone), /Channel: L[\s\S]*Time: 0\.000 s\nLevel: -24\.0 dB/);
+  assert.match(read(258 + rightTone), /Channel: R[\s\S]*Time: 0\.000 s\nLevel: -24\.0 dB/);
+  assert.match(read(rightTone), /Channel: L[\s\S]*Level: ≤ -90 dB/);
+  assert.match(read(258 + leftTone), /Channel: R[\s\S]*Level: ≤ -90 dB/);
+  assert.equal(read(256), 'Between channels');
+  assert.deepEqual(meter.bitmapDraws.slice(-2).map(draw => [draw[2], draw[6], draw[8]]), [[0, 0, 254], [192, 258, 254]]);
+  assert.deepEqual(meter.draws.filter(draw => ['L', 'R'].includes(draw.text)).map(draw => draw.text), ['L', 'R']);
+  assert.equal(meter.rulers.vertical.ticks.filter(({ label }) => label === '20k').length, 2);
+
+  meter.applyFreeze(true);
+  meter.tick(150);
+  assert.deepEqual([left.reads, right.reads, combined.reads], [1, 1, 0]);
+  meter.applyFreeze(false);
+  source.analyserRight = null;
+  meter.tick(200);
+  assert.equal(meter.spectrogramState.count, 0);
+  assert.equal(read(leftTone), 'Stereo unavailable');
+  assert.deepEqual([left.reads, right.reads, combined.reads], [1, 1, 0]);
+
+  source.channelCount = 1;
+  meter.tick(250);
+  assert.deepEqual([left.reads, right.reads, combined.reads], [1, 1, 1]);
+  assert.equal(meter.spectrogramState.channels.length, 1);
+  assert.equal(meter.spectrogramState.count, 1);
+  assert.doesNotMatch(read(leftTone), /Channel:/);
 });

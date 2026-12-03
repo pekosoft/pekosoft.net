@@ -76,7 +76,7 @@
           <div class="meters-horizontal-ruler"><svg id="meters-horizontal-ruler-spectrogram" aria-label="Spectrogram time ruler"></svg></div>
           <div class="meters-vertical-ruler"><svg id="meters-vertical-ruler-spectrogram" aria-label="Spectrogram frequency ruler"></svg></div>
           <div class="timeline-scroll meter-plot">
-            <canvas id="spectrogram" class="meter-canvas" width="4096" height="512" role="img" aria-label="Spectrogram showing audio frequency over time"></canvas>
+            <canvas id="spectrogram" class="meter-canvas" width="4096" height="512" role="img" aria-label="Spectrogram showing audio frequency over time, with separate left and right plots for stereo"></canvas>
             <div class="meters-crosshair" hidden><div id="meters-crosshair-tooltip-spectrogram" class="meters-crosshair-tooltip" role="tooltip"></div></div>
           </div>
         </div>

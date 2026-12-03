@@ -326,13 +326,22 @@
           return { position: (1 + seconds / spectrogramDuration) * (width - 1),
             label: seconds + ' s', labelPosition: seconds === 0 ? 'before' : 'after' };
         }),
-        vertical: [top, 10000, 5000, 2000, 1000, 500, 200, 100, 50, 20]
-          .filter((frequency, index) => index === 0 || frequency < top * 0.8)
-          .map((frequency) => ({
-            position: (height - 1) * Math.log(top / frequency) / Math.log(top / 20),
-            label: frequency >= 1000 ? frequency / 1000 + 'k' : String(frequency),
-            labelPosition: frequency === top ? 'below' : 'above'
-          }))
+        vertical: getSpectrogramLanes(height, source).flatMap((lane) => {
+          let lastLabel = -Infinity;
+          return [top, 10000, 5000, 2000, 1000, 500, 200, 100, 50, 20]
+            .filter((frequency, index) => index === 0 || frequency < top * 0.8)
+            .map((frequency) => {
+              const offset = Math.max(0, lane.height - 1) * Math.log(top / frequency) / Math.log(top / 20);
+              const labelY = offset + (frequency === top ? 12 : 0);
+              const showLabel = labelY - lastLabel >= 13;
+              if (showLabel) lastLabel = labelY;
+              return {
+                position: lane.top + offset,
+                label: showLabel ? (frequency >= 1000 ? frequency / 1000 + 'k' : String(frequency)) : '',
+                labelPosition: frequency === top ? 'below' : 'above'
+              };
+            });
+        })
       };
     }
     if (mode === 'spectroscope') {
@@ -497,14 +506,13 @@
   const spectrogramRows = 192;
   const spectrogramFloor = -90;
   const spectrogramState = {
-    analyser: null,
+    left: null,
+    right: null,
     sampleRate: 0,
+    channels: [],
     next: 0,
     count: 0,
     nextCaptureMs: null,
-    levels: new Uint8Array(spectrogramColumns * spectrogramRows),
-    bins: new Float32Array(0),
-    bands: [],
     image: null,
     context: null,
     strip: null,
@@ -520,43 +528,68 @@
     return 20 * Math.pow(getSpectrogramTopFrequency(source) / 20, 1 - ratio);
   }
 
+  function getSpectrogramLanes(height, source) {
+    if (!(source?.channelCount > 1)) return [{ top: 0, height, label: '' }];
+    const gap = Math.min(height, 4);
+    const laneHeight = Math.floor((height - gap) / 2);
+    return [{ top: 0, height: laneHeight, label: 'L' },
+      { top: height - laneHeight, height: laneHeight, label: 'R' }];
+  }
+
   function resetSpectrogram() {
     const state = spectrogramState;
     state.next = 0;
     state.count = 0;
     state.nextCaptureMs = null;
-    state.levels.fill(0);
+    state.channels.forEach(({ levels }) => levels.fill(0));
   }
 
-  function syncSpectrogramSource(source) {
-    const state = spectrogramState;
-    const analyser = source?.analyser ?? null;
-    const sampleRate = source?.sampleRate ?? 0;
-    const binCount = analyser?.frequencyBinCount ?? 0;
-    if (state.analyser === analyser && state.sampleRate === sampleRate
-      && state.bins.length === binCount) return;
-    resetSpectrogram();
-    state.analyser = analyser;
-    state.sampleRate = sampleRate;
-    state.bins = new Float32Array(binCount);
-    const binHz = analyser ? sampleRate / analyser.fftSize : 0;
-    state.bands = binCount > 1 ? Array.from({ length: spectrogramRows }, (_, row) => {
+  function createSpectrogramChannel(analyser, source) {
+    const count = analyser.frequencyBinCount;
+    const binHz = source.sampleRate / analyser.fftSize;
+    const clampBin = (bin) => Math.max(1, Math.min(count - 1, bin));
+    const bands = count > 1 ? Array.from({ length: spectrogramRows }, (_, row) => {
       const low = getSpectrogramFrequency((row + 1) / spectrogramRows, source) / binHz;
       const high = getSpectrogramFrequency(row / spectrogramRows, source) / binHz;
-      const clampBin = (bin) => Math.max(1, Math.min(binCount - 1, bin));
       const first = clampBin(Math.ceil(low));
       const last = clampBin(Math.floor(high));
       const nearest = clampBin(Math.round((low + high) / 2));
       return first <= last ? [first, last] : [nearest, nearest];
     }) : [];
+    return { analyser, bands, bins: new Float32Array(count),
+      levels: new Uint8Array(spectrogramColumns * spectrogramRows) };
+  }
+
+  function syncSpectrogramSource(source) {
+    const state = spectrogramState;
+    const stereo = source?.channelCount > 1;
+    const unavailable = stereo && missingStereoChannels('spectrogram', source);
+    const left = (unavailable ? null : stereo ? source.analyserLeft : source?.analyser) ?? null;
+    const right = stereo && !unavailable ? source.analyserRight : null;
+    const sampleRate = source?.sampleRate ?? 0;
+    if (state.left === left && state.right === right && state.sampleRate === sampleRate
+      && state.channels.every(({ analyser, bins }) => bins.length === analyser.frequencyBinCount)) return false;
+    resetSpectrogram();
+    state.left = left;
+    state.right = right;
+    state.sampleRate = sampleRate;
+    state.channels = left ? (right ? [left, right] : [left]).map((analyser) =>
+      createSpectrogramChannel(analyser, source)) : [];
+    return true;
   }
 
   function paintSpectrogramColumn(column, source) {
     const state = spectrogramState;
-    for (let row = 0; row < spectrogramRows; row++) {
-      const level = state.levels[column * spectrogramRows + row];
-      const color = getMeterColor(source, level / 255);
-      state.strip.data.set([color.r, color.g, color.b, level], row * 4);
+    for (const [channel, { levels }] of state.channels.entries()) {
+      for (let row = 0; row < spectrogramRows; row++) {
+        const level = levels[column * spectrogramRows + row];
+        const { r, g, b } = getMeterColor(source, level / 255);
+        const pixel = (channel * spectrogramRows + row) * 4;
+        state.strip.data[pixel] = r;
+        state.strip.data[pixel + 1] = g;
+        state.strip.data[pixel + 2] = b;
+        state.strip.data[pixel + 3] = level;
+      }
     }
     state.context.putImageData(state.strip, column, 0);
   }
@@ -572,18 +605,20 @@
 
     let updatedColumn = null;
     const interval = 1000 / spectrogramRate;
-    if (timestamp !== null && state.bands.length
+    if (timestamp !== null && state.channels.length && state.channels.every(({ bands }) => bands.length)
       && (state.nextCaptureMs === null || timestamp + 0.5 >= state.nextCaptureMs)) {
       state.nextCaptureMs = state.nextCaptureMs === null || timestamp - state.nextCaptureMs >= interval
         ? timestamp + interval : state.nextCaptureMs + interval;
-      state.analyser.getFloatFrequencyData(state.bins);
       updatedColumn = state.next;
-      state.bands.forEach(([first, last], row) => {
-        let level = spectrogramFloor;
-        for (let bin = first; bin <= last; bin++) level = Math.max(level, state.bins[bin]);
-        state.levels[updatedColumn * spectrogramRows + row] =
-          Math.max(0, Math.min(255, Math.round(255 * (1 - level / spectrogramFloor))));
-      });
+      for (const { analyser, bins, bands, levels } of state.channels) {
+        analyser.getFloatFrequencyData(bins);
+        bands.forEach(([first, last], row) => {
+          let level = spectrogramFloor;
+          for (let bin = first; bin <= last; bin++) level = Math.max(level, bins[bin]);
+          levels[updatedColumn * spectrogramRows + row] =
+            Math.max(0, Math.min(255, Math.round(255 * (1 - level / spectrogramFloor))));
+        });
+      }
       state.next = (state.next + 1) % spectrogramColumns;
       state.count = Math.min(spectrogramColumns, state.count + 1);
     }
@@ -592,10 +627,13 @@
     if (state.count && !state.image) {
       state.image = document.createElement('canvas');
       state.image.width = spectrogramColumns;
-      state.image.height = spectrogramRows;
       state.context = state.image.getContext('2d');
-      state.strip = state.context.createImageData(1, spectrogramRows);
     }
+    if (state.count && state.strip?.height !== spectrogramRows * state.channels.length) {
+      state.image.height = spectrogramRows * state.channels.length;
+      state.strip = state.context.createImageData(1, state.image.height);
+    }
+    const lanes = getSpectrogramLanes(height, source);
     ctx.clearRect(0, 0, width, height);
     if (state.count) {
       if (state.palette !== source.palette || state.color !== multicolorOn) {
@@ -610,15 +648,34 @@
       const step = width / spectrogramColumns;
       const left = (spectrogramColumns - state.count) * step;
       ctx.save();
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(state.image, first, 0, run, spectrogramRows, left, 0, run * step, height);
-      if (run < state.count) {
-        const rest = state.count - run;
-        ctx.drawImage(state.image, 0, 0, rest, spectrogramRows, left + run * step, 0, rest * step, height);
-      }
+      ctx.imageSmoothingQuality = 'high';
+      lanes.forEach((lane, channel) => {
+        if (!lane.height) return;
+        // Downsampling without smoothing can drop a one-pixel tone entirely.
+        ctx.imageSmoothingEnabled = lane.height * dpr < spectrogramRows;
+        const row = channel * spectrogramRows;
+        ctx.drawImage(state.image, first, row, run, spectrogramRows, left, lane.top, run * step, lane.height);
+        if (run < state.count) {
+          const rest = state.count - run;
+          ctx.drawImage(state.image, 0, row, rest, spectrogramRows, left + run * step, lane.top, rest * step, lane.height);
+        }
+      });
       ctx.restore();
     }
     drawGuidesBehind('spectrogram', ctx, width, height, source);
+    if (lanes.length > 1) {
+      const [left, right] = lanes;
+      ctx.save();
+      ctx.clearRect(0, left.height, width, right.top - left.height);
+      ctx.fillStyle = guideColor;
+      ctx.fillRect(0, Math.floor((left.height + right.top) / 2), width, 1);
+      ctx.font = 'bold 12px Arial, sans-serif';
+      ctx.textAlign = 'left';
+      const { r, g, b } = source.palette.white;
+      ctx.fillStyle = 'rgb(' + r + ', ' + g + ', ' + b + ')';
+      for (const lane of lanes) ctx.fillText(lane.label, 5, lane.top + 14);
+      ctx.restore();
+    }
   }
 
   const timeArray = new Uint8Array(2048);
@@ -778,15 +835,22 @@
     if (missingStereoChannels(mode, source)) return 'Stereo unavailable';
     const sampleRate = source?.sampleRate || 44100;
     if (mode === 'spectrogram') {
+      const lanes = getSpectrogramLanes(height, source);
+      const channel = lanes.findIndex((lane) => y >= lane.top && y < lane.top + lane.height);
+      if (channel < 0) return 'Between channels';
+      const lane = lanes[channel];
+      const ratio = (y - lane.top) / lane.height;
       const column = Math.min(spectrogramColumns - 1, Math.floor(x / width * spectrogramColumns));
-      const row = Math.min(spectrogramRows - 1, Math.floor(y / height * spectrogramRows));
+      const row = Math.min(spectrogramRows - 1, Math.floor(ratio * spectrogramRows));
       const offset = spectrogramColumns - column - 1;
       const state = spectrogramState;
       const index = (state.next - 1 - offset + spectrogramColumns) % spectrogramColumns;
-      const level = offset < state.count ? state.levels[index * spectrogramRows + row] : null;
+      const history = state.channels[channel]?.levels;
+      const level = history && offset < state.count ? history[index * spectrogramRows + row] : null;
       const signal = level === null ? '-' : level === 0 ? '≤ ' + spectrogramFloor + ' dB'
         : (spectrogramFloor * (1 - level / 255)).toFixed(1) + ' dB';
-      return 'Frequency: ' + getSpectrogramFrequency(y / height, source).toFixed(1)
+      const label = lane.label ? 'Channel: ' + lane.label + '\n' : '';
+      return label + 'Frequency: ' + getSpectrogramFrequency(ratio, source).toFixed(1)
         + ' Hz\nTime: ' + (-offset / spectrogramRate).toFixed(3) + ' s\nLevel: ' + signal;
     }
     if (mode === 'spectroscope') {
@@ -1146,7 +1210,7 @@
   const missingStereoWarnings = new WeakSet();
 
   function missingStereoChannels(mode, source) {
-    return (mode === 'level' || mode === 'wavescope') && source?.channelCount > 1
+    return (mode === 'level' || mode === 'wavescope' || mode === 'spectrogram') && source?.channelCount > 1
       && (!source.analyserLeft || !source.analyserRight || source.analyserLeft === source.analyserRight);
   }
 
@@ -2124,8 +2188,7 @@
         spectrumDisplayState.lastUpdateMs = 0;
         pausedFrameState.spectrumReady = false;
       }
-      if (mode === 'spectrogram' && (spectrogramState.analyser !== (source?.analyser ?? null)
-        || spectrogramState.sampleRate !== (source?.sampleRate ?? 0))) meterNeedsRedraw = true;
+      if (mode === 'spectrogram' && syncSpectrogramSource(source)) meterNeedsRedraw = true;
       const releaseIsActive = Boolean(source && !sourceIsActive && (
         (mode === 'spectroscope' && spectrumDisplayState.peaks.some((value) => value > 0))
         || (mode === 'level' && (levelDisplayState.left > 0 || levelDisplayState.right > 0

@@ -320,20 +320,22 @@
     }
     if (mode === 'spectrogram') {
       const top = getSpectrogramTopFrequency(source);
+      const lanes = getSpectrogramLanes(height, source);
       return {
         horizontal: Array.from({ length: 5 }, (_, index) => {
           const seconds = (index - 4) * (spectrogramDuration / 5);
           return { position: (1 + seconds / spectrogramDuration) * (width - 1),
             label: seconds + ' s', labelPosition: seconds === 0 ? 'before' : 'after' };
         }),
-        vertical: getSpectrogramLanes(height, source).flatMap((lane) => {
-          let lastLabel = -Infinity;
+        labels: lanes.filter((lane) => lane.label).map((lane) => ({ position: lane.top + 6, label: lane.label })),
+        vertical: lanes.flatMap((lane) => {
+          let lastLabel = lane.label ? 10 : -Infinity;
           return [top, 10000, 5000, 2000, 1000, 500, 200, 100, 50, 20]
             .filter((frequency, index) => index === 0 || frequency < top * 0.8)
             .map((frequency) => {
               const offset = Math.max(0, lane.height - 1) * Math.log(top / frequency) / Math.log(top / 20);
-              const labelY = offset + (frequency === top ? 12 : 0);
-              const showLabel = labelY - lastLabel >= 13;
+              const labelY = offset + (frequency === top ? 24 : -5);
+              const showLabel = labelY < lane.height - 2 && labelY - lastLabel >= 13;
               if (showLabel) lastLabel = labelY;
               return {
                 position: lane.top + offset,
@@ -505,6 +507,7 @@
   const spectrogramColumns = spectrogramDuration * spectrogramRate;
   const spectrogramRows = 192;
   const spectrogramFloor = -90;
+  const spectrogramColorCrossoverHz = 100;
   const spectrogramState = {
     left: null,
     right: null,
@@ -516,6 +519,7 @@
     image: null,
     context: null,
     strip: null,
+    rowColors: null,
     palette: null,
     color: null
   };
@@ -573,17 +577,18 @@
     state.left = left;
     state.right = right;
     state.sampleRate = sampleRate;
+    state.rowColors = null;
     state.channels = left ? (right ? [left, right] : [left]).map((analyser) =>
       createSpectrogramChannel(analyser, source)) : [];
     return true;
   }
 
-  function paintSpectrogramColumn(column, source) {
+  function paintSpectrogramColumn(column) {
     const state = spectrogramState;
     for (const [channel, { levels }] of state.channels.entries()) {
       for (let row = 0; row < spectrogramRows; row++) {
         const level = levels[column * spectrogramRows + row];
-        const { r, g, b } = getMeterColor(source, level / 255);
+        const { r, g, b } = state.rowColors[row];
         const pixel = (channel * spectrogramRows + row) * 4;
         state.strip.data[pixel] = r;
         state.strip.data[pixel + 1] = g;
@@ -636,12 +641,17 @@
     const lanes = getSpectrogramLanes(height, source);
     ctx.clearRect(0, 0, width, height);
     if (state.count) {
-      if (state.palette !== source.palette || state.color !== multicolorOn) {
+      if (!state.rowColors || state.palette !== source.palette || state.color !== multicolorOn) {
         state.palette = source.palette;
         state.color = multicolorOn;
-        for (let column = 0; column < state.count; column++) paintSpectrogramColumn(column, source);
+        state.rowColors = Array.from({ length: spectrogramRows }, (_, row) => {
+          const frequency = getSpectrogramFrequency((row + 0.5) / spectrogramRows, source);
+          // Blend over one octave centered on the crossover, independently of level.
+          return getMeterColor(source, 0.5 + Math.log2(frequency / spectrogramColorCrossoverHz));
+        });
+        for (let column = 0; column < state.count; column++) paintSpectrogramColumn(column);
       } else if (updatedColumn !== null) {
-        paintSpectrogramColumn(updatedColumn, source);
+        paintSpectrogramColumn(updatedColumn);
       }
       const first = (state.next - state.count + spectrogramColumns) % spectrogramColumns;
       const run = Math.min(state.count, spectrogramColumns - first);
@@ -669,11 +679,6 @@
       ctx.clearRect(0, left.height, width, right.top - left.height);
       ctx.fillStyle = guideColor;
       ctx.fillRect(0, Math.floor((left.height + right.top) / 2), width, 1);
-      ctx.font = 'bold 12px Arial, sans-serif';
-      ctx.textAlign = 'left';
-      const { r, g, b } = source.palette.white;
-      ctx.fillStyle = 'rgb(' + r + ', ' + g + ', ' + b + ')';
-      for (const lane of lanes) ctx.fillText(lane.label, 5, lane.top + 14);
       ctx.restore();
     }
   }

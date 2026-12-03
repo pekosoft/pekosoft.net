@@ -1095,7 +1095,12 @@ test('Stereo Spectrogram keeps independent, time-aligned L/R history and returns
   assert.match(read(258 + leftTone), /Channel: R[\s\S]*Level: ≤ -90 dB/);
   assert.equal(read(256), 'Between channels');
   assert.deepEqual(meter.bitmapDraws.slice(-2).map(draw => [draw[2], draw[6], draw[8]]), [[0, 0, 254], [192, 258, 254]]);
-  assert.deepEqual(meter.draws.filter(draw => ['L', 'R'].includes(draw.text)).map(draw => draw.text), ['L', 'R']);
+  assert.deepEqual(Array.from(meter.rulers.vertical.labels, ({ label }) => label), ['L', 'R']);
+  assert.ok(!meter.draws.some(draw => ['L', 'R'].includes(draw.text)));
+  meter.applyRulers(false);
+  meter.tick(120);
+  assert.ok(meter.element('.meters-ruler-layout').classList.contains('timeline-rulers-hidden'));
+  meter.applyRulers(true);
   assert.equal(meter.rulers.vertical.ticks.filter(({ label }) => label === '20k').length, 2);
 
   meter.applyFreeze(true);
@@ -1114,4 +1119,28 @@ test('Stereo Spectrogram keeps independent, time-aligned L/R history and returns
   assert.equal(meter.spectrogramState.channels.length, 1);
   assert.equal(meter.spectrogramState.count, 1);
   assert.doesNotMatch(read(leftTone), /Channel:/);
+});
+
+test('Spectrogram Color reserves the secondary color for very low frequencies without changing brightness', () => {
+  const meter = createMeter({ 'meters.player.mode': 'spectrogram', 'meters.player.multicolor': 'on' });
+  const analyser = {
+    fftSize: 2048, frequencyBinCount: 1024,
+    getFloatFrequencyData(target) { target.fill(-24); }
+  };
+  meter.window.__pekosoftMetersSource = { analyser, sampleRate: 48000, isActive: () => true };
+  meter.tick(100);
+  const pixelAt = (frequency) => {
+    const row = Math.floor(192 * Math.log(20000 / frequency) / Math.log(1000));
+    return Array.from(meter.pixelWrites.at(-1).data.slice(row * 4, row * 4 + 4));
+  };
+  assert.deepEqual(pixelAt(50), [255, 0, 255, 187]);
+  assert.deepEqual(pixelAt(200), [0, 128, 255, 187]);
+  const mid = pixelAt(100);
+  assert.ok(mid[0] > 90 && mid[0] < 165);
+  assert.equal(mid[3], 187);
+  meter.applyFreeze(true);
+  meter.applyMulticolor(false);
+  meter.tick(150);
+  assert.deepEqual(pixelAt(50), [0, 128, 255, 187]);
+  assert.equal(meter.spectrogramState.count, 1);
 });

@@ -9,7 +9,7 @@
       </button>
       <button id="tool-spectrogram-button" class="square" title="Spectrogram" data-module-tab="Spectrogram" data-help-release="index" data-help-entry="Spectrogram">
         <svg class="icons">
-          <use href="/icons.svg#grid" />
+          <use href="/icons.svg?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg'); ?>#diamond" />
         </svg>
         <span class="button-text">Spectrogram</span>
       </button>

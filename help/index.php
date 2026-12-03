@@ -343,11 +343,11 @@
 </div>
 
 <div class="feature-row border"><svg class="standard-image-help">
-    <use href="/icons.svg#grid" />
+    <use href="/icons.svg?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg'); ?>#diamond" />
   </svg>
   <div class="justify">
     <h1>Spectrogram <span class="object">button</span></h1>
-    Shows the last 10 seconds of captured audio. New audio appears on the right, low frequencies are at the bottom, and brighter colors mark stronger frequencies. Stereo shows separate plots, left (L) on top and right (R) below. Mono shows one plot. Pausing playback holds the history. Use Freeze to hold the display while audio keeps playing.
+    Shows the last 10 seconds of captured audio. New audio appears on the right, low frequencies are at the bottom, and brighter colors mark stronger frequencies. With Color on, low bass uses the secondary color and higher frequencies use the primary color, blending around 100 Hz. Stereo shows L on top and R below, with their labels in the frequency ruler. Mono shows one plot. Pausing playback holds the history. Use Freeze to hold the display while audio keeps playing.
   </div>
 </div>
 
@@ -442,7 +442,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#ruler"></use></svg>
   <div class="justify">
     <h1>Meter rulers <span class="object">button</span></h1>
-    The Rulers button in Meters shows or hides scales independently of Guides. Spectroscope shows frequency and decibel rulers. Spectrogram shows seconds and frequency (Hz). Level shows a decibel ruler, including -3 dB where space permits, and channel labels, L and R for left and right or M for mono. Crowded Level references are omitted together with their ticks and guides. Oscilloscope shows milliseconds across its sample window. Wavescope shows seconds back from the newest captured signal at 0 s, excluding silence and paused updates. Both show decibel rulers, with channel labels for stereo Wavescope. When Guides and Rulers are both on, guides align with ruler ticks. Bright changes both guide and ruler contrast. The local Rulers button overrides the Settings Rulers option for Meters only. <span class="default">Default: on.</span>
+    The Rulers button in Meters shows or hides scales independently of Guides. Spectroscope shows frequency and decibel rulers. Spectrogram shows seconds and frequency (Hz), with L and R in the frequency ruler for stereo. Level shows a decibel ruler, including -3 dB where space permits, and channel labels, L and R for left and right or M for mono. Crowded Level references are omitted together with their ticks and guides. Oscilloscope shows milliseconds across its sample window. Wavescope shows seconds back from the newest captured signal at 0 s, excluding silence and paused updates. Both show decibel rulers, with channel labels for stereo Wavescope. When Guides and Rulers are both on, guides align with ruler ticks. Bright changes both guide and ruler contrast. The local Rulers button overrides the Settings Rulers option for Meters only. <span class="default">Default: on.</span>
   </div>
 </div>
 

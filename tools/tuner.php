@@ -83,7 +83,7 @@
 
         <button id="clear-panel-button" class="square" title="Clear panel output">
           <svg class="icons">
-            <use href="/icons.svg#close" />
+            <use href="/icons.svg#delete" />
           </svg>
           <span class="button-text">Clear</span>
         </button>
@@ -207,7 +207,7 @@
     <div class="module-footer wrapper colored">
       <button id="panel-clear-button" class="square" title="Clear panel data">
         <svg class="icons">
-          <use href="/icons.svg#close" />
+          <use href="/icons.svg#delete" />
         </svg>
         <span class="button-text">Clear</span>
       </button>

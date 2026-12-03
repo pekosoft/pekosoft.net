@@ -39,7 +39,7 @@
         <span class="button-text">Random</span>
       </button>
       <button id="clear-button" class="square" title="Clear pattern" aria-label="Clear pattern">
-        <svg class="icons" role="img"><use href="/icons.svg#close" /></svg>
+        <svg class="icons" role="img"><use href="/icons.svg#delete" /></svg>
         <span class="button-text">Clear</span>
       </button>
     </div>

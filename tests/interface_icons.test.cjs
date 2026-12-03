@@ -146,6 +146,35 @@ test('Delete has two equal transparent vertical slots inside the trashcan', () =
   assert.doesNotMatch(icon, /<(?:text|use|image)\b|\b(?:fill|stroke|style)=/);
 });
 
+test('Tuner Controls and Panel Clear buttons and Help use the Delete icon', () => {
+  const template = fs.readFileSync(path.join(__dirname, '..', 'tools', 'tuner.php'), 'utf8');
+  for (const id of ['clear-panel-button', 'panel-clear-button']) {
+    const button = template.match(new RegExp(`<button id="${id}"[\\s\\S]*?<\\/button>`));
+    assert.ok(button, id);
+    assert.match(button[0], /href="\/icons\.svg#delete"/);
+  }
+  const help = fs.readFileSync(path.join(__dirname, '..', 'help', 'tuner.php'), 'utf8');
+  const clearEntries = [...help.matchAll(/<div class="feature-row border">[\s\S]*?<\/div>\s*<\/div>/g)]
+    .map(match => match[0])
+    .filter(entry => /<h1>Clear <span class="object">button<\/span><\/h1>/.test(entry));
+  assert.equal(clearEntries.length, 2);
+  for (const entry of clearEntries) assert.match(entry, /href="\/icons\.svg#delete"/);
+});
+
+test('Drum Machine Instrument Clear pattern button and Help use the Delete icon', () => {
+  const template = fs.readFileSync(path.join(__dirname, '..', 'tools', 'drum_machine.php'), 'utf8');
+  const button = template.match(/<button id="clear-button"[\s\S]*?<\/button>/);
+  assert.ok(button);
+  assert.match(button[0], /title="Clear pattern"/);
+  assert.match(button[0], /href="\/icons\.svg#delete"/);
+
+  const help = fs.readFileSync(path.join(__dirname, '..', 'help', 'drum_machine.php'), 'utf8');
+  const clearEntry = help.match(/<div class="feature-row border">[\s\S]*?<h1>Clear <span class="object">button<\/span><\/h1>[\s\S]*?<\/div>\s*<\/div>/);
+  assert.ok(clearEntry);
+  assert.match(clearEntry[0], /href="\/icons\.svg#delete"/);
+  assert.match(clearEntry[0], /displayed sequencer pattern or Playlist recording/);
+});
+
 test('Player Clean dead files uses the dedicated monochrome Skull icon', () => {
   const icon = content('skull');
   assert.match(icon, /fill-rule="evenodd"/);

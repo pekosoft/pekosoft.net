@@ -79,7 +79,7 @@
 
 <div class="feature-row border">
   <svg class="standard-image-help">
-    <use href="/icons.svg#close"></use>
+    <use href="/icons.svg#delete"></use>
   </svg>
   <div class="justify">
     <h1>Clear <span class="object">button</span></h1>Removes hits from the displayed sequencer pattern or Playlist recording. The change can be undone. Available in Grid mode only, outside Count-in and recording.

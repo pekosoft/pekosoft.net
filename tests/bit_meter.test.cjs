@@ -1313,3 +1313,40 @@ test('Meter swipes navigate and wrap in tab order without treating scrolling, sh
   assert.equal(state(), 'spectrogram');
   assert.equal(meter.getDisplayedModes().length, 7);
 });
+
+test('Phasescope compares the original stereo channels even when Mono is on and frozen', () => {
+  const meter = createMeter({ 'meters.player.mode': 'phasescope', 'meters.player.mono': 'on' });
+  meter.applyMulticolor(false);
+  const { leftAnalyser, rightAnalyser } = setSource(meter, [0.5, -0.5], [-0.5, 0.5]);
+  const mixed = analyser([0, 0]);
+  const source = meter.window.__pekosoftMetersSource;
+  source.analyser = mixed;
+  const mono = meter.element('meters-mono-button');
+  assert.equal(mono.disabled, true);
+  assert.equal(mono.getAttribute('aria-pressed'), 'false');
+  meter.tick(100);
+  assert.deepEqual([leftAnalyser.reads, rightAnalyser.reads, mixed.reads], [1, 1, 0]);
+  assert.ok(meter.draws.some(({ text }) => text === '-1.00'));
+
+  meter.applyFreeze(true);
+  meter.draws.length = 0;
+  meter.tick(150);
+  assert.deepEqual([leftAnalyser.reads, rightAnalyser.reads, mixed.reads], [1, 1, 0]);
+  assert.ok(meter.draws.some(({ text }) => text === '-1.00'));
+  meter.applyFreeze(false);
+  meter.applyMode('spectrogram');
+  assert.equal(mono.disabled, false);
+  assert.equal(mono.getAttribute('aria-pressed'), 'true');
+  meter.applyAllMetersMode(true);
+  assert.equal(mono.disabled, false);
+  assert.ok(meter.getDisplayedModes().includes('phasescope'));
+});
+
+test('Phasescope requests stereo on actual mono input rather than duplicating its channel', () => {
+  const meter = createMeter({ 'meters.player.mode': 'phasescope' });
+  const { leftAnalyser } = setSource(meter, [0.5, -0.5]);
+  meter.tick(100);
+  assert.equal(leftAnalyser.reads, 0);
+  assert.ok(meter.draws.some(({ text }) => text === 'Stereo input required'));
+  assert.equal(meter.getCrosshairReadout(300, 200, 600, 512, meter.getSourceConfig(false)), 'Stereo input required');
+});

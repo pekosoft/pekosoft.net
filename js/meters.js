@@ -761,7 +761,9 @@
     correlationMin: null,
     correlationMax: null,
     correlationHistory: [],
-    invalidSource: null
+    analyserLeft: null,
+    analyserRight: null,
+    warning: ''
   };
 
   const bitMeterState = {
@@ -922,11 +924,13 @@
       return `Channel: ${channel}\nCursor: ${formatCrosshairAmplitude(x / width)}\nLevel: ${signal}`;
     }
     if (mode === 'phasescope') {
+      const warning = getPhasescopeWarning(source);
+      if (warning) return warning;
       const { centerX, centerY, radius, plotTop, plotHeight } = getPhasescopeGeometry(width, height);
       if (!radius || y < plotTop || y > plotTop + plotHeight) return 'Outside phase plot';
       const side = (x - centerX) / radius;
       const mid = (centerY - y) / radius;
-      const correlation = phasescopeState.ready && phasescopeState.correlation !== null
+      const correlation = hasPhasescopeData(source) && phasescopeState.correlation !== null
         ? phasescopeState.correlation.toFixed(2) : '-';
       return `Mid: ${mid.toFixed(3)} FS\nSide: ${side.toFixed(3)} FS\nL: ${(mid - side).toFixed(3)} FS  R: ${(mid + side).toFixed(3)} FS\nCorrelation: ${correlation}`;
     }
@@ -989,7 +993,8 @@
     crosshairOverlay.style.setProperty('--meter-crosshair-x', `${Math.floor(x)}px`);
     crosshairOverlay.style.setProperty('--meter-crosshair-y', `${Math.floor(y)}px`);
     crosshairOverlay.hidden = false;
-    const source = frozen ? frozenSource : getSourceConfig();
+    const rawSource = frozen ? frozenSource : getSourceConfig(false);
+    const source = mode === 'phasescope' || !isVisualMono() ? rawSource : downmixMeterSource(rawSource);
     const text = getCrosshairReadout(x, y, rect.width, rect.height, source, mode);
     if (crosshairTooltip.textContent !== text) crosshairTooltip.textContent = text;
     const tooltipWidth = crosshairTooltip.offsetWidth;
@@ -1163,7 +1168,7 @@
       levelDisplayState.frozenAtMs = null;
     }
     frozen = !!nextState;
-    frozenSource = frozen ? getSourceConfig() : null;
+    frozenSource = frozen ? getSourceConfig(false) : null;
     spectrogramState.nextCaptureMs = null;
     wavescopeState.lastPushMs = 0;
     freezeButton.classList.toggle('button-on', frozen);
@@ -1198,6 +1203,7 @@
       button.disabled = !hasDisplayedMeters;
       button.classList.toggle('grey', !hasDisplayedMeters);
     });
+    updateMonoButton();
   }
 
   function applyMode(nextMode) {
@@ -1274,16 +1280,20 @@
 
   function updateMonoButton() {
     if (!monoButton) return;
-    monoButton.classList.toggle('button-on', monoOn);
-    monoButton.setAttribute('aria-pressed', String(monoOn));
-    monoButton.title = frozen && frozenMonoOn !== monoOn
-      ? 'Mono display changes when Freeze is off' : 'Toggle mono visuals';
+    const displayedModes = getDisplayedModes();
+    const phaseOnly = displayedModes.length === 1 && displayedModes[0] === 'phasescope';
+    monoButton.disabled = phaseOnly;
+    monoButton.classList.toggle('grey', phaseOnly);
+    monoButton.classList.toggle('button-on', monoOn && !phaseOnly);
+    monoButton.setAttribute('aria-pressed', String(monoOn && !phaseOnly));
+    monoButton.title = phaseOnly ? 'Phasescope requires stereo'
+      : frozen && frozenMonoOn !== monoOn ? 'Mono display changes when Freeze is off' : 'Toggle mono visuals';
   }
 
   function resetChannelMeterHistory() {
     if (!(getSourceConfig(false)?.channelCount > 1)) return;
     availableModes.forEach((mode) => {
-      if (mode !== 'oscilloscope') clearMeterFrame(mode);
+      if (mode !== 'oscilloscope' && mode !== 'phasescope') clearMeterFrame(mode);
     });
     clearCrosshair();
   }
@@ -1372,6 +1382,13 @@
     return meterPalette;
   }
 
+  function downmixMeterSource(source) {
+    // Use the existing main analyser for a visual downmix without changing the audio graph.
+    return source?.channelCount > 1
+      ? { ...source, analyserLeft: null, analyserRight: null, channelCount: 1 }
+      : source;
+  }
+
   function getSourceConfig(useMono = isVisualMono()) {
     const source = window.__pekosoftMetersSource;
     if (!source) return null;
@@ -1383,20 +1400,17 @@
     const analyserRight = source.analyserRight || null;
     const channelCount = Number.isFinite(source.channelCount) ? source.channelCount : (analyserRight ? 2 : 1);
     const sampleRate = Number.isFinite(source.sampleRate) ? source.sampleRate : 44100;
-    const collapse = useMono && channelCount > 1;
-
-    return {
-      // The existing main analyser provides a downmix for measurements only.
-      // Do not reconnect nodes or change the original stereo source.
+    const configuration = {
       analyser,
-      analyserLeft: collapse ? null : analyserLeft,
-      analyserRight: collapse ? null : analyserRight,
-      channelCount: collapse ? 1 : channelCount,
+      analyserLeft,
+      analyserRight,
+      channelCount,
       sampleRate,
       isActive: typeof source.isActive === 'function' ? source.isActive : null,
       isStopped: typeof source.isStopped === 'function' ? source.isStopped : null,
       palette: getMeterPalette()
     };
+    return useMono ? downmixMeterSource(configuration) : configuration;
   }
 
   const missingStereoWarnings = new WeakSet();
@@ -1598,12 +1612,52 @@
     }
   }
 
+  function getPhasescopeWarning(source) {
+    if (!source) return '';
+    if (source.channelCount < 2) return 'Stereo input required';
+    if (!source.analyserLeft || !source.analyserRight || source.analyserLeft === source.analyserRight) {
+      return 'Stereo unavailable';
+    }
+    return '';
+  }
+
+  function syncPhasescopeSource(source) {
+    const warning = getPhasescopeWarning(source);
+    const left = warning ? null : source?.analyserLeft ?? null;
+    const right = warning ? null : source?.analyserRight ?? null;
+    if (phasescopeState.analyserLeft === left && phasescopeState.analyserRight === right
+      && phasescopeState.warning === warning) return false;
+    phasescopeState.warning = warning;
+    phasescopeState.analyserLeft = left;
+    phasescopeState.analyserRight = right;
+    phasescopeState.ready = false;
+    updatePhaseCorrelation(null);
+    return true;
+  }
+
+  function hasPhasescopeData(source) {
+    return Boolean(source && phasescopeState.ready
+      && source.analyserLeft === phasescopeState.analyserLeft && source.analyserRight === phasescopeState.analyserRight);
+  }
+
   function drawPhasescopeFromData(ctx, width, height, source) {
     const { centerX, centerY, radius, plotTop, plotHeight } = getPhasescopeGeometry(width, height);
     ctx.clearRect(0, 0, width, height);
+    const warning = getPhasescopeWarning(source);
+    if (warning) {
+      ctx.save();
+      ctx.font = '12px Arial, sans-serif';
+      ctx.fillStyle = getMeterColorStyle(source, 1);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(warning, centerX, centerY);
+      ctx.restore();
+      return;
+    }
     drawGuidesBehind('phasescope', ctx, width, height, source);
     const paletteSource = source || { palette: getMeterPalette() };
-    if (source && phasescopeState.ready) {
+    const hasPhaseData = hasPhasescopeData(source);
+    if (hasPhaseData) {
       const count = Math.min(phasescopeState.left.length, phasescopeState.right.length);
       const leftOffset = phasescopeState.left.length - count;
       const rightOffset = phasescopeState.right.length - count;
@@ -1633,7 +1687,7 @@
       ctx.restore();
     }
 
-    const correlation = source && phasescopeState.ready ? phasescopeState.correlation : null;
+    const correlation = hasPhaseData ? phasescopeState.correlation : null;
     const scaleLeft = Math.min(8, width / 2);
     const scaleWidth = Math.max(0, width - scaleLeft * 2);
     const scaleY = Math.max(0, height - 12);
@@ -1665,9 +1719,7 @@
     const magenta = `rgb(${secondary.r}, ${secondary.g}, ${secondary.b})`;
     ctx.fillStyle = blue;
     ctx.textAlign = 'center';
-    if (source && phasescopeState.invalidSource) {
-      ctx.fillText('Stereo unavailable', centerX, 16);
-    } else if (width >= 180) {
+    if (width >= 180) {
       const label = 'Correlation: ';
       const labelWidth = ctx.measureText(label).width;
       const valueWidth = Math.max(ctx.measureText('+1.00').width, ctx.measureText('-1.00').width);
@@ -1695,30 +1747,17 @@
     resizeCanvasToDisplaySize(canvas, ctx);
     const width = canvas.width / (window.devicePixelRatio || 1);
     const height = canvas.height / (window.devicePixelRatio || 1);
-    const stereo = source.channelCount > 1;
-    const leftAnalyser = stereo ? source.analyserLeft : source.analyserLeft || source.analyser;
-    const rightAnalyser = stereo ? source.analyserRight : leftAnalyser;
-    if (!leftAnalyser || !rightAnalyser) {
-      if (phasescopeState.invalidSource !== source.analyser) {
-        console.error('Meters Phasescope requires separate left and right analysers for stereo audio.');
-      }
-      phasescopeState.invalidSource = source.analyser;
-      phasescopeState.ready = false;
-      updatePhaseCorrelation(null);
-    } else {
-      phasescopeState.invalidSource = null;
-      if (phasescopeState.left.length !== leftAnalyser.fftSize) {
-        phasescopeState.left = new Float32Array(leftAnalyser.fftSize);
-      }
-      if (phasescopeState.right.length !== rightAnalyser.fftSize) {
-        phasescopeState.right = new Float32Array(rightAnalyser.fftSize);
-      }
-      leftAnalyser.getFloatTimeDomainData(phasescopeState.left);
-      if (stereo) rightAnalyser.getFloatTimeDomainData(phasescopeState.right);
-      else phasescopeState.right.set(phasescopeState.left);
-      updatePhaseCorrelation(getPhaseCorrelation(phasescopeState.left, phasescopeState.right));
-      phasescopeState.ready = true;
+    const { analyserLeft, analyserRight } = source;
+    if (phasescopeState.left.length !== analyserLeft.fftSize) {
+      phasescopeState.left = new Float32Array(analyserLeft.fftSize);
     }
+    if (phasescopeState.right.length !== analyserRight.fftSize) {
+      phasescopeState.right = new Float32Array(analyserRight.fftSize);
+    }
+    analyserLeft.getFloatTimeDomainData(phasescopeState.left);
+    analyserRight.getFloatTimeDomainData(phasescopeState.right);
+    updatePhaseCorrelation(getPhaseCorrelation(phasescopeState.left, phasescopeState.right));
+    phasescopeState.ready = true;
     drawPhasescopeFromData(ctx, width, height, source);
   }
 
@@ -2165,7 +2204,6 @@
     if (modeToClear === 'phasescope') {
       phasescopeState.ready = false;
       updatePhaseCorrelation(null);
-      phasescopeState.invalidSource = null;
       meterNeedsRedraw = true;
     }
     if (modeToClear === 'wavescope') {
@@ -2344,11 +2382,13 @@
   }
 
   function redrawMeterFrame() {
-    const source = frozen
+    const rawSource = frozen
       ? (frozenSource ? { ...frozenSource, palette: getMeterPalette() } : null)
-      : getSourceConfig();
+      : getSourceConfig(false);
+    const visualSource = isVisualMono() ? downmixMeterSource(rawSource) : rawSource;
     const modes = getDisplayedModes();
     modes.forEach((mode) => {
+      const source = mode === 'phasescope' ? rawSource : visualSource;
       drawMeterRulers(source, mode);
       const canvas = canvasByMode[mode];
       const ctx = canvas.getContext('2d');
@@ -2381,12 +2421,15 @@
     }
     lastMeterFrameMs = timestamp - (elapsedMs % meterFrameIntervalMs);
 
-    const source = getSourceConfig();
-    const sourceIsActive = Boolean(source && (!source.isActive || source.isActive()));
+    const rawSource = getSourceConfig(false);
+    const visualSource = isVisualMono() ? downmixMeterSource(rawSource) : rawSource;
+    const sourceIsActive = Boolean(rawSource && (!rawSource.isActive || rawSource.isActive()));
     const modes = getDisplayedModes();
     if (!modes.includes('spectrogram')) spectrogramState.nextCaptureMs = null;
     modes.forEach((mode) => {
+      const source = mode === 'phasescope' ? rawSource : visualSource;
       drawMeterRulers(source, mode);
+      if (mode === 'phasescope' && syncPhasescopeSource(source)) meterNeedsRedraw = true;
       if (mode === 'spectroscope' && syncSpectrumSource(source)) meterNeedsRedraw = true;
       if (mode === 'spectrogram' && syncSpectrogramSource(source)) meterNeedsRedraw = true;
       const releaseIsActive = Boolean(source && !sourceIsActive && (
@@ -2396,7 +2439,9 @@
           || levelDisplayState.leftHistory.meanSquare > 0 || levelDisplayState.rightHistory.meanSquare > 0))
       ));
       const stereoUnavailable = missingStereoChannels(mode, source);
-      const meterIsActive = !stereoUnavailable && (sourceIsActive || releaseIsActive || Boolean(source && mode === 'bit_meter'));
+      const phaseUnavailable = mode === 'phasescope' && getPhasescopeWarning(source);
+      const meterIsActive = !stereoUnavailable && !phaseUnavailable
+        && (sourceIsActive || releaseIsActive || Boolean(source && mode === 'bit_meter'));
       const activityEnded = wasMeterActiveByMode[mode] && !meterIsActive;
       if (activityEnded) wavescopeState.lastPushMs = 0;
       const canvas = canvasByMode[mode];

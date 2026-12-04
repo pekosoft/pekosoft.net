@@ -387,7 +387,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#circle"></use></svg>
   <div class="justify">
     <h1>Meter mono <span class="object">button</span></h1>
-    Shows the combined stereo signal in one full-height plot instead of separate L and R plots. Mono changes the meters only. Playback and recordings keep their original channels. If Freeze is on, the layout changes when live updates resume. <span class="default">Default: off.</span>
+    Shows the combined stereo signal in one full-height plot instead of separate L and R plots. Mono changes the meters only. Playback and recordings keep their original channels. Phasescope always uses the original stereo channels and ignores Mono. If Freeze is on, the layout changes when live updates resume. <span class="default">Default: off.</span>
   </div>
 </div>
 
@@ -433,7 +433,7 @@
   <svg class="standard-image-help"><use href="/icons.svg?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg'); ?>#phasescope"></use></svg>
   <div class="justify">
     <h1>Phasescope <span class="object">button</span></h1>
-    Shows the stereo signal as a phase trace. Matching left and right signals form a vertical line. Opposite-polarity signals form a horizontal line. A wider trace indicates more stereo difference. Left-only and right-only signals follow the corresponding diagonal axes. Mono uses the same signal on both sides. The correlation reading appears above the trace. Its scale below the trace ranges from -1 for opposite polarity through 0 for unrelated signals to +1 for matching signals. Three cursors show the current value and the minimum and maximum over the last second of live updates. Color affects only the phase trace. A dash means correlation is undefined because one or both channels are silent, which also clears the cursors and their range. Guides shows the phase axes and the correlation scale, ticks and labels. Rulers shows the normalized mid and side amplitude scales. The correlation readout and cursors are independent of both toggles. The horizontal side signal is (R - L) / 2, and the vertical mid signal is (L + R) / 2. Freeze holds the trace, correlation and all three cursors without stopping audio. Crosshair shows cursor Mid/Side amplitudes, corresponding L/R values and signal correlation.
+    Shows the stereo signal as a phase trace. Matching left and right signals form a vertical line. Opposite-polarity signals form a horizontal line. A wider trace indicates more stereo difference. Left-only and right-only signals follow the corresponding diagonal axes. Phasescope requires a stereo source and ignores the Meters Mono toggle. The correlation reading appears above the trace. Its scale below the trace ranges from -1 for opposite polarity through 0 for unrelated signals to +1 for matching signals. Three cursors show the current value and the minimum and maximum over the last second of live updates. Color affects only the phase trace. A dash means correlation is undefined because one or both channels are silent, which also clears the cursors and their range. Guides shows the phase axes and the correlation scale, ticks and labels. Rulers shows the normalized mid and side amplitude scales. The correlation readout and cursors are independent of both toggles. The horizontal side signal is (R - L) / 2, and the vertical mid signal is (L + R) / 2. Freeze holds the trace, correlation and all three cursors without stopping audio. Crosshair shows cursor Mid/Side amplitudes, corresponding L/R values and signal correlation.
   </div>
 </div>
 

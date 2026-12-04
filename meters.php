@@ -150,6 +150,12 @@
       </svg>
       <span class="button-text">All</span>
     </button>
+    <button id="meters-mono-button" class="square" title="Toggle mono visuals" aria-label="Mono" aria-pressed="false" data-help-release="index" data-help-entry="Meter mono">
+      <svg class="icons">
+        <use href="/icons.svg#circle" />
+      </svg>
+      <span class="button-text">Mono</span>
+    </button>
     <button id="meters-freeze-button" class="square" title="Toggle freeze" aria-label="Freeze" aria-pressed="false" data-help-release="index" data-help-entry="Meter freeze">
       <svg class="icons">
         <use href="/icons.svg?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg'); ?>#snowflake" />

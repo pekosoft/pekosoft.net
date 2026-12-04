@@ -33,6 +33,7 @@
   const colorButton = document.getElementById('tool-color-button');
   const rulersButton = document.getElementById('tool-rulers-button');
   const allMetersButton = document.getElementById('meters-all-button');
+  const monoButton = document.getElementById('meters-mono-button');
   const freezeButton = document.getElementById('meters-freeze-button');
   const crosshairButton = document.getElementById('meters-crosshair-button');
   const nextButton = document.getElementById('meters-next-button');
@@ -373,7 +374,7 @@
       };
     }
     if (mode === 'level') {
-      const channels = (source?.channelCount || 2) > 1 ? 2 : 1;
+      const channels = (source?.channelCount || (isVisualMono() ? 1 : 2)) > 1 ? 2 : 1;
       const { gap, laneHeight } = getLevelLaneLayout(height, channels);
       return {
         horizontal: getLevelHorizontalTicks(width),
@@ -465,7 +466,7 @@
     rulerLayout.classList.toggle('timeline-rulers-hidden', !rulersOn);
     const canvas = canvasByMode[mode];
     const { width, height } = canvas.getBoundingClientRect();
-    const key = [mode, width, height, source?.sampleRate, source?.channelCount, guideColor, rulersOn].join(':');
+    const key = [mode, width, height, source?.sampleRate, source?.channelCount, isVisualMono(), guideColor, rulersOn].join(':');
     if (key === rulerRenderKey[mode]) return;
     rulerRenderKey[mode] = key;
     meterNeedsRedraw = true;
@@ -854,6 +855,8 @@
   const crosshairPointerByMode = {};
   let frozen = false;
   let frozenSource = null;
+  let monoOn = localStorage.getItem(`${storagePrefix}.mono`) === 'on';
+  let frozenMonoOn = false;
   let meterNeedsRedraw = true;
   let plotsFullscreen = false;
   const wasMeterActiveByMode = Object.fromEntries(availableModes.map((mode) => [mode, false]));
@@ -909,7 +912,7 @@
       return `${label}Frequency: ${frequency.toFixed(1)} Hz\nCursor: ${cursorDb.toFixed(1)} dB\nBar: ${bar}`;
     }
     if (mode === 'level') {
-      const channels = pausedFrameState.levelReady ? pausedFrameState.levelChannels : Math.min(2, source?.channelCount || 2);
+      const channels = pausedFrameState.levelReady ? pausedFrameState.levelChannels : Math.min(2, source?.channelCount || (isVisualMono() ? 1 : 2));
       const { gap, laneHeight } = getLevelLaneLayout(height, channels);
       if (channels > 1 && y >= laneHeight && y < laneHeight + gap) return 'Between channels';
       const right = channels > 1 && y >= laneHeight + gap;
@@ -1116,7 +1119,9 @@
   }
 
   function applyFreeze(nextState) {
+    const applyNewMonoMode = !nextState && frozen && frozenMonoOn !== monoOn;
     if (nextState && !frozen) {
+      frozenMonoOn = monoOn;
       levelDisplayState.frozenAtMs = performance.now();
     } else if (!nextState && frozen) {
       const pauseMs = performance.now() - levelDisplayState.frozenAtMs;
@@ -1132,6 +1137,8 @@
     wavescopeState.lastPushMs = 0;
     freezeButton.classList.toggle('button-on', frozen);
     freezeButton.setAttribute('aria-pressed', String(frozen));
+    updateMonoButton();
+    if (applyNewMonoMode) resetChannelMeterHistory();
     meterNeedsRedraw = true;
   }
 
@@ -1230,6 +1237,37 @@
     meterNeedsRedraw = true;
   }
 
+  function isVisualMono() {
+    return frozen ? frozenMonoOn : monoOn;
+  }
+
+  function updateMonoButton() {
+    if (!monoButton) return;
+    monoButton.classList.toggle('button-on', monoOn);
+    monoButton.setAttribute('aria-pressed', String(monoOn));
+    monoButton.title = frozen && frozenMonoOn !== monoOn
+      ? 'Mono display changes when Freeze is off' : 'Toggle mono visuals';
+  }
+
+  function resetChannelMeterHistory() {
+    if (!(getSourceConfig(false)?.channelCount > 1)) return;
+    availableModes.forEach((mode) => {
+      if (mode !== 'oscilloscope') clearMeterFrame(mode);
+    });
+    clearCrosshair();
+  }
+
+  function applyMono(nextState, persist = true) {
+    const changed = monoOn !== !!nextState;
+    monoOn = !!nextState;
+    if (persist) localStorage.setItem(`${storagePrefix}.mono`, monoOn ? 'on' : 'off');
+    updateMonoButton();
+    if (changed && !frozen) {
+      resetChannelMeterHistory();
+      meterNeedsRedraw = true;
+    }
+  }
+
   function parseCssColorToRgb(input, fallback) {
     if (!input || typeof input !== 'string') return fallback;
     const value = input.trim();
@@ -1303,7 +1341,7 @@
     return meterPalette;
   }
 
-  function getSourceConfig() {
+  function getSourceConfig(useMono = isVisualMono()) {
     const source = window.__pekosoftMetersSource;
     if (!source) return null;
 
@@ -1314,12 +1352,15 @@
     const analyserRight = source.analyserRight || null;
     const channelCount = Number.isFinite(source.channelCount) ? source.channelCount : (analyserRight ? 2 : 1);
     const sampleRate = Number.isFinite(source.sampleRate) ? source.sampleRate : 44100;
+    const collapse = useMono && channelCount > 1;
 
     return {
+      // The existing main analyser provides a downmix for measurements only.
+      // Do not reconnect nodes or change the original stereo source.
       analyser,
-      analyserLeft,
-      analyserRight,
-      channelCount,
+      analyserLeft: collapse ? null : analyserLeft,
+      analyserRight: collapse ? null : analyserRight,
+      channelCount: collapse ? 1 : channelCount,
       sampleRate,
       isActive: typeof source.isActive === 'function' ? source.isActive : null,
       isStopped: typeof source.isStopped === 'function' ? source.isStopped : null,
@@ -1347,7 +1388,7 @@
   }
 
   function getBitMeterGeometry(width, height, source) {
-    const channels = (source?.channelCount || bitMeterState.channels) > 1 ? 2 : 1;
+    const channels = (source?.channelCount || (isVisualMono() ? 1 : bitMeterState.channels)) > 1 ? 2 : 1;
     const rowTop = Math.min(24, height / 5);
     const rowBottom = Math.min(20, height / 5);
     const gap = channels > 1 ? Math.min(40, width / 3) : 0;
@@ -2424,6 +2465,7 @@
 
   rulersButton.addEventListener('click', () => applyRulers(!rulersOn));
   freezeButton.addEventListener('click', () => applyFreeze(!frozen));
+  monoButton?.addEventListener('click', () => applyMono(!monoOn));
   crosshairButton.addEventListener('click', () => applyCrosshair(!crosshairOn));
   saveButton.addEventListener('click', () => {
     try {
@@ -2499,6 +2541,8 @@
         enabledModes.add(mode);
       });
       applyAllMetersMode(false, false);
+      localStorage.removeItem(`${storagePrefix}.mono`);
+      applyMono(false, false);
       applyFreeze(false);
       clearMeterFrame('spectroscope');
       clearMeterFrame('spectrogram');
@@ -2515,6 +2559,7 @@
   applyBright(brightGuides);
   applyRulers(rulersOn, false);
   applyMulticolor(multicolorOn, false);
+  applyMono(monoOn, false);
   applyCrosshair(crosshairOn, false);
   setupPlotsFullscreen();
   window.__pekosoftClearMeterFrame = clearMeterFrame;

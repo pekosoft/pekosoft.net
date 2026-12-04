@@ -330,7 +330,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#meter"></use></svg>
   <div class="justify">
     <h1>Meters <span class="object">module</span></h1>
-    Displays the current tool's audio signal. Choose Spectroscope, Spectrogram, Level, Oscilloscope, Wavescope, Phasescope or Bit to inspect different aspects of the signal. Visible meters update up to 60 times per second. Use All to show multiple meter views together and toggle each view with its meter button. Play cycles through single-meter views, and Next advances once. Freeze, Crosshair, Guides, Bright, Rulers and Color adjust the view without changing the audio. Save and Copy export the selected plot. Double-click or double-tap a meter plot to show only the plots in fullscreen. Double-click or double-tap again, or press Esc, to leave fullscreen. <span class="default">Default: Oscilloscope.</span>
+    Displays the current tool's audio signal. Choose Spectroscope, Spectrogram, Level, Oscilloscope, Wavescope, Phasescope or Bit to inspect different aspects of the signal. Visible meters update up to 60 times per second. Use All to show multiple meter views together and toggle each view with its meter button. Play cycles through single-meter views, and Next advances once. Mono, Freeze, Crosshair, Guides, Bright, Rulers and Color adjust the view without changing the audio. Save and Copy export the selected plot. Double-click or double-tap a meter plot to show only the plots in fullscreen. Double-click or double-tap again, or press Esc, to leave fullscreen. <span class="default">Default: Oscilloscope.</span>
   </div>
 </div>
 
@@ -380,6 +380,14 @@
   <div class="justify">
     <h1>All <span class="object">button</span></h1>
     Shows all visible Meters views together, each with its own rulers and crosshair. Meter buttons toggle individual views in All mode. Play and Next are unavailable. Save and Copy export the visible plots together in one image. They are unavailable when all views are hidden. Press All again to return to the selected single meter. Reset restores the single-meter view and enables all visible meters. <span class="default">Default: off.</span>
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#circle"></use></svg>
+  <div class="justify">
+    <h1>Meter mono <span class="object">button</span></h1>
+    Shows the combined stereo signal in one full-height plot instead of separate L and R plots. Mono changes the meters only. Playback and recordings keep their original channels. If Freeze is on, the layout changes when live updates resume. <span class="default">Default: off.</span>
   </div>
 </div>
 

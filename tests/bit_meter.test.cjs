@@ -1221,3 +1221,54 @@ test('Stereo Spectroscope reads each channel independently and keeps separate fr
   assert.ok(meter.spectrumChannels[1].peaks.every(value => value === 0));
   assert.doesNotMatch(read(1000,400), /Channel:/);
 });
+
+test('Mono is off by default and selects the existing downmix without mutating the audio source', () => {
+  const meter = createMeter({ 'meters.player.mode': 'spectroscope' });
+  const { leftAnalyser, rightAnalyser } = setSource(meter, new Uint8Array(1024), new Uint8Array(1024));
+  const mixed = analyser(new Uint8Array(1024));
+  const raw = meter.window.__pekosoftMetersSource;
+  raw.analyser = mixed;
+  const mono = meter.element('meters-mono-button');
+
+  assert.equal(mono.getAttribute('aria-pressed'), 'false');
+  assert.equal(meter.storage.has('meters.player.mono'), false);
+  meter.tick(100);
+  assert.deepEqual([mixed.frequencyReads, leftAnalyser.frequencyReads, rightAnalyser.frequencyReads], [0, 1, 1]);
+  mono.click();
+  meter.tick(150);
+  assert.equal(meter.storage.get('meters.player.mono'), 'on');
+  assert.equal(mono.getAttribute('aria-pressed'), 'true');
+  assert.equal(meter.getSourceConfig().channelCount, 1);
+  assert.equal(meter.getSourceConfig().analyser, mixed);
+  assert.equal(meter.getSourceConfig().analyserLeft, null);
+  assert.equal(meter.getSourceConfig().analyserRight, null);
+  assert.equal(meter.rulers.vertical.labels.length, 0);
+  assert.deepEqual([mixed.frequencyReads, leftAnalyser.frequencyReads, rightAnalyser.frequencyReads], [1, 1, 1]);
+  assert.deepEqual([raw.channelCount, raw.analyser, raw.analyserLeft, raw.analyserRight],
+    [2, mixed, leftAnalyser, rightAnalyser]);
+  mono.click();
+  meter.tick(200);
+  assert.equal(meter.storage.get('meters.player.mono'), 'off');
+  assert.equal(meter.getSourceConfig().channelCount, 2);
+  assert.deepEqual([mixed.frequencyReads, leftAnalyser.frequencyReads, rightAnalyser.frequencyReads], [1, 2, 2]);
+});
+
+test('Mono restores a saved preference, respects Freeze, and is cleared by Reset', () => {
+  const meter = createMeter({ 'meters.player.mode': 'level', 'meters.player.mono': 'on', 'meters.piano.mono': 'on' });
+  setSource(meter, new Float32Array(2048), new Float32Array(2048));
+  const mono = meter.element('meters-mono-button');
+  assert.equal(mono.getAttribute('aria-pressed'), 'true');
+  assert.equal(meter.getSourceConfig().channelCount, 1);
+  meter.applyFreeze(true);
+  mono.click();
+  assert.equal(meter.getSourceConfig().channelCount, 1);
+  assert.equal(mono.title, 'Mono display changes when Freeze is off');
+  meter.applyFreeze(false);
+  assert.equal(meter.getSourceConfig().channelCount, 2);
+  mono.click();
+  assert.equal(meter.getSourceConfig().channelCount, 1);
+  meter.element('reset-button').click();
+  assert.equal(mono.getAttribute('aria-pressed'), 'false');
+  assert.equal(meter.storage.has('meters.player.mono'), false);
+  assert.equal(meter.storage.get('meters.piano.mono'), 'on');
+});

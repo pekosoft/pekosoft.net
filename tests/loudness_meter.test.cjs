@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { KEnergy, LoudnessWindows, LoudnessHistory, coefficients } = require('../js/loudness_meter.js');
+const { KEnergy, LoudnessWindows, LoudnessHistory, historyPageStart, coefficients } = require('../js/loudness_meter.js');
 
 function expectLUFS(actual, expected) {
   assert.ok(Number.isFinite(actual) && Math.abs(actual - expected) <= 0.1,
@@ -89,20 +89,27 @@ test('window timing, programme pause, reset and silence are handled separately',
 });
 
 
-test('Loudness history stores all three readings at 10 Hz, bounds the window, and resets', () => {
+test('Loudness history fills fixed pages at 10 Hz and resets', () => {
   const history = new LoudnessHistory();
-  for (let i = 1; i <= 3500; i++) {
-    history.push({ momentary: -30 + i / 1000, shortTerm: -25, integrated: -23 }, 960, 48000);
-  }
-  assert.equal(history.points.length, 601);
-  assert.ok(Math.abs(history.points[0].time - 10) < 1e-8);
-  assert.ok(Math.abs(history.points.at(-1).time - 70) < 1e-8);
+  const push = (i) => history.push({ momentary: -30 + i / 1000, shortTerm: -25, integrated: -23 }, 960, 48000);
+  for (let i = 1; i <= 500; i++) push(i);
+  const first = history.points[0];
+  for (let i = 501; i <= 3000; i++) push(i);
+  assert.equal(history.points[0], first);
+  assert.equal(historyPageStart(first.time), 0);
+  assert.equal(historyPageStart(history.time), 0);
+  assert.equal(history.points.length, 600);
+  const snapshot = history.points.slice();
+  for (let i = 3001; i <= 3500; i++) push(i);
+  assert.equal(historyPageStart(history.time), 60);
+  assert.equal(history.points.length, 100);
+  assert.ok(Math.abs(history.points[0].time - 60.1) < 1e-8);
   assert.deepEqual(history.points.at(-1), {
     time: history.time, momentary: -26.5, shortTerm: -25, integrated: -23
   });
-  const snapshot = history.points.slice();
+  assert.equal(snapshot.length, 600);
   history.reset();
   assert.equal(history.time, 0);
+  assert.equal(history.pageStart, 0);
   assert.deepEqual(history.points, []);
-  assert.equal(snapshot.length, 601);
 });

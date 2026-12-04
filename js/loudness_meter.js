@@ -150,8 +150,14 @@
     }
   }
 
+  const historySeconds = 60;
+  function historyPageStart(time, seconds = historySeconds) {
+    // Keep the sample at the boundary on the page it completes.
+    return Math.max(0, Math.ceil((time - 1e-7) / seconds) - 1) * seconds;
+  }
+
   class LoudnessHistory {
-    constructor(seconds = 60) {
+    constructor(seconds = historySeconds) {
       this.seconds = seconds;
       this.reset();
     }
@@ -159,6 +165,7 @@
     reset() {
       this.points = [];
       this.time = 0;
+      this.pageStart = 0;
       this.hops = 0;
     }
 
@@ -167,9 +174,12 @@
       // Store ten display points per second, independently of the measurement cadence.
       if (++this.hops % (hopsPerSecond / 10) !== 0) return;
       const { momentary, shortTerm, integrated } = reading;
+      const pageStart = historyPageStart(this.time, this.seconds);
+      if (pageStart !== this.pageStart) {
+        this.points = [];
+        this.pageStart = pageStart;
+      }
       this.points.push({ time: this.time, momentary, shortTerm, integrated });
-      const oldest = this.time - this.seconds;
-      while (this.points.length && this.points[0].time < oldest - 1e-7) this.points.shift();
     }
   }
 
@@ -202,7 +212,7 @@
   }
 
   if (typeof module === 'object' && module.exports) {
-    module.exports = { KEnergy, LoudnessWindows, LoudnessHistory, coefficients };
+    module.exports = { KEnergy, LoudnessWindows, LoudnessHistory, coefficients, historyPageStart };
     return;
   }
 
@@ -308,5 +318,5 @@
     return { sync, reset, history: () => history.points, read: () => ({ status, ...values }) };
   }
 
-  root.PekoLoudnessMeter = { createCapture };
+  root.PekoLoudnessMeter = { createCapture, historyPageStart, historySeconds };
 })(globalThis);

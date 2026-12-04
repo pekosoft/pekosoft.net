@@ -355,7 +355,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#speaker"></use></svg>
   <div class="justify">
     <h1>Loudness <span class="object">button</span></h1>
-    Measures the original audio channels using ITU-R BS.1770 K-weighting and EBU R 128 programme gating. M is momentary loudness (400 ms), S is short-term loudness (3 s), and I is gated integrated loudness. The last 60 seconds of measured audio scroll above compact bars. M, S and I have separate traces, and the reference marker is −23 LUFS. Freeze holds the history and bars while measurement continues. The display shows LUFS, not true peak or Loudness Range.
+    Measures the original audio channels using ITU-R BS.1770 K-weighting and EBU R 128 programme gating. M is momentary loudness (400 ms), S is short-term loudness (3 s), and I is gated integrated loudness. A fixed 60-second graph fills from left to right above compact bars, then starts a new page without resetting integrated loudness. M, S and I have separate traces, and the reference marker is −23 LUFS. Freeze holds the history and bars while measurement continues. The display shows LUFS, not true peak or Loudness Range.
     Measurement starts when the Loudness tab is first shown, including in All, and continues if you switch meters. In Player a new file starts a new measurement. Paused playback is not counted. Supported layouts are mono, stereo, quad and Web Audio 5.1.
   </div>
 </div>

@@ -290,7 +290,9 @@
   const loudnessMin = -41;
   const loudnessMax = -5;
   const loudnessTarget = -23;
-  const loudnessHistorySeconds = 60;
+  const loudnessHistorySeconds = window.PekoLoudnessMeter?.historySeconds || 60;
+  const loudnessHistoryStart = (points = readLoudnessHistory()) =>
+    window.PekoLoudnessMeter?.historyPageStart(points.at(-1)?.time || 0) || 0;
   const loudnessLabels = [['momentary', 'M'], ['shortTerm', 'S'], ['integrated', 'I']];
   const loudnessName = { momentary: 'Momentary', shortTerm: 'Short-term', integrated: 'Integrated' };
   const loudnessRatio = (value) => Math.max(0, Math.min(1, (value - loudnessMin) / (loudnessMax - loudnessMin)));
@@ -317,8 +319,7 @@
     return { historyHeight, scale, lane: (bars - scale) / 3 };
   }
 
-  function findLoudnessHistoryPoint(points, seconds) {
-    const time = (points.at(-1)?.time || 0) + seconds;
+  function findLoudnessHistoryPoint(points, time) {
     if (!points.length || time < points[0].time || time > points.at(-1).time) return null;
     let left = 0;
     let right = points.length - 1;
@@ -335,10 +336,11 @@
       const { historyHeight, scale, lane } = getLoudnessLayout(height);
       const values = historyHeight < 135 ? [-5, -23, -41] : [-5, -11, -17, -23, -29, -35, -41];
       const ticks = values.map(value => ({ value, position: historyHeight * (1 - loudnessRatio(value)), label: '' }));
+      const start = loudnessHistoryStart();
       return {
-        horizontal: [-60, -45, -30, -15, 0].map(seconds => ({
-          position: Math.max(0, width - 1) * (1 + seconds / loudnessHistorySeconds), label: seconds + ' s',
-          labelPosition: seconds === 0 ? 'before' : 'after'
+        horizontal: [0, 0.25, 0.5, 0.75, 1].map(fraction => ({
+          position: Math.max(1, (width - 1) * fraction), drawLine: fraction !== 0, label: (start + fraction * loudnessHistorySeconds) + ' s',
+          labelPosition: fraction === 1 ? 'before' : 'after'
         })),
         vertical: ticks,
         labels: [
@@ -532,7 +534,8 @@
     rulerLayout.classList.toggle('timeline-rulers-hidden', !rulersOn);
     const canvas = canvasByMode[mode];
     const { width, height } = canvas.getBoundingClientRect();
-    const key = [mode, width, height, source?.sampleRate, source?.channelCount, isVisualMono(), guideColor, rulersOn].join(':');
+    const key = [mode, width, height, source?.sampleRate, source?.channelCount, isVisualMono(), guideColor, rulersOn,
+      mode === 'loudness' ? loudnessHistoryStart() : ''].join(':');
     if (key === rulerRenderKey[mode]) return;
     rulerRenderKey[mode] = key;
     meterNeedsRedraw = true;
@@ -950,8 +953,9 @@
     if (mode === 'loudness') {
       const { historyHeight, scale, lane } = getLoudnessLayout(height);
       if (y < historyHeight) {
-        const seconds = (x / width - 1) * loudnessHistorySeconds;
-        const point = findLoudnessHistoryPoint(readLoudnessHistory(), seconds);
+        const points = readLoudnessHistory();
+        const seconds = loudnessHistoryStart(points) + (x / width) * loudnessHistorySeconds;
+        const point = findLoudnessHistoryPoint(points, seconds);
         return 'Time: ' + seconds.toFixed(3) + ' s\n'
           + loudnessLabels.map(([key, short]) => short + ': ' + formatLUFS(point?.[key]) + ' LUFS').join('\n');
       }
@@ -2435,7 +2439,19 @@
     const textColor = 'rgb(' + white.r + ', ' + white.g + ', ' + white.b + ')';
     const colors = [getMeterColorStyle(palette, 0), getMeterColorStyle(palette, 1), textColor];
     const dashes = [[4, 3], [], [2, 3]];
-    const earliest = (points.at(-1)?.time || 0) - loudnessHistorySeconds;
+    const start = loudnessHistoryStart(points);
+    const graphX = time => 0.5 / dpr + (width - 1 / dpr)
+      * Math.max(0, Math.min(1, (time - start) / loudnessHistorySeconds));
+    if (points.length) {
+      const cursorX = snapGuideCoordinate(graphX(points.at(-1).time));
+      ctx.strokeStyle = 'rgba(' + white.r + ', ' + white.g + ', ' + white.b + ', 0.32)';
+      ctx.setLineDash([]);
+      setCrispGuideStroke(ctx);
+      ctx.beginPath();
+      ctx.moveTo(cursorX, 0);
+      ctx.lineTo(cursorX, graphHeight);
+      ctx.stroke();
+    }
     ctx.font = '11px Arial, sans-serif';
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
@@ -2447,7 +2463,7 @@
       let drawing = false;
       for (const point of points) {
         if (!Number.isFinite(point[key])) { drawing = false; continue; }
-        const x = 0.5 / dpr + (width - 1 / dpr) * ((point.time - earliest) / loudnessHistorySeconds);
+        const x = graphX(point.time);
         const y = graphY(point[key]);
         if (drawing) ctx.lineTo(x, y);
         else ctx.moveTo(x, y);

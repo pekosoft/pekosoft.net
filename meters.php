@@ -19,6 +19,12 @@
         </svg>
         <span class="button-text">Level</span>
       </button>
+      <button id="tool-loudness-button" class="square" title="Loudness" data-module-tab="Loudness" data-help-release="index" data-help-entry="Loudness">
+        <svg class="icons">
+          <use href="/icons.svg#speaker" />
+        </svg>
+        <span class="button-text">Loudness</span>
+      </button>
       <button id="tool-oscilloscope-button" class="square" title="Oscilloscope" data-module-tab="Oscilloscope" data-help-release="index" data-help-entry="Oscilloscope">
         <svg class="icons">
           <use href="/icons.svg#wavelength" />
@@ -90,6 +96,18 @@
           <div class="timeline-scroll meter-plot">
             <canvas id="volume-meter" class="meter-canvas" width="4096" height="32" role="img" aria-label="Level meter"></canvas>
             <div class="meters-crosshair" hidden><div id="meters-crosshair-tooltip-level" class="meters-crosshair-tooltip" role="tooltip"></div></div>
+          </div>
+        </div>
+      </div>
+      <div id="meters-frame-loudness" class="meter-frame">
+        <div class="meter-mode-label">Loudness</div>
+        <div class="timeline-ruler-layout meters-ruler-layout">
+          <div class="meters-ruler-corner"><svg id="meters-ruler-corner-loudness" aria-hidden="true"></svg></div>
+          <div class="meters-horizontal-ruler"><svg id="meters-horizontal-ruler-loudness" aria-label="Loudness scale in LUFS"></svg></div>
+          <div class="meters-vertical-ruler"><svg id="meters-vertical-ruler-loudness" aria-label="Loudness measurements"></svg></div>
+          <div class="timeline-scroll meter-plot">
+            <canvas id="loudness-meter" class="meter-canvas" width="4096" height="512" role="img" aria-label="Loudness meter" data-worklet-url="/js/loudness_meter.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/loudness_meter.js'); ?>"></canvas>
+            <div class="meters-crosshair" hidden><div id="meters-crosshair-tooltip-loudness" class="meters-crosshair-tooltip" role="tooltip"></div></div>
           </div>
         </div>
       </div>
@@ -192,6 +210,12 @@
       </svg>
       <span class="button-text">Color</span>
     </button>
+    <button id="meters-loudness-reset-button" class="square" title="Reset loudness measurement" aria-label="Reset loudness" hidden data-help-release="index" data-help-entry="Reset loudness">
+      <svg class="icons">
+        <use href="/icons.svg#reset" />
+      </svg>
+      <span class="button-text">Reset LUFS</span>
+    </button>
     <button id="meters-save-button" class="square" title="Save bitmap" data-help-release="index" data-help-entry="Save Bitmap">
       <svg class="icons">
         <use href="/icons.svg#photo" />
@@ -205,5 +229,6 @@
       <span class="button-text">Copy</span>
     </button>
   </div>
+  <script src="/js/loudness_meter.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/loudness_meter.js'); ?>"></script>
   <script src="/js/svg_timeline.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/svg_timeline.js'); ?>"></script>
 </div>

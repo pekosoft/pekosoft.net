@@ -471,7 +471,7 @@ test('meter contextual Help targets the matching General Help entries', () => {
   assert.equal(tool.diagnostics, '');
   for (const [id, heading] of [
     ['tool-spectroscope-button', 'Spectroscope'], ['tool-spectrogram-button', 'Spectrogram'],
-    ['tool-level-button', 'Level'],
+    ['tool-level-button', 'Level'], ['tool-loudness-button', 'Loudness'],
     ['tool-oscilloscope-button', 'Oscilloscope'], ['tool-wavescope-button', 'Wavescope'],
     ['tool-phasescope-button', 'Phasescope'], ['tool-bit-meter-button', 'Bit'],
     ['meters-play-button', 'Meter play'], ['meters-next-button', 'Next meter'],
@@ -479,7 +479,7 @@ test('meter contextual Help targets the matching General Help entries', () => {
     ['meters-crosshair-button', 'Meter crosshair'], ['tool-guides-button', 'Guides'],
     ['tool-bright-button', 'Bright'], ['tool-rulers-button', 'Meter rulers'],
     ['tool-color-button', 'Color'], ['meters-save-button', 'Save Bitmap'],
-    ['meters-copy-button', 'Copy']
+    ['meters-copy-button', 'Copy'], ['meters-loudness-reset-button', 'Reset loudness']
   ]) {
     const button = tool.body.match(new RegExp(`<button id="${id}"[^>]*>[\\s\\S]*?</button>`))?.[0];
     assert.ok(button, id);

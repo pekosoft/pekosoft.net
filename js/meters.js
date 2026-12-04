@@ -12,6 +12,7 @@
     spectroscope: document.getElementById('frequency-analyzer'),
     spectrogram: document.getElementById('spectrogram'),
     level: document.getElementById('volume-meter'),
+    loudness: document.getElementById('loudness-meter'),
     oscilloscope: document.getElementById('waveform'),
     wavescope: document.getElementById('wavescope'),
     phasescope: document.getElementById('phasescope'),
@@ -22,6 +23,7 @@
     spectroscope: document.getElementById('tool-spectroscope-button'),
     spectrogram: document.getElementById('tool-spectrogram-button'),
     level: document.getElementById('tool-level-button'),
+    loudness: document.getElementById('tool-loudness-button'),
     oscilloscope: document.getElementById('tool-oscilloscope-button'),
     wavescope: document.getElementById('tool-wavescope-button'),
     phasescope: document.getElementById('tool-phasescope-button'),
@@ -35,6 +37,7 @@
   const allMetersButton = document.getElementById('meters-all-button');
   const monoButton = document.getElementById('meters-mono-button');
   const freezeButton = document.getElementById('meters-freeze-button');
+  const loudnessReset = document.getElementById('meters-loudness-reset-button');
   const crosshairButton = document.getElementById('meters-crosshair-button');
   const nextButton = document.getElementById('meters-next-button');
   const playMetersButton = document.getElementById('meters-play-button');
@@ -284,7 +287,34 @@
     return { gap, laneHeight: (height - gap) / channels };
   }
 
+  const loudnessMin = -41;
+  const loudnessMax = -5;
+  const loudnessTarget = -23;
+  const loudnessLabels = [['momentary', 'M'], ['shortTerm', 'S'], ['integrated', 'I']];
+  const loudnessName = { momentary: 'Momentary', shortTerm: 'Short-term', integrated: 'Integrated' };
+  const loudnessRatio = (value) => Math.max(0, Math.min(1, (value - loudnessMin) / (loudnessMax - loudnessMin)));
+  const formatLUFS = (value) => value === -Infinity ? '−∞' : Number.isFinite(value) ? value.toFixed(3) : '–';
+  const loudnessCapture = canvasByMode.loudness?.dataset?.workletUrl
+    ? window.PekoLoudnessMeter?.createCapture(canvasByMode.loudness.dataset.workletUrl, () => {
+      if (!frozen) meterNeedsRedraw = true;
+    }) : null;
+  let frozenLoudness = null;
+
+  function readLoudness() {
+    return (frozen ? frozenLoudness : loudnessCapture?.read()) || { status: 'unavailable' };
+  }
+
   function getMeterTicks(mode, width, height, source) {
+    if (mode === 'loudness') {
+      return {
+        horizontal: [-41, -35, -29, -23, -17, -11, -5].map(value => ({
+          position: Math.max(0, width - 1) * loudnessRatio(value), label: String(value),
+          labelPosition: value === -5 ? 'before' : 'after'
+        })),
+        vertical: [1, 2].map(index => ({ position: height * index / 3, label: '' })),
+        labels: loudnessLabels.map(([, label], index) => ({ position: height * (index + 0.5) / 3, label }))
+      };
+    }
     if (mode === 'bit_meter') {
       const { rowTop, rowHeight, channelWidth, rightStart, channels } = getBitMeterGeometry(width, height, source);
       const labeledRows = getBitMeterRows(rowHeight);
@@ -473,12 +503,12 @@
     if (!rulersOn) return;
 
     const ticks = getMeterTicks(mode, width, height, source);
-    verticalRuler.setAttribute('aria-label', mode === 'level'
+    verticalRuler.setAttribute('aria-label', mode === 'loudness' ? 'Loudness measurements' : mode === 'level'
       ? 'Meter channel ruler'
       : mode === 'bit_meter' ? 'Meter bit position ruler'
       : mode === 'phasescope' ? 'Meter mid amplitude ruler'
         : mode === 'spectrogram' ? 'Spectrogram frequency ruler' : 'Meter decibel ruler');
-    horizontalRuler.setAttribute('aria-label', mode === 'phasescope'
+    horizontalRuler.setAttribute('aria-label', mode === 'loudness' ? 'Loudness scale in LUFS' : mode === 'phasescope'
       ? 'Meter side amplitude ruler'
       : mode === 'bit_meter' ? 'Meter bit occurrence ruler'
         : mode === 'spectrogram' ? 'Spectrogram time ruler' : 'Meter horizontal ruler');
@@ -508,7 +538,7 @@
     timelineUtils.syncViewBox(rulerCorner, 48, 24);
     timelineUtils.drawRulerCorner(rulerCorner, {
       width: 48, height: 24, color: guideColor, bright: brightGuides,
-      title: mode === 'level' ? '' : mode === 'phasescope' ? 'M/S'
+      title: mode === 'loudness' ? 'LUFS' : mode === 'level' ? '' : mode === 'phasescope' ? 'M/S'
         : mode === 'bit_meter' ? 'Bit' : mode === 'spectrogram' ? 'Hz' : 'dB', sideBorders: true
     });
   }
@@ -881,6 +911,11 @@
   function getCrosshairReadout(x, y, width, height, source, mode = activeMode) {
     if (missingStereoChannels(mode, source)) return 'Stereo unavailable';
     const sampleRate = source?.sampleRate || 44100;
+    if (mode === 'loudness') {
+      const [key] = loudnessLabels[Math.min(2, Math.floor(y / height * 3))];
+      const cursor = loudnessMin + x / width * (loudnessMax - loudnessMin);
+      return loudnessName[key] + ': ' + formatLUFS(readLoudness()[key]) + ' LUFS\nCursor: ' + cursor.toFixed(3) + ' LUFS';
+    }
     if (mode === 'spectrogram') {
       const lanes = getSpectrumLanes(height, source);
       const channel = lanes.findIndex((lane) => y >= lane.top && y < lane.top + lane.height);
@@ -994,7 +1029,7 @@
     crosshairOverlay.style.setProperty('--meter-crosshair-y', `${Math.floor(y)}px`);
     crosshairOverlay.hidden = false;
     const rawSource = frozen ? frozenSource : getSourceConfig(false);
-    const source = mode === 'phasescope' || !isVisualMono() ? rawSource : downmixMeterSource(rawSource);
+    const source = mode === 'phasescope' || mode === 'loudness' || !isVisualMono() ? rawSource : downmixMeterSource(rawSource);
     const text = getCrosshairReadout(x, y, rect.width, rect.height, source, mode);
     if (crosshairTooltip.textContent !== text) crosshairTooltip.textContent = text;
     const tooltipWidth = crosshairTooltip.offsetWidth;
@@ -1158,6 +1193,7 @@
     const applyNewMonoMode = !nextState && frozen && frozenMonoOn !== monoOn;
     if (nextState && !frozen) {
       frozenMonoOn = monoOn;
+      frozenLoudness = loudnessCapture?.read() || null;
       levelDisplayState.frozenAtMs = performance.now();
     } else if (!nextState && frozen) {
       const pauseMs = performance.now() - levelDisplayState.frozenAtMs;
@@ -1166,6 +1202,7 @@
         if (channel.lastUpdateMs) channel.lastUpdateMs += pauseMs;
       }
       levelDisplayState.frozenAtMs = null;
+      frozenLoudness = null;
     }
     frozen = !!nextState;
     frozenSource = frozen ? getSourceConfig(false) : null;
@@ -1203,6 +1240,7 @@
       button.disabled = !hasDisplayedMeters;
       button.classList.toggle('grey', !hasDisplayedMeters);
     });
+    if (loudnessReset) loudnessReset.hidden = !getDisplayedModes().includes('loudness');
     updateMonoButton();
   }
 
@@ -1281,19 +1319,19 @@
   function updateMonoButton() {
     if (!monoButton) return;
     const displayedModes = getDisplayedModes();
-    const phaseOnly = displayedModes.length === 1 && displayedModes[0] === 'phasescope';
-    monoButton.disabled = phaseOnly;
-    monoButton.classList.toggle('grey', phaseOnly);
-    monoButton.classList.toggle('button-on', monoOn && !phaseOnly);
-    monoButton.setAttribute('aria-pressed', String(monoOn && !phaseOnly));
-    monoButton.title = phaseOnly ? 'Phasescope requires stereo'
+    const originalOnly = displayedModes.length > 0 && displayedModes.every(mode => mode === 'phasescope' || mode === 'loudness');
+    monoButton.disabled = originalOnly;
+    monoButton.classList.toggle('grey', originalOnly);
+    monoButton.classList.toggle('button-on', monoOn && !originalOnly);
+    monoButton.setAttribute('aria-pressed', String(monoOn && !originalOnly));
+    monoButton.title = originalOnly ? (displayedModes[0] === 'phasescope' ? 'Phasescope requires stereo' : 'Loudness measures original channels')
       : frozen && frozenMonoOn !== monoOn ? 'Mono display changes when Freeze is off' : 'Toggle mono visuals';
   }
 
   function resetChannelMeterHistory() {
     if (!(getSourceConfig(false)?.channelCount > 1)) return;
     availableModes.forEach((mode) => {
-      if (mode !== 'oscilloscope' && mode !== 'phasescope') clearMeterFrame(mode);
+      if (mode !== 'oscilloscope' && mode !== 'phasescope' && mode !== 'loudness') clearMeterFrame(mode);
     });
     clearCrosshair();
   }
@@ -1406,6 +1444,7 @@
       analyserRight,
       channelCount,
       sampleRate,
+      mediaElement: source.mediaElement || null,
       isActive: typeof source.isActive === 'function' ? source.isActive : null,
       isStopped: typeof source.isStopped === 'function' ? source.isStopped : null,
       palette: getMeterPalette()
@@ -2317,7 +2356,69 @@
     if (guidesOn) drawBrightGuideBoundary(ctx, width, height);
   }
 
+  function renderLoudness(ctx, canvas, source) {
+    resizeCanvasToDisplaySize(canvas, ctx);
+    const dpr = window.devicePixelRatio || 1;
+    const width = canvas.width / dpr;
+    const height = canvas.height / dpr;
+    const lane = height / 3;
+    const reading = readLoudness();
+    const palette = source || { palette: getMeterPalette() };
+    ctx.clearRect(0, 0, width, height);
+    drawGuidesBehind('loudness', ctx, width, height, source);
+    const status = ({
+      waiting: 'Waiting for audio',
+      loading: 'Starting loudness meter',
+      unavailable: 'Loudness measurement unavailable',
+      unsupported: 'Unsupported channel layout'
+    })[reading.status];
+    const description = status || loudnessLabels.map(([key]) => loudnessName[key] + ': '
+      + formatLUFS(reading[key]) + ' LUFS').join(', ');
+    const label = 'Loudness meter. ' + description;
+    if (canvas.getAttribute('aria-label') !== label) canvas.setAttribute('aria-label', label);
+    ctx.save();
+    ctx.fillStyle = getMeterColorStyle(palette, 1);
+    ctx.font = '14px Arial, sans-serif';
+    ctx.textBaseline = 'middle';
+    if (status) {
+      ctx.textAlign = 'center';
+      ctx.fillText(status, width / 2, height / 2, Math.max(1, width - 12));
+    } else {
+      loudnessLabels.forEach(([key, short], index) => {
+        const y = index * lane;
+        const value = reading[key];
+        const length = Number.isFinite(value) ? width * loudnessRatio(value) : 0;
+        const target = width * loudnessRatio(loudnessTarget);
+        const barY = y + lane * 0.51;
+        const barHeight = lane * 0.36;
+        ctx.fillStyle = getMeterColorStyle(palette, 1);
+        ctx.fillRect(0, barY, Math.min(target, length), barHeight);
+        if (length > target) {
+          ctx.fillStyle = getMeterColorStyle(palette, 0);
+          ctx.fillRect(target, barY, length - target, barHeight);
+        }
+        // R 128 programme reference, drawn even when the scale is hidden.
+        ctx.fillStyle = guideColor;
+        ctx.fillRect(Math.floor(target), barY, 1, barHeight);
+        const white = palette.palette.white;
+        ctx.fillStyle = 'rgb(' + white.r + ', ' + white.g + ', ' + white.b + ')';
+        ctx.textAlign = 'left';
+        ctx.fillText(short + '  ' + formatLUFS(value) + ' LUFS', 8, y + lane * 0.26, Math.max(1, width - 16));
+        const maximum = index === 0 ? reading.maximumMomentary : index === 1 ? reading.maximumShortTerm : null;
+        if (width >= 230 && Number.isFinite(maximum)) {
+          ctx.textAlign = 'right';
+          ctx.fillText('Max ' + formatLUFS(maximum), width - 8, y + lane * 0.26);
+        }
+      });
+    }
+    ctx.restore();
+  }
+
   function drawIdleMeterFrame(canvas, ctx, source, mode = activeMode) {
+    if (mode === 'loudness') {
+      renderLoudness(ctx, canvas, source);
+      return;
+    }
     if (mode === 'spectrogram') {
       renderSpectrogram(ctx, canvas, source);
       return;
@@ -2388,7 +2489,7 @@
     const visualSource = isVisualMono() ? downmixMeterSource(rawSource) : rawSource;
     const modes = getDisplayedModes();
     modes.forEach((mode) => {
-      const source = mode === 'phasescope' ? rawSource : visualSource;
+      const source = mode === 'phasescope' || mode === 'loudness' ? rawSource : visualSource;
       drawMeterRulers(source, mode);
       const canvas = canvasByMode[mode];
       const ctx = canvas.getContext('2d');
@@ -2408,12 +2509,6 @@
   let lastMeterFrameMs = 0;
 
   function tick(timestamp) {
-    if (frozen) {
-      if (meterNeedsRedraw) redrawMeterFrame();
-      updateCrosshair();
-      requestAnimationFrame(tick);
-      return;
-    }
     const elapsedMs = timestamp - lastMeterFrameMs;
     if (lastMeterFrameMs && elapsedMs < meterFrameIntervalMs) {
       requestAnimationFrame(tick);
@@ -2425,10 +2520,25 @@
     const visualSource = isVisualMono() ? downmixMeterSource(rawSource) : rawSource;
     const sourceIsActive = Boolean(rawSource && (!rawSource.isActive || rawSource.isActive()));
     const modes = getDisplayedModes();
+    loudnessCapture?.sync(rawSource, modes.includes('loudness'), sourceIsActive);
+    if (frozen) {
+      if (meterNeedsRedraw) redrawMeterFrame();
+      updateCrosshair();
+      requestAnimationFrame(tick);
+      return;
+    }
     if (!modes.includes('spectrogram')) spectrogramState.nextCaptureMs = null;
     modes.forEach((mode) => {
-      const source = mode === 'phasescope' ? rawSource : visualSource;
+      const source = mode === 'phasescope' || mode === 'loudness' ? rawSource : visualSource;
       drawMeterRulers(source, mode);
+      if (mode === 'loudness') {
+        if (meterNeedsRedraw) {
+          const canvas = canvasByMode.loudness;
+          const ctx = canvas.getContext('2d');
+          if (ctx) renderLoudness(ctx, canvas, source);
+        }
+        return;
+      }
       if (mode === 'phasescope' && syncPhasescopeSource(source)) meterNeedsRedraw = true;
       if (mode === 'spectroscope' && syncSpectrumSource(source)) meterNeedsRedraw = true;
       if (mode === 'spectrogram' && syncSpectrogramSource(source)) meterNeedsRedraw = true;
@@ -2547,6 +2657,11 @@
 
   rulersButton.addEventListener('click', () => applyRulers(!rulersOn));
   freezeButton.addEventListener('click', () => applyFreeze(!frozen));
+  loudnessReset?.addEventListener('click', () => {
+    loudnessCapture?.reset();
+    if (frozen) frozenLoudness = loudnessCapture?.read() || null;
+    meterNeedsRedraw = true;
+  });
   monoButton?.addEventListener('click', () => applyMono(!monoOn));
   crosshairButton.addEventListener('click', () => applyCrosshair(!crosshairOn));
   saveButton.addEventListener('click', () => {
@@ -2626,6 +2741,7 @@
       localStorage.removeItem(`${storagePrefix}.mono`);
       applyMono(false, false);
       applyFreeze(false);
+      loudnessCapture?.reset();
       clearMeterFrame('spectroscope');
       clearMeterFrame('spectrogram');
       clearMeterFrame('level');

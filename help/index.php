@@ -330,7 +330,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#meter"></use></svg>
   <div class="justify">
     <h1>Meters <span class="object">module</span></h1>
-    Displays the current tool's audio signal. Choose Spectroscope, Spectrogram, Level, Oscilloscope, Wavescope, Phasescope or Bit to inspect different aspects of the signal. Visible meters update up to 60 times per second. Use All to show multiple meter views together and toggle each view with its meter button. Play cycles through single-meter views, and Next advances once. Swipe left or right on a plot to go to the next or previous meter, including in fullscreen. Swiping does not change meters in All mode or while Crosshair is on. Mono, Freeze, Crosshair, Guides, Bright, Rulers and Color adjust the view without changing the audio. Save and Copy export the selected plot. Double-click or double-tap a meter plot to show only the plots in fullscreen. Double-click or double-tap again, or press Esc, to leave fullscreen. <span class="default">Default: Oscilloscope.</span>
+    Displays the current tool's audio signal. Choose Spectroscope, Spectrogram, Level, Loudness, Oscilloscope, Wavescope, Phasescope or Bit to inspect different aspects of the signal. Visible meters update up to 60 times per second. Use All to show multiple meter views together and toggle each view with its meter button. Play cycles through single-meter views, and Next advances once. Swipe left or right on a plot to go to the next or previous meter, including in fullscreen. Swiping does not change meters in All mode or while Crosshair is on. Mono, Freeze, Crosshair, Guides, Bright, Rulers and Color adjust the view without changing the audio. Save and Copy export the selected plot. Double-click or double-tap a meter plot to show only the plots in fullscreen. Double-click or double-tap again, or press Esc, to leave fullscreen. <span class="default">Default: Oscilloscope.</span>
   </div>
 </div>
 
@@ -348,6 +348,23 @@
   <div class="justify">
     <h1>Spectrogram <span class="object">button</span></h1>
     Shows the last 10 seconds of captured audio. New audio appears on the right, low frequencies are at the bottom, and brighter colors mark stronger frequencies. With Color on, quiet signals fade from black into the primary color, then stronger signals blend into the secondary color. The same level has the same color at every frequency. Stereo shows L on top and R below, with their labels in the frequency ruler. Mono shows one plot. Pausing playback holds the history. Use Freeze to hold the display while audio keeps playing.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#speaker"></use></svg>
+  <div class="justify">
+    <h1>Loudness <span class="object">button</span></h1>
+    Measures the original audio channels using ITU-R BS.1770 K-weighting and EBU R 128 programme gating. M is momentary loudness (400 ms), S is short-term loudness (3 s), and I is gated integrated loudness. The reference marker is −23 LUFS. The display shows LUFS, not true peak or Loudness Range.
+    Measurement starts when the Loudness tab is first shown, including in All, and continues if you switch meters. In Player a new file starts a new measurement. Paused playback is not counted. Supported layouts are mono, stereo, quad and Web Audio 5.1.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#reset"></use></svg>
+  <div class="justify">
+    <h1>Reset loudness <span class="object">button</span></h1>
+    Starts a fresh loudness measurement and clears the maximum momentary and short-term readings. For a complete programme reading, open Loudness and reset it before starting playback.
   </div>
 </div>
 
@@ -387,7 +404,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#circle"></use></svg>
   <div class="justify">
     <h1>Meter mono <span class="object">button</span></h1>
-    Shows the combined stereo signal in one full-height plot instead of separate L and R plots. Mono changes the meters only. Playback and recordings keep their original channels. Phasescope always uses the original stereo channels and ignores Mono. If Freeze is on, the layout changes when live updates resume. <span class="default">Default: off.</span>
+    Shows the combined stereo signal in one full-height plot instead of separate L and R plots. Mono changes the meters only. Playback and recordings keep their original channels. Phasescope and Loudness use the original channels and ignore Mono. If Freeze is on, the layout changes when live updates resume. <span class="default">Default: off.</span>
   </div>
 </div>
 
@@ -403,7 +420,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#play"></use></svg>
   <div class="justify">
     <h1>Meter play <span class="object">button</span></h1>
-    The Play button in Meters selects the next meter immediately and then every 10 seconds, cycling through Spectroscope, Spectrogram, Level, Oscilloscope, Wavescope, Phasescope and Bit before returning to Spectroscope. It does not start or stop audio playback. Selecting a meter tab or switching to All mode stops cycling. Play is unavailable in All mode. Next and Freeze do not stop the cycle. Press Play again to stop cycling. Reset and page reload stop cycling. <span class="default">Default: off.</span>
+    The Play button in Meters selects the next meter immediately and then every 10 seconds, cycling through Spectroscope, Spectrogram, Level, Loudness, Oscilloscope, Wavescope, Phasescope and Bit before returning to Spectroscope. It does not start or stop audio playback. Selecting a meter tab or switching to All mode stops cycling. Play is unavailable in All mode. Next and Freeze do not stop the cycle. Press Play again to stop cycling. Reset and page reload stop cycling. <span class="default">Default: off.</span>
   </div>
 </div>
 
@@ -411,7 +428,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#skip_right"></use></svg>
   <div class="justify">
     <h1>Next meter <span class="object">button</span></h1>
-    Selects the next Meters view in tab order: Spectroscope, Spectrogram, Level, Oscilloscope, Wavescope, Phasescope and Bit, then back to Spectroscope. Unavailable in All mode. Play, Freeze and audio playback are unchanged.
+    Selects the next Meters view in tab order: Spectroscope, Spectrogram, Level, Loudness, Oscilloscope, Wavescope, Phasescope and Bit, then back to Spectroscope. Unavailable in All mode. Play, Freeze and audio playback are unchanged.
   </div>
 </div>
 

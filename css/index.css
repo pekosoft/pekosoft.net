@@ -857,6 +857,10 @@ body:not(.hide-module-footers) .container > .module-body + .module-footer {
   display: none;
 }
 
+#meters-loudness-reset-button[hidden] {
+  display: none;
+}
+
 #meters-container .meter-frame[hidden] {
   display: none;
 }

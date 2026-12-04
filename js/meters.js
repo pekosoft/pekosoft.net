@@ -1349,7 +1349,7 @@
     monoButton.classList.toggle('grey', originalOnly);
     monoButton.classList.toggle('button-on', monoOn && !originalOnly);
     monoButton.setAttribute('aria-pressed', String(monoOn && !originalOnly));
-    monoButton.title = originalOnly ? (displayedModes[0] === 'phasescope' ? 'Phasescope requires stereo' : 'Loudness measures original channels')
+    monoButton.title = originalOnly ? (displayedModes[0] === 'phasescope' ? 'Phasescope uses original channels' : 'Loudness measures original channels')
       : frozen && frozenMonoOn !== monoOn ? 'Mono display changes when Freeze is off' : 'Toggle mono visuals';
   }
 
@@ -1677,18 +1677,24 @@
   }
 
   function getPhasescopeWarning(source) {
-    if (!source) return '';
-    if (source.channelCount < 2) return 'Stereo input required';
+    if (!source || source.channelCount < 2) return '';
     if (!source.analyserLeft || !source.analyserRight || source.analyserLeft === source.analyserRight) {
       return 'Stereo unavailable';
     }
     return '';
   }
 
+  function getPhasescopeAnalysers(source) {
+    if (source && source.channelCount < 2) {
+      const mono = source.analyserLeft || source.analyser;
+      return [mono, mono];
+    }
+    return [source?.analyserLeft ?? null, source?.analyserRight ?? null];
+  }
+
   function syncPhasescopeSource(source) {
     const warning = getPhasescopeWarning(source);
-    const left = warning ? null : source?.analyserLeft ?? null;
-    const right = warning ? null : source?.analyserRight ?? null;
+    const [left, right] = getPhasescopeAnalysers(warning ? null : source);
     if (phasescopeState.analyserLeft === left && phasescopeState.analyserRight === right
       && phasescopeState.warning === warning) return false;
     phasescopeState.warning = warning;
@@ -1700,8 +1706,9 @@
   }
 
   function hasPhasescopeData(source) {
-    return Boolean(source && phasescopeState.ready
-      && source.analyserLeft === phasescopeState.analyserLeft && source.analyserRight === phasescopeState.analyserRight);
+    if (!source || !phasescopeState.ready) return false;
+    const [left, right] = getPhasescopeAnalysers(source);
+    return left === phasescopeState.analyserLeft && right === phasescopeState.analyserRight;
   }
 
   function drawPhasescopeFromData(ctx, width, height, source) {
@@ -1722,9 +1729,11 @@
     const paletteSource = source || { palette: getMeterPalette() };
     const hasPhaseData = hasPhasescopeData(source);
     if (hasPhaseData) {
-      const count = Math.min(phasescopeState.left.length, phasescopeState.right.length);
-      const leftOffset = phasescopeState.left.length - count;
-      const rightOffset = phasescopeState.right.length - count;
+      const leftData = phasescopeState.left;
+      const rightData = source.channelCount < 2 ? leftData : phasescopeState.right;
+      const count = Math.min(leftData.length, rightData.length);
+      const leftOffset = leftData.length - count;
+      const rightOffset = rightData.length - count;
       ctx.save();
       ctx.beginPath();
       ctx.rect(0, plotTop, width, plotHeight);
@@ -1740,8 +1749,8 @@
       }
       ctx.beginPath();
       for (let i = 0; i < count; i++) {
-        const left = phasescopeState.left[leftOffset + i];
-        const right = phasescopeState.right[rightOffset + i];
+        const left = leftData[leftOffset + i];
+        const right = rightData[rightOffset + i];
         const x = centerX + (right - left) * radius / 2;
         const y = centerY - (left + right) * radius / 2;
         if (i === 0) ctx.moveTo(x, y);
@@ -1811,16 +1820,19 @@
     resizeCanvasToDisplaySize(canvas, ctx);
     const width = canvas.width / (window.devicePixelRatio || 1);
     const height = canvas.height / (window.devicePixelRatio || 1);
-    const { analyserLeft, analyserRight } = source;
+    const [analyserLeft, analyserRight] = getPhasescopeAnalysers(source);
     if (phasescopeState.left.length !== analyserLeft.fftSize) {
       phasescopeState.left = new Float32Array(analyserLeft.fftSize);
     }
-    if (phasescopeState.right.length !== analyserRight.fftSize) {
-      phasescopeState.right = new Float32Array(analyserRight.fftSize);
-    }
     analyserLeft.getFloatTimeDomainData(phasescopeState.left);
-    analyserRight.getFloatTimeDomainData(phasescopeState.right);
-    updatePhaseCorrelation(getPhaseCorrelation(phasescopeState.left, phasescopeState.right));
+    const mono = source.channelCount < 2;
+    if (!mono) {
+      if (phasescopeState.right.length !== analyserRight.fftSize) {
+        phasescopeState.right = new Float32Array(analyserRight.fftSize);
+      }
+      analyserRight.getFloatTimeDomainData(phasescopeState.right);
+    }
+    updatePhaseCorrelation(getPhaseCorrelation(phasescopeState.left, mono ? phasescopeState.left : phasescopeState.right));
     phasescopeState.ready = true;
     drawPhasescopeFromData(ctx, width, height, source);
   }

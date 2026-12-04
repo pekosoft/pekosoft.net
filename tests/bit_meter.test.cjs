@@ -1342,13 +1342,37 @@ test('Phasescope compares the original stereo channels even when Mono is on and 
   assert.ok(meter.getDisplayedModes().includes('phasescope'));
 });
 
-test('Phasescope requests stereo on actual mono input rather than duplicating its channel', () => {
+test('Phasescope draws mono as a centered line and reads the analyser only once', () => {
   const meter = createMeter({ 'meters.player.mode': 'phasescope' });
+  meter.applyMulticolor(false);
   const { leftAnalyser } = setSource(meter, [0.5, -0.5]);
+  // Some tools expose mono only through the main analyser.
+  meter.window.__pekosoftMetersSource.analyserLeft = null;
+  meter.strokes.length = 0;
+  meter.tick(100);
+  assert.equal(leftAnalyser.reads, 1);
+  assert.ok(meter.draws.some(({ text }) => text === '+1.00'));
+  assert.ok(meter.strokes.some((path) => path.length === 2
+    && path[0][1] === 300 && path[1][1] === 300 && path[0][2] !== path[1][2]));
+  assert.match(meter.getCrosshairReadout(300, 200, 600, 512, meter.getSourceConfig(false)), /Correlation: 1.00/);
+  meter.applyFreeze(true);
+  meter.tick(150);
+  assert.equal(leftAnalyser.reads, 1);
+  meter.applyFreeze(false);
+  setSource(meter, [0, 0]);
+  meter.draws.length = 0;
+  meter.tick(200);
+  assert.ok(meter.draws.some(({ text }) => text === '-'));
+  assert.match(meter.getCrosshairReadout(300, 200, 600, 512, meter.getSourceConfig(false)), /Correlation: -/);
+});
+
+test('Phasescope does not substitute mono when stereo input has a missing analyser', () => {
+  const meter = createMeter({ 'meters.player.mode': 'phasescope' });
+  const { leftAnalyser } = setSource(meter, [0.5, -0.5], [-0.5, 0.5]);
+  meter.window.__pekosoftMetersSource.analyserRight = null;
   meter.tick(100);
   assert.equal(leftAnalyser.reads, 0);
-  assert.ok(meter.draws.some(({ text }) => text === 'Stereo input required'));
-  assert.equal(meter.getCrosshairReadout(300, 200, 600, 512, meter.getSourceConfig(false)), 'Stereo input required');
+  assert.ok(meter.draws.some(({ text }) => text === 'Stereo unavailable'));
 });
 
 test('Crosshair blocks meter swipes in both directions without disabling Next', () => {

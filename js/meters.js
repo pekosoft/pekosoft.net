@@ -1036,8 +1036,11 @@
     if (event.pointerType !== 'touch') clearCrosshair(mode);
   }
 
-  function setupPlotsFullscreen() {
-    if (!metersLayout?.requestFullscreen || !document.exitFullscreen) return;
+  function setupPlotGestures() {
+    if (!metersLayout) return;
+    const supportsFullscreen = Boolean(metersLayout.requestFullscreen && document.exitFullscreen);
+    const swipeLockThreshold = 16;
+    const swipeCommitThreshold = 60;
     let transitionPending = false;
     let touchStart = null;
     let lastTap = null;
@@ -1045,7 +1048,7 @@
     const isPlotsFullscreen = () => document.fullscreenElement === metersLayout;
 
     async function togglePlotsFullscreen() {
-      if (transitionPending) return;
+      if (!supportsFullscreen || transitionPending) return;
       transitionPending = true;
       try {
         if (isPlotsFullscreen()) await document.exitFullscreen();
@@ -1058,12 +1061,12 @@
     }
 
     metersLayout.addEventListener('dblclick', (event) => {
-      if (!event.target.closest('.meter-plot') || performance.now() - lastTouchToggle < 500) return;
+      if (!supportsFullscreen || !event.target.closest('.meter-plot') || performance.now() - lastTouchToggle < 500) return;
       event.preventDefault();
       togglePlotsFullscreen();
     });
 
-    // Double-tap works without relying on browsers to synthesize a mouse double-click.
+    // A single pointer tracks both swipes and double-taps without interrupting vertical scrolling.
     metersLayout.addEventListener('pointerdown', (event) => {
       if (event.pointerType !== 'touch') return;
       if (!event.isPrimary) {
@@ -1071,12 +1074,39 @@
         return;
       }
       const plot = event.target.closest('.meter-plot');
-      touchStart = plot ? { plot, id: event.pointerId, x: event.clientX, y: event.clientY, time: performance.now() } : null;
+      touchStart = plot ? { plot, id: event.pointerId, x: event.clientX, y: event.clientY,
+        time: performance.now(), axis: null } : null;
+      if (!touchStart) lastTap = null;
+    });
+
+    function trackTouchAxis(start, event) {
+      const dx = Math.abs(event.clientX - start.x);
+      const dy = Math.abs(event.clientY - start.y);
+      if (!start.axis && Math.max(dx, dy) >= swipeLockThreshold) {
+        start.axis = dx > dy ? 'horizontal' : 'vertical';
+      }
+    }
+
+    metersLayout.addEventListener('pointermove', (event) => {
+      if (touchStart && touchStart.id === event.pointerId) trackTouchAxis(touchStart, event);
     });
     metersLayout.addEventListener('pointerup', (event) => {
       if (event.pointerType !== 'touch' || !event.isPrimary || touchStart?.id !== event.pointerId) return;
       const start = touchStart;
       touchStart = null;
+      trackTouchAxis(start, event);
+      if (start.axis) {
+        lastTap = null;
+        const dx = event.clientX - start.x;
+        const dy = event.clientY - start.y;
+        if (!allMetersOn && start.axis === 'horizontal' && Math.abs(dx) >= swipeCommitThreshold
+          && Math.abs(dx) > Math.abs(dy)) {
+          clearCrosshair(activeMode);
+          stepMeter(dx < 0 ? 1 : -1);
+        }
+        return;
+      }
+      if (!supportsFullscreen) return;
       const time = performance.now();
       const distance = (point) => Math.hypot(point.x - event.clientX, point.y - event.clientY);
       if (time - start.time > 250 || distance(start) > 16) {
@@ -1093,6 +1123,7 @@
     });
     metersLayout.addEventListener('pointercancel', () => { touchStart = lastTap = null; });
 
+    if (!supportsFullscreen) return;
     document.addEventListener('fullscreenchange', () => {
       const next = isPlotsFullscreen();
       if (plotsFullscreen === next) return;
@@ -2408,9 +2439,15 @@
 
   let meterCycleTimer = null;
 
-  function nextMeter() {
+  function stepMeter(direction) {
     if (allMetersOn) return;
-    applyMode(visibleModes[(visibleModes.indexOf(activeMode) + 1) % visibleModes.length]);
+    const index = visibleModes.indexOf(activeMode);
+    const count = visibleModes.length;
+    applyMode(visibleModes[(index + direction + count) % count]);
+  }
+
+  function nextMeter() {
+    stepMeter(1);
   }
 
   function applyMeterPlay(enabled) {
@@ -2561,7 +2598,7 @@
   applyMulticolor(multicolorOn, false);
   applyMono(monoOn, false);
   applyCrosshair(crosshairOn, false);
-  setupPlotsFullscreen();
+  setupPlotGestures();
   window.__pekosoftClearMeterFrame = clearMeterFrame;
   requestAnimationFrame(tick);
 })();

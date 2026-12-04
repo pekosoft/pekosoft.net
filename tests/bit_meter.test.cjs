@@ -1272,3 +1272,44 @@ test('Mono restores a saved preference, respects Freeze, and is cleared by Reset
   assert.equal(meter.storage.has('meters.player.mono'), false);
   assert.equal(meter.storage.get('meters.piano.mono'), 'on');
 });
+
+test('Meter swipes navigate and wrap in tab order without treating scrolling, short drags, or All as swipes', () => {
+  const meter = createMeter({ 'meters.player.mode': 'spectroscope' });
+  const layout = meter.element('meters-all-layout');
+  const state = () => meter.storage.get('meters.player.mode');
+  const touch = (type, x, y, extra = {}) => layout.fire(type, {
+    pointerType: 'touch', pointerId: 1, isPrimary: true, clientX: x, clientY: y,
+    target: { closest: () => meter.meterPlotByMode[state()] }, ...extra
+  });
+  const swipe = (dx, dy) => {
+    touch('pointerdown', 150, 150);
+    touch('pointermove', 150 + dx / 2, 150 + dy / 2);
+    touch('pointerup', 150 + dx, 150 + dy);
+  };
+  swipe(80, 4);
+  assert.equal(state(), 'bit_meter');
+  swipe(-95, 4);
+  assert.equal(state(), 'spectroscope');
+  swipe(-90, 8);
+  assert.equal(state(), 'spectrogram');
+  swipe(27, 2);
+  swipe(49, 80);
+  assert.equal(state(), 'spectrogram');
+  touch('pointerdown', 150, 150);
+  touch('pointermove', 153, 172);
+  touch('pointerup', 248, 180);
+  assert.equal(state(), 'spectrogram');
+  touch('pointerdown', 150, 150);
+  touch('pointercancel', 145, 156);
+  touch('pointerup', 60, 160);
+  assert.equal(state(), 'spectrogram');
+  touch('pointerdown', 150, 150);
+  touch('pointerdown', 180, 180, { pointerId: 2, isPrimary: false });
+  touch('pointerup', 40, 150);
+  assert.equal(state(), 'spectrogram');
+
+  meter.applyAllMetersMode(true);
+  swipe(-90, 0);
+  assert.equal(state(), 'spectrogram');
+  assert.equal(meter.getDisplayedModes().length, 7);
+});

@@ -990,7 +990,7 @@ body:not(.hide-module-footers) .container > .module-body + .module-footer {
   min-width: 0;
   display: flex;
   overflow: hidden;
-  touch-action: manipulation;
+  touch-action: pan-y pinch-zoom;
 }
 
 #meters-container .meter-plot .meter-canvas {

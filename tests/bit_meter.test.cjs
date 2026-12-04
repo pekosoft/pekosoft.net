@@ -134,7 +134,7 @@ function createMeter(initialStorage = {}) {
     globalThis.meter = {
       getBitActivity, getBitMeterGeometry, getMeterTicks, getCrosshairReadout,
       applyMode, applyAllMetersMode, applyFreeze, applyGuides, applyBright, applyRulers, applyMulticolor,
-      renderBitMeter, redrawMeterFrame, tick, bitMeterState, spectrumDisplayState, levelDisplayState,
+      renderBitMeter, redrawMeterFrame, tick, bitMeterState, spectrumDisplayState: spectrumChannels[0], spectrumChannels, levelDisplayState,
       getSourceConfig, buildMeterBitmap, drawGuidesBehind, getDisplayedModes, wavescopeState,
       canvasByMode, frameByMode, meterPlotByMode, visibleModes, pausedFrameState, spectrogramState, clearMeterFrame
     };
@@ -1180,4 +1180,44 @@ test('Double-clicking a meter requests native plots-only fullscreen and Esc rest
   layout.fire('dblclick', event);
   await new Promise(setImmediate);
   assert.equal(meter.document.fullscreenElement, null);
+});
+
+test('Stereo Spectroscope reads each channel independently and keeps separate frozen peaks and rulers', () => {
+  const meter = createMeter({ 'meters.player.mode': 'spectroscope', 'meters.player.guides': 'off' });
+  const binCount = 1024;
+  const { leftAnalyser, rightAnalyser } = setSource(meter, new Uint8Array(binCount), new Uint8Array(binCount));
+  const mixed = analyser(new Uint8Array(binCount));
+  const source = meter.window.__pekosoftMetersSource;
+  source.analyser = mixed;
+  for (const [input, index] of [[leftAnalyser, 43], [rightAnalyser, 171]]) {
+    input.getByteFrequencyData = function (target) {
+      this.frequencyReads++;
+      target.fill(0);
+      target[index] = 255;
+    };
+  }
+  meter.tick(100);
+  assert.deepEqual([leftAnalyser.frequencyReads, rightAnalyser.frequencyReads, mixed.frequencyReads], [1, 1, 0]);
+  const position = hz => 600 * Math.log(hz / 20) / Math.log(24000 / 20);
+  const read = (hz,y) => meter.getCrosshairReadout(position(hz), y, 600, 512, source);
+  assert.match(read(1000,100), /Channel: L[\s\S]*Bar: 0\.0 dB/);
+  assert.match(read(1000,400), /Channel: R[\s\S]*Bar: -60\.0 dB/);
+  assert.match(read(4000,100), /Channel: L[\s\S]*Bar: -60\.0 dB/);
+  assert.match(read(4000,400), /Channel: R[\s\S]*Bar: 0\.0 dB/);
+  assert.equal(read(1000,256), 'Between channels');
+  assert.deepEqual(Array.from(meter.rulers.vertical.labels, ({ label }) => label), ['L', 'R']);
+  const peaks = meter.draws.filter(({ color, args }) => color === 'rgb(255, 255, 255)' && args[3] === 1);
+  assert.ok(peaks.some(({ args }) => args[1] < 254));
+  assert.ok(peaks.some(({ args }) => args[1] >= 258));
+
+  meter.applyFreeze(true);
+  meter.tick(150);
+  assert.deepEqual([leftAnalyser.frequencyReads, rightAnalyser.frequencyReads], [1, 1]);
+  meter.applyFreeze(false);
+  source.channelCount = 1;
+  meter.tick(200);
+  assert.equal(mixed.frequencyReads, 1);
+  assert.equal(meter.rulers.vertical.labels.length, 0);
+  assert.ok(meter.spectrumChannels[1].peaks.every(value => value === 0));
+  assert.doesNotMatch(read(1000,400), /Channel:/);
 });

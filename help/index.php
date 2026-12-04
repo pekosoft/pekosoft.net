@@ -338,7 +338,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#eq"></use></svg>
   <div class="justify">
     <h1>Spectroscope <span class="object">button</span></h1>
-    Shows signal levels across 32 logarithmic frequency bands from 20 Hz to the Nyquist frequency, which is half the audio sample rate. Each bar shows the live level in its band. Its peak marker shows a recent high and falls more slowly than the bar. The rulers show frequency and decibels.
+    Shows signal levels across 32 logarithmic frequency bands from 20 Hz to the Nyquist frequency, which is half the audio sample rate. Each bar shows the live level in its band. Its peak marker shows a recent high and falls more slowly than the bar. The rulers show frequency and decibels. Stereo sources show separate L (top) and R (bottom) plots, each with its own peak markers and decibel scale. Mono sources show one plot.
   </div>
 </div>
 
@@ -412,7 +412,7 @@
   <div class="justify">
     <h1>Meter crosshair <span class="object">button</span></h1>
     Shows crosshair lines across the Meters plot. With a mouse, the lines follow the pointer and hide when it leaves. On phone, tap or drag the plot to position the lines. They stay after you lift your finger, and pinch zoom remains available. Crosshair also works while frozen and is independent of Guides, Bright and Rulers. The cursor always stays crosshair, even when the lines are off. <span class="default">Default: off.</span>
-    A tooltip follows the crosshair and stays within the plot. Spectroscope shows frequency, cursor decibels and the displayed bar level. Spectrogram shows frequency, time and the recorded level, plus the channel for stereo.
+    A tooltip follows the crosshair and stays within the plot. Spectroscope shows frequency, cursor decibels and the displayed bar level, plus the channel for stereo. Spectrogram shows frequency, time and the recorded level, plus the channel for stereo.
     Level shows the channel, cursor dBFS and displayed level. Oscilloscope shows time, signed cursor amplitude and the sample value.
     Wavescope shows time before the newest sample, channel, cursor amplitude and the displayed minimum-to-maximum range.
     FS is normalized full-scale amplitude. Cursor values describe the pointer position, not the measured signal.

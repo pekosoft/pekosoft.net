@@ -64,7 +64,7 @@
           <div class="meters-horizontal-ruler"><svg id="meters-horizontal-ruler-spectroscope" aria-label="Meter horizontal ruler"></svg></div>
           <div class="meters-vertical-ruler"><svg id="meters-vertical-ruler-spectroscope" aria-label="Meter decibel ruler"></svg></div>
           <div class="timeline-scroll meter-plot">
-            <canvas id="frequency-analyzer" class="meter-canvas" width="4096" height="512" role="img" aria-label="Spectroscope"></canvas>
+            <canvas id="frequency-analyzer" class="meter-canvas" width="4096" height="512" role="img" aria-label="Spectroscope with separate left and right plots for stereo"></canvas>
             <div class="meters-crosshair" hidden><div id="meters-crosshair-tooltip-spectroscope" class="meters-crosshair-tooltip" role="tooltip"></div></div>
           </div>
         </div>

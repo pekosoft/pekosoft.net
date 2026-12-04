@@ -111,6 +111,20 @@ test('Bit meter tab and General Help use the dedicated Bit meter icon', () => {
   assert.match(help, /#bitmeter"><\/use><\/svg>\s*<div class="justify">\s*<h1>Bit /);
 });
 
+test('Spectrogram uses a faceted diamond in its tab and General Help', () => {
+  const icon = content('diamond');
+  const facets = [...icon.matchAll(/M(\d+ \d+ \d+ \d+ \d+ \d+)Z/g)];
+  assert.equal(facets.length, 8);
+  assert.doesNotMatch(icon, /<(?:text|use|image)\b|\b(?:fill|stroke|style)\s*=/i);
+  const xs = facets.flatMap(([, facet]) => facet.split(' ').map(Number).filter((_, i) => i % 2 === 0));
+  const ys = facets.flatMap(([, facet]) => facet.split(' ').map(Number).filter((_, i) => i % 2 === 1));
+  assert.ok(Math.max(...xs) - Math.min(...xs) > Math.max(...ys) - Math.min(...ys));
+  for (const name of ['meters.php', 'help/index.php']) {
+    const template = fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
+    assert.match(template, /<use href="\/icons\.svg\?v=[^"]*#diamond"\s*\/>/);
+  }
+});
+
 test('Meters Freeze and General Help use the snowflake icon', () => {
   const icon = content('snowflake');
   assert.doesNotMatch(icon, /<(?:text|use|image)\b|\b(?:fill|stroke|style)\s*=/i);

@@ -13,7 +13,8 @@ const hiddenElements = new Set(Array.from(
   match => match[1]
 ));
 
-function createMeter(initialStorage = {}) {
+// Most renderer tests explicitly exercise the retained, unpublished views as well.
+function createMeter(initialStorage = {}, { publishedOnly = false } = {}) {
   const elements = new Map();
   const storage = new Map(Object.entries(initialStorage));
   const draws = [];
@@ -52,7 +53,9 @@ function createMeter(initialStorage = {}) {
     const attributes = new Map();
     const value = {
       width: 600, height: 512, clientWidth: 600, clientHeight: 512,
-      hidden: hiddenElements.has(id), textContent: '', offsetWidth: 160, offsetHeight: 80,
+      hidden: hiddenElements.has(id) && (publishedOnly || !(typeof id === 'string'
+        && /^(?:tool-(?:phasescope|bit-meter)-button|meters-frame-(?:phasescope|bit_meter))$/.test(id))),
+      textContent: '', offsetWidth: 160, offsetHeight: 80,
       style: { setProperty() {} },
       classList: {
         toggle(name, enabled) { if (enabled) classes.add(name); else classes.delete(name); },
@@ -688,7 +691,7 @@ test('Reset clears all Bit meter activity and Freeze', () => {
   assert.ok(meter.bitMeterState.right.every(value => value === 0));
 });
 
-test('Phasescope and Bit are selectable, displayed, and included in All', () => {
+test('Phasescope and Bit render and navigate when explicitly re-enabled', () => {
   const meter = createMeter();
   assert.deepEqual(Array.from(meter.visibleModes), ['spectroscope', 'spectrogram', 'level', 'loudness', 'oscilloscope', 'wavescope', 'phasescope', 'bit_meter']);
   for (const [mode, id] of [['phasescope', 'tool-phasescope-button'], ['bit_meter', 'tool-bit-meter-button']]) {
@@ -704,11 +707,32 @@ test('Phasescope and Bit are selectable, displayed, and included in All', () => 
   assert.deepEqual(Array.from(meter.getDisplayedModes()), Array.from(meter.visibleModes));
 });
 
-test('Next cycles through all eight visible meters in tab order', () => {
+test('Next includes retained meters when explicitly re-enabled', () => {
   const meter = createMeter({ 'meters.player.mode': 'oscilloscope' });
   for (const mode of ['wavescope', 'phasescope', 'bit_meter', 'spectroscope', 'spectrogram', 'level', 'loudness', 'oscilloscope']) {
     meter.element('meters-next-button').click();
     assert.equal(meter.storage.get('meters.player.mode'), mode);
+  }
+});
+
+test('hidden meters fall back, are skipped by cycling, and never appear in All', () => {
+  const modes = ['spectroscope', 'spectrogram', 'level', 'loudness', 'oscilloscope', 'wavescope'];
+  for (const hidden of ['phasescope', 'bit_meter']) {
+    const meter = createMeter({
+      'meters.player.mode': hidden, ['meters.player.visible.' + hidden]: 'on'
+    }, { publishedOnly: true });
+    assert.deepEqual(Array.from(meter.visibleModes), modes);
+    assert.equal(meter.storage.get('meters.player.mode'), 'oscilloscope');
+    meter.applyMode(hidden);
+    assert.equal(meter.storage.get('meters.player.mode'), 'oscilloscope');
+    meter.applyMode('wavescope');
+    meter.element('meters-next-button').click();
+    assert.equal(meter.storage.get('meters.player.mode'), 'spectroscope');
+    meter.applyMode('wavescope');
+    meter.element('meters-play-button').click();
+    assert.equal(meter.storage.get('meters.player.mode'), 'spectroscope');
+    meter.applyAllMetersMode(true);
+    assert.deepEqual(Array.from(meter.getDisplayedModes()), modes);
   }
 });
 

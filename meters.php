@@ -19,11 +19,11 @@
         </svg>
         <span class="button-text">Level</span>
       </button>
-      <button id="tool-loudness-button" class="square" title="Loudness" data-module-tab="Loudness" data-help-release="index" data-help-entry="Loudness">
+      <button id="tool-loudness-button" class="square" title="Loudness meter" data-module-tab="Loudness meter" data-help-release="index" data-help-entry="Loudness meter">
         <svg class="icons">
-          <use href="/icons.svg#speaker" />
+          <use href="/icons.svg?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg'); ?>#loudness_meter" />
         </svg>
-        <span class="button-text">Loudness</span>
+        <span class="button-text">Loudness meter</span>
       </button>
       <button id="tool-oscilloscope-button" class="square" title="Oscilloscope" data-module-tab="Oscilloscope" data-help-release="index" data-help-entry="Oscilloscope">
         <svg class="icons">
@@ -37,13 +37,13 @@
         </svg>
         <span class="button-text">WAVE</span>
       </button>
-      <button id="tool-phasescope-button" class="square" title="Phasescope" data-module-tab="Phasescope" data-help-release="index" data-help-entry="Phasescope">
+      <button id="tool-phasescope-button" class="square" title="Phasescope" data-module-tab="Phasescope" data-help-release="index" data-help-entry="Phasescope" hidden>
         <svg class="icons">
           <use href="/icons.svg?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg'); ?>#phasescope" />
         </svg>
         <span class="button-text">PHASE</span>
       </button>
-      <button id="tool-bit-meter-button" class="square" title="Bit meter" data-module-tab="Bit meter" data-help-release="index" data-help-entry="Bit">
+      <button id="tool-bit-meter-button" class="square" title="Bit meter" data-module-tab="Bit meter" data-help-release="index" data-help-entry="Bit" hidden>
         <svg class="icons">
           <use href="/icons.svg?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg'); ?>#bitmeter" />
         </svg>
@@ -100,7 +100,7 @@
         </div>
       </div>
       <div id="meters-frame-loudness" class="meter-frame">
-        <div class="meter-mode-label">Loudness</div>
+        <div class="meter-mode-label">Loudness meter</div>
         <div class="timeline-ruler-layout meters-ruler-layout">
           <div class="meters-ruler-corner"><svg id="meters-ruler-corner-loudness" aria-hidden="true"></svg></div>
           <div class="meters-horizontal-ruler"><svg id="meters-horizontal-ruler-loudness" aria-label="Loudness in LUFS"></svg></div>
@@ -135,7 +135,7 @@
           </div>
         </div>
       </div>
-      <div id="meters-frame-phasescope" class="meter-frame">
+      <div id="meters-frame-phasescope" class="meter-frame" hidden>
         <div class="meter-mode-label">Phasescope</div>
         <div class="timeline-ruler-layout meters-ruler-layout">
           <div class="meters-ruler-corner"><svg id="meters-ruler-corner-phasescope" aria-hidden="true"></svg></div>
@@ -147,7 +147,7 @@
           </div>
         </div>
       </div>
-      <div id="meters-frame-bit_meter" class="meter-frame">
+      <div id="meters-frame-bit_meter" class="meter-frame" hidden>
         <div class="meter-mode-label">Bit</div>
         <div class="timeline-ruler-layout meters-ruler-layout">
           <div class="meters-ruler-corner"><svg id="meters-ruler-corner-bit_meter" aria-hidden="true"></svg></div>

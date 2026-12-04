@@ -436,15 +436,15 @@ test('General Help avoids beta tool examples in shared entries', () => {
   }
 });
 
-test('Restored meter documentation stays in visible General Help entries', () => {
+test('Unpublished meter documentation is hidden in General Help', () => {
   for (const release of ['index', 'tap_pad', 'bpm_calculator', 'metronome', 'turntable']) {
     const help = renderPhp('help.php', `t=${release}`);
     assert.equal(help.status, 200, release);
     assert.equal(help.diagnostics, '', release);
     const visibleHelp = help.body.replace(/<div class="feature-row border" hidden>[\s\S]*?<\/div>\s*<\/div>/g, '');
     for (const heading of [/<h1>Phasescope /, /<h1>Bit /]) {
-      if (release === 'index') assert.match(visibleHelp, heading);
-      else assert.doesNotMatch(visibleHelp, heading, release);
+      if (release === 'index') assert.match(help.body, heading);
+      assert.doesNotMatch(visibleHelp, heading, release);
     }
   }
 });
@@ -471,7 +471,7 @@ test('meter contextual Help targets the matching General Help entries', () => {
   assert.equal(tool.diagnostics, '');
   for (const [id, heading, helpKey = heading] of [
     ['tool-spectroscope-button', 'Spectroscope'], ['tool-spectrogram-button', 'Spectrogram'],
-    ['tool-level-button', 'Level'], ['tool-loudness-button', 'Loudness'],
+    ['tool-level-button', 'Level'], ['tool-loudness-button', 'Loudness meter'],
     ['tool-oscilloscope-button', 'Oscilloscope'], ['tool-wavescope-button', 'Wavescope'],
     ['tool-phasescope-button', 'Phasescope'], ['tool-bit-meter-button', 'Bit'],
     ['meters-play-button', 'Play', 'Meters play'], ['meters-next-button', 'Next'],
@@ -507,7 +507,7 @@ test('Meters tabs display the requested abbreviated labels', () => {
   ]);
 });
 
-test('Phasescope and Bit meter are available along with their Help entries', () => {
+test('Phasescope and Bit meter retain their hidden views and Help entries', () => {
   const meters = renderPhp('meters.php');
   const help = renderPhp('help.php', 't=index');
   const css = fs.readFileSync(path.join(root, 'css', 'index.css'), 'utf8');
@@ -520,11 +520,12 @@ test('Phasescope and Bit meter are available along with their Help entries', () 
     const button = meters.body.match(new RegExp(`<button\\b[^>]*\\bid="${buttonId}"[^>]*>[\\s\\S]*?<\\/button>`))?.[0];
     const frame = meters.body.match(new RegExp(`<div\\b[^>]*\\bid="${frameId}"[^>]*>`))?.[0];
     assert.ok(button && frame);
-    assert.doesNotMatch(button, /\shidden(?:\s|>)/);
-    assert.doesNotMatch(frame, /\shidden(?:\s|>)/);
+    assert.match(button, /\shidden(?:\s|>)/);
+    assert.match(frame, /\shidden(?:\s|>)/);
     assert.ok(meters.body.includes(`id="${canvasId}"`));
-    assert.match(help.body, new RegExp(`<div class="feature-row border">(?:(?!<div class="feature-row)[\\s\\S])*?<h1>${heading} `));
+    assert.match(help.body, new RegExp(`<div class="feature-row border" hidden>(?:(?!<div class="feature-row)[\\s\\S])*?<h1>${heading} `));
   }
+  assert.match(css, /#meters-container \.module-tabs button\[hidden\],/);
   assert.match(css, /#meters-container \.meter-frame\[hidden\]\s*\{\s*display: none;/);
   assert.match(css, /\.feature-row\[hidden\]\s*\{\s*display: none;/);
 });

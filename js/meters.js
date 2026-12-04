@@ -1270,7 +1270,7 @@
   }
 
   function applyMode(nextMode) {
-    if (!availableModes.includes(nextMode)) return;
+    if (!visibleModes.includes(nextMode)) return;
     if (activeMode !== nextMode) wavescopeState.lastPushMs = 0;
     activeMode = nextMode;
     localStorage.setItem(`${storagePrefix}.mode`, activeMode);
@@ -1349,7 +1349,7 @@
     monoButton.classList.toggle('grey', originalOnly);
     monoButton.classList.toggle('button-on', monoOn && !originalOnly);
     monoButton.setAttribute('aria-pressed', String(monoOn && !originalOnly));
-    monoButton.title = originalOnly ? (displayedModes[0] === 'phasescope' ? 'Phasescope uses original channels' : 'Loudness measures original channels')
+    monoButton.title = originalOnly ? (displayedModes[0] === 'phasescope' ? 'Phasescope uses original channels' : 'Loudness meter measures original channels')
       : frozen && frozenMonoOn !== monoOn ? 'Mono display changes when Freeze is off' : 'Toggle mono visuals';
   }
 

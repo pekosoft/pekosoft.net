@@ -22,7 +22,7 @@ const tabGroups = [
   ] },
   { file: 'meters.php', module: 'meters', title: 'Meters', tabs: [
     ['tool-spectroscope-button', 'Spectroscope'], ['tool-spectrogram-button', 'Spectrogram'],
-    ['tool-level-button', 'Level meter'], ['tool-loudness-button', 'Loudness'],
+    ['tool-level-button', 'Level meter'], ['tool-loudness-button', 'Loudness meter'],
     ['tool-oscilloscope-button', 'Oscilloscope'], ['tool-wavescope-button', 'Wavescope'],
     ['tool-phasescope-button', 'Phasescope'], ['tool-bit-meter-button', 'Bit meter']
   ] },

@@ -125,6 +125,16 @@ test('Spectrogram uses a faceted diamond in its tab and General Help', () => {
   }
 });
 
+test('Loudness meter uses a dedicated curve and bars icon in Meters and Help', () => {
+  const icon = content('loudness_meter');
+  assert.doesNotMatch(icon, /<(?:text|use|image)\b|\b(?:fill|stroke|style)\s*=/i);
+  assert.equal((icon.match(/M/g) || []).length, 4);
+  for (const name of ['meters.php', 'help/index.php']) {
+    const template = fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
+    assert.match(template, /<use href="\/icons\.svg\?v=[^"]*#loudness_meter"/);
+  }
+});
+
 test('Meters Freeze and General Help use the snowflake icon', () => {
   const icon = content('snowflake');
   assert.doesNotMatch(icon, /<(?:text|use|image)\b|\b(?:fill|stroke|style)\s*=/i);

@@ -105,6 +105,7 @@
       this.integratedValue = null;
       this.maximumMomentary = null;
       this.maximumShortTerm = null;
+      this.distribution = new LoudnessDistribution();
       this.resetWindow();
     }
 
@@ -145,41 +146,67 @@
       const shortTerm = shortTermPower === null ? null : toLUFS(shortTermPower);
       if (momentary !== null) this.maximumMomentary = Math.max(this.maximumMomentary ?? -Infinity, momentary);
       if (shortTerm !== null) this.maximumShortTerm = Math.max(this.maximumShortTerm ?? -Infinity, shortTerm);
+      this.distribution.push({ momentary, shortTerm }, shortTermPower);
       return { momentary, shortTerm, integrated: this.integratedValue,
         maximumMomentary: this.maximumMomentary, maximumShortTerm: this.maximumShortTerm };
     }
   }
 
-  const historySeconds = 60;
-  function historyPageStart(time, seconds = historySeconds) {
-    // Keep the sample at the boundary on the page it completes.
-    return Math.max(0, Math.ceil((time - 1e-7) / seconds) - 1) * seconds;
-  }
-
-  class LoudnessHistory {
-    constructor(seconds = historySeconds) {
-      this.seconds = seconds;
-      this.reset();
-    }
+  // EBU Tech 3342: 3 s windows at 10 Hz, absolute and relative gates,
+  // then the 10th and 95th percentiles. Accumulate sorted 0.1 LU bins
+  // rather than retaining a timeline of all short-term measurements.
+  class LoudnessDistribution {
+    constructor() { this.reset(); }
 
     reset() {
-      this.points = [];
-      this.time = 0;
-      this.pageStart = 0;
+      this.bins = new Map();
+      this.total = 0;
+      this.powerSum = 0;
       this.hops = 0;
+      this.recent = [];
+      this.state = { bins: [], range: null, stable: false, momentaryRange: null, shortTermRange: null };
     }
 
-    push(reading, frames, rate) {
-      this.time += frames / rate;
-      // Store ten display points per second, independently of the measurement cadence.
+    push({ momentary, shortTerm }, power) {
       if (++this.hops % (hopsPerSecond / 10) !== 0) return;
-      const { momentary, shortTerm, integrated } = reading;
-      const pageStart = historyPageStart(this.time, this.seconds);
-      if (pageStart !== this.pageStart) {
-        this.points = [];
-        this.pageStart = pageStart;
+      this.recent.push({ momentary, shortTerm });
+      if (this.recent.length > 100) this.recent.shift();
+      if (Number.isFinite(shortTerm) && shortTerm >= -70) {
+        const key = Math.round(shortTerm * 10);
+        this.bins.set(key, (this.bins.get(key) || 0) + 1);
+        this.total++;
+        this.powerSum += power;
       }
-      this.points.push({ time: this.time, momentary, shortTerm, integrated });
+      const gate = this.total ? Math.max(-70, toLUFS(this.powerSum / this.total) - 20) : -70;
+      const bins = [...this.bins].sort((a, b) => a[0] - b[0]).map(([key, count]) => ({ level: key / 10, count }));
+      const eligible = bins.filter(({ level }) => level >= gate);
+      const n = eligible.reduce((sum, { count }) => sum + count, 0);
+      const atRank = (rank) => {
+        let index = 0;
+        for (const { level, count } of eligible) {
+          index += count;
+          if (rank < index) return level;
+        }
+        return eligible.at(-1)?.level;
+      };
+      const percentile = (fraction) => {
+        const rank = (n - 1) * fraction;
+        const lo = atRank(Math.floor(rank));
+        return lo + (atRank(Math.ceil(rank)) - lo) * (rank % 1);
+      };
+      const recentRange = (name) => {
+        let low = Infinity, high = -Infinity;
+        for (const v of this.recent) {
+          const x = v[name];
+          if (Number.isFinite(x)) { low = Math.min(low, x); high = Math.max(high, x); }
+        }
+        return low < Infinity ? { low, high } : null;
+      };
+      this.state = {
+        bins, range: n ? { low: percentile(0.1), high: percentile(0.95) } : null,
+        stable: this.hops >= 60 * hopsPerSecond,
+        momentaryRange: recentRange('momentary'), shortTermRange: recentRange('shortTerm')
+      };
     }
   }
 
@@ -212,7 +239,7 @@
   }
 
   if (typeof module === 'object' && module.exports) {
-    module.exports = { KEnergy, LoudnessWindows, LoudnessHistory, coefficients, historyPageStart };
+    module.exports = { KEnergy, LoudnessWindows, LoudnessDistribution, coefficients };
     return;
   }
 
@@ -221,7 +248,6 @@
 
   function createCapture(url, refresh) {
     const windows = new LoudnessWindows();
-    const history = new LoudnessHistory();
     let analyser = null, node = null, channels = 0, media = '', generation = 0, epoch = 0, active = false;
     let status = 'waiting', values = empty(), started = false;
     const changed = () => refresh();
@@ -238,7 +264,6 @@
 
     function reset() {
       windows.reset();
-      history.reset();
       values = empty();
       notifyNode();
       changed();
@@ -280,7 +305,6 @@
           next.port.onmessage = ({ data }) => {
             if (node !== next || epoch !== data.epoch || !active) return;
             values = windows.push(data.energy, data.frames);
-            history.push(values, data.frames, context.sampleRate);
             changed();
           };
           next.onprocessorerror = () => {
@@ -315,8 +339,8 @@
       }
     }
 
-    return { sync, reset, history: () => history.points, read: () => ({ status, ...values }) };
+    return { sync, reset, read: () => ({ status, ...values, distribution: windows.distribution.state }) };
   }
 
-  root.PekoLoudnessMeter = { createCapture, historyPageStart, historySeconds };
+  root.PekoLoudnessMeter = { createCapture };
 })(globalThis);

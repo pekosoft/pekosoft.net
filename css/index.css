@@ -976,6 +976,12 @@ body:not(.hide-module-footers) .container > .module-body + .module-footer {
   grid-row: 2;
 }
 
+#meters-horizontal-ruler-loudness text,
+#meters-ruler-corner-loudness text {
+  fill: var(--white);
+  opacity: 0.72;
+}
+
 #meters-container .meters-ruler-layout svg {
   display: block;
   width: 100%;

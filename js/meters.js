@@ -290,10 +290,7 @@
   const loudnessMin = -41;
   const loudnessMax = -5;
   const loudnessTarget = -23;
-  const loudnessHistorySeconds = window.PekoLoudnessMeter?.historySeconds || 60;
-  const loudnessHistoryStart = (points = readLoudnessHistory()) =>
-    window.PekoLoudnessMeter?.historyPageStart(points.at(-1)?.time || 0) || 0;
-  const loudnessLabels = [['momentary', 'M'], ['shortTerm', 'S'], ['integrated', 'I']];
+  const loudnessLabels = [['integrated', 'I'], ['shortTerm', 'S'], ['momentary', 'M']];
   const loudnessName = { momentary: 'Momentary', shortTerm: 'Short-term', integrated: 'Integrated' };
   const loudnessRatio = (value) => Math.max(0, Math.min(1, (value - loudnessMin) / (loudnessMax - loudnessMin)));
   const formatLUFS = (value) => value === -Infinity ? '−∞' : Number.isFinite(value) ? value.toFixed(3) : '–';
@@ -302,55 +299,34 @@
       if (!frozen) meterNeedsRedraw = true;
     }) : null;
   let frozenLoudness = null;
-  let frozenLoudnessHistory = [];
 
   function readLoudness() {
     return (frozen ? frozenLoudness : loudnessCapture?.read()) || { status: 'unavailable' };
   }
 
-  function readLoudnessHistory() {
-    return frozen ? frozenLoudnessHistory : loudnessCapture?.history() || [];
+  function getLoudnessLayout(width, height) {
+    const lane = Math.min(24, height * 0.16);
+    const graphBottom = Math.max(0, height - lane * 3 - 3);
+    const left = 22;
+    const right = Math.max(left + 1, width - (width >= 310 ? 101 : 73));
+    const x = value => left + (right - left) * loudnessRatio(value);
+    return { lane, graphBottom, left, right, x };
   }
 
-  function getLoudnessLayout(height) {
-    const bars = Math.min(104, height * 0.44);
-    const historyHeight = height - bars;
-    const scale = rulersOn && !plotsFullscreen ? Math.min(18, bars * 0.2) : 0;
-    return { historyHeight, scale, lane: (bars - scale) / 3 };
-  }
-
-  function findLoudnessHistoryPoint(points, time) {
-    if (!points.length || time < points[0].time || time > points.at(-1).time) return null;
-    let left = 0;
-    let right = points.length - 1;
-    while (right - left > 1) {
-      const middle = Math.floor((left + right) / 2);
-      if (points[middle].time < time) left = middle;
-      else right = middle;
-    }
-    return time - points[left].time <= points[right].time - time ? points[left] : points[right];
+  function loudnessTickLevels(width) {
+    return width >= 500 ? [-41, -38, -35, -32, -29, -26, -23, -20, -17, -14, -11, -8, -5]
+      : width >= 260 ? [-41, -35, -29, -23, -17, -11, -5] : [-41, -23, -5];
   }
 
   function getMeterTicks(mode, width, height, source) {
     if (mode === 'loudness') {
-      const { historyHeight, scale, lane } = getLoudnessLayout(height);
-      const values = historyHeight < 135 ? [-5, -23, -41] : [-5, -11, -17, -23, -29, -35, -41];
-      const ticks = values.map(value => ({ value, position: historyHeight * (1 - loudnessRatio(value)), label: '' }));
-      const start = loudnessHistoryStart();
+      const { x } = getLoudnessLayout(width, height);
       return {
-        horizontal: [0, 0.25, 0.5, 0.75, 1].map(fraction => ({
-          position: Math.max(1, (width - 1) * fraction), drawLine: fraction !== 0, label: (start + fraction * loudnessHistorySeconds) + ' s',
-          labelPosition: fraction === 1 ? 'before' : 'after'
+        horizontal: loudnessTickLevels(width).map(level => ({
+          position: x(level), label: String(level), drawLine: level !== loudnessTarget,
+          labelPosition: level === loudnessMax ? 'before' : 'after'
         })),
-        vertical: ticks,
-        labels: [
-          ...ticks.map(({ value, position }) => ({
-            position: Math.max(6, Math.min(historyHeight - 9, position)) - 2, label: String(value)
-          })),
-          ...loudnessLabels.map(([, label], index) => ({
-            position: historyHeight + scale + lane * (index + 0.5), label
-          }))
-        ]
+        vertical: [], labels: []
       };
     }
     if (mode === 'bit_meter') {
@@ -534,20 +510,19 @@
     rulerLayout.classList.toggle('timeline-rulers-hidden', !rulersOn);
     const canvas = canvasByMode[mode];
     const { width, height } = canvas.getBoundingClientRect();
-    const key = [mode, width, height, source?.sampleRate, source?.channelCount, isVisualMono(), guideColor, rulersOn,
-      mode === 'loudness' ? loudnessHistoryStart() : ''].join(':');
+    const key = [mode, width, height, source?.sampleRate, source?.channelCount, isVisualMono(), guideColor, rulersOn].join(':');
     if (key === rulerRenderKey[mode]) return;
     rulerRenderKey[mode] = key;
     meterNeedsRedraw = true;
     if (!rulersOn) return;
 
     const ticks = getMeterTicks(mode, width, height, source);
-    verticalRuler.setAttribute('aria-label', mode === 'loudness' ? 'History in LUFS and measurement labels' : mode === 'level'
+    verticalRuler.setAttribute('aria-label', mode === 'loudness' ? 'Loudness ruler' : mode === 'level'
       ? 'Meter channel ruler'
       : mode === 'bit_meter' ? 'Meter bit position ruler'
       : mode === 'phasescope' ? 'Meter mid amplitude ruler'
         : mode === 'spectrogram' ? 'Spectrogram frequency ruler' : 'Meter decibel ruler');
-    horizontalRuler.setAttribute('aria-label', mode === 'loudness' ? 'Loudness history time in seconds' : mode === 'phasescope'
+    horizontalRuler.setAttribute('aria-label', mode === 'loudness' ? 'Loudness in LUFS' : mode === 'phasescope'
       ? 'Meter side amplitude ruler'
       : mode === 'bit_meter' ? 'Meter bit occurrence ruler'
         : mode === 'spectrogram' ? 'Spectrogram time ruler' : 'Meter horizontal ruler');
@@ -951,18 +926,21 @@
     if (missingStereoChannels(mode, source)) return 'Stereo unavailable';
     const sampleRate = source?.sampleRate || 44100;
     if (mode === 'loudness') {
-      const { historyHeight, scale, lane } = getLoudnessLayout(height);
-      if (y < historyHeight) {
-        const points = readLoudnessHistory();
-        const seconds = loudnessHistoryStart(points) + (x / width) * loudnessHistorySeconds;
-        const point = findLoudnessHistoryPoint(points, seconds);
-        return 'Time: ' + seconds.toFixed(3) + ' s\n'
-          + loudnessLabels.map(([key, short]) => short + ': ' + formatLUFS(point?.[key]) + ' LUFS').join('\n');
+      const { graphBottom, lane, left, right } = getLoudnessLayout(width, height);
+      const cursor = loudnessMin + Math.max(0, Math.min(1, (x - left) / (right - left))) * (loudnessMax - loudnessMin);
+      const reading = readLoudness();
+      if (y < graphBottom) {
+        const bins = reading.distribution?.bins || [];
+        let matches = 0, total = 0;
+        for (const { level, count } of bins) {
+          total += count;
+          if (Math.abs(level - cursor) < 0.5) matches += count;
+        }
+        return 'Level: ' + cursor.toFixed(3) + ' LUFS\n' + (total ? (100 * matches / total).toFixed(1) + '% near this level (±0.5 LU)' : 'No distribution yet');
       }
-      const index = Math.max(0, Math.min(2, Math.floor((y - historyHeight - scale) / (lane || 1))));
+      const index = Math.max(0, Math.min(2, Math.floor((y - graphBottom) / (lane || 1))));
       const [key] = loudnessLabels[index];
-      const cursor = loudnessMin + x / width * (loudnessMax - loudnessMin);
-      return loudnessName[key] + ': ' + formatLUFS(readLoudness()[key]) + ' LUFS\nCursor: ' + cursor.toFixed(3) + ' LUFS';
+      return loudnessName[key] + ': ' + formatLUFS(reading[key]) + ' LUFS\nCursor: ' + cursor.toFixed(3) + ' LUFS';
     }
     if (mode === 'spectrogram') {
       const lanes = getSpectrumLanes(height, source);
@@ -1242,7 +1220,6 @@
     if (nextState && !frozen) {
       frozenMonoOn = monoOn;
       frozenLoudness = loudnessCapture?.read() || null;
-      frozenLoudnessHistory = loudnessCapture?.history().slice() || [];
       levelDisplayState.frozenAtMs = performance.now();
     } else if (!nextState && frozen) {
       const pauseMs = performance.now() - levelDisplayState.frozenAtMs;
@@ -1252,7 +1229,6 @@
       }
       levelDisplayState.frozenAtMs = null;
       frozenLoudness = null;
-      frozenLoudnessHistory = [];
     }
     frozen = !!nextState;
     frozenSource = frozen ? getSourceConfig(false) : null;
@@ -2406,81 +2382,43 @@
     if (guidesOn) drawBrightGuideBoundary(ctx, width, height);
   }
 
-  function drawLoudnessHistory(ctx, width, height, graphHeight, points, palette) {
-    const dpr = window.devicePixelRatio || 1;
-    const graphY = value => Math.max(0.5 / dpr, Math.min(graphHeight - 0.5 / dpr,
-      graphHeight * (1 - loudnessRatio(value))));
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, 0, width, graphHeight);
-    ctx.clip();
-    if (guidesOn && !plotsFullscreen) {
-      const ticks = getMeterTicks('loudness', width, height, palette);
-      ctx.strokeStyle = guideColor;
-      setCrispGuideStroke(ctx);
-      ctx.beginPath();
-      timelineUtils.getTickExtensionLines({
-        width, height: graphHeight, horizontal: ticks.horizontal,
-        vertical: ticks.vertical.filter(({ value }) => value !== loudnessTarget)
-      }).forEach(([x1, y1, x2, y2]) => {
-        ctx.moveTo(snapGuideCoordinate(x1), snapGuideCoordinate(y1));
-        ctx.lineTo(snapGuideCoordinate(x2), snapGuideCoordinate(y2));
-      });
-      ctx.stroke();
-      const { r, g, b } = palette.palette.white;
-      ctx.strokeStyle = 'rgba(' + r + ', ' + g + ', ' + b + ', 0.4)';
-      ctx.setLineDash([4, 4]);
-      ctx.beginPath();
-      ctx.moveTo(0, snapGuideCoordinate(graphY(loudnessTarget)));
-      ctx.lineTo(width, snapGuideCoordinate(graphY(loudnessTarget)));
-      ctx.stroke();
-    }
-    const white = palette.palette.white;
-    const textColor = 'rgb(' + white.r + ', ' + white.g + ', ' + white.b + ')';
-    const colors = [getMeterColorStyle(palette, 0), getMeterColorStyle(palette, 1), textColor];
-    const dashes = [[4, 3], [], [2, 3]];
-    const start = loudnessHistoryStart(points);
-    const graphX = time => 0.5 / dpr + (width - 1 / dpr)
-      * Math.max(0, Math.min(1, (time - start) / loudnessHistorySeconds));
-    if (points.length) {
-      const cursorX = snapGuideCoordinate(graphX(points.at(-1).time));
-      ctx.strokeStyle = 'rgba(' + white.r + ', ' + white.g + ', ' + white.b + ', 0.32)';
-      ctx.setLineDash([]);
-      setCrispGuideStroke(ctx);
-      ctx.beginPath();
-      ctx.moveTo(cursorX, 0);
-      ctx.lineTo(cursorX, graphHeight);
-      ctx.stroke();
-    }
-    ctx.font = '11px Arial, sans-serif';
-    ctx.textBaseline = 'middle';
-    ctx.textAlign = 'left';
-    loudnessLabels.forEach(([key, short], index) => {
-      ctx.strokeStyle = colors[index];
-      ctx.lineWidth = index === 1 ? 1.5 : 1;
-      ctx.setLineDash(dashes[index]);
-      ctx.beginPath();
-      let drawing = false;
-      for (const point of points) {
-        if (!Number.isFinite(point[key])) { drawing = false; continue; }
-        const x = graphX(point.time);
-        const y = graphY(point[key]);
-        if (drawing) ctx.lineTo(x, y);
-        else ctx.moveTo(x, y);
-        drawing = true;
-      }
-      ctx.stroke();
-      if (!plotsFullscreen && width >= 114 && graphHeight >= 45) {
-        const x = 9 + index * 37;
-        ctx.beginPath();
-        ctx.moveTo(x, 13);
-        ctx.lineTo(x + 16, 13);
-        ctx.stroke();
-        ctx.fillStyle = textColor;
-        ctx.fillText(short, x + 20, 13);
+  function drawLoudnessDistribution(ctx, bins, layout, color) {
+    const { graphBottom, left, right, x } = layout;
+    const low = loudnessMin * 10;
+    const high = loudnessMax * 10;
+    const smoothed = new Float64Array(high - low + 1);
+    // A triangular half-LU kernel keeps narrow peaks readable without moving
+    // them or painting frequencies at levels where nothing was measured.
+    bins.forEach(({ level, count }) => {
+      const center = Math.round(level * 10) - low;
+      for (let d = -5; d <= 5; d++) {
+        const i = center + d;
+        if (i >= 0 && i < smoothed.length) smoothed[i] += count * (6 - Math.abs(d));
       }
     });
-    ctx.restore();
+    const peak = Math.max(...smoothed);
+    if (!peak || graphBottom < 12) return;
+    const baseline = graphBottom - 1;
+    const amplitude = Math.max(1, graphBottom - 25);
+    const y = count => baseline - count / peak * amplitude;
+    ctx.beginPath();
+    ctx.moveTo(left, baseline);
+    smoothed.forEach((count, i) => ctx.lineTo(x((low + i) / 10), y(count)));
+    ctx.lineTo(right, baseline);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.globalAlpha = 0.18;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.beginPath();
+    smoothed.forEach((count, i) => {
+      const px = x((low + i) / 10);
+      if (i === 0) ctx.moveTo(px, y(count));
+      else ctx.lineTo(px, y(count));
+    });
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
   }
 
   function renderLoudness(ctx, canvas, source) {
@@ -2488,11 +2426,11 @@
     const dpr = window.devicePixelRatio || 1;
     const width = canvas.width / dpr;
     const height = canvas.height / dpr;
-    const { historyHeight, scale, lane } = getLoudnessLayout(height);
+    const layout = getLoudnessLayout(width, height);
+    const { graphBottom, lane, left, right, x } = layout;
     const reading = readLoudness();
-    const palette = source || { palette: getMeterPalette() };
-    ctx.clearRect(0, 0, width, height);
-    drawLoudnessHistory(ctx, width, height, historyHeight, readLoudnessHistory(), palette);
+    const { bins = [], range, stable, shortTermRange, momentaryRange } = reading.distribution || {};
+    const lra = range ? Math.max(0, range.high - range.low).toFixed(1) + ' LU' : '–';
     const status = ({
       waiting: 'Waiting for audio',
       loading: 'Starting loudness meter',
@@ -2500,52 +2438,86 @@
       unsupported: 'Unsupported channel layout'
     })[reading.status];
     const description = status || loudnessLabels.map(([key]) => loudnessName[key] + ': '
-      + formatLUFS(reading[key]) + ' LUFS').join(', ');
+      + formatLUFS(reading[key]) + ' LUFS').join(', ')
+      + ', Loudness range: ' + lra + (range && !stable ? ' (provisional)' : '');
     const label = 'Loudness meter. ' + description;
     if (canvas.getAttribute('aria-label') !== label) canvas.setAttribute('aria-label', label);
+
+    const palette = source || { palette: getMeterPalette() };
+    const { r, g, b } = palette.palette.white;
+    const text = 'rgb(' + r + ', ' + g + ', ' + b + ')';
+    const blue = getMeterColorStyle(palette, 1);
+    const magenta = getMeterColorStyle(palette, 0);
+    ctx.clearRect(0, 0, width, height);
     ctx.save();
     ctx.textBaseline = 'middle';
-    if (status) {
-      ctx.fillStyle = getMeterColorStyle(palette, 1);
-      ctx.font = '14px Arial, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(status, width / 2, historyHeight / 2, Math.max(1, width - 12));
+
+    if (guidesOn && !plotsFullscreen) {
+      const ticks = getMeterTicks('loudness', width, height).horizontal;
+      setCrispGuideStroke(ctx);
+      ctx.strokeStyle = guideColor;
+      ctx.beginPath();
+      timelineUtils.getTickExtensionLines({ width, height: height - 3, horizontal: ticks })
+        .forEach(([x1, y1, x2, y2]) => {
+          ctx.moveTo(snapGuideCoordinate(x1), snapGuideCoordinate(y1));
+          ctx.lineTo(snapGuideCoordinate(x2), snapGuideCoordinate(y2));
+        });
+      ctx.stroke();
     }
-    const white = palette.palette.white;
-    const text = 'rgb(' + white.r + ', ' + white.g + ', ' + white.b + ')';
-    if (scale >= 11) {
+    // A level reference, not a playhead: this band is fixed at −23 LUFS.
+    ctx.fillStyle = magenta;
+    ctx.globalAlpha = 0.15;
+    ctx.fillRect(x(loudnessTarget - 1), 0, x(loudnessTarget + 1) - x(loudnessTarget - 1), height - 3);
+    ctx.globalAlpha = 0.7;
+    ctx.fillRect(snapGuideCoordinate(x(loudnessTarget)), 0, 1 / dpr, height - 3);
+    ctx.globalAlpha = 1;
+
+    drawLoudnessDistribution(ctx, bins, layout, text);
+    if (graphBottom >= 34 && !plotsFullscreen) {
+      ctx.fillStyle = text;
       ctx.font = '11px Arial, sans-serif';
-      ctx.fillStyle = text;
-      ['−41', '−23', '−5'].forEach((db, i) => {
-        ctx.textAlign = ['left', 'center', 'right'][i];
-        ctx.fillText(db, [8, width / 2, width - 8][i], historyHeight + scale / 2);
-      });
-    }
-    ctx.font = Math.min(13, Math.max(8, lane * 0.5)) + 'px Arial, sans-serif';
-    loudnessLabels.forEach(([key, short], index) => {
-      const y = historyHeight + scale + index * lane;
-      const value = reading[key];
-      const length = Number.isFinite(value) ? width * loudnessRatio(value) : 0;
-      const target = width * loudnessRatio(loudnessTarget);
-      const barY = y + lane * 0.62;
-      const barHeight = Math.max(1 / dpr, lane * 0.20);
-      ctx.fillStyle = guideColor;
-      ctx.fillRect(0, barY, width, barHeight);
-      ctx.fillStyle = getMeterColorStyle(palette, 1);
-      ctx.fillRect(0, barY, Math.min(target, length), barHeight);
-      if (length > target) {
-        ctx.fillStyle = getMeterColorStyle(palette, 0);
-        ctx.fillRect(target, barY, length - target, barHeight);
-      }
-      ctx.fillStyle = text;
-      ctx.fillRect(Math.floor(target), barY, 1 / dpr, barHeight);
       ctx.textAlign = 'left';
-      ctx.fillText(short + '  ' + formatLUFS(value) + ' LUFS', 8, y + lane * 0.29, Math.max(1, width - 16));
-      const maximum = index === 0 ? reading.maximumMomentary : index === 1 ? reading.maximumShortTerm : null;
-      if (width >= 230 && Number.isFinite(maximum)) {
-        ctx.textAlign = 'right';
-        ctx.fillText('Max ' + formatLUFS(maximum), width - 8, y + lane * 0.29);
+      ctx.fillText('Distribution', left, 12, Math.max(1, right - left));
+      ctx.textAlign = 'right';
+      ctx.fillText('LRA ' + (range && !stable ? '≈ ' : '') + lra, width - 6, 12);
+    }
+    if (status) {
+      ctx.fillStyle = text;
+      ctx.font = '13px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(status, (left + right) / 2, graphBottom / 2, Math.max(1, right - left));
+    }
+
+    ctx.font = Math.min(13, Math.max(8, lane * 0.56)) + 'px Consolas, monospace';
+    loudnessLabels.forEach(([key, short], index) => {
+      const middle = graphBottom + lane * (index + 0.5);
+      const barHeight = Math.max(1 / dpr, lane * 0.44);
+      const top = middle - barHeight / 2;
+      const value = reading[key];
+      const end = Number.isFinite(value) ? x(value) : left;
+      const target = x(loudnessTarget);
+      const extent = [range, shortTermRange, momentaryRange][index];
+      ctx.fillStyle = guideColor;
+      ctx.fillRect(left, top, right - left, barHeight);
+      ctx.fillStyle = blue;
+      ctx.fillRect(left, top, Math.min(target, end) - left, barHeight);
+      if (end > target) {
+        ctx.fillStyle = magenta;
+        ctx.fillRect(target, top, end - target, barHeight);
       }
+      if (extent && extent.high > loudnessMin && extent.low < loudnessMax) {
+        ctx.strokeStyle = text;
+        ctx.globalAlpha = 0.65;
+        ctx.lineWidth = 1 / dpr;
+        ctx.strokeRect(x(extent.low), top, Math.max(1 / dpr, x(extent.high) - x(extent.low)), barHeight);
+        ctx.globalAlpha = 1;
+      }
+      ctx.fillStyle = text;
+      ctx.textAlign = 'center';
+      ctx.fillText(short, left / 2, middle);
+      ctx.textAlign = 'right';
+      const units = width >= 310 ? ' LUFS' : '';
+      ctx.fillText(formatLUFS(value) + units, width - 6, middle, Math.max(1, width - right - 12));
     });
     ctx.restore();
   }
@@ -2797,7 +2769,6 @@
     loudnessCapture?.reset();
     if (frozen) {
       frozenLoudness = loudnessCapture?.read() || null;
-      frozenLoudnessHistory = [];
     }
     meterNeedsRedraw = true;
   });

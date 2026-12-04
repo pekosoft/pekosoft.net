@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { KEnergy, LoudnessWindows, LoudnessHistory, historyPageStart, coefficients } = require('../js/loudness_meter.js');
+const { KEnergy, LoudnessWindows, LoudnessDistribution, coefficients } = require('../js/loudness_meter.js');
 
 function expectLUFS(actual, expected) {
   assert.ok(Number.isFinite(actual) && Math.abs(actual - expected) <= 0.1,
@@ -89,27 +89,47 @@ test('window timing, programme pause, reset and silence are handled separately',
 });
 
 
-test('Loudness history fills fixed pages at 10 Hz and resets', () => {
-  const history = new LoudnessHistory();
-  const push = (i) => history.push({ momentary: -30 + i / 1000, shortTerm: -25, integrated: -23 }, 960, 48000);
-  for (let i = 1; i <= 500; i++) push(i);
-  const first = history.points[0];
-  for (let i = 501; i <= 3000; i++) push(i);
-  assert.equal(history.points[0], first);
-  assert.equal(historyPageStart(first.time), 0);
-  assert.equal(historyPageStart(history.time), 0);
-  assert.equal(history.points.length, 600);
-  const snapshot = history.points.slice();
-  for (let i = 3001; i <= 3500; i++) push(i);
-  assert.equal(historyPageStart(history.time), 60);
-  assert.equal(history.points.length, 100);
-  assert.ok(Math.abs(history.points[0].time - 60.1) < 1e-8);
-  assert.deepEqual(history.points.at(-1), {
-    time: history.time, momentary: -26.5, shortTerm: -25, integrated: -23
-  });
-  assert.equal(snapshot.length, 600);
-  history.reset();
-  assert.equal(history.time, 0);
-  assert.equal(history.pageStart, 0);
-  assert.deepEqual(history.points, []);
+test('EBU Tech 3342 reference segments produce the expected loudness ranges', () => {
+  for (const [db, expected] of [
+    [[-20, -30], 10], [[-20, -15], 5], [[-40, -20], 20],
+    [[-50, -35, -20, -35, -50], 15]
+  ]) {
+    const windows = new LoudnessWindows();
+    const meter = new KEnergy(48000, 2, (e, n) => windows.push(e, n));
+    const frames = 48000;
+    for (const level of db) {
+      const signal = Float32Array.from({ length: frames }, (_, i) =>
+        10 ** (level / 20) * Math.sin(2 * Math.PI * 1000 * i / frames));
+      for (let i = 0; i < 20; i++) meter.push([signal, signal]);
+    }
+    const { range, stable } = windows.distribution.state;
+    assert.ok(Math.abs(range.high - range.low - expected) <= 1, JSON.stringify({ db, range, expected }));
+    assert.equal(stable, db.length * 20 >= 60);
+  }
+});
+
+test('distribution groups by level with no timestamp, gates LRA, and retains immutable snapshots', () => {
+  const distribution = new LoudnessDistribution();
+  const add = (level, hops) => {
+    for (let i = 0; i < hops; i++) {
+      distribution.push({ momentary: level, shortTerm: level }, 10 ** ((level + 0.691) / 10));
+    }
+  };
+  add(-23, 50);
+  add(-80, 50);
+  add(-60, 50);
+  add(-23, 50);
+  const first = distribution.state;
+  assert.deepEqual(first.bins, [{level: -60, count: 10}, {level: -23, count: 20}]);
+  assert.deepEqual(first.range, {low: -23, high: -23});
+  assert.deepEqual(first.shortTermRange, {low: -80, high: -23});
+  assert.equal(first.stable, false);
+  add(-18, 2800);
+  assert.equal(distribution.state.stable, true);
+  assert.equal(distribution.state.bins[2].level, -18);
+  assert.equal(distribution.state.shortTermRange.low, -18);
+  assert.equal(first.bins.length, 2);
+  distribution.reset();
+  assert.equal(distribution.state.range, null);
+  assert.deepEqual(distribution.state.bins, []);
 });

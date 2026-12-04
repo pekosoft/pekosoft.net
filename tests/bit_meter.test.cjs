@@ -1350,3 +1350,28 @@ test('Phasescope requests stereo on actual mono input rather than duplicating it
   assert.ok(meter.draws.some(({ text }) => text === 'Stereo input required'));
   assert.equal(meter.getCrosshairReadout(300, 200, 600, 512, meter.getSourceConfig(false)), 'Stereo input required');
 });
+
+test('Crosshair blocks meter swipes in both directions without disabling Next', () => {
+  const meter = createMeter({ 'meters.player.mode': 'spectroscope', 'meters.player.crosshair': 'on' });
+  const layout = meter.element('meters-all-layout');
+  const mode = () => meter.storage.get('meters.player.mode');
+  const drag = (dx) => {
+    const start = {
+      pointerType: 'touch', pointerId: 1, isPrimary: true, clientX: 150, clientY: 150,
+      target: { closest: () => meter.meterPlotByMode[mode()] }
+    };
+    layout.fire('pointerdown', start);
+    layout.fire('pointermove', { ...start, clientX: 150 + dx / 2 });
+    layout.fire('pointerup', { ...start, clientX: 150 + dx });
+  };
+  drag(-100);
+  drag(100);
+  assert.equal(mode(), 'spectroscope');
+  meter.element('meters-next-button').click();
+  assert.equal(mode(), 'spectrogram');
+  meter.element('meters-crosshair-button').click();
+  drag(100);
+  assert.equal(mode(), 'spectroscope');
+  drag(-100);
+  assert.equal(mode(), 'spectrogram');
+});

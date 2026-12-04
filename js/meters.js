@@ -1104,7 +1104,7 @@
         lastTap = null;
         const dx = event.clientX - start.x;
         const dy = event.clientY - start.y;
-        if (!allMetersOn && start.axis === 'horizontal' && Math.abs(dx) >= swipeCommitThreshold
+        if (!allMetersOn && !crosshairOn && start.axis === 'horizontal' && Math.abs(dx) >= swipeCommitThreshold
           && Math.abs(dx) > Math.abs(dy)) {
           clearCrosshair(activeMode);
           stepMeter(dx < 0 ? 1 : -1);

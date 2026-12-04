@@ -27,7 +27,7 @@
         <svg class="large-icon" aria-hidden="true"><use href="/icons.svg#film" /></svg>
         <h1>Video Player</h1>
       </a>
-      <p>For playing, recording and editing video with a synced audio waveform.</p>
+      <p>For playing, recording and editing video.</p>
     </div>
     <div class="item">
       <a href="/visualizer" title="Visualizer">

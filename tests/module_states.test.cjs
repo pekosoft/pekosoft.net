@@ -31,15 +31,13 @@ test('text-mode footer buttons have a black background and no border', () => {
   assert.match(rule[1], /border:\s*0\s*;/);
 });
 
-test('visible footers meet borderless module bodies with a compensated paint overlap', () => {
+test('visible footers meet borderless module bodies without painting over the body', () => {
   const styles = fs.readFileSync(path.join(__dirname, '..', 'css', 'index.css'), 'utf8');
   const rule = styles.match(/body:not\(\.hide-module-footers\) \.container > \.module-body:has\(\+ \.module-footer\)\s*\{([^}]*)\}/);
   assert.ok(rule);
   assert.match(rule[1], /border-bottom:\s*0\s*;/);
   const footerRule = styles.match(/body:not\(\.hide-module-footers\) \.container > \.module-body \+ \.module-footer\s*\{([^}]*)\}/);
-  assert.ok(footerRule);
-  assert.match(footerRule[1], /margin-top:\s*-1px\s*;/);
-  assert.match(footerRule[1], /padding-top:\s*5px\s*;/);
+  assert.doesNotMatch(footerRule?.[1] || '', /margin-top:\s*-|padding-top:\s*5px/);
 });
 
 function extractSource(startMarker, endMarker) {

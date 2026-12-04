@@ -610,12 +610,6 @@ body:not(.hide-module-footers) .container > .module-body:has(+ .module-footer) {
   border-bottom: 0;
 }
 
-body:not(.hide-module-footers) .container > .module-body + .module-footer {
-  /* Overlap the paint edge so fractional zoom cannot expose a seam. */
-  margin-top: -1px;
-  padding-top: 5px;
-}
-
 /* Keep fixed-height modules behaving like normal modules: content fills body, footer stays at bottom. */
 #timeline-container .canvas-container {
   flex: 1;

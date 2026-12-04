@@ -1035,6 +1035,32 @@ test('Guides extend every meter mode’s ruler ticks only when enabled', () => {
   assert.ok(meter.strokes.length > 0);
 });
 
+test('Loudness meter draws the Bright bottom and right edges on normal and frozen updates', () => {
+  const meter = createMeter({ 'meters.player.mode': 'loudness' });
+  const bottom = [0, 511, 600, 1];
+  const right = [599, 0, 1, 512];
+  const edges = () => meter.draws.filter(({ args, color }) => color === '#fff'
+    && args && (args.every((v, i) => v === right[i]) || args.every((v, i) => v === bottom[i])))
+    .map(({ args }) => args);
+
+  meter.applyRulers(true);
+  meter.applyGuides(true);
+  meter.applyBright(true);
+  meter.draws.length = 0;
+  meter.tick(100);
+  assert.deepEqual(edges(), [right, bottom]);
+
+  meter.applyFreeze(true);
+  meter.draws.length = 0;
+  meter.redrawMeterFrame();
+  assert.deepEqual(edges(), [right, bottom]);
+
+  meter.applyGuides(false);
+  meter.draws.length = 0;
+  meter.redrawMeterFrame();
+  assert.deepEqual(edges(), []);
+});
+
 test('Spectrogram plots a 1 kHz bin at the matching logarithmic row and pauses with audio', () => {
   const meter = createMeter({ 'meters.player.mode': 'spectrogram' });
   const bins = new Float32Array(1024).fill(-Infinity);

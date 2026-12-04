@@ -2506,6 +2506,7 @@
       ctx.fillText(formatLUFS(value) + units, width - 6, middle, Math.max(1, width - right - 12));
     });
     ctx.restore();
+    if (guidesOn) drawBrightGuideBoundary(ctx, width, height);
   }
 
   function drawIdleMeterFrame(canvas, ctx, source, mode = activeMode) {
@@ -2590,7 +2591,7 @@
       if (!ctx) return;
 
       drawIdleMeterFrame(canvas, ctx, source, mode);
-      if (guidesOn) {
+      if (guidesOn && mode !== 'loudness') {
         const width = canvas.width / (window.devicePixelRatio || 1) || canvas.clientWidth;
         const height = canvas.height / (window.devicePixelRatio || 1) || canvas.clientHeight;
         drawBrightGuideBoundary(ctx, width, height);

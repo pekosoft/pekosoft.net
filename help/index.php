@@ -401,7 +401,7 @@
 </div>
 
 <div class="feature-row border">
-  <svg class="standard-image-help"><use href="/icons.svg#circle"></use></svg>
+  <svg class="standard-image-help"><use href="/icons.svg?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg'); ?>#mono"></use></svg>
   <div class="justify">
     <h1>Meter mono <span class="object">button</span></h1>
     Shows the combined stereo signal in one full-height plot instead of separate L and R plots. Mono changes the meters only. Playback and recordings keep their original channels. Phasescope and Loudness use the original channels and ignore Mono. If Freeze is on, the layout changes when live updates resume. <span class="default">Default: off.</span>

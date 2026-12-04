@@ -170,7 +170,7 @@
     </button>
     <button id="meters-mono-button" class="square" title="Toggle mono visuals" aria-label="Mono" aria-pressed="false" data-help-release="index" data-help-entry="Meter mono">
       <svg class="icons">
-        <use href="/icons.svg#circle" />
+        <use href="/icons.svg?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg'); ?>#mono" />
       </svg>
       <span class="button-text">Mono</span>
     </button>

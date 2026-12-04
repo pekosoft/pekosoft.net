@@ -211,6 +211,27 @@ test('status Help retains the control destination through hover, focus and click
   }
 });
 
+test('identical Play headings and shared Rulers names keep their distinct Help destinations', () => {
+  const play = createHelp('/player');
+  const playButton = createElement('button', { title: 'Start cycling meters',
+    'data-help-entry': 'Meters play', 'data-help-release': 'index' }, 'Play');
+  assert.equal(play.getStatusHelpHref(play.getStatusDescriptor(playButton)), '/help?t=index&e=meters+play&k=button');
+  for (const [entry, kind, expected] of [
+    ['meters+play', 'button', 'meterPlay'], ['play', 'button', 'menuPlay'],
+    ['rulers', 'button', 'meterRulers'], ['rulers', 'option', 'settingsRulers']
+  ]) {
+    const help = createHelp(`/help?t=index&e=${entry}&k=${kind}`);
+    const rows = {
+      meterPlay: help.addHeading('Play', 'button', 'Meters play'),
+      menuPlay: help.addHeading('Play', 'button'),
+      meterRulers: help.addHeading('Rulers', 'button'),
+      settingsRulers: help.addHeading('Rulers', 'option')
+    };
+    help.scrollToRequestedHelpEntry();
+    assert.deepEqual(Object.keys(rows).filter(key => rows[key].scrolled), [expected]);
+  }
+});
+
 test('Instrument Bright has its own Help target without changing the existing Timeline Bright target', () => {
   const control = createElement('button', { title: 'Toggle bright BPM', 'data-help-entry': 'Instrument bright' }, 'Bright',
     [createElement('span', { class: 'button-text' }, 'Bright')]);

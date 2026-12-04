@@ -469,15 +469,15 @@ test('meter contextual Help targets the matching General Help entries', () => {
   assert.equal(help.status, 200);
   assert.equal(help.diagnostics, '');
   assert.equal(tool.diagnostics, '');
-  for (const [id, heading] of [
+  for (const [id, heading, helpKey = heading] of [
     ['tool-spectroscope-button', 'Spectroscope'], ['tool-spectrogram-button', 'Spectrogram'],
     ['tool-level-button', 'Level'], ['tool-loudness-button', 'Loudness'],
     ['tool-oscilloscope-button', 'Oscilloscope'], ['tool-wavescope-button', 'Wavescope'],
     ['tool-phasescope-button', 'Phasescope'], ['tool-bit-meter-button', 'Bit'],
-    ['meters-play-button', 'Meter play'], ['meters-next-button', 'Next meter'],
-    ['meters-all-button', 'All'], ['meters-mono-button', 'Meter mono'], ['meters-freeze-button', 'Meter freeze'],
-    ['meters-crosshair-button', 'Meter crosshair'], ['tool-guides-button', 'Guides'],
-    ['tool-bright-button', 'Bright'], ['tool-rulers-button', 'Meter rulers'],
+    ['meters-play-button', 'Play', 'Meters play'], ['meters-next-button', 'Next'],
+    ['meters-all-button', 'All'], ['meters-mono-button', 'Mono'], ['meters-freeze-button', 'Freeze'],
+    ['meters-crosshair-button', 'Crosshair'], ['tool-guides-button', 'Guides'],
+    ['tool-bright-button', 'Bright'], ['tool-rulers-button', 'Rulers'],
     ['tool-color-button', 'Color'], ['meters-save-button', 'Save Bitmap'],
     ['meters-copy-button', 'Copy'], ['meters-loudness-reset-button', 'Reset loudness']
   ]) {
@@ -486,8 +486,9 @@ test('meter contextual Help targets the matching General Help entries', () => {
     assert.match(button, /data-help-release="index"/, id);
     const entry = button.match(/data-help-entry="([^"]+)"/)?.[1]
       || button.match(/class="button-text">([^<]+)<\/span>/)?.[1];
-    assert.equal(entry?.toLowerCase(), heading.toLowerCase(), `${id}: Help entry`);
-    assert.ok(help.body.includes(`<h1>${heading} <span class="object">button</span></h1>`), heading);
+    assert.equal(entry?.toLowerCase(), helpKey.toLowerCase(), `${id}: Help entry`);
+    const attributes = helpKey === heading ? '' : ` data-help-entry="${helpKey}"`;
+    assert.ok(help.body.includes(`<h1${attributes}>${heading} <span class="object">button</span></h1>`), heading);
   }
 });
 

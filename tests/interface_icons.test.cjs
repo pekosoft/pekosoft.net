@@ -118,7 +118,7 @@ test('Meters Freeze and General Help use the snowflake icon', () => {
   const button = template.match(/<button id="meters-freeze-button"[\s\S]*?<\/button>/)[0];
   assert.match(button, /<use href="\/icons\.svg[^"]*#snowflake"\s*\/>/);
   const help = fs.readFileSync(path.join(__dirname, '..', 'help', 'index.php'), 'utf8');
-  assert.match(help, /#snowflake"><\/use><\/svg>\s*<div class="justify">\s*<h1>Meter freeze /);
+  assert.match(help, /#snowflake"><\/use><\/svg>\s*<div class="justify">\s*<h1>Freeze /);
 });
 
 test('Tuner Instrument Hold and Help use the snowflake icon', () => {

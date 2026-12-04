@@ -256,7 +256,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#skip_right"></use></svg>
   <div class="justify">
     <h1>Skip <span class="object">button</span></h1>
-    Selects the next tab in the same section, returning to the first after the last. This works like selecting the tab directly. Other tab sections and playback are unchanged. In Meters, use Next meter for the same behavior.
+    Selects the next tab in the same section, returning to the first after the last. This works like selecting the tab directly. Other tab sections and playback are unchanged. In Meters, use Next for the same behavior.
   </div>
 </div>
 
@@ -403,7 +403,7 @@
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg'); ?>#mono"></use></svg>
   <div class="justify">
-    <h1>Meter mono <span class="object">button</span></h1>
+    <h1>Mono <span class="object">button</span></h1>
     Shows the combined stereo signal in one full-height plot instead of separate L and R plots. Mono changes the meters only. Playback and recordings keep their original channels. Phasescope and Loudness use the original channels and ignore Mono. If Freeze is on, the layout changes when live updates resume. <span class="default">Default: off.</span>
   </div>
 </div>
@@ -411,7 +411,7 @@
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg'); ?>#snowflake"></use></svg>
   <div class="justify">
-    <h1>Meter freeze <span class="object">button</span></h1>
+    <h1>Freeze <span class="object">button</span></h1>
     The Freeze button in Meters holds the signal without stopping audio or recording. Crosshair, Guides, Bright, Rulers and Color remain adjustable while frozen. Press again to resume live updates. Reset and page reload release Freeze. <span class="default">Default: off.</span>
   </div>
 </div>
@@ -419,7 +419,7 @@
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#play"></use></svg>
   <div class="justify">
-    <h1>Meter play <span class="object">button</span></h1>
+    <h1 data-help-entry="Meters play">Play <span class="object">button</span></h1>
     The Play button in Meters selects the next meter immediately and then every 10 seconds, cycling through Spectroscope, Spectrogram, Level, Loudness, Oscilloscope, Wavescope, Phasescope and Bit before returning to Spectroscope. It does not start or stop audio playback. Selecting a meter tab or switching to All mode stops cycling. Play is unavailable in All mode. Next and Freeze do not stop the cycle. Press Play again to stop cycling. Reset and page reload stop cycling. <span class="default">Default: off.</span>
   </div>
 </div>
@@ -427,7 +427,7 @@
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#skip_right"></use></svg>
   <div class="justify">
-    <h1>Next meter <span class="object">button</span></h1>
+    <h1>Next <span class="object">button</span></h1>
     Selects the next Meters view in tab order: Spectroscope, Spectrogram, Level, Loudness, Oscilloscope, Wavescope, Phasescope and Bit, then back to Spectroscope. Unavailable in All mode. Play, Freeze and audio playback are unchanged.
   </div>
 </div>
@@ -435,7 +435,7 @@
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#crosshair"></use></svg>
   <div class="justify">
-    <h1>Meter crosshair <span class="object">button</span></h1>
+    <h1>Crosshair <span class="object">button</span></h1>
     Shows crosshair lines across the Meters plot. With a mouse, the lines follow the pointer and hide when it leaves. On phone, tap or drag the plot to position the lines. They stay after you lift your finger, and pinch zoom remains available. Crosshair also works while frozen and is independent of Guides, Bright and Rulers. The cursor always stays crosshair, even when the lines are off. <span class="default">Default: off.</span>
     A tooltip follows the crosshair and stays within the plot. Spectroscope shows frequency, cursor decibels and the displayed bar level, plus the channel for stereo. Spectrogram shows frequency, time and the recorded level, plus the channel for stereo.
     Level shows the channel, cursor dBFS and displayed level. Oscilloscope shows time, signed cursor amplitude and the sample value.
@@ -466,7 +466,7 @@
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#ruler"></use></svg>
   <div class="justify">
-    <h1>Meter rulers <span class="object">button</span></h1>
+    <h1>Rulers <span class="object">button</span></h1>
     The Rulers button in Meters shows or hides scales independently of Guides. Spectroscope shows frequency and decibel rulers. Spectrogram shows seconds and frequency (Hz), with L and R in the frequency ruler for stereo. Level shows a decibel ruler, including -3 dB where space permits, and channel labels, L and R for left and right or M for mono. Crowded Level references are omitted together with their ticks and guides. Oscilloscope shows milliseconds across its sample window. Wavescope shows seconds back from the newest captured signal at 0 s, excluding silence and paused updates. Both show decibel rulers, with channel labels for stereo Wavescope. When Guides and Rulers are both on, guides align with ruler ticks. Bright changes both guide and ruler contrast. The local Rulers button overrides the Settings Rulers option for Meters only. <span class="default">Default: on.</span>
   </div>
 </div>

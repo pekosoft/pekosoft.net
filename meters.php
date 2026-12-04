@@ -49,13 +49,13 @@
         </svg>
         <span class="button-text">Bit</span>
       </button>
-      <button id="meters-play-button" class="square" title="Start cycling meters" aria-label="Play" aria-pressed="false" data-help-release="index" data-help-entry="Meter play">
+      <button id="meters-play-button" class="square" title="Start cycling meters" aria-label="Play" aria-pressed="false" data-help-release="index" data-help-entry="Meters play">
         <svg class="icons">
           <use href="/icons.svg#play" />
         </svg>
         <span class="button-text">Play</span>
       </button>
-      <button id="meters-next-button" class="square module-tab-skip-button" title="Next meter" data-help-release="index" data-help-entry="Next meter">
+      <button id="meters-next-button" class="square module-tab-skip-button" title="Next meter" data-help-release="index" data-help-entry="Next">
         <svg class="icons">
           <use href="/icons.svg#skip_right" />
         </svg>
@@ -168,19 +168,19 @@
       </svg>
       <span class="button-text">All</span>
     </button>
-    <button id="meters-mono-button" class="square" title="Toggle mono visuals" aria-label="Mono" aria-pressed="false" data-help-release="index" data-help-entry="Meter mono">
+    <button id="meters-mono-button" class="square" title="Toggle mono visuals" aria-label="Mono" aria-pressed="false" data-help-release="index" data-help-entry="Mono">
       <svg class="icons">
         <use href="/icons.svg?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg'); ?>#mono" />
       </svg>
       <span class="button-text">Mono</span>
     </button>
-    <button id="meters-freeze-button" class="square" title="Toggle freeze" aria-label="Freeze" aria-pressed="false" data-help-release="index" data-help-entry="Meter freeze">
+    <button id="meters-freeze-button" class="square" title="Toggle freeze" aria-label="Freeze" aria-pressed="false" data-help-release="index" data-help-entry="Freeze">
       <svg class="icons">
         <use href="/icons.svg?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg'); ?>#snowflake" />
       </svg>
       <span class="button-text">Freeze</span>
     </button>
-    <button id="meters-crosshair-button" class="square" title="Toggle crosshair" aria-label="Crosshair" aria-pressed="false" data-help-release="index" data-help-entry="Meter crosshair">
+    <button id="meters-crosshair-button" class="square" title="Toggle crosshair" aria-label="Crosshair" aria-pressed="false" data-help-release="index" data-help-entry="Crosshair">
       <svg class="icons">
         <use href="/icons.svg#crosshair" />
       </svg>
@@ -198,7 +198,7 @@
       </svg>
       <span class="button-text">Bright</span>
     </button>
-    <button id="tool-rulers-button" class="square" title="Toggle rulers" data-help-release="index" data-help-entry="Meter rulers">
+    <button id="tool-rulers-button" class="square" title="Toggle rulers" data-help-release="index" data-help-entry="Rulers">
       <svg class="icons">
         <use href="/icons.svg#ruler" />
       </svg>

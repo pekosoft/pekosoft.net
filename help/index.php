@@ -330,7 +330,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#meter"></use></svg>
   <div class="justify">
     <h1>Meters <span class="object">module</span></h1>
-    Displays the current tool's audio signal. Choose Spectroscope, Spectrogram, Level, Oscilloscope or Wavescope to inspect different aspects of the signal. Visible meters update up to 60 times per second. Use All to show multiple meter views together and toggle each view with its meter button. Play cycles through single-meter views, and Next advances once. Freeze, Crosshair, Guides, Bright, Rulers and Color adjust the view without changing the audio. Save and Copy export the selected plot. Double-click or double-tap a meter plot to show only the plots in fullscreen. Double-click or double-tap again, or press Esc, to leave fullscreen. <span class="default">Default: Oscilloscope.</span>
+    Displays the current tool's audio signal. Choose Spectroscope, Spectrogram, Level, Oscilloscope, Wavescope, Phasescope or Bit to inspect different aspects of the signal. Visible meters update up to 60 times per second. Use All to show multiple meter views together and toggle each view with its meter button. Play cycles through single-meter views, and Next advances once. Freeze, Crosshair, Guides, Bright, Rulers and Color adjust the view without changing the audio. Save and Copy export the selected plot. Double-click or double-tap a meter plot to show only the plots in fullscreen. Double-click or double-tap again, or press Esc, to leave fullscreen. <span class="default">Default: Oscilloscope.</span>
   </div>
 </div>
 
@@ -347,7 +347,7 @@
   </svg>
   <div class="justify">
     <h1>Spectrogram <span class="object">button</span></h1>
-    Shows the last 10 seconds of captured audio. New audio appears on the right, low frequencies are at the bottom, and brighter colors mark stronger frequencies. With Color on, low bass uses the secondary color and higher frequencies use the primary color, blending around 100 Hz. Stereo shows L on top and R below, with their labels in the frequency ruler. Mono shows one plot. Pausing playback holds the history. Use Freeze to hold the display while audio keeps playing.
+    Shows the last 10 seconds of captured audio. New audio appears on the right, low frequencies are at the bottom, and brighter colors mark stronger frequencies. With Color on, quiet signals fade from black into the primary color, then stronger signals blend into the secondary color. The same level has the same color at every frequency. Stereo shows L on top and R below, with their labels in the frequency ruler. Mono shows one plot. Pausing playback holds the history. Use Freeze to hold the display while audio keeps playing.
   </div>
 </div>
 
@@ -395,7 +395,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#play"></use></svg>
   <div class="justify">
     <h1>Meter play <span class="object">button</span></h1>
-    The Play button in Meters selects the next meter immediately and then every 10 seconds, cycling through Spectroscope, Spectrogram, Level, Oscilloscope and Wavescope before returning to Spectroscope. It does not start or stop audio playback. Selecting a meter tab or switching to All mode stops cycling. Play is unavailable in All mode. Next and Freeze do not stop the cycle. Press Play again to stop cycling. Reset and page reload stop cycling. <span class="default">Default: off.</span>
+    The Play button in Meters selects the next meter immediately and then every 10 seconds, cycling through Spectroscope, Spectrogram, Level, Oscilloscope, Wavescope, Phasescope and Bit before returning to Spectroscope. It does not start or stop audio playback. Selecting a meter tab or switching to All mode stops cycling. Play is unavailable in All mode. Next and Freeze do not stop the cycle. Press Play again to stop cycling. Reset and page reload stop cycling. <span class="default">Default: off.</span>
   </div>
 </div>
 
@@ -403,7 +403,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#skip_right"></use></svg>
   <div class="justify">
     <h1>Next meter <span class="object">button</span></h1>
-    Selects the next Meters view in tab order: Spectroscope, Spectrogram, Level, Oscilloscope and Wavescope, then back to Spectroscope. Unavailable in All mode. Play, Freeze and audio playback are unchanged.
+    Selects the next Meters view in tab order: Spectroscope, Spectrogram, Level, Oscilloscope, Wavescope, Phasescope and Bit, then back to Spectroscope. Unavailable in All mode. Play, Freeze and audio playback are unchanged.
   </div>
 </div>
 
@@ -421,7 +421,7 @@
   </div>
 </div>
 
-<div class="feature-row border" hidden>
+<div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg'); ?>#phasescope"></use></svg>
   <div class="justify">
     <h1>Phasescope <span class="object">button</span></h1>
@@ -429,7 +429,7 @@
   </div>
 </div>
 
-<div class="feature-row border" hidden>
+<div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg'); ?>#bitmeter"></use></svg>
   <div class="justify">
     <h1>Bit <span class="object">button</span></h1>

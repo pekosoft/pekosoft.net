@@ -688,30 +688,25 @@ test('Reset clears all Bit meter activity and Freeze', () => {
   assert.ok(meter.bitMeterState.right.every(value => value === 0));
 });
 
-test('hidden meter implementations remain in markup but are excluded from launch modes', () => {
-  const meter = createMeter({ 'meters.player.mode': 'bit_meter' });
-  assert.ok(meter.canvasByMode.phasescope);
-  assert.ok(meter.canvasByMode.bit_meter);
-  assert.equal(meter.element('tool-phasescope-button').hidden, true);
-  assert.equal(meter.element('tool-bit-meter-button').hidden, true);
-  assert.equal(meter.element('meters-frame-phasescope').hidden, true);
-  assert.equal(meter.element('meters-frame-bit_meter').hidden, true);
-  assert.deepEqual(Array.from(meter.visibleModes), ['spectroscope', 'spectrogram', 'level', 'oscilloscope', 'wavescope']);
-  assert.equal(meter.storage.get('meters.player.mode'), 'oscilloscope');
-
+test('Phasescope and Bit are selectable, displayed, and included in All', () => {
+  const meter = createMeter();
+  assert.deepEqual(Array.from(meter.visibleModes), ['spectroscope', 'spectrogram', 'level', 'oscilloscope', 'wavescope', 'phasescope', 'bit_meter']);
+  for (const [mode, id] of [['phasescope', 'tool-phasescope-button'], ['bit_meter', 'tool-bit-meter-button']]) {
+    const tab = meter.element(id);
+    assert.equal(tab.hidden, false);
+    assert.equal(meter.frameByMode[mode].hidden, false);
+    tab.click();
+    assert.equal(meter.storage.get('meters.player.mode'), mode);
+    assert.ok(meter.frameByMode[mode].classList.contains('active'));
+    assert.equal(tab.getAttribute('aria-pressed'), 'true');
+  }
   meter.applyAllMetersMode(true);
-  assert.deepEqual(Array.from(meter.getDisplayedModes()), ['spectroscope', 'spectrogram', 'level', 'oscilloscope', 'wavescope']);
-  meter.element('tool-phasescope-button').click();
-  meter.element('tool-bit-meter-button').click();
-  assert.equal(meter.storage.get('meters.player.mode'), 'oscilloscope');
-  assert.equal(meter.storage.get('meters.player.visible.phasescope'), undefined);
-  assert.equal(meter.storage.get('meters.player.visible.bit_meter'), undefined);
+  assert.deepEqual(Array.from(meter.getDisplayedModes()), Array.from(meter.visibleModes));
 });
 
-test('Next cycles through only the five visible meter modes', () => {
-  const meter = createMeter({ 'meters.player.mode': 'phasescope' });
-  assert.equal(meter.storage.get('meters.player.mode'), 'oscilloscope');
-  for (const mode of ['wavescope', 'spectroscope', 'spectrogram', 'level', 'oscilloscope']) {
+test('Next cycles through all seven visible meters in tab order', () => {
+  const meter = createMeter({ 'meters.player.mode': 'oscilloscope' });
+  for (const mode of ['wavescope', 'phasescope', 'bit_meter', 'spectroscope', 'spectrogram', 'level', 'oscilloscope']) {
     meter.element('meters-next-button').click();
     assert.equal(meter.storage.get('meters.player.mode'), mode);
   }
@@ -727,20 +722,18 @@ test('All mode toggles individual views and preserves the single-meter selection
   assert.equal(meter.element('meters-all-button').getAttribute('aria-pressed'), 'true');
   assert.ok(meter.element('meters-container').classList.contains('meters-all-mode'));
   assert.equal(Object.keys(meter.frameByMode).length, 7);
-  assert.deepEqual(Array.from(meter.getDisplayedModes()), ['spectroscope', 'spectrogram', 'level', 'oscilloscope', 'wavescope']);
+  assert.deepEqual(Array.from(meter.getDisplayedModes()), ['spectroscope', 'spectrogram', 'level', 'oscilloscope', 'wavescope', 'phasescope', 'bit_meter']);
   assert.equal(meter.element('meters-next-button').disabled, true);
   assert.equal(meter.element('meters-play-button').disabled, true);
   assert.ok(meter.element('meters-next-button').classList.contains('grey'));
   assert.ok(meter.element('meters-play-button').classList.contains('grey'));
   assert.ok(meter.visibleModes.every(mode => !meter.frameByMode[mode].classList.contains('meter-disabled')));
-  for (const id of ['tool-spectroscope-button', 'tool-spectrogram-button', 'tool-level-button', 'tool-oscilloscope-button', 'tool-wavescope-button']) {
+  for (const id of ['tool-spectroscope-button', 'tool-spectrogram-button', 'tool-level-button', 'tool-oscilloscope-button', 'tool-wavescope-button', 'tool-phasescope-button', 'tool-bit-meter-button']) {
     assert.equal(meter.element(id).classList.contains('button-on'), true);
     assert.equal(meter.element(id).getAttribute('aria-pressed'), 'true');
   }
   meter.tick(100);
   assert.ok(meter.visibleModes.every(mode => meter.contextReads.includes(meter.canvasByMode[mode])));
-  assert.ok(!meter.contextReads.includes(meter.canvasByMode.phasescope));
-  assert.ok(!meter.contextReads.includes(meter.canvasByMode.bit_meter));
 
   meter.element('tool-level-button').click();
   assert.equal(meter.storage.get('meters.player.visible.level'), 'off');
@@ -765,9 +758,9 @@ test('All mode toggles individual views and preserves the single-meter selection
   meter.element('meters-all-button').click();
   meter.element('tool-phasescope-button').click();
   assert.equal(meter.storage.get('meters.player.mode'), 'oscilloscope');
-  assert.equal(meter.element('tool-phasescope-button').hidden, true);
+  assert.equal(meter.element('tool-phasescope-button').getAttribute('aria-pressed'), 'false');
   meter.element('tool-phasescope-button').click();
-  assert.equal(meter.element('tool-phasescope-button').getAttribute('aria-pressed'), undefined);
+  assert.equal(meter.element('tool-phasescope-button').getAttribute('aria-pressed'), 'true');
 });
 
 test('saved All mode is restored without changing the saved meter selection', () => {
@@ -778,14 +771,13 @@ test('saved All mode is restored without changing the saved meter selection', ()
   });
   assert.equal(meter.element('meters-all-button').getAttribute('aria-pressed'), 'true');
   assert.ok(meter.element('meters-container').classList.contains('meters-all-mode'));
-  assert.equal(meter.storage.get('meters.player.mode'), 'oscilloscope');
-  assert.ok(meter.frameByMode.oscilloscope.classList.contains('active'));
-  assert.equal(meter.frameByMode.bit_meter.classList.contains('active'), false);
+  assert.equal(meter.storage.get('meters.player.mode'), 'bit_meter');
+  assert.ok(meter.frameByMode.bit_meter.classList.contains('active'));
   assert.equal(meter.storage.get('meters.piano.view_mode'), 'one');
 });
 
-test('saved hidden meter selection falls back without changing other tools', () => {
-  const meter = createMeter({ 'meters.player.mode': 'bit_meter', 'meters.piano.mode': 'level' });
+test('unknown saved meter selection falls back without changing other tools', () => {
+  const meter = createMeter({ 'meters.player.mode': 'unknown', 'meters.piano.mode': 'level' });
   assert.equal(meter.storage.get('meters.player.mode'), 'oscilloscope');
   assert.ok(meter.element('waveform').classList.contains('active'));
   assert.equal(meter.element('tool-bit-meter-button').classList.contains('button-on'), false);
@@ -802,8 +794,10 @@ test('Play advances immediately, cycles at 10-second intervals, wraps, and stops
   assert.equal(meter.intervals.size, 1);
   const timer = [...meter.intervals.values()][0];
   assert.equal(timer.delay, 10000);
-  timer.callback();
-  assert.equal(meter.storage.get('meters.player.mode'), 'spectroscope');
+  for (const mode of ['phasescope', 'bit_meter', 'spectroscope']) {
+    timer.callback();
+    assert.equal(meter.storage.get('meters.player.mode'), mode);
+  }
   timer.callback();
   assert.equal(meter.storage.get('meters.player.mode'), 'spectrogram');
   timer.callback();
@@ -826,7 +820,9 @@ test('selecting any meter tab stops Play even when already selected in single vi
       ['oscilloscope', 'tool-oscilloscope-button'],
       ['spectroscope', 'tool-spectroscope-button'],
       ['spectrogram', 'tool-spectrogram-button'],
-      ['level', 'tool-level-button']
+      ['level', 'tool-level-button'],
+      ['phasescope', 'tool-phasescope-button'],
+      ['bit_meter', 'tool-bit-meter-button']
     ]) {
       play.click();
       assert.equal(meter.intervals.size, 1);
@@ -839,24 +835,17 @@ test('selecting any meter tab stops Play even when already selected in single vi
       assert.equal(meter.element('meters-all-button').getAttribute('aria-pressed'), 'false');
       assert.equal(meter.element('meters-freeze-button').getAttribute('aria-pressed'), 'true');
     }
-    play.click();
-    assert.equal(meter.intervals.size, 1);
-    const activeMode = meter.storage.get('meters.player.mode');
-    meter.element('tool-phasescope-button').click();
-    assert.equal(meter.storage.get('meters.player.mode'), activeMode);
-    assert.equal(meter.intervals.size, 1);
-    play.click();
 });
 
 test('Next advances the meter without stopping Play', () => {
   const meter = createMeter();
   meter.element('meters-play-button').click();
   meter.element('meters-next-button').click();
-  assert.equal(meter.storage.get('meters.player.mode'), 'spectroscope');
+  assert.equal(meter.storage.get('meters.player.mode'), 'phasescope');
   assert.equal(meter.intervals.size, 1);
   assert.equal(meter.element('meters-play-button').getAttribute('aria-pressed'), 'true');
   [...meter.intervals.values()][0].callback();
-  assert.equal(meter.storage.get('meters.player.mode'), 'spectrogram');
+  assert.equal(meter.storage.get('meters.player.mode'), 'bit_meter');
 });
 
 test('entering All stops Play and disables cycling until returning to one meter', () => {
@@ -895,7 +884,7 @@ test('All visibility is restored per tool and Reset enables every meter', () => 
 test('hiding every meter disables bitmap actions until a view is enabled', () => {
   const meter = createMeter();
   meter.applyAllMetersMode(true);
-  for (const id of ['tool-spectroscope-button', 'tool-spectrogram-button', 'tool-level-button', 'tool-oscilloscope-button', 'tool-wavescope-button']) {
+  for (const id of ['tool-spectroscope-button', 'tool-spectrogram-button', 'tool-level-button', 'tool-oscilloscope-button', 'tool-wavescope-button', 'tool-phasescope-button', 'tool-bit-meter-button']) {
     meter.element(id).click();
   }
   assert.equal(meter.element('meters-save-button').disabled, true);
@@ -918,7 +907,8 @@ test('Timeline export adds a black background without changing the source canvas
 });
 
 test('All exports compose the visible plots and titles in grid order for Save and Copy', () => {
-  const meter = createMeter({ 'meters.player.visible.level': 'off' });
+  const meter = createMeter({ 'meters.player.visible.level': 'off',
+    'meters.player.visible.phasescope': 'off', 'meters.player.visible.bit_meter': 'off' });
   const plots = [
     { width: 400, height: 180, getContext: () => meter.context2d },
     { width: 400, height: 180, getContext: () => meter.context2d },
@@ -1136,28 +1126,32 @@ test('Stereo Spectrogram keeps independent, time-aligned L/R history and returns
   assert.doesNotMatch(read(leftTone), /Channel:/);
 });
 
-test('Spectrogram Color reserves the secondary color for very low frequencies without changing brightness', () => {
+test('Spectrogram Color is driven by level, not frequency, and recolors frozen history', () => {
   const meter = createMeter({ 'meters.player.mode': 'spectrogram', 'meters.player.multicolor': 'on' });
+  let db = -48;
   const analyser = {
     fftSize: 2048, frequencyBinCount: 1024,
-    getFloatFrequencyData(target) { target.fill(-24); }
+    getFloatFrequencyData(target) { target.fill(db); }
   };
   meter.window.__pekosoftMetersSource = { analyser, sampleRate: 48000, isActive: () => true };
-  meter.tick(100);
-  const pixelAt = (frequency) => {
+  const colors = () => [50, 100, 1000, 12000].map((frequency) => {
     const row = Math.floor(192 * Math.log(20000 / frequency) / Math.log(1000));
     return Array.from(meter.pixelWrites.at(-1).data.slice(row * 4, row * 4 + 4));
-  };
-  assert.deepEqual(pixelAt(50), [255, 0, 255, 187]);
-  assert.deepEqual(pixelAt(200), [0, 128, 255, 187]);
-  const mid = pixelAt(100);
-  assert.ok(mid[0] > 90 && mid[0] < 165);
-  assert.equal(mid[3], 187);
+  });
+  const expectColor = (pixel) => assert.deepEqual(colors(), Array.from({ length: 4 }, () => pixel));
+  meter.tick(100);
+  expectColor([0, 128, 255, 119]);
+  db = -24;
+  meter.tick(150);
+  expectColor([128, 64, 255, 187]);
+  db = -12;
+  meter.tick(195);
+  expectColor([255, 0, 255, 221]);
   meter.applyFreeze(true);
   meter.applyMulticolor(false);
-  meter.tick(150);
-  assert.deepEqual(pixelAt(50), [0, 128, 255, 187]);
-  assert.equal(meter.spectrogramState.count, 1);
+  meter.tick(245);
+  expectColor([0, 128, 255, 221]);
+  assert.equal(meter.spectrogramState.count, 3);
 });
 
 test('Double-clicking a meter requests native plots-only fullscreen and Esc restores its settings', async () => {

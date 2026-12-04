@@ -509,7 +509,8 @@
   const spectrogramColumns = spectrogramDuration * spectrogramRate;
   const spectrogramRows = 192;
   const spectrogramFloor = -90;
-  const spectrogramColorCrossoverHz = 100;
+  const spectrogramColorStartDb = -36;
+  const spectrogramColorPeakDb = -12;
   const spectrogramState = {
     left: null,
     right: null,
@@ -521,7 +522,7 @@
     image: null,
     context: null,
     strip: null,
-    rowColors: null,
+    levelColors: null,
     palette: null,
     color: null
   };
@@ -579,7 +580,6 @@
     state.left = left;
     state.right = right;
     state.sampleRate = sampleRate;
-    state.rowColors = null;
     state.channels = left ? (right ? [left, right] : [left]).map((analyser) =>
       createSpectrogramChannel(analyser, source)) : [];
     return true;
@@ -590,7 +590,7 @@
     for (const [channel, { levels }] of state.channels.entries()) {
       for (let row = 0; row < spectrogramRows; row++) {
         const level = levels[column * spectrogramRows + row];
-        const { r, g, b } = state.rowColors[row];
+        const { r, g, b } = state.levelColors[level];
         const pixel = (channel * spectrogramRows + row) * 4;
         state.strip.data[pixel] = r;
         state.strip.data[pixel + 1] = g;
@@ -643,13 +643,14 @@
     const lanes = getSpectrogramLanes(height, source);
     ctx.clearRect(0, 0, width, height);
     if (state.count) {
-      if (!state.rowColors || state.palette !== source.palette || state.color !== multicolorOn) {
+      if (!state.levelColors || state.palette !== source.palette || state.color !== multicolorOn) {
         state.palette = source.palette;
         state.color = multicolorOn;
-        state.rowColors = Array.from({ length: spectrogramRows }, (_, row) => {
-          const frequency = getSpectrogramFrequency((row + 0.5) / spectrogramRows, source);
-          // Blend over one octave centered on the crossover, independently of level.
-          return getMeterColor(source, 0.5 + Math.log2(frequency / spectrogramColorCrossoverHz));
+        // Frequency selects the row; only the measured dB level selects its color and opacity.
+        state.levelColors = Array.from({ length: 256 }, (_, level) => {
+          const db = spectrogramFloor - spectrogramFloor * level / 255;
+          const intensity = (db - spectrogramColorStartDb) / (spectrogramColorPeakDb - spectrogramColorStartDb);
+          return getMeterColor(source, 1 - intensity);
         });
         for (let column = 0; column < state.count; column++) paintSpectrogramColumn(column);
       } else if (updatedColumn !== null) {

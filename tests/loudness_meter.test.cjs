@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { KEnergy, LoudnessWindows, coefficients } = require('../js/loudness_meter.js');
+const { KEnergy, LoudnessWindows, LoudnessHistory, coefficients } = require('../js/loudness_meter.js');
 
 function expectLUFS(actual, expected) {
   assert.ok(Number.isFinite(actual) && Math.abs(actual - expected) <= 0.1,
@@ -86,4 +86,23 @@ test('window timing, programme pause, reset and silence are handled separately',
   assert.equal(v.momentary, -Infinity);
   assert.equal(v.shortTerm, -Infinity);
   assert.equal(v.integrated, null);
+});
+
+
+test('Loudness history stores all three readings at 10 Hz, bounds the window, and resets', () => {
+  const history = new LoudnessHistory();
+  for (let i = 1; i <= 3500; i++) {
+    history.push({ momentary: -30 + i / 1000, shortTerm: -25, integrated: -23 }, 960, 48000);
+  }
+  assert.equal(history.points.length, 601);
+  assert.ok(Math.abs(history.points[0].time - 10) < 1e-8);
+  assert.ok(Math.abs(history.points.at(-1).time - 70) < 1e-8);
+  assert.deepEqual(history.points.at(-1), {
+    time: history.time, momentary: -26.5, shortTerm: -25, integrated: -23
+  });
+  const snapshot = history.points.slice();
+  history.reset();
+  assert.equal(history.time, 0);
+  assert.deepEqual(history.points, []);
+  assert.equal(snapshot.length, 601);
 });

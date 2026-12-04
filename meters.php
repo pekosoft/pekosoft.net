@@ -103,8 +103,8 @@
         <div class="meter-mode-label">Loudness</div>
         <div class="timeline-ruler-layout meters-ruler-layout">
           <div class="meters-ruler-corner"><svg id="meters-ruler-corner-loudness" aria-hidden="true"></svg></div>
-          <div class="meters-horizontal-ruler"><svg id="meters-horizontal-ruler-loudness" aria-label="Loudness scale in LUFS"></svg></div>
-          <div class="meters-vertical-ruler"><svg id="meters-vertical-ruler-loudness" aria-label="Loudness measurements"></svg></div>
+          <div class="meters-horizontal-ruler"><svg id="meters-horizontal-ruler-loudness" aria-label="Loudness history time in seconds"></svg></div>
+          <div class="meters-vertical-ruler"><svg id="meters-vertical-ruler-loudness" aria-label="History in LUFS and measurement labels"></svg></div>
           <div class="timeline-scroll meter-plot">
             <canvas id="loudness-meter" class="meter-canvas" width="4096" height="512" role="img" aria-label="Loudness meter" data-worklet-url="/js/loudness_meter.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/loudness_meter.js'); ?>"></canvas>
             <div class="meters-crosshair" hidden><div id="meters-crosshair-tooltip-loudness" class="meters-crosshair-tooltip" role="tooltip"></div></div>

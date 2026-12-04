@@ -150,6 +150,29 @@
     }
   }
 
+  class LoudnessHistory {
+    constructor(seconds = 60) {
+      this.seconds = seconds;
+      this.reset();
+    }
+
+    reset() {
+      this.points = [];
+      this.time = 0;
+      this.hops = 0;
+    }
+
+    push(reading, frames, rate) {
+      this.time += frames / rate;
+      // Store ten display points per second, independently of the measurement cadence.
+      if (++this.hops % (hopsPerSecond / 10) !== 0) return;
+      const { momentary, shortTerm, integrated } = reading;
+      this.points.push({ time: this.time, momentary, shortTerm, integrated });
+      const oldest = this.time - this.seconds;
+      while (this.points.length && this.points[0].time < oldest - 1e-7) this.points.shift();
+    }
+  }
+
   if (typeof AudioWorkletProcessor === 'function' && typeof registerProcessor === 'function') {
     class LoudnessProcessor extends AudioWorkletProcessor {
       constructor({ processorOptions }) {
@@ -179,7 +202,7 @@
   }
 
   if (typeof module === 'object' && module.exports) {
-    module.exports = { KEnergy, LoudnessWindows, coefficients };
+    module.exports = { KEnergy, LoudnessWindows, LoudnessHistory, coefficients };
     return;
   }
 
@@ -188,6 +211,7 @@
 
   function createCapture(url, refresh) {
     const windows = new LoudnessWindows();
+    const history = new LoudnessHistory();
     let analyser = null, node = null, channels = 0, media = '', generation = 0, epoch = 0, active = false;
     let status = 'waiting', values = empty(), started = false;
     const changed = () => refresh();
@@ -204,6 +228,7 @@
 
     function reset() {
       windows.reset();
+      history.reset();
       values = empty();
       notifyNode();
       changed();
@@ -245,6 +270,7 @@
           next.port.onmessage = ({ data }) => {
             if (node !== next || epoch !== data.epoch || !active) return;
             values = windows.push(data.energy, data.frames);
+            history.push(values, data.frames, context.sampleRate);
             changed();
           };
           next.onprocessorerror = () => {
@@ -279,7 +305,7 @@
       }
     }
 
-    return { sync, reset, read: () => ({ status, ...values }) };
+    return { sync, reset, history: () => history.points, read: () => ({ status, ...values }) };
   }
 
   root.PekoLoudnessMeter = { createCapture };

@@ -1,0 +1,4 @@
+<h1>1.0
+XX-XX-2026
+</h1>
+Initial beta release of Video Player, with synced video and waveform playback, single-track editing, camera recording, and video export.

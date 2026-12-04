@@ -4,7 +4,7 @@
   </svg>
   <div class="justify">
     <h1>General</h1>
-    Pekosoft Player is an audio file player with Timeline editing, Playlist handling and multiple meter views.
+    Pekosoft Audio Player plays and records audio with Timeline editing, Playlist handling and multiple meter views.
   </div>
 </div>
 

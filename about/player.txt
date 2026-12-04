@@ -1,4 +1,4 @@
 Pekosoft
-Player
+Audio Player
 1.0 Beta
 XX-XX-2026

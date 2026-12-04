@@ -1,10 +1,10 @@
 <?php
 $release = isset($release) ? $release : '';
-$betaReleases = ['beta', 'player', 'visualizer', 'bpm_circle', 'bpm_curve', 'clock', 'circle_of_fifths', 'drum_machine', 'reference', 'system', 'tuner', 'notepad', 'audio_calculator', 'piano', 'icons'];
+$betaReleases = ['beta', 'player', 'video_player', 'visualizer', 'bpm_circle', 'bpm_curve', 'clock', 'circle_of_fifths', 'drum_machine', 'reference', 'system', 'tuner', 'notepad', 'audio_calculator', 'piano', 'icons'];
 $isBetaRelease = in_array($release, $betaReleases, true);
 $currentFile = basename($_SERVER['SCRIPT_NAME']);
 $requestPath = trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?? '', '/');
-$toolPages = ["tap_pad.php", "bpm_calculator.php", "metronome.php", "turntable.php", "clock.php", "system.php", "bpm_circle.php", "bpm_curve.php", "circle_of_fifths.php", "drum_machine.php", "player.php", "piano.php", "audio_calculator.php", "icons.php", "tuner.php", "visualizer.php", "reference.php", "notepad.php"];
+$toolPages = ["tap_pad.php", "bpm_calculator.php", "metronome.php", "turntable.php", "clock.php", "system.php", "bpm_circle.php", "bpm_curve.php", "circle_of_fifths.php", "drum_machine.php", "player.php", "video_player.php", "piano.php", "audio_calculator.php", "icons.php", "tuner.php", "visualizer.php", "reference.php", "notepad.php"];
 $toolSlugs = array_map(function ($toolPage) {
   return pathinfo($toolPage, PATHINFO_FILENAME);
 }, $toolPages);
@@ -39,7 +39,8 @@ $hasPlaylistModule = in_array('playlist', $availableModules, true);
       <div class="toc-column" data-toc-tools>
 
     <?php if ($isBetaRelease): ?>
-      <button class="toc-button" data-href="/player" title="Player" aria-label="Player"><svg class="icons" role="img"><use href="/icons.svg#player"></use></svg>Player</button>
+      <button class="toc-button" data-href="/player" title="Audio Player" aria-label="Audio Player"><svg class="icons" role="img"><use href="/icons.svg#player"></use></svg>Audio Player</button>
+      <button class="toc-button" data-href="/video_player" title="Video Player" aria-label="Video Player"><svg class="icons" role="img"><use href="/icons.svg#film"></use></svg>Video Player</button>
       <button class="toc-button" data-href="/visualizer" title="Visualizer" aria-label="Visualizer"><svg class="icons" role="img"><use href="/icons.svg#visualizer"></use></svg>Visualizer</button>
       <button class="toc-button" data-href="/bpm_circle" title="BPM Circle" aria-label="BPM Circle"><svg class="icons" role="img"><use href="/icons.svg#bpm_circle"></use></svg>BPM Circle</button>
       <button class="toc-button" data-href="/bpm_curve" title="BPM Curve" aria-label="BPM Curve"><svg class="icons" role="img"><use href="/icons.svg#bpm_curve"></use></svg>BPM Curve</button>

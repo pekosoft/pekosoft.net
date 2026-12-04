@@ -16,6 +16,7 @@ function isBetaRelease($release)
     'reference',
     'system',
     'tuner',
+    'video_player',
     'visualizer',
   ];
 

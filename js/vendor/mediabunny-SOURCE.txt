@@ -1,0 +1,19 @@
+Mediabunny 1.66.5
+Copyright the Mediabunny contributors. Licensed under the Mozilla Public License 2.0.
+https://github.com/Vanilagy/mediabunny
+Corresponding unmodified TypeScript source is in the official npm distribution:
+https://registry.npmjs.org/mediabunny/-/mediabunny-1.66.5.tgz
+
+The local ESM bundle is a tree-shaken build of the official browser modules. No
+library code was modified. The esbuild 0.28.2 entry is:
+
+export { Input, BlobSource, MP4, QTFF, MATROSKA, WEBM, AudioBufferSink,
+         CanvasSink, CanvasSource, AudioBufferSource, Output, BufferTarget,
+         Mp4OutputFormat, WebMOutputFormat, canEncodeVideo, canEncodeAudio,
+         QUALITY_HIGH } from './package/dist/modules/src/index.js';
+
+Run esbuild on that entry next to the extracted package using:
+  esbuild entry.mjs --bundle --minify --platform=browser --format=esm \
+    --target=es2022 --legal-comments=inline --outfile=mediabunny-1.66.5.mjs
+
+The published bundle also has a banner pointing to the source and license.

@@ -16,11 +16,18 @@
 
   <div class="releases">
     <div class="item">
-      <a href="/player" title="Player">
+      <a href="/player" title="Audio Player">
         <svg class="large-icon" aria-hidden="true"><use href="/icons.svg#player" /></svg>
-        <h1>Player</h1>
+        <h1>Audio Player</h1>
       </a>
       <p>For playing, recording and editing audio.</p>
+    </div>
+    <div class="item">
+      <a href="/video_player" title="Video Player">
+        <svg class="large-icon" aria-hidden="true"><use href="/icons.svg#film" /></svg>
+        <h1>Video Player</h1>
+      </a>
+      <p>For playing, recording and editing video with a synced audio waveform.</p>
     </div>
     <div class="item">
       <a href="/visualizer" title="Visualizer">

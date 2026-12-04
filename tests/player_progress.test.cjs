@@ -54,7 +54,7 @@ test('Instrument Bright persists a timer-only override and returns to the global
 function setup(duration) {
     const buttons = {};
     const context = {
-        mediaRecorder: null, recordingPending: false, recordingStream: null,
+        mediaRecorder: null, recordingPending: false, recordingStream: null, videoSession: null, videoInstrument: null,
         recordingFormatSelect: {}, audioPlayer: { duration, paused: true, currentTime: 0 },
         hasLoadedAudioSource: () => false, playlist: [], loadedAudioBuffer: null, markerChangesPending: false,
         hasActiveSelection: () => false, audioClipboardBuffer: null,

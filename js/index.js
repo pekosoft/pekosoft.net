@@ -168,6 +168,7 @@ const SOUND_CONTROL_KEYS = [
   'metronome:toggle-sound-button',
   'piano:sound-master-button',
   'player:toggle-sound-button',
+  'video_player:toggle-sound-button',
   'tap_pad:toggle-sound-button'
 ];
 
@@ -1287,6 +1288,7 @@ const OFFICIAL_SITE_PLAY_SEQUENCE = [
 const BETA_SITE_PLAY_SEQUENCE = [
   '/beta',
   '/player',
+  '/video_player',
   '/visualizer',
   '/bpm_circle',
   '/bpm_curve',
@@ -1302,6 +1304,7 @@ const BETA_SITE_PLAY_SEQUENCE = [
   '/icons',
   '/help?t=beta',
   '/help?t=player',
+  '/help?t=video_player',
   '/help?t=visualizer',
   '/help?t=bpm_circle',
   '/help?t=bpm_curve',
@@ -1317,6 +1320,7 @@ const BETA_SITE_PLAY_SEQUENCE = [
   '/help?t=icons',
   '/history?t=beta',
   '/history?t=player',
+  '/history?t=video_player',
   '/history?t=visualizer',
   '/history?t=bpm_circle',
   '/history?t=bpm_curve',
@@ -1332,6 +1336,7 @@ const BETA_SITE_PLAY_SEQUENCE = [
   '/history?t=icons',
   '/about?t=beta',
   '/about?t=player',
+  '/about?t=video_player',
   '/about?t=visualizer',
   '/about?t=bpm_circle',
   '/about?t=bpm_curve',

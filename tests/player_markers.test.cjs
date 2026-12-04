@@ -73,7 +73,7 @@ test('cut, paste, reverse and undo keep markers aligned to edited samples', asyn
         cloneAudioBuffer: value => value,
         cloneAudioBufferRange: (value, start, end) => buffer(end - start),
         mainAudioContext: { createBuffer: (channels, length) => buffer(length) },
-        audioPlayer: { currentTime: 0 },
+        audioPlayer: { currentTime: 0 }, videoSession: null,
         hasActiveSelection: () => false,
         getProcessSampleBounds: () => ({ startSample: 20, endSample: 50 }),
         updateActionButtonStates() {}, updateLoopPlaybackMode() {}, updateSelectionDisplay() {},

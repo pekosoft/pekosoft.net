@@ -331,7 +331,11 @@ test('supported tables retain Cards while Updates remains table-only', () => {
     ['drum_machine.php', 'drum_machine.playlist_table_view', 'playlist-view-button']
   ]) {
     const template = fs.readFileSync(path.join(root, 'tools', file), 'utf8');
-    assert.ok(template.includes(`data-cards-key="${key}"`));
+    if (file === 'player.php') {
+      assert.ok(template.includes('data-cards-key="<?php echo $release; ?>.playlist_table_view"'));
+    } else {
+      assert.ok(template.includes(`data-cards-key="${key}"`));
+    }
     assert.ok(template.includes(`data-cards-button="${button}"`));
     assert.ok(template.includes(`id="${button}"`));
   }

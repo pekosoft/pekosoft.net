@@ -2,6 +2,9 @@ Options -Indexes
 Options -MultiViews
 DirectorySlash Off
 
+# ES modules must be served with a JavaScript media type.
+AddType text/javascript .mjs
+
 RewriteEngine On
 
 # Redirect www to non-www

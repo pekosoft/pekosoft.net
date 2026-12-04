@@ -1,0 +1,437 @@
+// Video Player's Instrument and camera recorder. The shared Player still owns
+// imports, the timeline, edits, playback controls and the Web Audio graph.
+(function (root) {
+    'use strict';
+
+    const CLICK_DELAY = 475;
+    const MIN_ZOOM = 1;
+    const MAX_ZOOM = 4;
+    const ZOOM_KEY = 'video_player.preview_zoom';
+    const FORMATS = [
+        { key: 'webm', name: 'WebM', type: 'video/webm', choices: [
+            'video/webm;codecs=vp8,opus', 'video/webm;codecs=vp9,opus', 'video/webm'
+        ] },
+        { key: 'mp4', name: 'MP4', type: 'video/mp4', choices: [
+            'video/mp4;codecs=avc1.42001f,mp4a.40.2', 'video/mp4'
+        ] }
+    ];
+
+    function recordingFormats(Recorder = root.MediaRecorder) {
+        if (typeof Recorder?.isTypeSupported !== 'function') return [];
+        return FORMATS.flatMap(format => {
+            const mimeType = format.choices.find(type => Recorder.isTypeSupported(type));
+            return mimeType ? [{ ...format, mimeType }] : [];
+        });
+    }
+
+    function bindPicture(video, report) {
+        let pauseTimer = null;
+        let lastToggle = -Infinity;
+        let touchStart = null;
+        let lastTouch = null;
+        const doc = video.ownerDocument;
+        const cancelPause = () => {
+            if (pauseTimer !== null) root.clearTimeout(pauseTimer);
+            pauseTimer = null;
+        };
+
+        async function toggleFullscreen() {
+            cancelPause();
+            lastToggle = root.performance.now();
+            try {
+                if (doc.fullscreenElement === video) await doc.exitFullscreen();
+                else if (video.webkitDisplayingFullscreen) video.webkitExitFullscreen();
+                else if (video.requestFullscreen) await video.requestFullscreen();
+                else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+                else report('Video fullscreen is not available in this browser.');
+            } catch (error) {
+                report('Could not open or close video fullscreen. ' + (error.message || ''));
+            }
+        }
+
+        const schedulePause = () => {
+            cancelPause();
+            if (root.performance.now() - lastToggle <= CLICK_DELAY) return;
+            // Delay single click so the first half of a double-click cannot pause.
+            pauseTimer = root.setTimeout(() => {
+                pauseTimer = null;
+                if (!video.paused) video.pause();
+            }, CLICK_DELAY);
+        };
+
+        video.addEventListener('pointerdown', event => {
+            if (event.pointerType === 'touch' && event.isPrimary) touchStart = event;
+        });
+        video.addEventListener('pointercancel', () => { touchStart = null; });
+        video.addEventListener('pointerup', event => {
+            if (event.pointerType !== 'touch' || event.pointerId !== touchStart?.pointerId) return;
+            const start = touchStart;
+            touchStart = null;
+            const near = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) <= 24;
+            if (!near(start, event) || event.timeStamp - start.timeStamp > CLICK_DELAY) return;
+            const repeat = lastTouch && event.timeStamp - lastTouch.timeStamp <= CLICK_DELAY && near(lastTouch, event);
+            lastTouch = event;
+            // Video fullscreen may receive touch pointer events but suppress
+            // synthetic clicks. A real touch pointerup retains user activation.
+            if (repeat) {
+                if (root.performance.now() - lastToggle > CLICK_DELAY) void toggleFullscreen();
+                else cancelPause();
+            } else schedulePause();
+        });
+        video.addEventListener('click', event => {
+            if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey
+                || event.pointerType === 'touch' || (lastTouch && event.timeStamp - lastTouch.timeStamp < 40)) return;
+            if (pauseTimer !== null || event.detail > 1) {
+                event.preventDefault();
+                if (root.performance.now() - lastToggle > CLICK_DELAY) void toggleFullscreen();
+                else cancelPause();
+                return;
+            }
+            schedulePause();
+        });
+        video.addEventListener('dblclick', event => {
+            if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+            event.preventDefault();
+            cancelPause();
+            // A second click (including taps with detail=1) has already handled
+            // fullscreen when browsers dispatch a subsequent dblclick.
+            if (root.performance.now() - lastToggle > CLICK_DELAY) void toggleFullscreen();
+        });
+        doc.addEventListener('keydown', event => {
+            if (event.key !== 'Escape' || (doc.fullscreenElement !== video && !video.webkitDisplayingFullscreen)) return;
+            event.preventDefault();
+            void toggleFullscreen();
+        }, true);
+        doc.addEventListener('fullscreenchange', cancelPause);
+        root.addEventListener('pagehide', cancelPause);
+    }
+
+    function bindZoom(video, knob) {
+        if (!knob) return () => {};
+        let scale = MIN_ZOOM;
+        function setZoom(value, persist = true) {
+            scale = Number.isFinite(value) ? Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, value)) : MIN_ZOOM;
+            const percent = Number((scale * 100).toFixed(2));
+            video.style.setProperty('--video-preview-scale', String(scale));
+            knob.style.setProperty('--knob-angle', `${-135 + (scale - MIN_ZOOM) / (MAX_ZOOM - MIN_ZOOM) * 270}deg`);
+            knob.setAttribute('role', 'slider');
+            knob.setAttribute('aria-valuemin', String(MIN_ZOOM * 100));
+            knob.setAttribute('aria-valuemax', String(MAX_ZOOM * 100));
+            knob.setAttribute('aria-valuenow', String(percent));
+            knob.setAttribute('aria-valuetext', scale === MIN_ZOOM ? 'Fit' : `${percent}% of fit`);
+            if (persist) {
+                try { root.localStorage.setItem(ZOOM_KEY, String(scale)); } catch (_) { /* Preview still works. */ }
+            }
+        }
+        let saved;
+        try { saved = Number.parseFloat(root.localStorage.getItem(ZOOM_KEY)); } catch (_) { /* Use Fit. */ }
+        setZoom(saved, false);
+        const reset = () => setZoom(MIN_ZOOM);
+        const connect = () => {
+            if (typeof root.bindKnobControl !== 'function') return;
+            root.bindKnobControl(knob, {
+                get: () => scale,
+                nudge: direction => setZoom(scale + direction * 0.05),
+                drag: (startingValue, delta) => setZoom(startingValue + delta / 100),
+                home: reset,
+                end: () => setZoom(MAX_ZOOM),
+                reset
+            });
+        };
+        if (typeof root.bindKnobControl === 'function') connect();
+        else video.ownerDocument.addEventListener('DOMContentLoaded', connect, { once: true });
+        return reset;
+    }
+
+    const stopTracks = stream => stream?.getTracks().forEach(track => track.stop());
+    const baseType = type => (type || '').split(';')[0].trim().toLowerCase();
+
+    function setup({ video, recordButton, onRecording, report = () => {} }) {
+        if (!video || !recordButton) throw new TypeError('Video and Record button are required.');
+        const doc = video.ownerDocument;
+        const preview = doc.getElementById('video-camera-preview');
+        const camera = doc.getElementById('video-camera');
+        const microphone = doc.getElementById('video-microphone');
+        const previewButton = doc.getElementById('video-preview-camera');
+        const format = doc.getElementById('video-record-format');
+        const status = doc.getElementById('video-status');
+        const media = root.navigator?.mediaDevices;
+        const options = recordingFormats();
+        let stream = null;
+        let pending = false;
+        let generation = 0;
+        let recording = null;
+        let closed = false;
+        let busyFinalizing = false;
+
+        function tell(message) {
+            if (status) status.textContent = message;
+            report(message);
+        }
+
+        bindPicture(video, tell);
+        const resetZoom = bindZoom(video, doc.getElementById('video-preview-zoom'));
+
+        function addOption(select, value, name) {
+            const option = doc.createElement('option');
+            option.value = value;
+            option.textContent = name;
+            select.append(option);
+        }
+
+        function selectOptions(select, entries, value = select?.value) {
+            if (!select) return;
+            select.replaceChildren();
+            for (const [key, label] of entries) addOption(select, key, label);
+            if (entries.some(([key]) => key === value)) select.value = value;
+        }
+
+        function loadSaved(key) {
+            try { return root.localStorage.getItem(`video_player.${key}`); } catch (_) { return null; }
+        }
+
+        function saveChoice(key, value) {
+            try { root.localStorage.setItem(`video_player.${key}`, value); } catch (_) { /* Use current choice. */ }
+        }
+
+        const canPreview = Boolean(media?.getUserMedia && preview);
+        const canRecord = canPreview && Boolean(options.length);
+        selectOptions(format, options.length ? options.map(o => [o.key, o.name]) : [['', 'Unavailable']], loadSaved('record_format'));
+
+        function syncButtons() {
+            const active = Boolean(recording);
+            const previewActive = Boolean(stream);
+            const unavailable = closed || pending || busyFinalizing;
+            recordButton.classList.toggle('button-on', active);
+            recordButton.setAttribute('aria-pressed', String(active));
+            recordButton.disabled = !canRecord || unavailable || Boolean(recording?.finishing);
+            recordButton.title = active ? 'Stop recording' : 'Record video';
+            if (previewButton) {
+                previewButton.classList.toggle('button-on', previewActive);
+                previewButton.setAttribute('aria-pressed', String(previewActive));
+                previewButton.disabled = !canPreview || unavailable || active;
+                const name = previewActive ? 'Stop camera preview' : 'Preview camera';
+                previewButton.title = name;
+                previewButton.setAttribute('aria-label', name);
+            }
+            if (camera) camera.disabled = !canPreview || unavailable || active;
+            if (microphone) microphone.disabled = !canPreview || unavailable || active;
+            if (format) format.disabled = !canRecord || unavailable || active;
+        }
+
+        async function refreshDevices() {
+            if (!media?.enumerateDevices) return;
+            try {
+                const devices = await media.enumerateDevices();
+                if (closed) return;
+                function setDevices(select, kind, defaults, label, savedKey) {
+                    if (!select) return;
+                    const selection = stream ? select.value : (loadSaved(savedKey) ?? select.value);
+                    const entries = devices.filter(device => device.kind === kind && device.deviceId
+                        && device.deviceId !== 'default' && device.deviceId !== 'communications')
+                        .map((device, i) => [device.deviceId, device.label || `${label} ${i + 1}`]);
+                    selectOptions(select, [...defaults, ...entries], selection);
+                }
+                setDevices(camera, 'videoinput', [['', 'Default camera']], 'Camera', 'camera');
+                setDevices(microphone, 'audioinput', [['', 'Default microphone'], ['none', 'None']], 'Microphone', 'microphone');
+            } catch (_) { /* A working default remains usable without enumeration. */ }
+        }
+
+        function closeStream() {
+            const previous = stream;
+            stream = null;
+            stopTracks(previous);
+            if (preview) {
+                preview.srcObject = null;
+                preview.hidden = true;
+            }
+            video.hidden = false;
+            syncButtons();
+        }
+
+        function stopPreview() {
+            if (recording) return false;
+            generation++;
+            pending = false;
+            closeStream();
+            return true;
+        }
+
+        async function startPreview() {
+            if (!canPreview || closed || pending || busyFinalizing) return null;
+            if (stream) return stream;
+            const ticket = ++generation;
+            pending = true;
+            syncButtons();
+            const videoChoice = camera?.value || '';
+            const audioChoice = microphone?.value || '';
+            let next;
+            try {
+                next = await media.getUserMedia({
+                    video: videoChoice ? { deviceId: { exact: videoChoice } } : true,
+                    audio: audioChoice === 'none' ? false : audioChoice ? { deviceId: { exact: audioChoice } } : true
+                });
+                if (!next.getVideoTracks().length) throw new Error('No camera video track was returned.');
+                if (closed || ticket !== generation) { stopTracks(next); return null; }
+                video.pause();
+                stream = next;
+                preview.muted = true;
+                preview.srcObject = next;
+                video.hidden = true;
+                preview.hidden = false;
+                for (const track of next.getTracks()) track.addEventListener('ended', () => {
+                    if (stream !== next) return;
+                    if (recording) finishRecording();
+                    else {
+                        stopPreview();
+                        tell('Camera preview ended because an input disconnected.');
+                    }
+                }, { once: true });
+                await preview.play();
+                if (closed || ticket !== generation || stream !== next) return null;
+                tell('Camera ready.');
+                void refreshDevices();
+                return stream;
+            } catch (error) {
+                stopTracks(next);
+                if (!closed && ticket === generation) {
+                    closeStream();
+                    tell('Could not open camera and microphone. ' + (error.message || ''));
+                }
+                return null;
+            } finally {
+                if (ticket === generation) {
+                    pending = false;
+                    syncButtons();
+                }
+            }
+        }
+
+        function finishRecording() {
+            const take = recording;
+            if (!take || take.finishing) return;
+            take.finishing = true;
+            syncButtons();
+            if (take.recorder.state !== 'inactive') {
+                try { take.recorder.stop(); }
+                catch (error) {
+                    take.failed = true;
+                    void finalize(take);
+                    if (!closed) tell('Could not stop the recording. ' + (error.message || ''));
+                }
+            }
+        }
+
+        async function finalize(take) {
+            if (recording !== take) return;
+            recording = null;
+            busyFinalizing = true;
+            closeStream();
+            try {
+                if (closed || take.failed) return;
+                const actual = baseType(take.recorder.mimeType) || take.format.type;
+                if (actual !== take.format.type) throw new Error(`The browser returned ${actual}, not ${take.format.name}.`);
+                if (!take.chunks.length || !take.chunks.some(blob => blob.size)) throw new Error('The recording is empty.');
+                const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+                const file = new File(take.chunks, `pekosoft_video_${stamp}.${take.format.key}`, { type: actual });
+                await onRecording(file);
+                if (!closed) tell('Recording imported.');
+            } catch (error) {
+                if (!closed) tell('Could not open the recording. ' + (error.message || ''));
+            } finally {
+                take.chunks.length = 0;
+                busyFinalizing = false;
+                syncButtons();
+            }
+        }
+
+        async function startRecording() {
+            if (!canRecord || closed || pending || busyFinalizing || recording) return;
+            const choice = options.find(option => option.key === (format?.value || options[0]?.key));
+            if (!choice) {
+                tell('Choose a supported video recording format.');
+                return;
+            }
+            const input = stream || await startPreview();
+            if (!input || recording || closed) return;
+            const take = { format: choice, chunks: [], failed: false, finishing: false };
+            try {
+                const recorder = new root.MediaRecorder(input, { mimeType: choice.mimeType });
+                take.recorder = recorder;
+                const actual = baseType(recorder.mimeType);
+                if (actual && actual !== choice.type) throw new Error(`The browser cannot record ${choice.name}.`);
+                recording = take;
+                recorder.addEventListener('dataavailable', event => {
+                    if (!take.failed && !closed && event.data?.size) take.chunks.push(event.data);
+                });
+                recorder.addEventListener('stop', () => { void finalize(take); }, { once: true });
+                recorder.addEventListener('error', event => {
+                    take.failed = true;
+                    if (!closed) tell('Recording stopped. ' + (event.error?.message || 'The browser reported a capture error.'));
+                    // Recorder error may precede its final data and stop events.
+                    // Finalize immediately and ignore any subsequent events.
+                    void finalize(take);
+                }, { once: true });
+                recorder.start(1000);
+                syncButtons();
+                tell('Recording video.');
+            } catch (error) {
+                if (recording === take) recording = null;
+                closeStream();
+                tell('Could not record video in ' + choice.name + '. ' + (error.message || ''));
+            }
+        }
+
+        previewButton?.addEventListener('click', () => {
+            if (stream) {
+                stopPreview();
+                tell('Camera preview stopped.');
+            } else void startPreview();
+        });
+        recordButton.addEventListener('click', () => {
+            if (recording) finishRecording();
+            else void startRecording();
+        });
+        video.addEventListener('play', () => {
+            if (recording) video.pause();
+            else if (stream) stopPreview();
+        });
+        for (const [input, key] of [[camera, 'camera'], [microphone, 'microphone']]) {
+            input?.addEventListener('change', () => {
+                saveChoice(key, input.value);
+                if (stream && !recording) {
+                    stopPreview();
+                    void startPreview();
+                }
+            });
+        }
+        format?.addEventListener('change', () => saveChoice('record_format', format.value));
+        media?.addEventListener?.('devicechange', refreshDevices);
+        root.addEventListener('pagehide', () => {
+            closed = true;
+            generation++;
+            if (recording) {
+                recording.failed = true;
+                finishRecording();
+            }
+            closeStream();
+            media?.removeEventListener?.('devicechange', refreshDevices);
+        });
+        root.addEventListener('pageshow', () => {
+            if (!closed) return;
+            closed = false;
+            media?.addEventListener?.('devicechange', refreshDevices);
+            syncButtons();
+            void refreshDevices();
+        });
+        syncButtons();
+        void refreshDevices();
+        if (!canPreview) tell('Camera recording is not supported in this browser or page context.');
+        else if (!canRecord) tell('No supported video recording format is available in this browser.');
+
+        return { stopPreview, resetZoom, isRecording: () => Boolean(recording), isPreviewing: () => Boolean(stream) };
+    }
+
+    root.PekoVideoInstrument = { setup };
+    if (typeof module !== 'undefined' && module.exports) module.exports = { recordingFormats };
+})(typeof window === 'undefined' ? globalThis : window);

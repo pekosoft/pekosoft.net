@@ -3,28 +3,51 @@
 
 <head>
   <?php
+  $isVideoPlayer = $isVideoPlayer ?? false;
+  $release = $isVideoPlayer ? 'video_player' : 'player';
+  if (!$isVideoPlayer) {
+    $releaseName = "Audio Player";
+  }
   require($_SERVER['DOCUMENT_ROOT'] . "/elements/head.php");
-  $release = "player";
-  $releaseName = "Player";
   $releasePage = "";
   $hasPlaylist = true;
   $availableModules = ["tool", "controls", "timeline", "markers", "playlist", "panel", "meters"];
   ?>
+  <?php if ($isVideoPlayer): ?>
+  <meta name="keywords" content="video player, video editor, waveform, camera recording">
+  <?php else: ?>
   <meta name="keywords" content="player, audio player, music player, audio file player, online audio player, online music player, web audio player, web music player">
-  <link rel="stylesheet" type="text/css" href="/css/<?php echo $release; ?>.css?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/css/' . $release . '.css'); ?>">
+  <?php endif; ?>
+  <link rel="stylesheet" type="text/css" href="/css/player.css?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/css/player.css'); ?>">
 </head>
 
-<body class="layout-tight-footer">
+<body class="layout-tight-footer"<?php if ($isVideoPlayer): ?> data-video-player="true" data-video-media-url="/js/video_media.mjs?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/video_media.mjs'); ?>"<?php endif; ?>>
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/elements/toc.php"); ?>
 
   <!-- TOOL -->
 
   <div id="tool-container" class="container">
     <div class="module-body standard border">
-      <div id="tool-timer-display" class="player-tool-timer" aria-live="polite">00:00:000</div>
+      <?php if ($isVideoPlayer): ?>
+      <div id="video-preview-viewport" class="player-video-viewport">
+        <video id="audio-player" playsinline preload="metadata" aria-label="Video"></video>
+        <video id="video-camera-preview" playsinline muted hidden aria-label="Camera preview"></video>
+      </div>
+      <?php endif; ?>
+      <div id="tool-timer-display" class="player-tool-timer"<?php if ($isVideoPlayer) echo ' hidden'; ?> aria-live="polite">00:00:000</div>
     </div>
     <div class="module-footer wrapper colored">
-      <button id="instrument-bright-button" type="button" data-help-entry="Instrument bright" class="square" title="Toggle timer contrast" aria-pressed="false">
+      <?php if ($isVideoPlayer): ?>
+      <button id="video-preview-camera" type="button" class="square" title="Preview camera" aria-pressed="false">
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#film" /></svg>
+        <span class="button-text">Preview camera</span>
+      </button>
+      <div class="controls-knob video-preview-zoom-control">
+        <button id="video-preview-zoom" class="knob-control" type="button" title="Zoom preview" aria-label="Zoom" data-help-entry="Zoom preview"></button>
+        <span>Zoom</span>
+      </div>
+      <?php endif; ?>
+      <button id="instrument-bright-button"<?php if ($isVideoPlayer) echo ' hidden'; ?> type="button" data-help-entry="Instrument bright" class="square" title="Toggle timer contrast" aria-pressed="false">
         <svg class="icons">
           <use href="/icons.svg#sun" />
         </svg>
@@ -38,7 +61,7 @@
   <div id="controls-container" class="container">
     <div class="module-body controls border">
 
-      <input type="file" id="audio-file" accept="audio/*" multiple>
+      <input type="file" id="audio-file" accept="<?php echo $isVideoPlayer ? 'video/*,.mp4,.webm,.mov,.m4v,.mkv,.mts,.m2ts,.ts' : 'audio/*'; ?>" multiple>
 
       <div class="controls-buttons wrapper">
 
@@ -49,7 +72,7 @@
           <span class="button-text">Open</span>
         </button>
 
-        <button id="record-button" class="square" title="Record audio" data-pcm-worklet-url="/js/pcm_recorder.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/pcm_recorder.js'); ?>">
+        <button id="record-button" class="square" title="Record <?php echo $isVideoPlayer ? 'video' : 'audio'; ?>" data-pcm-worklet-url="/js/pcm_recorder.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/pcm_recorder.js'); ?>">
           <svg class="icons">
             <use href="/icons.svg#record" />
           </svg>
@@ -84,11 +107,11 @@
           <span class="button-text">Stop</span>
         </button>
 
-        <button id="download-button" class="square" title="Download audio">
+        <button id="download-button" class="square" title="<?php echo $isVideoPlayer ? 'Export video' : 'Download audio'; ?>">
           <svg class="icons">
             <use href="/icons.svg#download" />
           </svg>
-          <span class="button-text">Download</span>
+          <span class="button-text"><?php echo $isVideoPlayer ? 'Export' : 'Download'; ?></span>
         </button>
 
         <button id="toggle-loop-button" class="square" title="Toggle loop">
@@ -194,7 +217,27 @@
           </select>
         </div>
 
+        <?php if ($isVideoPlayer): ?>
+        <div class="pair">
+          <label for="video-camera" title="Recording camera">Camera:</label>
+          <select id="video-camera"><option value="">Default camera</option></select>
+        </div>
+        <div class="pair">
+          <label for="video-microphone" title="Recording microphone">Microphone:</label>
+          <select id="video-microphone"><option value="">Default microphone</option><option value="none">None</option></select>
+        </div>
+        <div class="pair">
+          <label for="video-record-format" title="Recording video format">Record format:</label>
+          <select id="video-record-format"><option value="">Checking formats…</option></select>
+        </div>
+        <div class="pair">
+          <label for="video-export-format" title="Video export format">Export format:</label>
+          <select id="video-export-format"><option value="">Checking formats…</option></select>
+        </div>
+        <p id="video-status" class="video-player-status" role="status" aria-live="polite"></p>
+        <?php else: ?>
         <audio id="audio-player"></audio>
+        <?php endif; ?>
       </div>
 
       <div class="controls-sliders">
@@ -295,7 +338,7 @@
           <span class="button-text">Reverse</span>
         </button>
 
-        <button id="copy-audio-button" class="square" title="Copy audio to clipboard">
+        <button id="copy-audio-button" class="square" title="Copy <?php echo $isVideoPlayer ? 'video selection' : 'audio'; ?> to clipboard">
           <svg class="icons">
             <use href="/icons.svg#copy" />
           </svg>
@@ -446,7 +489,7 @@
         </button>
       </div>
       <div class="playlist-table scrollable">
-        <table class="playlist-data" data-cards-key="player.playlist_table_view" data-cards-button="playlist-view-button" data-cards-heading="Name">
+        <table class="playlist-data" data-cards-key="<?php echo $release; ?>.playlist_table_view" data-cards-button="playlist-view-button" data-cards-heading="Name">
           <thead>
             <tr>
               <th class="col-index" title="Track number">#</th>
@@ -551,7 +594,7 @@
           <span class="button-text">Playlist</span>
         </button>
       </div>
-      <textarea id="player-text" placeholder="Player data will appear here."></textarea>
+      <textarea id="player-text" placeholder="<?php echo $releaseName; ?> data will appear here."></textarea>
     </div>
     <div class="module-footer wrapper colored">
       <button id="copy-button" class="square" title="Copy data">
@@ -571,7 +614,11 @@
   <script src="/js/drag.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/drag.js'); ?>"></script>
   <script src="/js/test_tones.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/test_tones.js'); ?>"></script>
   <script src="/js/audio_markers.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/audio_markers.js'); ?>"></script>
-  <script src="/js/<?php echo $release; ?>.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/' . $release . '.js'); ?>"></script>
+  <?php if ($isVideoPlayer): ?>
+  <script src="/js/video_instrument.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/video_instrument.js'); ?>"></script>
+  <script src="/js/video_player_adapter.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/video_player_adapter.js'); ?>"></script>
+  <?php endif; ?>
+  <script src="/js/player.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/player.js'); ?>"></script>
   <script src="/js/player_markers.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/player_markers.js'); ?>"></script>
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/elements/beta_footer.php"); ?>
 </body>

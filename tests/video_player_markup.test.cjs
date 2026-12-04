@@ -1,0 +1,62 @@
+const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+
+const root = path.join(__dirname, '..');
+
+function render(script, uri) {
+  const code = `
+    $_SERVER['DOCUMENT_ROOT'] = $argv[1];
+    $_SERVER['SCRIPT_NAME'] = '/' . $argv[2];
+    $_SERVER['REQUEST_URI'] = $argv[3];
+    $_SERVER['REQUEST_METHOD'] = 'GET';
+    parse_str(parse_url($argv[3], PHP_URL_QUERY) ?? '', $_GET);
+    require $_SERVER['DOCUMENT_ROOT'] . '/' . $argv[2];`;
+  return execFileSync('php', ['-r', code, root, script, uri], { encoding: 'utf8' });
+}
+
+test('Audio Player keeps the original media markup, route and scripts', () => {
+  const audio = render('tools/player.php', '/player');
+  assert.match(audio, /<title>Pekosoft - Audio Player<\/title>/);
+  assert.match(audio, /<audio id="audio-player"><\/audio>/);
+  assert.match(audio, /id="audio-file" accept="audio\/\*"/);
+  assert.match(audio, /data-cards-key="player\.playlist_table_view"/);
+  assert.match(audio, /id="recording-format-select"[\s\S]*?WAV \(PCM\)/);
+  assert.doesNotMatch(audio, /<body[^>]+data-video-player|<script src="\/js\/video_/);
+  assert.match(audio, /<script src="\/js\/player\.js\?v=\d+"/);
+});
+
+test('Video Player shares Player modules, with video and independent camera preview in Instrument', () => {
+  const video = render('tools/video_player.php', '/video_player');
+  assert.match(video, /<title>Pekosoft - Video Player<\/title>/);
+  assert.match(video, /<body[^>]+data-video-player="true"[^>]+data-video-media-url="\/js\/video_media\.mjs\?v=\d+"/);
+  const instrument = video.slice(video.indexOf('id="tool-container"'), video.indexOf('<!-- CONTROLS -->'));
+  assert.match(instrument, /<video id="audio-player" playsinline/);
+  assert.match(instrument, /<video id="video-camera-preview" playsinline muted hidden/);
+  assert.match(instrument, /id="video-preview-zoom" class="knob-control"/);
+  for (const id of ['video-camera', 'video-microphone', 'video-record-format', 'video-export-format',
+    'video-status', 'static-waveform', 'marker-next-button', 'meters-container', 'playlist-container']) {
+    assert.ok(video.includes(`id="${id}"`), id);
+  }
+  assert.match(video, /data-cards-key="video_player\.playlist_table_view"/);
+  assert.match(video, /id="audio-file" accept="video\/\*/);
+  assert.match(video, /<script src="\/js\/video_instrument\.js[^"]+"[\s\S]*<script src="\/js\/video_player_adapter\.js[^"]+"[\s\S]*<script src="\/js\/player\.js[^"]+"/);
+  const styles = fs.readFileSync(path.join(root, 'css', 'player.css'), 'utf8');
+  assert.match(styles, /#audio-player:fullscreen\s*\{\s*transform: none !important;/);
+});
+
+test('Menu, Help, About and History identify both Players with their own pages', () => {
+  const beta = render('beta.php', '/beta');
+  assert.match(beta, /data-href="\/player" title="Audio Player"/);
+  assert.match(beta, /data-href="\/video_player" title="Video Player"/);
+  for (const page of ['help', 'about', 'history']) {
+    const named = page[0].toUpperCase() + page.slice(1);
+    assert.match(render(page + '.php', `/${page}?t=player`),
+      new RegExp(`<title>Pekosoft - ${named} - Audio Player</title>`));
+    assert.match(render(page + '.php', `/${page}?t=video_player`),
+      new RegExp(`<title>Pekosoft - ${named} - Video Player</title>`));
+  }
+  assert.match(render('help.php', '/help?t=video_player'), /data-help-entry="Zoom preview"/);
+});

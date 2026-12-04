@@ -1,0 +1,151 @@
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#film" /></svg>
+  <div class="justify">
+    <h1>General</h1>
+    Video Player plays, records and edits one video at a time. Video and its audio share one playhead. The picture is in Instrument, the audio waveform is in Timeline, and the live audio goes to Meters. For audio-only files and formats, use <a href="/player">Audio Player</a>.
+  </div>
+</div>
+
+<div class="feature-row module">
+  <svg class="standard-image-help"><use href="/icons.svg#tool" /></svg>
+  <div class="justify">
+    <h1>Instrument <span class="object">module</span></h1>
+    Shows the picture without native player controls. Click the picture once to pause; use Play to resume. Double-click the picture to enter or exit fullscreen without pausing. Esc leaves fullscreen. Video fullscreen shows only the picture and is separate from Meters fullscreen.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#zoom_in" /></svg>
+  <div class="justify">
+    <h1 data-help-entry="Zoom preview">Zoom <span class="object">knob</span></h1>
+    Magnifies the preview without changing the original aspect ratio. The lowest setting fits the entire picture. The preview setting does not affect fullscreen or the exported file.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#film" /></svg>
+  <div class="justify">
+    <h1>Preview camera <span class="object">button</span></h1>
+    Opens the selected camera in Instrument before recording. Choose the camera and microphone in Controls and allow access when the browser asks. Turn off Preview camera to return to the video.
+  </div>
+</div>
+
+<div class="feature-row module">
+  <svg class="standard-image-help"><use href="/icons.svg#controls" /></svg>
+  <div class="justify">
+    <h1>Controls <span class="object">module</span></h1>
+    The transport, volume and playback position control the picture and audio together. The Camera and Microphone menus select recording inputs. Record format and Export format list WebM and MP4 separately when the browser can create them.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#eject" /></svg>
+  <div class="justify">
+    <h1>Open <span class="object">button</span></h1>
+    Opens video files and adds them to Playlist. Open MP4, MOV, WebM or Matroska video when the browser supports the file and codecs. Video without audio remains playable and editable. If an audio track cannot be decoded for the waveform, Video Player reports the problem.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#play" /></svg>
+  <div class="justify">
+    <h1>Play <span class="object">button</span></h1>
+    Starts or pauses playback. The picture, audio, waveform playhead and playback timer move together.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#stop" /></svg>
+  <div class="justify">
+    <h1>Stop <span class="object">button</span></h1>
+    Stops playback or finishes the current camera recording.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#loop" /></svg>
+  <div class="justify">
+    <h1>Loop <span class="object">button</span></h1>
+    Repeats the active Timeline selection, or the full edit when nothing is selected.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#record" /></svg>
+  <div class="justify">
+    <h1>Record <span class="object">button</span></h1>
+    Starts or stops capturing from the selected camera and microphone. Choose None in Microphone to record without sound. Switching off recording opens the resulting clip in Video Player to preview, edit or export.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#download" /></svg>
+  <div class="justify">
+    <h1>Export <span class="object">button</span></h1>
+    Saves the edited picture and synced audio as a new file. Export uses the video format selected in Controls. Unsupported formats are not substituted; available formats can vary by browser. Meter graphics and preview zoom are not part of the export. Files stay on this device.
+  </div>
+</div>
+
+<div class="feature-row module">
+  <svg class="standard-image-help"><use href="/icons.svg#timeline" /></svg>
+  <div class="justify">
+    <h1>Timeline <span class="object">module</span></h1>
+    The waveform spans the video’s audio track. Seek in the waveform to move playback to that position in the picture. Use the existing selection, looping and editing controls with picture and sound linked. Undo and Redo apply to the current edit and never modify the source file. A silent video has a flat waveform.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#zoom_in" /></svg>
+  <div class="justify">
+    <h1>Zoom <span class="object">button</span></h1>
+    Changes the scale of Timeline without changing picture zoom or the edit.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#cut" /></svg>
+  <div class="justify">
+    <h1>Copy / Cut / Paste / Delete <span class="object">button</span></h1>
+    Reuse the shared selection edits on the current video. The video clipboard stays inside Video Player. Picture and sound cannot be edited independently.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#undo" /></svg>
+  <div class="justify">
+    <h1>Undo / Redo <span class="object">button</span></h1>
+    Steps back or forward through changes to the current edit, without touching the source video.
+  </div>
+</div>
+
+<div class="feature-row module">
+  <svg class="standard-image-help"><use href="/icons.svg#bookmark" /></svg>
+  <div class="justify">
+    <h1>Markers <span class="object">module</span></h1>
+    Place markers at positions in the video Timeline and use them to navigate. Video markers do not require WAV metadata.
+  </div>
+</div>
+
+<div class="feature-row module">
+  <svg class="standard-image-help"><use href="/icons.svg#view_list" /></svg>
+  <div class="justify">
+    <h1>Playlist <span class="object">module</span></h1>
+    Holds opened and recorded video files. Only one video can be edited at a time.
+  </div>
+</div>
+
+<div class="feature-row module">
+  <svg class="standard-image-help"><use href="/icons.svg#panel" /></svg>
+  <div class="justify">
+    <h1>Panel <span class="object">module</span></h1>
+    Shows metadata and Playlist information.
+  </div>
+</div>
+
+<div class="feature-row module">
+  <svg class="standard-image-help"><use href="/icons.svg#meter" /></svg>
+  <div class="justify">
+    <h1>Meters <span class="object">module</span></h1>
+    Measures the video’s audio with the existing <a href="/help?t=index&amp;e=meters&amp;k=module">Meters views</a>, including Spectrogram and Loudness meter. Video without audio does not produce a meter signal.
+  </div>
+</div>

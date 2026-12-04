@@ -580,3 +580,79 @@ td.col-name {
 }
 
 /* END OF FILE */
+
+/* The preview shares Player's transport, but never changes media or exports. */
+body[data-video-player] #tool-container:not(.module-maximized) > .module-body {
+  height: auto;
+}
+
+.player-video-viewport {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 100%;
+  height: clamp(180px, 48vw, 62vh);
+  min-height: 0;
+  overflow: hidden;
+  background: #000;
+}
+
+#tool-container.module-maximized .player-video-viewport {
+  height: 100%;
+}
+
+body[data-video-player] #audio-player,
+#video-camera-preview {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: contain;
+  background: #000;
+}
+
+body[data-video-player] #audio-player {
+  transform: scale(var(--video-preview-scale, 1));
+  transform-origin: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+body[data-video-player] #audio-player:fullscreen {
+  transform: none !important;
+  object-fit: contain;
+  width: 100%;
+  height: 100%;
+}
+
+body[data-video-player] #audio-player[hidden],
+#video-camera-preview[hidden],
+body[data-video-player] #tool-timer-display,
+body[data-video-player] #instrument-bright-button,
+body[data-video-player] #toggle-input-button,
+body[data-video-player] .pair:has(#audio-input),
+body[data-video-player] .controls-curve-pair,
+body[data-video-player] .pair:has(#recording-format-select),
+body[data-video-player] .controls-knob:has(:is(#bass-knob, #treble-knob, #balance-knob)),
+body[data-video-player] :is(#fade-in-button, #fade-out-button, #normalize-button, #reverse-button),
+body[data-video-player] #playlist-presets-button,
+body[data-video-player] #panel-input-button {
+  display: none;
+}
+
+.video-preview-zoom-control {
+  flex-direction: row;
+  align-self: center;
+  padding-inline: 4px;
+}
+
+.video-player-status {
+  width: 100%;
+  white-space: normal;
+  margin: 0;
+}
+
+.video-player-status:empty {
+  display: none;
+}

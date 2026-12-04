@@ -1,0 +1,207 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const test = require('node:test');
+const { recordingFormats } = require('../js/video_instrument.js');
+const source = fs.readFileSync(path.join(__dirname, '..', 'js', 'video_instrument.js'), 'utf8');
+
+function node(extra = {}) {
+    const callbacks = new Map();
+    return {
+        ...extra,
+        attributes: {},
+        properties: {},
+        disabled: false,
+        hidden: false,
+        style: { setProperty(key, val) { this[key] = val; } },
+        classList: { toggle() {} },
+        setAttribute(key, value) { this.attributes[key] = value; },
+        addEventListener(event, listener, options) {
+            callbacks.set(event, [...(callbacks.get(event) || []), { listener, options }]);
+        },
+        removeEventListener(event, listener) {
+            callbacks.set(event, (callbacks.get(event) || []).filter(item => item.listener !== listener));
+        },
+        async fire(event, args = {}) {
+            return Promise.all([...(callbacks.get(event) || [])].map(({ listener, options }) => {
+                if (options?.once) this.removeEventListener(event, listener);
+                return listener({ preventDefault() {}, ...args });
+            }));
+        },
+        children: [],
+        replaceChildren() { this.children = []; this.value = ''; },
+        append(child) {
+            this.children.push(child);
+            if (this.children.length === 1) this.value = child.value;
+        }
+    };
+}
+
+function harness() {
+    let time = 1000;
+    let paused = 0;
+    const timers = new Map();
+    const storage = new Map();
+    const elements = new Map();
+    const notices = [];
+    const files = [];
+    const requests = [];
+    const tracks = [];
+    let knobHandlers;
+
+    const doc = node({ fullscreenElement: null });
+    doc.getElementById = id => elements.get(id);
+    doc.createElement = () => node();
+    doc.exitFullscreen = () => { doc.fullscreenElement = null; return doc.fire('fullscreenchange'); };
+    const video = node({
+        ownerDocument: doc, paused: false,
+        pause() { this.paused = true; paused++; },
+        requestFullscreen() { doc.fullscreenElement = this; return doc.fire('fullscreenchange'); }
+    });
+    const recordButton = node();
+    for (const id of ['video-camera', 'video-microphone', 'video-record-format', 'video-preview-camera', 'video-preview-zoom', 'video-status']) {
+        elements.set(id, node());
+    }
+    elements.set('video-camera-preview', node({ hidden: true, play: async () => {} }));
+
+    class FakeRecorder {
+        static isTypeSupported(type) { return type.startsWith('video/webm'); }
+        constructor(input, { mimeType }) {
+            Object.assign(this, node({ state: 'inactive', mimeType, input }));
+        }
+        start() { this.state = 'recording'; }
+        stop() {
+            this.state = 'inactive';
+            void this.fire('dataavailable', { data: new Blob(['video bytes']) });
+            void this.fire('stop');
+        }
+    }
+    const mediaDevices = node({
+        enumerateDevices: async () => [
+            { kind: 'videoinput', deviceId: 'camera1', label: 'Camera A' },
+            { kind: 'audioinput', deviceId: 'mic1', label: 'Mic A' }
+        ],
+        getUserMedia: async constraints => {
+            requests.push(constraints);
+            const video = node({ stop: () => { video.stopped = true; } });
+            const audio = node({ stop: () => { audio.stopped = true; } });
+            const local = constraints.audio === false ? [video] : [video, audio];
+            tracks.push(...local);
+            return { getTracks: () => local, getVideoTracks: () => [video] };
+        }
+    });
+    const window = node({
+        MediaRecorder: FakeRecorder,
+        navigator: { mediaDevices },
+        performance: { now: () => time },
+        setTimeout(fn) { const id = Symbol(); timers.set(id, fn); return id; },
+        clearTimeout: id => timers.delete(id),
+        localStorage: { getItem: k => storage.get(k), setItem: (k, v) => storage.set(k, v) },
+        bindKnobControl: (_, handlers) => { knobHandlers = handlers; }
+    });
+    vm.runInContext(source, vm.createContext({ window, File }));
+    const controller = window.PekoVideoInstrument.setup({
+        video, recordButton, onRecording: file => files.push(file), report: message => notices.push(message)
+    });
+    return {
+        video, doc, recordButton, controller, window, elements, notices, files, requests, tracks, storage,
+        get paused() { return paused; }, get knobHandlers() { return knobHandlers; },
+        advance() {
+            time += 550;
+            const current = Array.from(timers.values());
+            timers.clear();
+            current.forEach(fn => fn());
+        }
+    };
+}
+
+const flush = () => new Promise(resolve => setImmediate(resolve));
+
+test('recording presents only supported video containers and retains the exact requested MIME', () => {
+    assert.deepEqual(recordingFormats(undefined), []);
+    const formats = recordingFormats({
+        isTypeSupported: t => t === 'video/webm;codecs=vp9,opus' || t === 'video/mp4'
+    });
+    assert.deepEqual(formats.map(o => [o.name, o.mimeType]), [
+        ['WebM', 'video/webm;codecs=vp9,opus'], ['MP4', 'video/mp4']
+    ]);
+});
+
+test('single click pauses and double click toggles picture fullscreen without pausing', async () => {
+    const p = harness();
+    await p.video.fire('click', { detail: 1 });
+    assert.equal(p.paused, 0);
+    await p.video.fire('click', { detail: 2 });
+    await p.video.fire('dblclick', { detail: 2 });
+    p.advance();
+    assert.equal(p.doc.fullscreenElement, p.video);
+    assert.equal(p.paused, 0);
+    for (const timeStamp of [1700, 1800]) {
+        const tap = { pointerType: 'touch', pointerId: 1, isPrimary: true, clientX: 50, clientY: 50, timeStamp };
+        await p.video.fire('pointerdown', tap);
+        await p.video.fire('pointerup', tap);
+    }
+    p.advance();
+    assert.equal(p.doc.fullscreenElement, null);
+    assert.equal(p.paused, 0);
+    await p.video.fire('click', { detail: 1 });
+    p.advance();
+    assert.equal(p.paused, 1);
+    await p.video.fire('dblclick', { detail: 2 });
+    assert.equal(p.doc.fullscreenElement, p.video);
+    await p.doc.fire('keydown', { key: 'Escape' });
+    assert.equal(p.doc.fullscreenElement, null);
+});
+
+test('preview zoom uses a continuous fit-based scale and persists only preview state', () => {
+    const p = harness();
+    assert.equal(p.video.style['--video-preview-scale'], '1');
+    p.knobHandlers.drag(1, 3.265);
+    assert.equal(p.video.style['--video-preview-scale'], '1.03265');
+    assert.equal(p.storage.get('video_player.preview_zoom'), '1.03265');
+    assert.match(p.elements.get('video-preview-zoom').attributes['aria-valuetext'], /103.27%/);
+    p.controller.resetZoom();
+    assert.equal(p.elements.get('video-preview-zoom').attributes['aria-valuetext'], 'Fit');
+});
+
+test('camera preview honors inputs, recording delivers a typed File, and releases the tracks', async () => {
+    const p = harness();
+    await flush();
+    p.elements.get('video-camera').value = 'camera1';
+    p.elements.get('video-microphone').value = 'mic1';
+    await p.elements.get('video-preview-camera').fire('click');
+    await flush();
+    assert.equal(p.requests[0].video.deviceId.exact, 'camera1');
+    assert.equal(p.requests[0].audio.deviceId.exact, 'mic1');
+    assert.equal(p.controller.isPreviewing(), true);
+    assert.equal(p.video.hidden, true);
+    assert.equal(p.elements.get('video-camera-preview').muted, true);
+    await p.recordButton.fire('click');
+    assert.equal(p.controller.isRecording(), true);
+    assert.equal(p.elements.get('video-camera').disabled, true);
+    await p.recordButton.fire('click');
+    await flush();
+    assert.equal(p.files.length, 1);
+    assert.equal(p.files[0].type, 'video/webm');
+    assert.match(p.files[0].name, /\.webm$/);
+    assert.equal(p.files[0].size, 11);
+    assert.equal(p.tracks.every(track => track.stopped), true);
+    assert.equal(p.video.hidden, false);
+    assert.equal(p.controller.isRecording(), false);
+});
+
+test('camera-only capture can omit the microphone and videos are not imported when leaving', async () => {
+    const p = harness();
+    await flush();
+    p.elements.get('video-microphone').value = 'none';
+    await p.recordButton.fire('click');
+    await flush();
+    assert.equal(p.requests[0].audio, false);
+    assert.equal(p.controller.isRecording(), true);
+    await p.window.fire('pagehide');
+    await flush();
+    assert.equal(p.files.length, 0);
+    assert.equal(p.tracks.every(track => track.stopped), true);
+    assert.equal(p.video.hidden, false);
+});

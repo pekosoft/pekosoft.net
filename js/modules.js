@@ -619,6 +619,7 @@ const panelWrapControlKeys = [
   "metronome:panel-wrap-button",
   "piano:panel-wrap-button",
   "player:panel-wrap-button",
+  "video_player:panel-wrap-button",
   "tap_pad:panel-wrap-button",
   "tuner:panel-wrap-button",
   "turntable:panel-wrap-button"

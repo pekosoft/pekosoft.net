@@ -5,9 +5,10 @@
         'drop', 'previous', 'next', 'select-all', 'deselect-all', 'show', 'lines', 'delete', 'lock'
     ].map(name => [name, document.getElementById(`marker-${name}-button`)]));
     const selected = new Set();
-    let showMarkers = localStorage.getItem('player.show_markers') !== 'false';
-    let showLines = localStorage.getItem('player.show_marker_lines') === 'true';
-    let locked = localStorage.getItem('player.lock_markers') === 'true';
+    const prefix = document.body?.dataset?.videoPlayer === 'true' ? 'video_player.' : 'player.';
+    let showMarkers = localStorage.getItem(prefix + 'show_markers') !== 'false';
+    let showLines = localStorage.getItem(prefix + 'show_marker_lines') === 'true';
+    let locked = localStorage.getItem(prefix + 'lock_markers') === 'true';
     let renderedState = '';
     let renderedMarkers = [];
 
@@ -204,18 +205,18 @@
     buttons.delete.addEventListener('click', () => removeMarkers(new Set(selected)));
     buttons.show.addEventListener('click', () => {
         showMarkers = !showMarkers;
-        localStorage.setItem('player.show_markers', String(showMarkers));
+        localStorage.setItem(prefix + 'show_markers', String(showMarkers));
         window.markerRulerVisible = showMarkers;
         redrawTimelineCanvas();
     });
     buttons.lines.addEventListener('click', () => {
         showLines = !showLines;
-        localStorage.setItem('player.show_marker_lines', String(showLines));
+        localStorage.setItem(prefix + 'show_marker_lines', String(showLines));
         redrawTimelineCanvas();
     });
     buttons.lock.addEventListener('click', () => {
         locked = !locked;
-        localStorage.setItem('player.lock_markers', String(locked));
+        localStorage.setItem(prefix + 'lock_markers', String(locked));
         refreshMarkerModule();
     });
 

@@ -1,7 +1,7 @@
 <?php
 $currentScript = basename($_SERVER['SCRIPT_NAME']);
 $requestPath = trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?? '', '/');
-$toolPages = ["tap_pad.php", "bpm_calculator.php", "metronome.php", "turntable.php", "clock.php", "system.php", "bpm_circle.php", "bpm_curve.php", "circle_of_fifths.php", "drum_machine.php", "player.php", "piano.php", "audio_calculator.php", "icons.php", "tuner.php", "visualizer.php", "reference.php", "notepad.php"];
+$toolPages = ["tap_pad.php", "bpm_calculator.php", "metronome.php", "turntable.php", "clock.php", "system.php", "bpm_circle.php", "bpm_curve.php", "circle_of_fifths.php", "drum_machine.php", "player.php", "video_player.php", "piano.php", "audio_calculator.php", "icons.php", "tuner.php", "visualizer.php", "reference.php", "notepad.php"];
 $toolSlugs = array_map(function ($toolPage) {
 	return pathinfo($toolPage, PATHINFO_FILENAME);
 }, $toolPages);
@@ -27,8 +27,10 @@ $releaseTitleMap = [
 	'circle_of_fifths.php' => 'Circle Of Fifths',
 	'drum_machine' => 'Drum Machine',
 	'drum_machine.php' => 'Drum Machine',
-	'player' => 'Player',
-	'player.php' => 'Player',
+	'player' => 'Audio Player',
+	'player.php' => 'Audio Player',
+	'video_player' => 'Video Player',
+	'video_player.php' => 'Video Player',
 	'piano' => 'Piano',
 	'piano.php' => 'Piano',
 	'audio_calculator' => 'Audio Calculator',
@@ -95,6 +97,9 @@ if ($sectionTitle && $releaseTitle) {
 	$canonicalUrl .= '?t=' . rawurlencode($releaseSlug);
 }
 $previewDescription = 'Free online audio tools.';
+if ($sectionTitle === '' && $previewSlug === 'video_player') {
+	$previewDescription = 'Play, record and edit video with a synced audio waveform. Export the edited video without changing the source.';
+}
 $referenceTableTitles = [
 	'bpm' => 'BPM',
 	'tempi' => 'Italian tempi',

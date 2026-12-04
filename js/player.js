@@ -3,7 +3,17 @@
 
 // Variable declarations
 const audioFileInput = document.getElementById('audio-file');
-const audioPlayer = document.getElementById('audio-player');
+const mediaElement = document.getElementById('audio-player');
+const isVideoPlayer = document.body?.dataset.videoPlayer === 'true';
+const videoAdapter = isVideoPlayer ? window.PekoVideoPlayerAdapter : null;
+const videoSession = videoAdapter?.createTransport(mediaElement);
+const audioPlayer = videoSession?.transport || mediaElement;
+const videoExportFormat = document.getElementById('video-export-format');
+let videoMediaPromise = null;
+let videoExportRunning = false;
+let videoClipboardSegments = null;
+let videoInstrument = null;
+let videoLoadGeneration = 0;
 
 const ejectButton = document.getElementById('eject-button');
 const playButton = document.getElementById('play-button');
@@ -112,7 +122,7 @@ function updateMetersSourceBridge() {
         analyserRight,
         channelCount: loadedChannelCount || 1,
         sampleRate: mainAudioContext.sampleRate,
-        mediaElement: audioPlayer,
+        mediaElement: mediaElement,
         isActive: () => Boolean(inputSource || recordingSource || (!audioPlayer.paused && !audioPlayer.ended)),
         isStopped: () => {
             if (!audioPlayer.paused) return false;
@@ -148,15 +158,20 @@ const STORAGE = {
     speed: 'player.speed'
 };
 
+if (isVideoPlayer) {
+    for (const key of Object.keys(STORAGE)) STORAGE[key] = STORAGE[key].replace(/^player\./, 'video_player.');
+}
+
 function bindInstrumentBright() {
     const button = document.getElementById('instrument-bright-button');
+    if (!button) return;
     const isBright = () => {
         const saved = localStorage.getItem(STORAGE.instrumentBright);
         return saved === null ? window.PekoBrightGuides.getGlobal() : saved === 'true';
     };
     const update = () => {
         const enabled = isBright();
-        toolTimerDisplayElement.classList.toggle('timer-bright-active', enabled);
+        toolTimerDisplayElement?.classList.toggle('timer-bright-active', enabled);
         button.classList.toggle('button-on', enabled);
         button.setAttribute('aria-pressed', String(enabled));
     };
@@ -219,7 +234,7 @@ let showWaveformMultiColor = savedWaveformMultiColor === null ? true : savedWave
 if (savedWaveformMultiColor === null) {
     localStorage.setItem(STORAGE.waveformMultiColor, 'true');
 }
-localStorage.removeItem('player.tool_guides');
+localStorage.removeItem(isVideoPlayer ? 'video_player.tool_guides' : 'player.tool_guides');
 let mediaRecorder;
 let pcmRecorderModulePromise = null;
 let audioChunks = [];
@@ -247,6 +262,7 @@ function setButtonGrey(buttonElement, isGrey) {
 }
 
 function hasLoadedAudioSource() {
+    if (videoSession?.isEmpty()) return false;
     return Boolean((audioPlayer.currentSrc || audioPlayer.src || '').trim());
 }
 
@@ -277,7 +293,8 @@ function captureBufferSnapshot() {
         buffer: cloneAudioBuffer(loadedAudioBuffer),
         markers: timelineMarkers.slice(),
         selectionStart: selectionStartTime,
-        selectionEnd: selectionEndTime
+        selectionEnd: selectionEndTime,
+        videoSegments: videoSession?.read()
     };
 }
 
@@ -305,6 +322,7 @@ async function restoreBufferSnapshot(snapshot) {
     timelineMarkers = snapshot.markers.slice();
     selectionStartTime = snapshot.selectionStart;
     selectionEndTime = snapshot.selectionEnd;
+    if (videoSession && snapshot.videoSegments) videoSession.replace(snapshot.videoSegments);
     updateLoopPlaybackMode();
     updateSelectionDisplay();
     waveformCacheDirty = true;
@@ -843,6 +861,19 @@ function encodeAudioBufferToWavBlob(audioBuffer, markers = []) {
 
 async function refreshAudioSourceFromBuffer() {
     if (!loadedAudioBuffer) return;
+    if (videoSession) {
+        const duration = audioPlayer.duration || 0;
+        progressSlider.max = duration;
+        progressSlider.value = audioPlayer.currentTime;
+        setDurationDisplay(duration);
+        setRemainingDisplay(duration - audioPlayer.currentTime);
+        panelState.meta.duration = formatDurationForPanel(duration);
+        if (currentPlaylistItem?.videoHasAudio) applyPanelMetaAnalysis(loadedAudioBuffer);
+        renderPanel();
+        updateTimeFieldBars();
+        drawPlayhead();
+        return;
+    }
 
     const wasPlaying = !audioPlayer.paused && !audioPlayer.ended && hasLoadedAudioSource();
     const targetTime = Math.max(0, Math.min(audioPlayer.currentTime || 0, loadedAudioBuffer.duration || 0));
@@ -978,6 +1009,8 @@ function copySelectionToAudioClipboard(bounds = getProcessSampleBounds()) {
 
     audioClipboardBuffer = copied;
     const sampleRate = loadedAudioBuffer.sampleRate;
+    if (videoSession) videoClipboardSegments = videoAdapter.sliceSegments(videoSession.read() || [],
+        bounds.startSample / sampleRate, bounds.endSample / sampleRate);
     audioClipboardMarkers = timelineMarkers.filter((marker) => {
         const sample = Math.round(marker.time * sampleRate);
         return sample >= bounds.startSample && sample < bounds.endSample;
@@ -1032,6 +1065,8 @@ async function deleteBufferRange(bounds = getProcessSampleBounds()) {
 
     selectionStartTime = null;
     selectionEndTime = null;
+    if (videoSession) videoSession.replace(videoAdapter.replaceSegments(videoSession.read() || [],
+        removeStartSeconds, removeEnd / sampleRate), targetTime);
     audioPlayer.currentTime = targetTime;
     updateLoopPlaybackMode();
     updateSelectionDisplay();
@@ -1052,7 +1087,7 @@ async function cutBufferRange() {
 }
 
 async function pasteClipboardBuffer() {
-    if (!audioClipboardBuffer) {
+    if (!audioClipboardBuffer || (videoSession && !videoClipboardSegments?.length)) {
         updateActionButtonStates();
         return;
     }
@@ -1129,6 +1164,8 @@ async function pasteClipboardBuffer() {
     const insertEndSeconds = (insertAt + insertedLength) / sampleRate;
     selectionStartTime = insertStartSeconds;
     selectionEndTime = insertEndSeconds;
+    if (videoSession) videoSession.replace(videoAdapter.replaceSegments(videoSession.read() || [],
+        replaceStart / sampleRate, replaceEnd / sampleRate, videoClipboardSegments), insertEndSeconds);
     audioPlayer.currentTime = Math.max(0, Math.min(insertEndSeconds, loadedAudioBuffer.duration || insertEndSeconds));
     updateLoopPlaybackMode();
     updateSelectionDisplay();
@@ -1143,7 +1180,7 @@ window.copyTimelineAudioToClipboard = async () => {
 };
 
 async function applyFadeToBuffer(type) {
-    if (!loadedAudioBuffer) return;
+    if (!loadedAudioBuffer || videoSession) return;
 
     const bounds = getProcessSampleBounds();
     if (!bounds) return;
@@ -1172,7 +1209,7 @@ async function applyFadeToBuffer(type) {
 }
 
 async function normalizeBufferToZeroDb() {
-    if (!loadedAudioBuffer) return;
+    if (!loadedAudioBuffer || videoSession) return;
 
     const bounds = getProcessSampleBounds();
     if (!bounds) return;
@@ -1208,7 +1245,7 @@ async function normalizeBufferToZeroDb() {
 }
 
 async function reverseBufferRange() {
-    if (!loadedAudioBuffer) return;
+    if (!loadedAudioBuffer || videoSession) return;
 
     const bounds = getProcessSampleBounds();
     if (!bounds) return;
@@ -1244,11 +1281,14 @@ async function reverseBufferRange() {
 }
 
 function updateActionButtonStates() {
-    const isRecording = Boolean(mediaRecorder && mediaRecorder.state === 'recording');
-    recordingFormatSelect.disabled = Boolean(recordingPending || recordingStream || isRecording);
+    const isRecording = Boolean(mediaRecorder?.state === 'recording' || videoInstrument?.isRecording());
+    if (recordingFormatSelect) recordingFormatSelect.disabled = Boolean(recordingPending || recordingStream || isRecording);
     const isPlaying = !audioPlayer.paused && !audioPlayer.ended && hasLoadedAudioSource();
     const hasAudio = hasLoadedAudioSource();
-    const hasDownloadableRecording = Boolean(downloadButton && (downloadButton.dataset.audioUrl || (markerChangesPending && loadedAudioBuffer)));
+    const hasDownloadableRecording = videoSession
+        ? Boolean(currentPlaylistItem?.file && videoExportFormat?.value && audioPlayer.duration > 0 && !videoExportRunning)
+        : Boolean(downloadButton && (downloadButton.dataset.audioUrl || (markerChangesPending && loadedAudioBuffer)));
+    if (videoSession && downloadButton) downloadButton.disabled = !hasDownloadableRecording;
     const canSeek = Number.isFinite(audioPlayer.duration) && audioPlayer.duration > 0;
     const hasPlayablePlaylist = playlist.some(item => Boolean(item?.file || item?.preset));
     const hasEditableBuffer = Boolean(loadedAudioBuffer);
@@ -2297,6 +2337,10 @@ function bindWaveformSelection() {
 
         if (!hasActiveSelection()) {
             clearWaveformSelection();
+            if (videoSession && loadedAudioBuffer?.duration > 0) {
+                const time = getWaveformPointerTime(event);
+                if (Number.isFinite(time)) seekToTimelineRatio(time / loadedAudioBuffer.duration);
+            }
         }
 
         updateWaveformSelectionCursor(event);
@@ -2433,7 +2477,7 @@ window.addEventListener('load', () => {
     }
 
     resizeAllCanvases();
-    connectAudioElement(audioPlayer);   // connect once
+    connectAudioElement(mediaElement);   // connect once
     applySavedPanelSource();
     initPlayerKnobs();
 
@@ -2442,7 +2486,7 @@ window.addEventListener('load', () => {
     loopEnabled = localStorage.getItem(STORAGE.loop) === 'true';
     updateLoopPlaybackMode();
 
-    localStorage.removeItem('player.sound');
+    localStorage.removeItem(isVideoPlayer ? 'video_player.sound' : 'player.sound');
     playerSoundMuted = false;
     updatePlayerMasterGain();
 
@@ -2472,7 +2516,7 @@ window.addEventListener('resize', () => {
 });
 
 // Audio input device selection
-navigator.mediaDevices.enumerateDevices()
+if (!isVideoPlayer && navigator.mediaDevices?.enumerateDevices) navigator.mediaDevices.enumerateDevices()
     .then(devices => {
         audioInput.innerHTML = '';
         devices.filter(d => d.kind === 'audioinput').forEach(device => {
@@ -2495,7 +2539,7 @@ navigator.mediaDevices.enumerateDevices()
     })
     .catch(error => console.error('Error enumerating devices:', error));
 
-audioInput.addEventListener('change', () => {
+if (!isVideoPlayer) audioInput?.addEventListener('change', () => {
     const wasMonitoring = toggleInput.classList.contains('button-on');
     recordingRequestId++;
     setInputMonitoringEnabled(false);
@@ -2567,6 +2611,10 @@ if (nextButton) {
 }
 
 stopButton.addEventListener('click', async () => {
+    if (videoInstrument?.isRecording()) {
+        recordButton.click();
+        return;
+    }
     await stopPlaybackWithResponse();
 });
 
@@ -2845,16 +2893,17 @@ if (barsToggle) {
 // Reset button
 resetButton.addEventListener('click', () => {
     // Clear all current-tool keys (settings + session data) without touching sitewide state.
+    const toolPrefix = isVideoPlayer ? 'video_player.' : 'player.';
     for (let i = localStorage.length - 1; i >= 0; i--) {
         const key = localStorage.key(i);
-        if (key && (key.startsWith('player.') || key.startsWith('meters.player.'))) {
+        if (key && (key.startsWith(toolPrefix) || key.startsWith('meters.' + toolPrefix))) {
             localStorage.removeItem(key);
         }
     }
 
     for (let i = sessionStorage.length - 1; i >= 0; i--) {
         const key = sessionStorage.key(i);
-        if (key && (key.startsWith('player.') || key.startsWith('meters.player.'))) {
+        if (key && (key.startsWith(toolPrefix) || key.startsWith('meters.' + toolPrefix))) {
             sessionStorage.removeItem(key);
         }
     }
@@ -2871,6 +2920,7 @@ const recordingFormats = [
 ].filter(format => format.value === 'wav'
     || (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(format.mimeType)));
 
+if (!isVideoPlayer && recordingFormatSelect) {
 for (const format of recordingFormats.slice(1)) {
     recordingFormatSelect.add(new Option(format.label, format.value));
 }
@@ -2884,6 +2934,7 @@ recordingFormatSelect.value = recordingFormats.some(format => format.value === s
 recordingFormatSelect.addEventListener('change', () => {
     localStorage.setItem(STORAGE.recordingFormat, recordingFormatSelect.value);
 });
+}
 
 function getAudioFileExtension(mimeType) {
     const type = mimeType.split(';')[0];
@@ -2991,7 +3042,7 @@ function releaseRecordingInput() {
     syncVisualFreeze();
 }
 
-recordButton.addEventListener('click', async () => {
+if (!isVideoPlayer) recordButton.addEventListener('click', async () => {
     if (recordingPending || (mediaRecorder?.state === 'inactive' && recordingStream)) return;
     if (!mediaRecorder || mediaRecorder.state === 'inactive') {
         setPlaylistView('custom');
@@ -3211,6 +3262,7 @@ function connectAudioElement(element) {
 
 // Download audio
 downloadButton.addEventListener('click', () => {
+    if (isVideoPlayer) { void exportEditedVideo(); return; }
     const exportMarkers = markerChangesPending && loadedAudioBuffer;
     if (!downloadButton.dataset.audioUrl && !exportMarkers) return;
     const now = new Date();
@@ -3238,7 +3290,7 @@ downloadButton.addEventListener('click', () => {
 });
 
 // INPUT monitoring toggle
-toggleInput.addEventListener('click', async () => {
+if (!isVideoPlayer) toggleInput?.addEventListener('click', async () => {
     await setInputMonitoringEnabled(!toggleInput.classList.contains('button-on'));
 });
 
@@ -3374,6 +3426,15 @@ function clearStaticWaveform() {
 }
 
 function clearLoadedTimelineAudio() {
+    if (isVideoPlayer) {
+        videoLoadGeneration++;
+        videoSession.replace(null);
+        videoClipboardSegments = null;
+        audioClipboardBuffer = null;
+        audioClipboardMarkers = [];
+        videoExportFormat?.replaceChildren(new Option('No video loaded', ''));
+        if (videoExportFormat) videoExportFormat.disabled = true;
+    }
     currentPlaylistItem = null;
     currentPlaylistIndex = -1;
     loadedAudioBuffer = null;
@@ -4188,9 +4249,9 @@ let playlistView = 'presets';
 let currentPlaylistItem = null;
 let currentPlaylistIndex = -1;
 
-const STORAGE_PLAYLIST = 'player.playlist';
-const STORAGE_PLAYLIST_VIEW = 'player.playlist_view';
-const STORAGE_PLAYLIST_AUTO_CLEAN = 'player.playlist_auto_clean';
+const STORAGE_PLAYLIST = isVideoPlayer ? 'video_player.playlist' : 'player.playlist';
+const STORAGE_PLAYLIST_VIEW = isVideoPlayer ? 'video_player.playlist_view' : 'player.playlist_view';
+const STORAGE_PLAYLIST_AUTO_CLEAN = isVideoPlayer ? 'video_player.playlist_auto_clean' : 'player.playlist_auto_clean';
 const PLAYLIST_WAVEFORM_SAMPLE_COUNT = 96;
 
 async function playGeneratedTone(item) {
@@ -4511,7 +4572,7 @@ function addToPlaylist(files) {
     setPlaylistView('custom');
 
     for (let file of files) {
-        if (isAudioFile(file)) {
+        if (isMediaFile(file)) {
             const item = {
                 name: file.name,
                 size: file.size,
@@ -4526,8 +4587,10 @@ function addToPlaylist(files) {
                 waveformLoadingProgress: null
             };
             playlist.push(item);
-            updatePlaylistItemDuration(item);
-            updatePlaylistItemWaveform(item);
+            if (!isVideoPlayer) {
+                updatePlaylistItemDuration(item);
+                updatePlaylistItemWaveform(item);
+            }
         }
     }
 
@@ -4667,6 +4730,175 @@ function renderPlaylist() {
     if (localStorage.getItem(STORAGE.panelSource) === 'playlist') renderPanel();
 }
 
+function reportVideoStatus(message) {
+    const status = document.getElementById('video-status');
+    if (status) status.textContent = message;
+}
+
+function getVideoMedia() {
+    if (!videoMediaPromise) {
+        videoMediaPromise = import(document.body.dataset.videoMediaUrl || '/js/video_media.mjs').catch((error) => {
+            videoMediaPromise = null;
+            throw error;
+        });
+    }
+    return videoMediaPromise;
+}
+
+function awaitVideoMetadata(video) {
+    return new Promise((resolve, reject) => {
+        const finish = () => {
+            clearTimeout(timeout);
+            video.removeEventListener('loadedmetadata', loaded);
+            video.removeEventListener('error', failed);
+        };
+        const loaded = () => { finish(); resolve(); };
+        const failed = () => { finish(); reject(new Error('This browser could not play the video format or codec.')); };
+        const timeout = setTimeout(failed, 12000);
+        video.addEventListener('loadedmetadata', loaded);
+        video.addEventListener('error', failed);
+    });
+}
+
+function videoWaveformBuffer(audioBuffer, duration) {
+    const rate = audioBuffer?.sampleRate || 8000;
+    const length = Math.max(1, Math.round(rate * duration));
+    if (audioBuffer?.length === length) return audioBuffer;
+    const buffer = mainAudioContext.createBuffer(audioBuffer?.numberOfChannels || 1, length, rate);
+    if (audioBuffer) {
+        for (let channel = 0; channel < audioBuffer.numberOfChannels; channel++) {
+            buffer.copyToChannel(audioBuffer.getChannelData(channel).subarray(0, length), channel);
+        }
+    }
+    return buffer;
+}
+
+async function playVideoItem(item) {
+    const generation = ++videoLoadGeneration;
+    const isCurrent = () => generation === videoLoadGeneration && item === currentPlaylistItem;
+    videoInstrument?.stopPreview();
+    loadedAudioBuffer = null;
+    videoClipboardSegments = null;
+    audioClipboardBuffer = null;
+    audioClipboardMarkers = [];
+    clearStaticWaveform();
+    clearMetaInfo();
+    reportVideoStatus('Opening video…');
+    if (videoExportFormat) {
+        videoExportFormat.replaceChildren(new Option('Checking available formats…', ''));
+        videoExportFormat.disabled = true;
+    }
+    mediaElement.pause();
+    const metadata = awaitVideoMetadata(mediaElement);
+    const inspected = getVideoMedia().then((engine) => engine.inspectVideo(item.file, mainAudioContext))
+        .then((data) => ({ data }), (error) => ({ error }));
+    revokeGeneratedAudioUrl();
+    generatedAudioObjectUrl = URL.createObjectURL(item.file);
+    audioPlayer.src = generatedAudioObjectUrl;
+    try {
+        if (mainAudioContext.state === 'suspended') mainAudioContext.resume().catch(() => {});
+        await metadata;
+        if (!isCurrent()) return;
+        if (!mediaElement.videoWidth || !mediaElement.videoHeight) throw new Error('The file has no playable video track.');
+        const { data, error } = await inspected;
+        if (!isCurrent()) return;
+        const duration = Number.isFinite(mediaElement.duration) && mediaElement.duration > 0
+            ? mediaElement.duration : data?.duration;
+        if (!(duration > 0 && Number.isFinite(duration))) throw new Error('The video duration could not be determined.');
+        let decoded = data?.audioBuffer || null;
+        if (error) {
+            try { decoded = await mainAudioContext.decodeAudioData(await item.file.arrayBuffer()); }
+            catch (_) { /* Playback may support more codecs than waveform analysis. */ }
+        }
+        if (!isCurrent()) return;
+        const waveform = videoWaveformBuffer(decoded, duration);
+        videoSession.replace([{ start: 0, end: waveform.duration }], 0);
+        item.duration = waveform.duration;
+        item.channels = decoded?.numberOfChannels || (data?.hasAudio ? null : 0);
+        item.waveformPeaks = decoded ? createPlaylistWaveformPeaks(waveform) : null;
+        item.videoHasAudio = Boolean(decoded);
+        drawStaticWaveform(waveform, item.markers || []);
+        displayFileInfo(item.file, waveform);
+        if (!decoded) {
+            panelState.meta.channels = data?.hasAudio === false ? 'No audio track' : '-';
+            panelState.meta.sampleRate = '-';
+            if (data?.hasAudio === false) reportVideoStatus('This video has no audio track.');
+            else reportVideoStatus(error?.message || 'Video can play, but its audio waveform is unavailable in this browser.');
+            renderPanel();
+        } else {
+            reportVideoStatus('');
+        }
+        await refreshAudioSourceFromBuffer();
+        renderPlaylist();
+        savePlaylistToStorage();
+        audioPlayer.play().catch(() => {
+            if (isCurrent()) playButton.classList.remove('button-on');
+        });
+        try {
+            const engine = await getVideoMedia();
+            const options = await engine.getVideoExportFormats(item.file);
+            if (!isCurrent() || !videoExportFormat) return;
+            const saved = localStorage.getItem('video_player.export_format');
+            videoExportFormat.replaceChildren(...options.map(({ label, id }) => new Option(label, id)));
+            if (saved && options.some((option) => option.id === saved)) videoExportFormat.value = saved;
+            else if (saved) videoExportFormat.prepend(new Option('Choose a supported format', '', true, true));
+            else if (!options.length) videoExportFormat.add(new Option('No supported export format', ''));
+            if (!options.length || (saved && !options.some((option) => option.id === saved))) {
+                reportVideoStatus(!options.length ? 'No video export format is available for this file in this browser.'
+                    : 'Your saved export format is unavailable. Choose a supported format.');
+            }
+            videoExportFormat.disabled = !options.length;
+            updateActionButtonStates();
+        } catch (error) {
+            if (!isCurrent()) return;
+            if (videoExportFormat) {
+                videoExportFormat.replaceChildren(new Option('Export unavailable', ''));
+                videoExportFormat.disabled = true;
+            }
+            reportVideoStatus(error.message || 'Video export is unavailable.');
+        }
+    } catch (error) {
+        if (!isCurrent()) return;
+        clearLoadedTimelineAudio();
+        reportVideoStatus(error.message || 'Could not open video.');
+        updateActionButtonStates();
+    }
+}
+
+async function exportEditedVideo() {
+    const file = currentPlaylistItem?.file;
+    const format = videoExportFormat?.value;
+    const segments = videoSession?.read();
+    if (videoExportRunning || !file || !format || !segments?.length) return;
+    videoExportRunning = true;
+    const generation = videoLoadGeneration;
+    updateActionButtonStates();
+    reportVideoStatus('Rendering video…');
+    try {
+        const engine = await getVideoMedia();
+        const { blob, extension } = await engine.renderVideo({
+            file, segments, format,
+            onProgress: fraction => {
+                if (generation === videoLoadGeneration) reportVideoStatus(`Rendering video: ${Math.round(fraction * 100)}%`);
+            }
+        });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `pekosoft_${file.name.replace(/\.[^.]+$/, '')}_edited.${extension}`;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
+        if (generation === videoLoadGeneration) reportVideoStatus('Video export ready.');
+    } catch (error) {
+        if (generation === videoLoadGeneration) reportVideoStatus(error.message || 'Could not export video.');
+    } finally {
+        videoExportRunning = false;
+        updateActionButtonStates();
+    }
+}
+
 function playPlaylistItem(index) {
     if (index < 0 || index >= playlist.length) return;
 
@@ -4679,6 +4911,8 @@ function playPlaylistItem(index) {
     currentPlaylistIndex = index;
     currentPlaylistItem = item;
     renderPlaylist();
+
+    if (isVideoPlayer) { void playVideoItem(item); return; }
 
     if (item.preset) {
         playGeneratedTone(item);
@@ -4995,11 +5229,18 @@ function isAudioFile(file) {
         || (!file.type && /\.(wav|wave|mp3|flac|ogg|oga|opus|m4a|aac|aif|aiff|aifc|wma|webm)$/i.test(file.name));
 }
 
+function isMediaFile(file) {
+    return document.body?.dataset.videoPlayer === 'true'
+        ? file.type.startsWith('video/') || /\.(mp4|m4v|mov|webm|mkv|ogv|avi|mpg|mpeg|3gp)$/i.test(file.name)
+        : isAudioFile(file);
+}
+
 function importPlaylistFiles(files) {
-    const audioFiles = Array.from(files).filter(isAudioFile);
-    const rejectedFiles = Array.from(files).filter(file => !isAudioFile(file));
+    const audioFiles = Array.from(files).filter(isMediaFile);
+    const rejectedFiles = Array.from(files).filter(file => !isMediaFile(file));
     if (rejectedFiles.length) {
-        const message = `Unsupported audio files: ${rejectedFiles.map(file => file.name).join(', ')}`;
+        const mediaType = document.body?.dataset.videoPlayer === 'true' ? 'video' : 'audio';
+        const message = `Unsupported ${mediaType} files: ${rejectedFiles.map(file => file.name).join(', ')}`;
         console.warn(message);
         alert(message);
     }
@@ -5070,15 +5311,38 @@ document.addEventListener('dragend', clearPlaylistDropTarget);
 window.addEventListener('blur', clearPlaylistDropTarget);
 
 loadPlaylistFromStorage();
-presetPlaylist = window.PekoTestTones.createPresets().map(item => ({
+presetPlaylist = isVideoPlayer ? [] : window.PekoTestTones.createPresets().map(item => ({
     ...item, file: null, size: 0, type: 'audio/generated', lastModified: 0, addedAt: 0,
     duration: 5, channels: item.preset.frequencies.length, waveformPeaks: null
 }));
 playlist = presetPlaylist;
-setPlaylistView(localStorage.getItem(STORAGE_PLAYLIST_VIEW) === 'custom' ? 'custom' : 'presets', false);
+setPlaylistView(isVideoPlayer || localStorage.getItem(STORAGE_PLAYLIST_VIEW) === 'custom' ? 'custom' : 'presets', false);
 playlistPresetsButton.addEventListener('click', () => setPlaylistView('presets'));
 playlistCustomButton.addEventListener('click', () => setPlaylistView('custom'));
 
+if (isVideoPlayer) {
+    const refreshTransport = () => {
+        playButton.classList.toggle('button-on', !audioPlayer.paused && !audioPlayer.ended);
+        syncVisualFreeze();
+        updateActionButtonStates();
+    };
+    audioPlayer.addEventListener('play', refreshTransport);
+    audioPlayer.addEventListener('pause', refreshTransport);
+    audioPlayer.addEventListener('seeked', () => {
+        drawPlayhead();
+        updateTimeFieldBars();
+    });
+    videoExportFormat?.addEventListener('change', () => {
+        localStorage.setItem('video_player.export_format', videoExportFormat.value);
+        updateActionButtonStates();
+    });
+    window.addEventListener('DOMContentLoaded', () => {
+        videoInstrument = window.PekoVideoInstrument?.setup({
+            video: mediaElement, recordButton, onRecording: (file) => importPlaylistFiles([file]),
+            report: reportVideoStatus
+        });
+    });
+}
 audioPlayer.addEventListener('play', renderPlaylist);
 audioPlayer.addEventListener('pause', renderPlaylist);
 audioPlayer.addEventListener('ended', renderPlaylist);

@@ -289,7 +289,6 @@
 
   const loudnessMin = -41;
   const loudnessMax = -5;
-  const loudnessTarget = -23;
   const loudnessLabels = [['integrated', 'I'], ['shortTerm', 'S'], ['momentary', 'M']];
   const loudnessName = { momentary: 'Momentary', shortTerm: 'Short-term', integrated: 'Integrated' };
   const loudnessRatio = (value) => Math.max(0, Math.min(1, (value - loudnessMin) / (loudnessMax - loudnessMin)));
@@ -323,7 +322,7 @@
       const { x } = getLoudnessLayout(width, height);
       return {
         horizontal: loudnessTickLevels(width).map(level => ({
-          position: x(level), label: String(level), drawLine: level !== loudnessTarget,
+          position: x(level), label: String(level),
           labelPosition: level === loudnessMax ? 'before' : 'after'
         })),
         vertical: [], labels: []
@@ -2383,7 +2382,7 @@
   }
 
   function drawLoudnessDistribution(ctx, bins, layout, color) {
-    const { graphBottom, left, right, x } = layout;
+    const { graphBottom, x } = layout;
     const low = loudnessMin * 10;
     const high = loudnessMax * 10;
     const smoothed = new Float64Array(high - low + 1);
@@ -2401,15 +2400,6 @@
     const baseline = graphBottom - 1;
     const amplitude = Math.max(1, graphBottom - 25);
     const y = count => baseline - count / peak * amplitude;
-    ctx.beginPath();
-    ctx.moveTo(left, baseline);
-    smoothed.forEach((count, i) => ctx.lineTo(x((low + i) / 10), y(count)));
-    ctx.lineTo(right, baseline);
-    ctx.closePath();
-    ctx.fillStyle = color;
-    ctx.globalAlpha = 0.18;
-    ctx.fill();
-    ctx.globalAlpha = 1;
     ctx.beginPath();
     smoothed.forEach((count, i) => {
       const px = x((low + i) / 10);
@@ -2447,7 +2437,6 @@
     const { r, g, b } = palette.palette.white;
     const text = 'rgb(' + r + ', ' + g + ', ' + b + ')';
     const blue = getMeterColorStyle(palette, 1);
-    const magenta = getMeterColorStyle(palette, 0);
     ctx.clearRect(0, 0, width, height);
     ctx.save();
     ctx.textBaseline = 'middle';
@@ -2464,20 +2453,10 @@
         });
       ctx.stroke();
     }
-    // A level reference, not a playhead: this band is fixed at −23 LUFS.
-    ctx.fillStyle = magenta;
-    ctx.globalAlpha = 0.15;
-    ctx.fillRect(x(loudnessTarget - 1), 0, x(loudnessTarget + 1) - x(loudnessTarget - 1), height - 3);
-    ctx.globalAlpha = 0.7;
-    ctx.fillRect(snapGuideCoordinate(x(loudnessTarget)), 0, 1 / dpr, height - 3);
-    ctx.globalAlpha = 1;
-
     drawLoudnessDistribution(ctx, bins, layout, text);
     if (graphBottom >= 34 && !plotsFullscreen) {
       ctx.fillStyle = text;
       ctx.font = '11px Arial, sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText('Distribution', left, 12, Math.max(1, right - left));
       ctx.textAlign = 'right';
       ctx.fillText('LRA ' + (range && !stable ? '≈ ' : '') + lra, width - 6, 12);
     }
@@ -2495,16 +2474,11 @@
       const top = middle - barHeight / 2;
       const value = reading[key];
       const end = Number.isFinite(value) ? x(value) : left;
-      const target = x(loudnessTarget);
       const extent = [range, shortTermRange, momentaryRange][index];
       ctx.fillStyle = guideColor;
       ctx.fillRect(left, top, right - left, barHeight);
       ctx.fillStyle = blue;
-      ctx.fillRect(left, top, Math.min(target, end) - left, barHeight);
-      if (end > target) {
-        ctx.fillStyle = magenta;
-        ctx.fillRect(target, top, end - target, barHeight);
-      }
+      ctx.fillRect(left, top, end - left, barHeight);
       if (extent && extent.high > loudnessMin && extent.low < loudnessMax) {
         ctx.strokeStyle = text;
         ctx.globalAlpha = 0.65;

@@ -355,7 +355,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#speaker"></use></svg>
   <div class="justify">
     <h1>Loudness <span class="object">button</span></h1>
-    Measures the original audio channels using ITU-R BS.1770 K-weighting and EBU R 128 programme gating. The I, S and M bars show integrated, short-term (3 s) and momentary (400 ms) loudness on the same LUFS scale. The curve above shows how often each short-term loudness level occurs, not when it occurs. The fixed band marks −23 LUFS ±1 LU. Outlines show programme loudness range for I and recent low/high values for S and M. EBU Tech 3342 Loudness Range (LRA) is marked approximate for the first minute. Freeze holds the display while measurement continues. True peak is not measured.
+    Measures the original audio channels using ITU-R BS.1770 K-weighting and EBU R 128 programme gating. The I, S and M bars show integrated, short-term (3 s) and momentary (400 ms) loudness on the same LUFS scale. The curve above shows how often each short-term loudness level occurs, not when it occurs. Outlines show programme loudness range for I and recent low/high values for S and M. EBU Tech 3342 Loudness Range (LRA) is marked approximate for the first minute. Freeze holds the display while measurement continues. True peak is not measured.
     Measurement starts when the Loudness tab is first shown, including in All, and continues if you switch meters. In Player a new file starts a new measurement. Paused playback is not counted. Supported layouts are mono, stereo, quad and Web Audio 5.1.
   </div>
 </div>
@@ -364,7 +364,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#reset"></use></svg>
   <div class="justify">
     <h1>Reset loudness <span class="object">button</span></h1>
-    Starts a fresh loudness measurement and clears the loudness distribution and ranges. For a complete programme reading, open Loudness and reset it before starting playback.
+    Starts a fresh loudness measurement and clears the graph and ranges. For a complete programme reading, open Loudness and reset it before starting playback.
   </div>
 </div>
 

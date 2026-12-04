@@ -5,6 +5,7 @@
   const metersContainer = document.getElementById('meters-container');
   if (!metersContainer) return;
 
+  const metersLayout = document.getElementById('meters-all-layout');
   const path = (window.location.pathname || '').toLowerCase();
 
   const canvasByMode = {
@@ -184,6 +185,7 @@
   }
 
   function drawBrightGuideBoundary(ctx, width, height, completeFrame = false) {
+    if (plotsFullscreen) return;
     if (!brightGuides) return;
 
     const dpr = window.devicePixelRatio || 1;
@@ -819,6 +821,7 @@
   let frozen = false;
   let frozenSource = null;
   let meterNeedsRedraw = true;
+  let plotsFullscreen = false;
   const wasMeterActiveByMode = Object.fromEntries(availableModes.map((mode) => [mode, false]));
   let allMetersOn = getSavedAllMetersMode();
   const enabledModes = new Set(visibleModes.filter((mode) =>
@@ -928,7 +931,7 @@
     const crosshairOverlay = crosshairOverlayByMode[mode];
     const crosshairTooltip = crosshairTooltipByMode[mode];
     const crosshairPointer = crosshairPointerByMode[mode];
-    if (!crosshairOn || !crosshairPointer) {
+    if (plotsFullscreen || !crosshairOn || !crosshairPointer) {
       crosshairOverlay.hidden = true;
       return;
     }
@@ -988,6 +991,76 @@
 
   function leaveCrosshair(event, mode) {
     if (event.pointerType !== 'touch') clearCrosshair(mode);
+  }
+
+  function setupPlotsFullscreen() {
+    if (!metersLayout?.requestFullscreen || !document.exitFullscreen) return;
+    let transitionPending = false;
+    let touchStart = null;
+    let lastTap = null;
+    let lastTouchToggle = -Infinity;
+    const isPlotsFullscreen = () => document.fullscreenElement === metersLayout;
+
+    async function togglePlotsFullscreen() {
+      if (transitionPending) return;
+      transitionPending = true;
+      try {
+        if (isPlotsFullscreen()) await document.exitFullscreen();
+        else await metersLayout.requestFullscreen();
+      } catch (error) {
+        console.warn('Meters fullscreen unavailable:', error);
+      } finally {
+        transitionPending = false;
+      }
+    }
+
+    metersLayout.addEventListener('dblclick', (event) => {
+      if (!event.target.closest('.meter-plot') || performance.now() - lastTouchToggle < 500) return;
+      event.preventDefault();
+      togglePlotsFullscreen();
+    });
+
+    // Double-tap works without relying on browsers to synthesize a mouse double-click.
+    metersLayout.addEventListener('pointerdown', (event) => {
+      if (event.pointerType !== 'touch') return;
+      if (!event.isPrimary) {
+        touchStart = lastTap = null;
+        return;
+      }
+      const plot = event.target.closest('.meter-plot');
+      touchStart = plot ? { plot, id: event.pointerId, x: event.clientX, y: event.clientY, time: performance.now() } : null;
+    });
+    metersLayout.addEventListener('pointerup', (event) => {
+      if (event.pointerType !== 'touch' || !event.isPrimary || touchStart?.id !== event.pointerId) return;
+      const start = touchStart;
+      touchStart = null;
+      const time = performance.now();
+      const distance = (point) => Math.hypot(point.x - event.clientX, point.y - event.clientY);
+      if (time - start.time > 250 || distance(start) > 16) {
+        lastTap = null;
+        return;
+      }
+      if (lastTap?.plot === start.plot && time - lastTap.time < 350 && distance(lastTap) <= 24) {
+        lastTap = null;
+        lastTouchToggle = time;
+        togglePlotsFullscreen();
+      } else {
+        lastTap = { plot: start.plot, x: event.clientX, y: event.clientY, time };
+      }
+    });
+    metersLayout.addEventListener('pointercancel', () => { touchStart = lastTap = null; });
+
+    document.addEventListener('fullscreenchange', () => {
+      const next = isPlotsFullscreen();
+      if (plotsFullscreen === next) return;
+      plotsFullscreen = next;
+      clearCrosshair();
+      meterNeedsRedraw = true;
+    });
+    // Browsers normally handle Esc themselves; also handle it when dispatched to the page.
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isPlotsFullscreen()) togglePlotsFullscreen();
+    });
   }
 
   function clearCrosshair(mode) {
@@ -1452,7 +1525,7 @@
     const scaleY = Math.max(0, height - 12);
     ctx.save();
     ctx.font = '12px Arial, sans-serif';
-    if (guidesOn) {
+    if (guidesOn && !plotsFullscreen) {
       ctx.strokeStyle = guideColor;
       ctx.fillStyle = guideColor;
       setCrispGuideStroke(ctx);
@@ -1990,7 +2063,7 @@
   }
 
   function drawGuidesBehind(mode, ctx, width, height, source) {
-    if (!guidesOn) {
+    if (!guidesOn || plotsFullscreen) {
       return;
     }
 
@@ -2392,6 +2465,7 @@
   applyRulers(rulersOn, false);
   applyMulticolor(multicolorOn, false);
   applyCrosshair(crosshairOn, false);
+  setupPlotsFullscreen();
   window.__pekosoftClearMeterFrame = clearMeterFrame;
   requestAnimationFrame(tick);
 })();

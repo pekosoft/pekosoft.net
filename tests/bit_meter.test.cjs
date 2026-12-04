@@ -63,6 +63,7 @@ function createMeter(initialStorage = {}) {
       setAttribute(name, text) { attributes.set(name, text); },
       getAttribute: name => attributes.get(name),
       addEventListener(name, callback) { listeners.set(name, callback); },
+      fire(name, event) { return listeners.get(name)?.(event); },
       click() { if (!this.disabled) listeners.get('click')?.(); },
       querySelector: selector => element(selector),
       querySelectorAll: () => []
@@ -81,9 +82,23 @@ function createMeter(initialStorage = {}) {
     },
     addEventListener() {}
   };
+  const document = element(Symbol());
+  document.getElementById = element;
+  document.documentElement = {};
+  document.createElement = () => element(Symbol());
+  document.fullscreenElement = null;
+  document.exitFullscreen = async () => {
+    document.fullscreenElement = null;
+    document.fire('fullscreenchange');
+  };
+  const metersLayout = element('meters-all-layout');
+  metersLayout.requestFullscreen = async () => {
+    document.fullscreenElement = metersLayout;
+    document.fire('fullscreenchange');
+  };
   const context = vm.createContext({
     window,
-    document: { getElementById: element, documentElement: {}, createElement: () => element(Symbol()) },
+    document,
     getComputedStyle: () => ({
       columnGap: '4px', rowGap: '4px', paddingLeft: '8px', borderBottomWidth: '4px',
       backgroundColor: '#000', borderBottomColor: '#222', color: '#fff',
@@ -125,7 +140,7 @@ function createMeter(initialStorage = {}) {
     };
   })();`), context);
   return {
-    ...context.meter, window, element, draws, strokes, pixelWrites, contextReads, errors, rulers, storage, frames, intervals, context2d, bitmapExports, bitmapDraws,
+    ...context.meter, window, document, element, draws, strokes, pixelWrites, contextReads, errors, rulers, storage, frames, intervals, context2d, bitmapExports, bitmapDraws,
     buildTimelineExportBitmap: context.buildTimelineExportBitmap,
     tick(timestamp) { nowMs = timestamp; context.meter.tick(timestamp); }
   };
@@ -1143,4 +1158,32 @@ test('Spectrogram Color reserves the secondary color for very low frequencies wi
   meter.tick(150);
   assert.deepEqual(pixelAt(50), [0, 128, 255, 187]);
   assert.equal(meter.spectrogramState.count, 1);
+});
+
+test('Double-clicking a meter requests native plots-only fullscreen and Esc restores its settings', async () => {
+  const meter = createMeter({ 'meters.player.mode': 'spectrogram', 'meters.player.crosshair': 'on' });
+  const layout = meter.element('meters-all-layout');
+  const plot = meter.meterPlotByMode.spectrogram;
+  const event = { target: { closest: () => plot }, preventDefault() {} };
+  layout.fire('dblclick', { ...event, target: { closest: () => null } });
+  assert.equal(meter.document.fullscreenElement, null);
+  layout.fire('dblclick', event);
+  await new Promise(setImmediate);
+  assert.equal(meter.document.fullscreenElement, layout);
+  meter.strokes.length = 0;
+  meter.drawGuidesBehind('spectrogram', meter.context2d, 600, 512, null);
+  assert.deepEqual(meter.strokes, []);
+  meter.document.fire('keydown', { key: 'Escape' });
+  await new Promise(setImmediate);
+  assert.equal(meter.document.fullscreenElement, null);
+  assert.equal(meter.storage.get('meters.player.mode'), 'spectrogram');
+  assert.equal(meter.storage.get('meters.player.crosshair'), 'on');
+  meter.drawGuidesBehind('spectrogram', meter.context2d, 600, 512, null);
+  assert.ok(meter.strokes.length > 0);
+  layout.fire('dblclick', event);
+  await new Promise(setImmediate);
+  assert.equal(meter.document.fullscreenElement, layout);
+  layout.fire('dblclick', event);
+  await new Promise(setImmediate);
+  assert.equal(meter.document.fullscreenElement, null);
 });

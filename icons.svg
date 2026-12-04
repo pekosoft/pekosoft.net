@@ -735,7 +735,7 @@
 </symbol>
 
 <symbol id="diamond" viewBox="0 0 512 512">
-  <path d="M256 32 480 256 256 480 32 256Z" />
+  <path d="M256 24 400 256 256 488 112 256Z" />
 </symbol>
 
 <symbol id="display" viewBox="0 0 512 512">

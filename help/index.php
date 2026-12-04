@@ -330,7 +330,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#meter"></use></svg>
   <div class="justify">
     <h1>Meters <span class="object">module</span></h1>
-    Displays the current tool's audio signal. Choose Spectroscope, Spectrogram, Level, Oscilloscope or Wavescope to inspect different aspects of the signal. Visible meters update up to 60 times per second. Use All to show multiple meter views together and toggle each view with its meter button. Play cycles through single-meter views, and Next advances once. Freeze, Crosshair, Guides, Bright, Rulers and Color adjust the view without changing the audio. Save and Copy export the selected plot. <span class="default">Default: Oscilloscope.</span>
+    Displays the current tool's audio signal. Choose Spectroscope, Spectrogram, Level, Oscilloscope or Wavescope to inspect different aspects of the signal. Visible meters update up to 60 times per second. Use All to show multiple meter views together and toggle each view with its meter button. Play cycles through single-meter views, and Next advances once. Freeze, Crosshair, Guides, Bright, Rulers and Color adjust the view without changing the audio. Save and Copy export the selected plot. Double-click or double-tap a meter plot to show only the plots in fullscreen. Double-click or double-tap again, or press Esc, to leave fullscreen. <span class="default">Default: Oscilloscope.</span>
   </div>
 </div>
 

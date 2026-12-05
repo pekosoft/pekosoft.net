@@ -43,10 +43,6 @@
         <svg class="icons" aria-hidden="true"><use href="/icons.svg#film" /></svg>
         <span class="button-text">Camera</span>
       </button>
-      <div class="controls-knob video-preview-zoom-control">
-        <button id="video-preview-zoom" class="knob-control" type="button" title="Zoom preview" aria-label="Zoom" data-help-entry="Zoom preview"></button>
-        <span>Zoom</span>
-      </div>
       <button id="video-preview-download" type="button" class="square" title="Download the current frame as PNG" aria-label="Download bitmap" data-help-entry="Download bitmap" data-status-label="Download bitmap: Download the current frame as PNG." disabled>
         <svg class="icons" aria-hidden="true"><use href="/icons.svg#photo" /></svg>
         <span class="button-text">Download</span>
@@ -296,6 +292,12 @@
         <div class="controls-knob"><button id="treble-knob" class="knob-control" type="button" title="Treble" aria-label="Treble"></button><span>Treble</span></div>
         <div class="controls-knob"><button id="balance-knob" class="knob-control" type="button" title="Balance" aria-label="Balance"></button><span>Balance</span></div>
         <div class="controls-knob"><button id="speed-knob" class="knob-control" type="button" title="Speed" aria-label="Speed"></button><span>Speed</span></div>
+        <?php if ($isVideoPlayer): ?>
+        <div class="controls-knob">
+          <button id="video-preview-zoom" class="knob-control" type="button" title="Zoom preview" aria-label="Zoom" data-help-entry="Zoom preview"></button>
+          <span>Zoom</span>
+        </div>
+        <?php endif; ?>
       </div>
 
     </div>

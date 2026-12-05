@@ -671,15 +671,9 @@ body[data-video-player] #panel-input-button {
   padding-inline: 1px;
 }
 
-.show-button-text .video-preview-footer :is(.button-text, .video-preview-zoom-control > span) {
+.show-button-text .video-preview-footer .button-text {
   font-size: min(var(--font-size), clamp(9.5px, 3.1cqw, 16px));
   white-space: nowrap;
-}
-
-.video-preview-zoom-control {
-  flex-direction: row;
-  align-self: center;
-  padding-inline: 4px;
 }
 
 .video-player-status {

@@ -24,7 +24,7 @@ test('Audio Player keeps the original media markup, route and scripts', () => {
   assert.match(audio, /id="audio-file" accept="audio\/\*"/);
   assert.match(audio, /data-cards-key="player\.playlist_table_view"/);
   assert.match(audio, /id="recording-format-select"[\s\S]*?WAV \(PCM\)/);
-  assert.doesNotMatch(audio, /<body[^>]+data-video-player|<script src="\/js\/video_/);
+  assert.doesNotMatch(audio, /<body[^>]+data-video-player|id="video-preview-zoom"|<script src="\/js\/video_/);
   assert.match(audio, /<script src="\/js\/player\.js\?v=\d+"/);
 });
 
@@ -35,7 +35,9 @@ test('Video Player shares Player modules, with video and independent camera prev
   const instrument = video.slice(video.indexOf('id="tool-container"'), video.indexOf('<!-- CONTROLS -->'));
   assert.match(instrument, /<video id="audio-player" playsinline/);
   assert.match(instrument, /<video id="video-camera-preview" playsinline muted hidden/);
-  assert.match(instrument, /id="video-preview-zoom" class="knob-control"/);
+  assert.doesNotMatch(instrument, /id="video-preview-zoom"/);
+  const controls = video.slice(video.indexOf('<!-- CONTROLS -->'), video.indexOf('<!-- TIMELINE -->'));
+  assert.match(controls, /class="controls-knobs wrapper">[\s\S]*id="speed-knob"[\s\S]*id="video-preview-zoom" class="knob-control"/);
   for (const [id, label] of [['download', 'Download bitmap'], ['copy', 'Copy bitmap'],
       ['grayscale', 'Grayscale'], ['info', 'Info']]) {
     assert.match(instrument, new RegExp(`id="video-preview-${id}"[^>]*aria-label="${label}"[^>]*data-help-entry="${label}"`));

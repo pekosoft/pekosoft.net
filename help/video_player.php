@@ -15,14 +15,6 @@
 </div>
 
 <div class="feature-row border">
-  <svg class="standard-image-help"><use href="/icons.svg#zoom_in" /></svg>
-  <div class="justify">
-    <h1 data-help-entry="Zoom preview">Zoom <span class="object">knob</span></h1>
-    Magnifies the video or live camera preview without changing its aspect ratio. The lowest setting fits the entire picture. Drag the zoomed-in picture to move around it, or use a mouse wheel or trackpad. Preview zoom and position do not affect fullscreen or the exported file.
-  </div>
-</div>
-
-<div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#film" /></svg>
   <div class="justify">
     <h1>Preview camera <span class="object">button</span></h1>
@@ -67,6 +59,14 @@
   <div class="justify">
     <h1>Controls <span class="object">module</span></h1>
     The transport, volume and playback position control the picture and audio together. The Camera and Microphone menus select recording inputs. Record format and Export format list WebM and MP4 separately when the browser can create them.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#zoom_in" /></svg>
+  <div class="justify">
+    <h1 data-help-entry="Zoom preview">Zoom <span class="object">knob</span></h1>
+    Magnifies the video or live camera preview without changing its aspect ratio. The lowest setting fits the entire picture. Drag the zoomed-in picture to move around it, or use a mouse wheel or trackpad. Preview zoom and position do not affect fullscreen or the exported file.
   </div>
 </div>
 

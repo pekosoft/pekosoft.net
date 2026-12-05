@@ -555,6 +555,13 @@ See the shared [deployment procedure](../SITES.md#deployment).
 - Preserve agreed conventions during later changes. Do not make the user repeatedly correct the same wording or layout decisions.
 - Apply rules throughout the feature being edited. Keep broader sitewide migrations separately scoped rather than silently changing unrelated tools.
 
+## Video Player preview
+
+Use the entire Instrument body as the picture area in normal and maximized
+layouts. Fit shows the whole picture without stretching. Zoom crops at the
+edges of the available area for both loaded video and camera preview.
+Fullscreen and video export do not use the preview zoom.
+
 ## Reset scope policy
 
 Player System Audio uses `getDisplayMedia` through the existing Input menu. Request stereo with echo cancellation, noise suppression and automatic gain control disabled to preserve the captured signal. Use the audio track's reported channel count, not the `MediaStreamAudioSourceNode.channelCount` input configuration, for live Meters and input details. Rebuild the channel splitter and update the Meters bridge when restoring another source after monitoring or recording ends. Monitoring and recording share one audio-only stream and do not route it twice into Meters. The browser's video track is retained only for sharing-session lifetime and is never processed or recorded. Do not reopen display capture automatically on reload. Windows system audio requires a supported browser and an audio-enabled sharing source.

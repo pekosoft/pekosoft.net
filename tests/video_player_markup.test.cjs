@@ -44,6 +44,11 @@ test('Video Player shares Player modules, with video and independent camera prev
   assert.match(video, /id="audio-file" accept="video\/\*/);
   assert.match(video, /<script src="\/js\/video_instrument\.js[^"]+"[\s\S]*<script src="\/js\/video_player_adapter\.js[^"]+"[\s\S]*<script src="\/js\/player\.js[^"]+"/);
   const styles = fs.readFileSync(path.join(root, 'css', 'player.css'), 'utf8');
+  const viewport = styles.match(/\.player-video-viewport\s*\{([^}]+)\}/)?.[1];
+  assert.ok(viewport);
+  assert.match(viewport, /flex:\s*1 1 0;/);
+  assert.match(viewport, /overflow:\s*hidden;/);
+  assert.doesNotMatch(styles, /\.module-maximized[^\n]*\.player-video-viewport/);
   assert.match(styles, /#audio-player:fullscreen,\s*#video-camera-preview:fullscreen\s*\{\s*transform: none !important;/);
 });
 

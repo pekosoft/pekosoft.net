@@ -336,7 +336,7 @@ test('An existing toolbar moves into the list without replacing its controls', (
 });
 
 test('A button-based front-page link moves to Home with its original Beta destination and handler', () => {
-  const page = fixture({ refs: ['/player', '/tuner'], url: '/beta' });
+  const page = fixture({ refs: ['/audio_player', '/tuner'], url: '/beta' });
   const content = page.element();
   content.className = 'toc-content';
   const column = page.element();

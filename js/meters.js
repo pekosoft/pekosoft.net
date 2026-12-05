@@ -80,7 +80,7 @@
   ]));
 
   const release = (path.split('/').pop() || 'index.php').replace(/\.php$/i, '') || 'index';
-  const storagePrefix = `meters.${release}`;
+  const storagePrefix = `meters.${document.body?.dataset?.toolStorage || release}`;
 
   function getSavedMode() {
     const saved = localStorage.getItem(`${storagePrefix}.mode`);

@@ -18,8 +18,11 @@ function render(script, uri) {
 }
 
 test('Audio Player keeps the original media markup, route and scripts', () => {
-  const audio = render('tools/player.php', '/player');
+  const audio = render('tools/audio_player.php', '/audio_player');
   assert.match(audio, /<title>Pekosoft - Audio Player<\/title>/);
+  assert.match(audio, /href="https:\/\/pekosoft\.net\/audio_player"/);
+  assert.match(audio, /content="https:\/\/pekosoft\.net\/png\/og\/audio_player\.png"/);
+  assert.match(audio, /data-tool-storage="player"/);
   assert.match(audio, /<audio id="audio-player"><\/audio>/);
   assert.match(audio, /id="audio-file" accept="audio\/\*"/);
   assert.match(audio, /data-cards-key="player\.playlist_table_view"/);
@@ -61,11 +64,11 @@ test('Video Player shares Player modules, with video and independent camera prev
 
 test('Menu, Help, About and History identify both Players with their own pages', () => {
   const beta = render('beta.php', '/beta');
-  assert.match(beta, /data-href="\/player" title="Audio Player"/);
+  assert.match(beta, /data-href="\/audio_player" title="Audio Player"/);
   assert.match(beta, /data-href="\/video_player" title="Video Player"/);
   for (const page of ['help', 'about', 'history']) {
     const named = page[0].toUpperCase() + page.slice(1);
-    assert.match(render(page + '.php', `/${page}?t=player`),
+    assert.match(render(page + '.php', `/${page}?t=audio_player`),
       new RegExp(`<title>Pekosoft - ${named} - Audio Player</title>`));
     assert.match(render(page + '.php', `/${page}?t=video_player`),
       new RegExp(`<title>Pekosoft - ${named} - Video Player</title>`));

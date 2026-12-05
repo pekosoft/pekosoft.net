@@ -112,7 +112,7 @@ test('release pages reject array-valued release parameters without warnings', ()
 });
 
 test('shared metadata ignores non-string release parameters on standalone pages', () => {
-  for (const file of ['elements\\head.php', 'tools\\player.php']) {
+  for (const file of ['elements\\head.php', 'tools\\audio_player.php']) {
     const result = renderPhp(file, 't[]=index');
     assert.equal(result.status, 200);
     assert.equal(result.diagnostics, '');
@@ -165,7 +165,7 @@ test('normal release pages, missing entries and standalone pages retain their re
       assert.equal(result.diagnostics, '', `${file}?${query}`);
     }
   }
-  const result = renderPhp('tools\\player.php');
+  const result = renderPhp('tools\\audio_player.php');
   assert.equal(result.status, 200);
   assert.equal(result.diagnostics, '');
 });
@@ -348,7 +348,7 @@ test('demo Calculator scrolls its original double note after the individual note
 });
 
 test('TOC omits Demo and Share stays in Settings on official and beta pages', () => {
-  for (const file of ['index.php', 'tools\\metronome.php', 'beta.php', 'tools\\player.php']) {
+  for (const file of ['index.php', 'tools\\metronome.php', 'beta.php', 'tools\\audio_player.php']) {
     const result = renderPhp(file, '', {
       setup: file === 'index.php' ? "$_SERVER['REQUEST_URI'] = '/';" : ''
     });
@@ -452,7 +452,7 @@ test('Unpublished meter documentation is hidden in General Help', () => {
 test('tool Help links shared Meters documentation to General Help without legacy copies', () => {
   for (const release of [
     'bpm_calculator', 'bpm_circle', 'bpm_curve', 'circle_of_fifths', 'drum_machine',
-    'metronome', 'piano', 'player', 'tap_pad', 'tuner', 'turntable'
+    'metronome', 'piano', 'audio_player', 'tap_pad', 'tuner', 'turntable'
   ]) {
     const result = renderPhp('help.php', `t=${release}`);
     assert.equal(result.status, 200, release);
@@ -615,7 +615,7 @@ test('failed About metadata reads are logged and return only the 500 page', t =>
 
 test('Pre supports the shared icon and text modes in every tool with Meters', () => {
   const pages = ['bpm_calculator', 'bpm_circle', 'bpm_curve', 'circle_of_fifths', 'drum_machine',
-    'metronome', 'piano', 'player', 'tap_pad', 'tuner', 'turntable', 'video_player'];
+    'metronome', 'piano', 'audio_player', 'tap_pad', 'tuner', 'turntable', 'video_player'];
   for (const page of pages) {
     const { body, status } = renderPhp(`tools/${page}.php`);
     assert.equal(status, 200, page);
@@ -632,11 +632,20 @@ test('Pre supports the shared icon and text modes in every tool with Meters', ()
 
 test('Only flush table scrollers opt into the existing module side frame', () => {
   for (const [file, expected] of [
-    ['tools/reference.php', 1], ['tools/player.php', 2], ['tools/video_player.php', 2],
+    ['tools/reference.php', 1], ['tools/audio_player.php', 2], ['tools/video_player.php', 2],
     ['tools/drum_machine.php', 2], ['tools/bpm_calculator.php', 0], ['updates.php', 0]
   ]) {
     const { body, status } = renderPhp(file);
     assert.equal(status, 200, file);
     assert.equal([...body.matchAll(/class="[^"]*\btable-uses-module-frame\b[^"]*"/g)].length, expected, file);
+  }
+});
+
+test('retired Player URL has no entry point or release subpages', () => {
+  assert.equal(fs.existsSync(path.join(root, 'tools', 'player.php')), false);
+  for (const page of ['help', 'history', 'about']) {
+    const result = renderPhp(page + '.php', 't=player');
+    assert.equal(result.status, 404);
+    assert.match(result.body, /404 Error/);
   }
 });

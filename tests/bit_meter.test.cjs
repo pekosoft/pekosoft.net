@@ -75,7 +75,7 @@ function createMeter(initialStorage = {}, { publishedOnly = false, loudnessReadi
     return value;
   }
   const window = {
-    location: { pathname: '/player' }, devicePixelRatio: 1,
+    location: { pathname: '/audio_player' }, devicePixelRatio: 1,
     PekoBrightGuides: { getGlobal: () => false }, PekoRulers: { getGlobal: () => true },
     PekoSvgTimeline: {
       syncViewBox() {},
@@ -94,6 +94,7 @@ function createMeter(initialStorage = {}, { publishedOnly = false, loudnessReadi
   const document = element(Symbol());
   document.getElementById = element;
   document.documentElement = {};
+  document.body = { dataset: { toolStorage: 'player' } };
   document.createElement = () => element(Symbol());
   document.fullscreenElement = null;
   document.exitFullscreen = async () => {

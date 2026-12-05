@@ -2,7 +2,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#film" /></svg>
   <div class="justify">
     <h1>General</h1>
-    Video Player plays, records and edits one video at a time. Video and its audio share one playhead. The picture is in Instrument, the audio waveform is in Timeline, and the live audio goes to Meters. For audio-only files and formats, use <a href="/player">Audio Player</a>.
+    Video Player plays, records and edits one video at a time. Video and its audio share one playhead. The picture is in Instrument, the audio waveform is in Timeline, and the live audio goes to Meters. For audio-only files and formats, use <a href="/audio_player">Audio Player</a>.
   </div>
 </div>
 

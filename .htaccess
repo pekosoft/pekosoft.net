@@ -35,6 +35,7 @@ RewriteCond %{THE_REQUEST} \s/+(about|help|history|updates)\.php[\s?] [NC]
 RewriteRule ^(about|help|history|updates)\.php$ /$1 [R=301,L]
 RewriteRule ^(beta|buy_us_coffee|contact|updates|about|help|history|dev|demo)/$ /$1 [R=301,L]
 
+RewriteCond %{REQUEST_FILENAME} -f
 RewriteCond %{THE_REQUEST} \s/+tools/([A-Za-z0-9_]+)\.php[\s?] [NC]
 RewriteRule ^tools/([A-Za-z0-9_]+)\.php$ /$1 [R=301,L]
 

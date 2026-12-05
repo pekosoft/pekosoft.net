@@ -212,7 +212,7 @@ test('status Help retains the control destination through hover, focus and click
 });
 
 test('identical Play headings and shared Rulers names keep their distinct Help destinations', () => {
-  const play = createHelp('/player');
+  const play = createHelp('/audio_player');
   const playButton = createElement('button', { title: 'Start cycling meters',
     'data-help-entry': 'Meters play', 'data-help-release': 'index' }, 'Play');
   assert.equal(play.getStatusHelpHref(play.getStatusDescriptor(playButton)), '/help?t=index&e=meters+play&k=button');
@@ -249,7 +249,7 @@ test('Instrument Bright has its own Help target without changing the existing Ti
 });
 
 test('shared Settings use canonical names and General Help without replacing local tool targets', () => {
-  for (const page of ['/', '/tap_pad', '/player', '/about?t=turntable', '/history?t=clock', '/contact']) {
+  for (const page of ['/', '/tap_pad', '/audio_player', '/about?t=turntable', '/history?t=clock', '/contact']) {
     const help = createHelp(page);
     const guides = createElement('button', { title: 'Timeline guides', 'data-setting-toggle': 'guides' }, 'Guides');
     const darkMode = createElement('button', { id: 'toggle-mode-button', title: 'Toggle dark mode', 'aria-label': 'Toggle dark mode' }, 'Dark mode');

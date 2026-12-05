@@ -16,7 +16,7 @@
 
   <div class="releases">
     <div class="item">
-      <a href="/player" title="Audio Player">
+      <a href="/audio_player" title="Audio Player">
         <svg class="large-icon" aria-hidden="true"><use href="/icons.svg#player" /></svg>
         <h1>Audio Player</h1>
       </a>

@@ -12,7 +12,7 @@ function isBetaRelease($release)
     'icons',
     'notepad',
     'piano',
-    'player',
+    'audio_player',
     'reference',
     'system',
     'tuner',

@@ -880,7 +880,7 @@ function setupPanelWrapToggle() {
     textarea.addEventListener("input", () => updatePanelDownloadButtonState(panelContainer));
   });
 
-  const release = getReleaseFromPath();
+  const release = document.body?.dataset?.toolStorage || getReleaseFromPath();
   const wrapStorageKey = `${release}.panel_wrap`;
   const syntaxColorStorageKey = `${release}.panel_syntax_color`;
   const savedWrapSetting = localStorage.getItem(wrapStorageKey);
@@ -1123,7 +1123,7 @@ function setupTimelineCopyButton() {
   const timelineContainer = document.getElementById("timeline-container");
   if (!timelineContainer) return;
   const currentPath = (window.location.pathname || "").toLowerCase();
-  const isPlayerTimeline = currentPath.endsWith("/player.php") || currentPath === "/player.php";
+  const isPlayerTimeline = currentPath.endsWith("/audio_player.php");
 
   const hasCanvas = timelineContainer.querySelector("canvas");
   const hasSvg = timelineContainer.querySelector("svg");

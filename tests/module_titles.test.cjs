@@ -26,7 +26,7 @@ const tabGroups = [
     ['tool-oscilloscope-button', 'Oscilloscope'], ['tool-wavescope-button', 'Wavescope'],
     ['tool-phasescope-button', 'Phasescope'], ['tool-bit-meter-button', 'Bit meter']
   ] },
-  { file: 'tools\\player.php', module: 'panel', title: 'Panel', tabs: [
+  { file: 'tools\\audio_player.php', module: 'panel', title: 'Panel', tabs: [
     ['panel-meta-button', 'Meta'], ['panel-input-button', 'Input'], ['panel-playlist-button', 'Playlist']
   ] },
   { file: 'tools\\metronome.php', module: 'panel', title: 'Panel', tabs: [
@@ -212,7 +212,7 @@ test('separate modules maintain independent active-tab titles', () => {
 
 const tabSections = [
   ...tabGroups,
-  { file: 'tools\\player.php', module: 'playlist', tabs: [
+  { file: 'tools\\audio_player.php', module: 'playlist', tabs: [
     ['playlist-presets-button'], ['playlist-custom-button']
   ] }
 ];

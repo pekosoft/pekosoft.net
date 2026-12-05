@@ -102,7 +102,7 @@ function getCurrentToolControlKey(button) {
     .split('/')
     .pop()
     ?.replace(/\.php$/i, '') || 'index';
-  return `${slug}:${button.id}`;
+  return `${document.body?.dataset?.toolStorage || slug}:${button.id}`;
 }
 
 function getLocalToggleRegistry(storageKey, controlKeys, defaultEnabled) {
@@ -1287,7 +1287,7 @@ const OFFICIAL_SITE_PLAY_SEQUENCE = [
 
 const BETA_SITE_PLAY_SEQUENCE = [
   '/beta',
-  '/player',
+  '/audio_player',
   '/video_player',
   '/visualizer',
   '/bpm_circle',
@@ -1303,7 +1303,7 @@ const BETA_SITE_PLAY_SEQUENCE = [
   '/piano',
   '/icons',
   '/help?t=beta',
-  '/help?t=player',
+  '/help?t=audio_player',
   '/help?t=video_player',
   '/help?t=visualizer',
   '/help?t=bpm_circle',
@@ -1319,7 +1319,7 @@ const BETA_SITE_PLAY_SEQUENCE = [
   '/help?t=piano',
   '/help?t=icons',
   '/history?t=beta',
-  '/history?t=player',
+  '/history?t=audio_player',
   '/history?t=video_player',
   '/history?t=visualizer',
   '/history?t=bpm_circle',
@@ -1335,7 +1335,7 @@ const BETA_SITE_PLAY_SEQUENCE = [
   '/history?t=piano',
   '/history?t=icons',
   '/about?t=beta',
-  '/about?t=player',
+  '/about?t=audio_player',
   '/about?t=video_player',
   '/about?t=visualizer',
   '/about?t=bpm_circle',

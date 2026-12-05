@@ -213,7 +213,7 @@ test('Player Clean dead files uses the dedicated monochrome Skull icon', () => {
   assert.doesNotMatch(icon, /<(?:text|use|image)\b|\b(?:fill|stroke|style)=/);
   assert.ok(sprite.indexOf('<symbol id="skip_right"') < sprite.indexOf('<symbol id="skull"'));
   assert.ok(sprite.indexOf('<symbol id="skull"') < sprite.indexOf('<symbol id="slider"'));
-  const template = fs.readFileSync(path.join(__dirname, '..', 'tools', 'player.php'), 'utf8');
+  const template = fs.readFileSync(path.join(__dirname, '..', 'tools', 'audio_player.php'), 'utf8');
   const button = template.match(/<button id="playlist-clean-button"[\s\S]*?<\/button>/)[0];
   assert.match(button, /title="Clean dead files"/);
   assert.match(button, /href="\/icons\.svg#skull"/);

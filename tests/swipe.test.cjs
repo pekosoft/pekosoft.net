@@ -12,7 +12,7 @@ const officialLinks = [
   '/', '/tap_pad', '/bpm_calculator', '/metronome', '/turntable',
   '/buy_us_coffee.php', '/contact', '#', '/updates'
 ];
-const betaLinks = ['/beta', '/player', '/tuner', '/icons', '/contact', '/updates'];
+const betaLinks = ['/beta', '/audio_player', '/tuner', '/icons', '/contact', '/updates'];
 
 function createSwipe(url, links = officialLinks) {
   const parsed = new URL(url, 'http://localhost:8000');

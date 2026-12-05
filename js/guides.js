@@ -111,7 +111,7 @@
   }
 
   function getButtonKey(button) {
-    const slug = getPageSlug();
+    const slug = document.body?.dataset?.toolStorage || getPageSlug();
     if (button.id === "instrument-guides-button") return `${slug}.instrument_guides`;
     if (button.id === "tool-guides-button") return `meters.${slug}.guides`;
     if (button.id === "timeline-guides-button") {

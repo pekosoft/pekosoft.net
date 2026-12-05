@@ -98,7 +98,6 @@ document.addEventListener("DOMContentLoaded", () => {
     "metronome",
     "notepad",
     "piano",
-    "player",
     "reference",
     "system",
     "tap_pad",
@@ -595,6 +594,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ?.replace(/\.php$/i, "") || "";
     const querySlug = new URLSearchParams(window.location.search).get("t") || "";
 
+    if (pathSlug === "audio_player" || querySlug === "audio_player") return "player";
     if (pathSlug === "video_player" || querySlug === "video_player") return "film";
     if (screenSaverToolIcons.includes(pathSlug)) return pathSlug;
     if (screenSaverToolIcons.includes(querySlug)) return querySlug;

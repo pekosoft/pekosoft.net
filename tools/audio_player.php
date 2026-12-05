@@ -4,7 +4,9 @@
 <head>
   <?php
   $isVideoPlayer = $isVideoPlayer ?? false;
-  $release = $isVideoPlayer ? 'video_player' : 'player';
+  $release = $isVideoPlayer ? 'video_player' : 'audio_player';
+  // Keep saved settings and playlists independent of the public URL.
+  $toolStorage = $isVideoPlayer ? 'video_player' : 'player';
   if (!$isVideoPlayer) {
     $releaseName = "Audio Player";
   }
@@ -21,7 +23,7 @@
   <link rel="stylesheet" type="text/css" href="/css/player.css?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/css/player.css'); ?>">
 </head>
 
-<body class="layout-tight-footer"<?php if ($isVideoPlayer): ?> data-video-player="true" data-video-media-url="/js/video_media.mjs?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/video_media.mjs'); ?>"<?php endif; ?>>
+<body class="layout-tight-footer"<?php if ($isVideoPlayer): ?> data-video-player="true" data-video-media-url="/js/video_media.mjs?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/video_media.mjs'); ?>"<?php else: ?> data-tool-storage="<?php echo $toolStorage; ?>"<?php endif; ?>>
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/elements/toc.php"); ?>
 
   <!-- TOOL -->
@@ -512,7 +514,7 @@
         </button>
       </div>
       <div class="playlist-table scrollable table-uses-module-frame">
-        <table class="playlist-data" data-cards-key="<?php echo $release; ?>.playlist_table_view" data-cards-button="playlist-view-button" data-cards-heading="Name">
+        <table class="playlist-data" data-cards-key="<?php echo $toolStorage; ?>.playlist_table_view" data-cards-button="playlist-view-button" data-cards-heading="Name">
           <thead>
             <tr>
               <th class="col-index" title="Track number">#</th>

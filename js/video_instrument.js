@@ -7,7 +7,7 @@
     const PAN_DRAG_THRESHOLD = 6;
     const MIN_ZOOM = 1;
     const MAX_ZOOM = 4;
-    const MIN_BRIGHTNESS = 0.25;
+    const MIN_BRIGHTNESS = 0.01;
     const DEFAULT_BRIGHTNESS = 1;
     const MAX_BRIGHTNESS = 2;
     const ZOOM_KEY = 'video_player.preview_zoom';

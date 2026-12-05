@@ -201,25 +201,25 @@ test('Brightness defaults to original, composes with Grayscale and applies to bo
     }
     assert.equal(p.bitmaps.length, 2);
     knob.home();
-    assert.equal(filter(), 'grayscale(1) brightness(0.25)');
+    assert.equal(filter(), 'grayscale(1) brightness(0.01)');
     knob.end();
     assert.equal(control.attributes['aria-valuetext'], '200%');
     knob.reset();
     assert.equal(filter(), 'grayscale(1)');
 });
 
-test('Brightness stops at 25% on old saved settings, keyboard and drag', () => {
+test('Brightness stops at 1% on old saved settings, keyboard and drag', () => {
     const p = harness({ saved: [['video_player.preview_brightness', '0']] });
     const control = p.elements.get('video-preview-brightness');
     const knob = p.knobs.get(control);
-    assert.equal(control.attributes['aria-valuemin'], '25');
-    assert.equal(control.attributes['aria-valuetext'], '25%');
-    assert.equal(p.video.parentElement.style['--video-preview-filter'], 'brightness(0.25)');
+    assert.equal(control.attributes['aria-valuemin'], '1');
+    assert.equal(control.attributes['aria-valuetext'], '1%');
+    assert.equal(p.video.parentElement.style['--video-preview-filter'], 'brightness(0.01)');
     assert.equal(control.style['--knob-angle'], '-135deg');
     knob.nudge(-1);
-    assert.equal(control.attributes['aria-valuetext'], '25%');
+    assert.equal(control.attributes['aria-valuetext'], '1%');
     knob.drag(1, -500);
-    assert.equal(control.attributes['aria-valuetext'], '25%');
+    assert.equal(control.attributes['aria-valuetext'], '1%');
     knob.reset();
     assert.equal(control.attributes['aria-valuetext'], '100%');
     assert.equal(control.style['--knob-angle'], '0deg');

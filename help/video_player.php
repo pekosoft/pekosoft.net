@@ -74,7 +74,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#sun" /></svg>
   <div class="justify">
     <h1 data-help-entry="Brightness">Brightness <span class="object">knob</span></h1>
-    Darkens or brightens video and live camera previews, including fullscreen and bitmap captures. Ranges from 25% to 200%. Does not change exported video or camera recordings. <span class="default">Default: 100% (original brightness).</span>
+    Darkens or brightens video and live camera previews, including fullscreen and bitmap captures. Ranges from 1% to 200%. Does not change exported video or camera recordings. <span class="default">Default: 100% (original brightness).</span>
   </div>
 </div>
 

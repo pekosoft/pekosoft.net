@@ -19,7 +19,7 @@ Pekosoft uses a single SVG sprite file (`icons.svg`) for all interface icons. Ea
 - `connector` shows a USB-A connector without a cable stem. The `connector_*` symbols identify other connector types without attached cables. Reference maps the listed connectors to these pictograms in tables and cards.
 - Cables column controls use `cable` for a connected pair of plugs, `lightning` for Power, `ohm` for Impedance, `shield` for Shielding and `puzzle` for Compatibility. Puzzle uses two complementary pieces with a transparent gap. Keep these controls separate from connector pictograms in the rows.
 
-- Pre uses a signal line with a tap dot before a fader. The same glyph is used in both states.
+- Pre uses one vertical fader with no tap dot or signal line. The same glyph is used in both states.
 
 ## Workflow Rules
 

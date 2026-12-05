@@ -1588,8 +1588,7 @@
 </symbol>
 
 <symbol id="pre" viewBox="0 0 512 512">
-  <path d="M0 304h512v32H0zM96 160h32v144H96zM336 0h32v208h-32zm0 272h32v240h-32zM288 208h128v64H288z"/>
-  <circle cx="112" cy="112" r="64"/>
+  <path d="M240 0H272V144H384V240H272V512H240V240H128V144H240Z"/>
 </symbol>
 
 <symbol id="premiere_pro" viewBox="0 0 512 512">

@@ -601,7 +601,7 @@ test('failed About metadata reads are logged and return only the 500 page', t =>
 });
 
 
-test('Pre is the same icon-only control in every tool with Meters', () => {
+test('Pre supports the shared icon and text modes in every tool with Meters', () => {
   const pages = ['bpm_calculator', 'bpm_circle', 'bpm_curve', 'circle_of_fifths', 'drum_machine',
     'metronome', 'piano', 'player', 'tap_pad', 'tuner', 'turntable', 'video_player'];
   for (const page of pages) {
@@ -611,7 +611,9 @@ test('Pre is the same icon-only control in every tool with Meters', () => {
     assert.equal(matches.length, 1, page);
     const button = matches[0][0];
     assert.match(button, /aria-label="Pre".*aria-pressed="false".*data-help-entry="Pre"/);
+    assert.equal([...button.matchAll(/<svg\b/g)].length, 1, page);
     assert.match(button, /#pre"/);
-    assert.doesNotMatch(button, /button-text/);
+    assert.match(button, /<span class="button-text">Pre<\/span>/);
+    assert.doesNotMatch(button, /\bicon-only\b/);
   }
 });

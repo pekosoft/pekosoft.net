@@ -180,10 +180,11 @@
       </svg>
       <span class="button-text">Freeze</span>
     </button>
-    <button id="meters-pre-button" class="square icon-only" type="button" title="Measure before sound controls" aria-label="Pre" aria-pressed="false" data-help-release="index" data-help-entry="Pre">
+    <button id="meters-pre-button" class="square" type="button" title="Measure before sound controls" aria-label="Pre" aria-pressed="false" data-help-release="index" data-help-entry="Pre">
       <svg class="icons" aria-hidden="true">
         <use href="/icons.svg?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg'); ?>#pre" />
       </svg>
+      <span class="button-text">Pre</span>
     </button>
     <button id="meters-crosshair-button" class="square" title="Toggle crosshair" aria-label="Crosshair" aria-pressed="false" data-help-release="index" data-help-entry="Crosshair">
       <svg class="icons">

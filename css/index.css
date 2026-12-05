@@ -2463,6 +2463,17 @@ a:has(> svg.icons) {
   border: 0;
 }
 
+/* Keep shared meter labels readable on narrow screens in Text mode. */
+.show-button-text #meters-container > .module-footer {
+  flex-wrap: wrap;
+}
+
+.show-button-text #meters-container > .module-footer > button:not(.transparent):not(.icon-only):not(.knob-control) {
+  width: auto;
+  min-width: max-content;
+  flex: 1 1 auto;
+}
+
 @container controls (min-width: 900px) {
   .show-button-text .controls-buttons {
     grid-template-columns: repeat(6, minmax(0, 1fr));

@@ -1179,6 +1179,8 @@ test('Stereo Spectrogram keeps independent, time-aligned L/R history and returns
   assert.match(read(258 + leftTone), /Channel: R[\s\S]*Level: ≤ -90 dB/);
   assert.equal(read(256), 'Between channels');
   assert.deepEqual(meter.bitmapDraws.slice(-2).map(draw => [draw[2], draw[6], draw[8]]), [[0, 0, 254], [192, 258, 254]]);
+  assert.ok(!meter.draws.some(({ args }) => args?.[2] === 600 && args[3] === 1
+    && args[1] >= 254 && args[1] < 258), 'Stereo gap has no divider line');
   assert.deepEqual(Array.from(meter.rulers.vertical.labels, ({ label }) => label), ['L', 'R']);
   assert.ok(!meter.draws.some(draw => ['L', 'R'].includes(draw.text)));
   meter.applyRulers(false);
@@ -1288,6 +1290,8 @@ test('Stereo Spectroscope reads each channel independently and keeps separate fr
   const peaks = meter.draws.filter(({ color, args }) => color === 'rgb(255, 255, 255)' && args[3] === 1);
   assert.ok(peaks.some(({ args }) => args[1] < 254));
   assert.ok(peaks.some(({ args }) => args[1] >= 258));
+  assert.ok(!meter.draws.some(({ args }) => args?.[2] === 600 && args[3] === 1
+    && args[1] >= 254 && args[1] < 258), 'Stereo gap has no divider line');
 
   meter.applyFreeze(true);
   meter.tick(150);

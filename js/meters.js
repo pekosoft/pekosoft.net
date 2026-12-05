@@ -737,17 +737,14 @@
       ctx.restore();
     }
     drawGuidesBehind('spectrogram', ctx, width, height, source);
-    drawSpectrumDivider(ctx, width, lanes);
+    clearSpectrumLaneGap(ctx, width, lanes);
   }
 
-  function drawSpectrumDivider(ctx, width, lanes) {
+  function clearSpectrumLaneGap(ctx, width, lanes) {
     if (lanes.length < 2) return;
     const [left, right] = lanes;
-    ctx.save();
+    // Keep guides out of the space between the stereo plots.
     ctx.clearRect(0, left.height, width, right.top - left.height);
-    ctx.fillStyle = guideColor;
-    ctx.fillRect(0, Math.floor((left.height + right.top) / 2), width, 1);
-    ctx.restore();
   }
 
   const timeArray = new Uint8Array(2048);
@@ -2031,7 +2028,7 @@
       }
       drawSpectrumLane(ctx, width, lane, source, channel, shouldCache ? channel.bins : null);
     });
-    drawSpectrumDivider(ctx, width, lanes);
+    clearSpectrumLaneGap(ctx, width, lanes);
   }
 
   function renderSpectrum(ctx, canvas, source) {

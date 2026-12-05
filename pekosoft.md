@@ -217,7 +217,8 @@ inside a bordered module body uses `table-uses-module-frame` to inherit the
 module's side frame instead of drawing a second pair of borders. Where a
 toolbar or exposed module frame meets the table's top edge, it supplies the
 single 4px line. In Table mode, the divider above a summary row is 4px,
-like the closing table edge. Keep Cards mode separate.
+like the closing table edge. In Cards mode, the module supplies the outer
+frame and each card keeps its own outline. Do not frame the card grid again.
 
 ## Shared site interface
 

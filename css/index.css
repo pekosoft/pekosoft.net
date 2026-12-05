@@ -351,8 +351,8 @@ input[type="range"]::-webkit-slider-runnable-track {
   border-right: 4px solid var(--grey1);
 }
 
-/* A flush table scroller uses the module's stationary side frame. */
-.module-body.border > .table-uses-module-frame:has(> table:not(.table-cards, .hidden, [hidden])) {
+/* A flush table or card scroller uses the module's stationary side frame. */
+.module-body.border > .table-uses-module-frame {
   border-inline-width: 0;
 }
 

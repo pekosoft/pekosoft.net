@@ -188,6 +188,14 @@ test('Playlist summary separator follows the shared table rule without restyling
   assert.match(shared, /table:not\(\.table-cards\) > tfoot > tr:first-child > td\s*\{\s*border-top: 4px/);
 });
 
+test('Cards keep individual outlines without adding a second module frame', () => {
+  const cards = fs.readFileSync(path.join(__dirname, '..', 'css', 'table_cards.css'), 'utf8');
+  const shared = fs.readFileSync(path.join(__dirname, '..', 'css', 'index.css'), 'utf8');
+  assert.match(cards, /table\.table-cards\s*\{[^}]*\bborder:\s*0;/);
+  assert.match(cards, /table\.table-cards > tbody > tr\s*\{[^}]*\bborder:\s*1px solid var\(--grey1\);/);
+  assert.match(shared, /\.module-body\.border > \.table-uses-module-frame\s*\{\s*border-inline-width:\s*0;/);
+});
+
 test('Cards width is constrained to its container independently of inline table widths', () => {
   const styles = fs.readFileSync(path.join(__dirname, '..', 'css', 'table_cards.css'), 'utf8');
   const layout = /table\.table-cards\s*\{([^}]+)\}/.exec(styles);

@@ -2353,9 +2353,47 @@ body.settings-sidebar-open #toggle-settings-panel-button {
   padding-top: 0px;
 }
 
+.about-page {
+  display: flex;
+  flex-direction: column;
+  height: var(--visual-viewport-height, 100dvh);
+  min-height: min-content;
+}
+
+.about-page > .three-columns-container {
+  flex: 1 1 auto;
+  min-height: min-content;
+  width: 100%;
+}
+
 .column-middle-about {
-  padding: 8px;
-  padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 16px 8px;
+  container-type: inline-size;
+}
+
+/* Give the icon the space left by the release details, without stretching it. */
+.column-middle-about > a {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: min(100%, 800px);
+  flex: 1 1 0;
+  max-height: min(100cqw, 800px);
+  min-height: min(100cqw, 128px);
+  container-type: size;
+}
+
+.column-middle-about .large-icon {
+  width: min(100cqw, 100cqh);
+}
+
+/* The speaker mask fills the column without reserving space for the hidden SVG. */
+.about-page .column-sides .speaker {
+  display: none;
 }
 
 .column-left {

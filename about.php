@@ -45,7 +45,7 @@ if (file_exists($textFile)) {
   ?>
 </head>
 
-<body>
+<body class="about-page">
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/elements/toc.php"); ?>
 
   <div class="three-columns-container">

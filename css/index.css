@@ -1915,6 +1915,12 @@ html.invert-colors .meters-all-layout:fullscreen {
   margin-block: 0;
 }
 
+/* Keep the bottom Close buttons outside the scrolling content. */
+#burger-container #toc > .toc-close,
+#settings-menu-container #settings-panel > .settings-panel-close {
+  margin: 0;
+}
+
 body.toc-sidebar-open #toggle-menu-button,
 body.settings-sidebar-open #toggle-settings-panel-button {
   visibility: hidden;

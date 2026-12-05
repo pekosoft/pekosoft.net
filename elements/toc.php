@@ -103,6 +103,11 @@
       </div>
 
       </div>
+      <div class="settings-panel-close">
+        <button id="close-settings-bottom-button" class="square transparent" type="button" title="Close Settings" aria-label="Close Settings" aria-controls="settings-panel">
+          <svg class="icons" aria-hidden="true"><use href="/icons.svg#close" /></svg>
+        </button>
+      </div>
     </div>
   </div>
 

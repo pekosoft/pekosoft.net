@@ -1539,6 +1539,7 @@ document.addEventListener('DOMContentLoaded', function () {
   if (toggleMenuCloseButton) {
     toggleMenuCloseButton.addEventListener('click', toggleMenu);
   }
+  document.getElementById('close-menu-bottom-button')?.addEventListener('click', toggleMenu);
 
   if (toggleSettingsPanelButton) {
     toggleSettingsPanelButton.addEventListener('click', toggleSettingsPanel);
@@ -1547,6 +1548,7 @@ document.addEventListener('DOMContentLoaded', function () {
   if (toggleSettingsPanelCloseButton) {
     toggleSettingsPanelCloseButton.addEventListener('click', toggleSettingsPanel);
   }
+  document.getElementById('close-settings-bottom-button')?.addEventListener('click', toggleSettingsPanel);
 
   if (toggleModeButton) {
     toggleModeButton.addEventListener('click', toggleMode);

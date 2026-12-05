@@ -243,7 +243,8 @@ menus. On Pekosoft only, TOC and Settings span the viewport even with Status bar
 On desktop, the heading and Status bar occupy the space between open sidebars.
 Pekosoft pins the Menu icon before Home and puts Dark mode, Fullscreen, Screen
 saver, Share, Background, Reset and Settings in a pinned, icon-only Settings
-row. These are site-local adjustments; keep the shared component unchanged.
+row. Both panels also keep a Close button at the bottom below the scrolling
+content. These are site-local adjustments; keep the shared component unchanged.
 
 Existing page and section heading bars use the shared `site_ui.css` rules.
 Single-line bars are 48px high with 8px vertical and 10px horizontal padding.

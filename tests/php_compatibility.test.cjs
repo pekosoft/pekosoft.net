@@ -377,6 +377,8 @@ test('Pekosoft panel toggles and quick Settings retain accessible controls', () 
   );
   assert.doesNotMatch(quick, /<\/svg>\s*[^<\s]/);
   assert.match(body, /id="toggle-settings-panel-button"[^>]*aria-controls="settings-panel"/);
+  assert.match(body, /<div class="toc-close">\s*<button id="close-menu-bottom-button"[^>]*aria-controls="toc"[^>]*>\s*<svg[^>]*><use href="\/icons.svg#close"/);
+  assert.match(body, /<div class="settings-panel-close">\s*<button id="close-settings-bottom-button"[^>]*aria-controls="settings-panel"[^>]*>\s*<svg[^>]*><use href="\/icons.svg#close"/);
 });
 
 test('TOC omits empty groups on standalone pages and preserves release and module navigation', () => {

@@ -149,6 +149,11 @@ $hasPlaylistModule = in_array('playlist', $availableModules, true);
       </div>
 
     </div>
+    <div class="toc-close">
+      <button id="close-menu-bottom-button" class="square transparent" type="button" title="Close Menu" aria-label="Close Menu" aria-controls="toc">
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#close"></use></svg>
+      </button>
+    </div>
   </div>
 
 </div>

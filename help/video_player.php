@@ -10,7 +10,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#tool" /></svg>
   <div class="justify">
     <h1>Instrument <span class="object">module</span></h1>
-    Shows the picture without native player controls. Click the picture once to pause; use Play to resume. Double-click the picture to enter or exit fullscreen without pausing. Esc leaves fullscreen. Video fullscreen shows only the picture and is separate from Meters fullscreen.
+    Shows the picture without native player controls. Click or tap the picture once to pause or resume playback. Double-click the picture to enter or exit fullscreen without pausing. Esc leaves fullscreen. Video fullscreen shows only the picture and is separate from Meters fullscreen.
   </div>
 </div>
 

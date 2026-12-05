@@ -60,11 +60,12 @@ function harness({ saved = [], nativeFilter = true } = {}) {
     doc.createElement = tag => node(tag === 'canvas' ? { getContext: () => context } : {});
     doc.exitFullscreen = () => { doc.fullscreenElement = null; return doc.fire('fullscreenchange'); };
     const video = node({
-        ownerDocument: doc, paused: false,
+        ownerDocument: doc, paused: false, currentSrc: "blob:clip",
         parentElement: node({ clientWidth: 300, clientHeight: 200 }),
         readyState: 2, currentTime: 0,
         videoWidth: 600, videoHeight: 300,
         pause() { this.paused = true; paused++; },
+        async play() { this.paused = false; await this.fire('play'); },
         requestFullscreen() { doc.fullscreenElement = this; return doc.fire('fullscreenchange'); }
     });
     const recordButton = node();
@@ -146,30 +147,58 @@ test('recording presents only supported video containers and retains the exact r
     ]);
 });
 
-test('single click pauses and double click toggles picture fullscreen without pausing', async () => {
+test('single clicks pause and resume immediately after fullscreen gestures', async () => {
     const p = harness();
-    await p.video.fire('click', { detail: 1 });
-    assert.equal(p.paused, 0);
-    await p.video.fire('click', { detail: 2 });
-    await p.video.fire('dblclick', { detail: 2 });
-    p.advance();
+    const click = detail => p.video.fire('click', { detail });
+    const doubleClick = async () => {
+        await click(1);
+        await click(2);
+        await p.video.fire('dblclick', { detail: 2 });
+    };
+    await doubleClick();
     assert.equal(p.doc.fullscreenElement, p.video);
-    assert.equal(p.paused, 0);
-    for (const timeStamp of [1700, 1800]) {
-        const tap = { pointerType: 'touch', pointerId: 1, isPrimary: true, clientX: 50, clientY: 50, timeStamp };
-        await p.video.fire('pointerdown', tap);
-        await p.video.fire('pointerup', tap);
-    }
-    p.advance();
+    assert.equal(p.video.paused, false);
+
+    await doubleClick();
     assert.equal(p.doc.fullscreenElement, null);
-    assert.equal(p.paused, 0);
-    await p.video.fire('click', { detail: 1 });
+    assert.equal(p.video.paused, false);
+    // Browsers can continue counting clicks across a fullscreen transition.
+    await click(3);
     p.advance();
-    assert.equal(p.paused, 1);
-    await p.video.fire('dblclick', { detail: 2 });
+    assert.equal(p.video.paused, true);
+
+    await doubleClick();
     assert.equal(p.doc.fullscreenElement, p.video);
+    assert.equal(p.video.paused, true);
     await p.doc.fire('keydown', { key: 'Escape' });
     assert.equal(p.doc.fullscreenElement, null);
+    await click(1);
+    p.advance();
+    assert.equal(p.video.paused, false);
+    assert.equal(p.paused, 1);
+});
+
+test('double taps toggle fullscreen without swallowing the next single tap', async () => {
+    const p = harness();
+    const tap = async timeStamp => {
+        const event = { pointerType: 'touch', pointerId: 1, isPrimary: true, clientX: 50, clientY: 50, timeStamp };
+        await p.video.fire('pointerdown', event);
+        await p.video.fire('pointerup', event);
+        await p.video.fire('click', { pointerType: 'touch', timeStamp });
+    };
+    await tap(1000);
+    await tap(1100);
+    assert.equal(p.doc.fullscreenElement, p.video);
+    await tap(1200);
+    await tap(1300);
+    assert.equal(p.doc.fullscreenElement, null);
+    assert.equal(p.video.paused, false);
+    await tap(1400);
+    p.advance();
+    assert.equal(p.video.paused, true);
+    await tap(2000);
+    p.advance();
+    assert.equal(p.video.paused, false);
 });
 
 test('preview zoom uses a continuous fit-based scale and persists only preview state', () => {

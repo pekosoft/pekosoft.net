@@ -83,22 +83,19 @@
         };
     }
 
-    function bindPicture(video, pan, report, togglePause = false) {
-        let pauseTimer = null;
-        let lastToggle = -Infinity;
+    function bindPicture(video, pan, report) {
+        let playbackTimer = null;
         let pointer = null;
         let skipClick = false;
-        let skipDoubleClick = false;
         let lastTouch = null;
         const doc = video.ownerDocument;
-        const cancelPause = () => {
-            if (pauseTimer !== null) root.clearTimeout(pauseTimer);
-            pauseTimer = null;
+        const cancelPlaybackToggle = () => {
+            if (playbackTimer !== null) root.clearTimeout(playbackTimer);
+            playbackTimer = null;
         };
 
         async function toggleFullscreen() {
-            cancelPause();
-            lastToggle = root.performance.now();
+            cancelPlaybackToggle();
             try {
                 if (doc.fullscreenElement === video) await doc.exitFullscreen();
                 else if (video.webkitDisplayingFullscreen) video.webkitExitFullscreen();
@@ -110,15 +107,16 @@
             }
         }
 
-        const schedulePause = () => {
-            cancelPause();
-            if (root.performance.now() - lastToggle <= CLICK_DELAY) return;
-            // Delay single click so the first half of a double-click cannot pause.
-            pauseTimer = root.setTimeout(() => {
-                pauseTimer = null;
+        const schedulePlaybackToggle = () => {
+            cancelPlaybackToggle();
+            const fullscreen = doc.fullscreenElement === video || Boolean(video.webkitDisplayingFullscreen);
+            // Wait for the second click or tap before changing playback.
+            playbackTimer = root.setTimeout(() => {
+                playbackTimer = null;
+                if (fullscreen !== (doc.fullscreenElement === video || Boolean(video.webkitDisplayingFullscreen))) return;
                 if (!video.paused) video.pause();
-                else if (togglePause && video.srcObject) {
-                    video.play().catch(error => report('Could not resume camera preview. ' + (error.message || '')));
+                else if (video.currentSrc || video.srcObject) {
+                    video.play().catch(error => report('Could not resume playback. ' + (error.message || '')));
                 }
             }, CLICK_DELAY);
         };
@@ -142,9 +140,9 @@
             if (!canPan()) return;
             if (!pointer.dragged) {
                 if (Math.hypot(event.clientX - pointer.x, event.clientY - pointer.y) < PAN_DRAG_THRESHOLD) return;
-                pointer.dragged = skipClick = skipDoubleClick = true;
+                pointer.dragged = skipClick = true;
                 lastTouch = null;
-                cancelPause();
+                cancelPlaybackToggle();
                 video.setPointerCapture?.(event.pointerId);
                 video.classList.toggle('video-panning', true);
             }
@@ -177,45 +175,33 @@
             if (dragged || event.pointerType !== 'touch') return;
             const near = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) <= 24;
             if (!near(start, event) || event.timeStamp - start.timeStamp > CLICK_DELAY) return;
-            const repeat = lastTouch && event.timeStamp - lastTouch.timeStamp <= CLICK_DELAY && near(lastTouch, event);
+            const repeat = playbackTimer !== null && lastTouch &&
+                event.timeStamp - lastTouch.timeStamp <= CLICK_DELAY && near(lastTouch, event);
             lastTouch = event;
             // Video fullscreen may receive touch pointer events but suppress
             // synthetic clicks. A real touch pointerup retains user activation.
-            if (repeat) {
-                if (root.performance.now() - lastToggle > CLICK_DELAY) void toggleFullscreen();
-                else cancelPause();
-            } else schedulePause();
+            if (repeat) void toggleFullscreen();
+            else schedulePlaybackToggle();
         });
         video.addEventListener('click', event => {
             if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
-            // The native fullscreen video can toggle playback on click even
-            // without controls. Let only our single-click handler pause it.
+            // Ignore native playback toggles and the synthetic click after a tap.
             event.preventDefault();
             if (skipClick || event.pointerType === 'touch' || (lastTouch && event.timeStamp - lastTouch.timeStamp < 40)) return;
-            if (pauseTimer !== null || (!skipDoubleClick && event.detail > 1)) {
-                if (root.performance.now() - lastToggle > CLICK_DELAY) void toggleFullscreen();
-                else cancelPause();
-                return;
-            }
-            if (event.detail <= 1) skipDoubleClick = false;
-            schedulePause();
+            lastTouch = null;
+            if (playbackTimer !== null) void toggleFullscreen();
+            else schedulePlaybackToggle();
         });
-        video.addEventListener('dblclick', event => {
-            if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
-            event.preventDefault();
-            if (skipDoubleClick) return;
-            cancelPause();
-            // A second click (including taps with detail=1) has already handled
-            // fullscreen when browsers dispatch a subsequent dblclick.
-            if (root.performance.now() - lastToggle > CLICK_DELAY) void toggleFullscreen();
-        });
+        // The click pair already handled fullscreen. Do not let the native
+        // double-click toggle it a second time.
+        video.addEventListener('dblclick', event => event.preventDefault());
         doc.addEventListener('keydown', event => {
             if (event.key !== 'Escape' || (doc.fullscreenElement !== video && !video.webkitDisplayingFullscreen)) return;
             event.preventDefault();
             void toggleFullscreen();
         }, true);
-        doc.addEventListener('fullscreenchange', cancelPause);
-        root.addEventListener('pagehide', cancelPause);
+        video.addEventListener('emptied', cancelPlaybackToggle);
+        root.addEventListener('pagehide', cancelPlaybackToggle);
     }
 
     function bindZoom(video, knob, pans) {
@@ -515,7 +501,7 @@
         const previewPan = preview ? createPreviewPan(preview) : null;
         bindPicture(video, videoPan, tell);
         if (preview) {
-            bindPicture(preview, previewPan, tell, true);
+            bindPicture(preview, previewPan, tell);
             preview.addEventListener('playing', () => {
                 if (stream && preview.srcObject === stream && !preview.paused) monitor(stream);
             });

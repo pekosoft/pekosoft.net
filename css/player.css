@@ -631,7 +631,6 @@ body[data-video-player] .player-video-viewport.video-preview-grayscale > video {
   pointer-events: none;
   user-select: none;
   color: #fff;
-  background: rgb(0 0 0 / 75%);
   padding: 4px 8px;
   text-align: left;
   white-space: pre-line;

@@ -567,8 +567,8 @@ Fullscreen and video export do not use preview zoom or position.
 Instrument's Download bitmap and Copy bitmap capture the current full frame
 at its native resolution, including Grayscale but without Zoom, pan or Info.
 Grayscale and Info are preview preferences and never affect the recording or
-video export. Info inherits site typography and uses white text with no shadow.
-Use a plain dark backing for contrast without intercepting picture gestures.
+video export. Info inherits site typography and uses white text with no shadow
+or backing. The overlay must not intercept picture gestures.
 Show measured or reported values only. Distinguish sampled
 video bitrate, average total file bitrate and the recorder's bitrate target.
 Keep Info out of picture-only fullscreen.

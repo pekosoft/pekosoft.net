@@ -138,14 +138,30 @@ test('the saved interface color applies before rendering and changes only grey1'
   window.InterfaceColor.apply();
   window.InterfaceColor.save('purple');
   assert.equal(values.get('global.interface_color'), 'purple');
-  assert.equal(style.get('--grey1'), '#2b223380');
+  assert.equal(style.get('--grey1'), '#33223380');
   assert.ok(classes.has('alpha-enabled'));
-  assert.equal(events.at(-1).detail.color, '#2b223380');
+  assert.equal(events.at(-1).detail.color, '#33223380');
   assert.equal(events.at(-1).type, 'interface-color-change');
 
   values.delete('global.alpha');
   window.InterfaceColor.apply();
-  assert.equal(style.get('--grey1'), '#2b2233');
+  assert.equal(style.get('--grey1'), '#332233');
+  const palette = new Set();
+  const toc = fs.readFileSync(path.join(__dirname, '..', 'elements', 'toc.php'), 'utf8');
+  const menu = toc.match(/<select id="interface-color-selector">([\s\S]*?)<\/select>/)[1];
+  for (const [, name] of menu.matchAll(/<option value="([^"]+)">/g)) {
+    window.InterfaceColor.save(name);
+    assert.equal(window.InterfaceColor.current(), name);
+    const color = style.get('--grey1');
+    assert.match(color, /^#(?:22|33){3}$/);
+    assert.ok(!palette.has(color), name);
+    palette.add(color);
+  }
+  assert.equal(palette.size, 7);
+  for (const [saved, expected] of [['pink', 'purple'], ['brown', 'red'], ['orange', 'red']]) {
+    values.set('global.interface_color', saved);
+    assert.equal(window.InterfaceColor.current(), expected);
+  }
   window.InterfaceColor.save('constructor');
   assert.equal(window.InterfaceColor.current(), 'grey');
   assert.equal(style.get('--grey1'), '#222222');

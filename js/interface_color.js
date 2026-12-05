@@ -4,18 +4,19 @@
   const storageKey = "global.interface_color";
   const palette = Object.freeze({
     grey: "#222222",
-    purple: "#2b2233",
+    purple: "#332233",
     blue: "#222233",
     red: "#332222",
-    pink: "#33222b",
-    brown: "#2e2622",
-    orange: "#332922",
     green: "#223322",
     teal: "#223333",
     yellow: "#333322"
   });
   const root = document.documentElement;
-  const normalize = (name) => Object.hasOwn(palette, name) ? name : "grey";
+  function normalize(name) {
+    if (name === "pink") return "purple";
+    if (name === "brown" || name === "orange") return "red";
+    return Object.hasOwn(palette, name) ? name : "grey";
+  }
 
   function current() {
     return normalize(localStorage.getItem(storageKey));

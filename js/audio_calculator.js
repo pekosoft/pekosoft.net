@@ -88,7 +88,7 @@ window.addEventListener('DOMContentLoaded', () => {
     { button: refs.instrumentBrightButton, key: 'audio_calculator.instrument_bright', fallback: window.PekoBrightGuides.getGlobal,
       event: 'pekosoft:bright-guides-global-change' },
     { button: refs.instrumentRulersButton, key: 'audio_calculator.instrument_rulers', fallback: window.PekoRulers.getGlobal,
-      event: 'pekosoft:rulers-global-change' }
+      event: 'pekosoft:rulers-global-change', affectsGeometry: true }
   ];
 
   function getInstrumentDisplay({ key, fallback }) {
@@ -225,7 +225,7 @@ window.addEventListener('DOMContentLoaded', () => {
   function resetState() {
     ['audio_calculator.timeline_guides', 'audio_calculator.rulers', 'audio_calculator.timeline_bright',
       ...instrumentDisplay.map(({ key }) => key)].forEach((key) => localStorage.removeItem(key));
-    syncInstrumentDisplay();
+    buildGrid();
     timelineGuidesVisible = window.PekoGuides.getGlobal();
     timelineRulers.setVisible(window.PekoRulers.getGlobal(), false);
     const brightButton = document.getElementById('timeline-bright-button');
@@ -862,10 +862,11 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 
   function buildGrid() {
-    const viewportWidth = Math.max(320, Math.round(refs.grid.clientWidth || FALLBACK_VIEWPORT_WIDTH));
-    const viewportHeight = Math.max(180, Math.round(refs.grid.clientHeight || FALLBACK_VIEWPORT_HEIGHT));
-    const marginX = Math.min(96, Math.max(44, Math.round(viewportWidth * 0.07)));
-    const marginY = Math.min(72, Math.max(34, Math.round(viewportHeight * 0.14)));
+    const viewportWidth = Math.round(refs.grid.clientWidth || FALLBACK_VIEWPORT_WIDTH);
+    const viewportHeight = Math.round(refs.grid.clientHeight || FALLBACK_VIEWPORT_HEIGHT);
+    const rulers = getInstrumentDisplay(instrumentDisplay[2]);
+    const marginX = rulers ? Math.min(96, Math.max(44, Math.round(viewportWidth * 0.07))) : 0.5;
+    const marginY = rulers ? Math.min(72, Math.max(34, Math.round(viewportHeight * 0.14))) : 0.5;
     const innerWidth = viewportWidth - (2 * marginX);
     const innerHeight = viewportHeight - (2 * marginY);
     const cellWidth = innerWidth / config.sampleRates.length;
@@ -1083,13 +1084,14 @@ window.addEventListener('DOMContentLoaded', () => {
   });
 
   instrumentDisplay.forEach((control) => {
+    const refresh = control.affectsGeometry ? buildGrid : syncInstrumentDisplay;
     control.button.addEventListener('click', () => {
       localStorage.setItem(control.key, String(!getInstrumentDisplay(control)));
-      syncInstrumentDisplay();
+      refresh();
     });
     window.addEventListener(control.event, () => {
       localStorage.removeItem(control.key);
-      syncInstrumentDisplay();
+      refresh();
     });
   });
 

@@ -30,7 +30,7 @@
 
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#ruler"></use></svg>
-  <div class="justify"><h1 data-help-entry="Instrument rulers">Rulers <span class="object">button</span></h1>Shows or hides the Instrument’s axis labels without hiding the selected cell’s channel count. <span class="default">Default: on.</span></div>
+  <div class="justify"><h1 data-help-entry="Instrument rulers">Rulers <span class="object">button</span></h1>Shows or hides the Instrument’s axis labels without hiding the selected cell’s channel count. The grid expands when Rulers is off. <span class="default">Default: on.</span></div>
 </div>
 
 <div class="feature-row module">

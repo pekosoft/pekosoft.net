@@ -668,9 +668,11 @@ test('BPM Curve has independent Instrument and Timeline Rulers controls and cont
   const tool = renderPhp('tools/bpm_curve.php');
   assert.equal(tool.status, 200);
   assert.match(tool.body, /id="instrument-rulers-button" data-help-entry="Instrument rulers"/);
+  assert.match(tool.body, /id="instrument-bright-button" data-help-entry="Instrument bright"/);
   assert.match(tool.body, /id="rulers-button" data-help-entry="Timeline rulers"/);
   assert.match(tool.body, /class="timeline-ruler-layout"/);
   const help = renderPhp('help.php', 't=bpm_curve');
+  assert.match(help.body, /<h1 data-help-entry="Instrument bright">Bright /);
   for (const section of ['Instrument', 'Timeline']) {
     assert.ok(help.body.includes(`<h1 data-help-entry="${section} rulers">Rulers `));
   }

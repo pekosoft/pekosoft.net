@@ -42,6 +42,14 @@
   shape-rendering: crispEdges;
 }
 
+#curve-svg.curve-instrument-bright #curve-grid line:not(.curve-beat-line) {
+  stroke: var(--white);
+}
+
+#curve-svg.curve-instrument-bright #curve-grid text {
+  fill: var(--white);
+}
+
 #curve-grid line.curve-beat-line {
   stroke: var(--color1);
   stroke-width: 1;

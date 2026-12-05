@@ -62,6 +62,7 @@ class BPMCurve {
     this.toneVolumeDecreaseButton = document.getElementById('tone-volume-decrease-button');
     this.toneVolumeIncreaseButton = document.getElementById('tone-volume-increase-button');
 
+    this.instrumentBrightButton = document.getElementById('instrument-bright-button');
     this.instrumentRulersButton = document.getElementById('instrument-rulers-button');
     this.timelineSvg = document.getElementById('curve-timeline-svg');
     this.timelineContainer = document.getElementById('timeline-container');
@@ -85,9 +86,15 @@ class BPMCurve {
     this.isInstrumentRulersVisible = savedInstrumentRulers === null
       ? window.PekoRulers.getGlobal() : savedInstrumentRulers !== 'false';
 
+    const savedInstrumentBright = localStorage.getItem('bpm_curve.instrument_bright');
+    this.isInstrumentBright = savedInstrumentBright === null
+      ? window.PekoBrightGuides.getGlobal() : savedInstrumentBright === 'true';
+
     this.svgWidth = 960;
     this.svgHeight = 520;
-    this.padding = { top: 24, right: 28, bottom: 64, left: 60 };
+    this.rulerPadding = { top: 24, right: 28, bottom: 64, left: 60 };
+    this.padding = this.rulerPadding;
+    this.pointRadius = 8;
     this.minBpm = 0;
     this.maxBpm = 280;
     this.defaultDuration = 10;
@@ -241,12 +248,17 @@ class BPMCurve {
       this.isInstrumentRulersVisible = !this.isInstrumentRulersVisible;
       localStorage.setItem('bpm_curve.instrument_rulers', String(this.isInstrumentRulersVisible));
       this.syncButtonStates();
-      this.renderGrid();
+      this.renderInstrument();
     });
     window.addEventListener('pekosoft:rulers-global-change', (event) => {
       this.isInstrumentRulersVisible = Boolean(event.detail?.enabled);
       this.syncButtonStates();
-      this.renderGrid();
+      this.renderInstrument();
+    });
+    this.instrumentBrightButton?.addEventListener('click', () => {
+      this.isInstrumentBright = !this.isInstrumentBright;
+      localStorage.setItem('bpm_curve.instrument_bright', String(this.isInstrumentBright));
+      this.syncInstrumentBright();
     });
     this.timelineGuidesButton?.addEventListener('click', () => {
       this.isTimelineGuidesVisible = !this.isTimelineGuidesVisible;
@@ -262,6 +274,7 @@ class BPMCurve {
       this.renderTimeline();
     });
     window.addEventListener('pekosoft:bright-guides-global-change', (event) => {
+      this.isInstrumentBright = Boolean(event.detail?.enabled);
       this.isTimelineBright = !!event.detail?.enabled;
       this.syncButtonStates();
       this.renderTimeline();
@@ -875,6 +888,12 @@ class BPMCurve {
     return Math.max(min, Math.min(max, value));
   }
 
+  syncInstrumentBright() {
+    this.svg.classList.toggle('curve-instrument-bright', this.isInstrumentBright);
+    this.instrumentBrightButton?.classList.toggle('button-on', this.isInstrumentBright);
+    this.instrumentBrightButton?.setAttribute('aria-pressed', String(this.isInstrumentBright));
+  }
+
   syncButtonStates() {
     this.loopButton.classList.toggle('button-on', this.isLoopEnabled);
     this.soundButton.classList.toggle('button-on', this.isSoundEnabled);
@@ -886,6 +905,7 @@ class BPMCurve {
     this.toneButton?.classList.toggle('button-on', this.isToneEnabled);
     this.beatsButton?.classList.toggle('button-on', this.isBeatsVisible);
     this.guidesButton?.classList.toggle('button-on', this.isGuidesVisible);
+    this.syncInstrumentBright();
     this.instrumentRulersButton?.classList.toggle('button-on', this.isInstrumentRulersVisible);
     this.instrumentRulersButton?.setAttribute('aria-pressed', String(this.isInstrumentRulersVisible));
     this.timelineGuidesButton?.classList.toggle('button-on', this.isTimelineGuidesVisible);
@@ -1061,7 +1081,9 @@ class BPMCurve {
     localStorage.removeItem('bpm_curve.state');
     localStorage.removeItem('bpm_curve.guides');
     localStorage.removeItem('bpm_curve.timeline_guides');
+    localStorage.removeItem('bpm_curve.instrument_bright');
     localStorage.removeItem('bpm_curve.instrument_rulers');
+    this.isInstrumentBright = window.PekoBrightGuides.getGlobal();
     localStorage.removeItem('bpm_curve.rulers');
     this.isInstrumentRulersVisible = window.PekoRulers.getGlobal();
     this.timelineRulers?.setVisible(window.PekoRulers.getGlobal(), false);
@@ -1634,7 +1656,7 @@ class BPMCurve {
     const innerHeight = this.getInnerHeight();
     const placedLabels = [];
     const scale = this.getSvgScaleFactors();
-    const pointRadiusPx = 8;
+    const pointRadiusPx = this.pointRadius;
 
     this.points.forEach((point) => {
       const x = this.padding.left + (point.time / duration) * innerWidth;
@@ -1771,13 +1793,26 @@ class BPMCurve {
     this.points.sort((left, right) => left.time - right.time);
     this.updateOutputs();
     this.renderSummary();
+    this.renderInstrument();
+    this.renderTimeline();
+    this.syncButtonStates();
+    this.saveState();
+  }
+
+  renderInstrument() {
+    if (this.isInstrumentRulersVisible) {
+      this.padding = this.rulerPadding;
+    } else {
+      // Free the ruler bands and leave just enough room for the editable handles.
+      const { x, y } = this.getSvgScaleFactors();
+      const edgeX = (this.pointRadius + 1) / x;
+      const edgeY = (this.pointRadius + 1) / y;
+      this.padding = { left: edgeX, right: edgeX, top: edgeY, bottom: edgeY };
+    }
     this.renderGrid();
     this.curveLine.setAttribute('d', this.buildCurvePath());
     this.renderPoints();
     this.renderPlayhead();
-    this.renderTimeline();
-    this.syncButtonStates();
-    this.saveState();
   }
 
   getCssVariable(name, fallback) {

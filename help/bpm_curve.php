@@ -29,8 +29,13 @@
 </div>
 
 <div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#sun" /></svg>
+  <div class="justify"><h1 data-help-entry="Instrument bright">Bright <span class="object">button</span></h1>Increases the contrast of the Instrument guides and rulers without changing Timeline. <span class="default">Default: off.</span></div>
+</div>
+
+<div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#ruler" /></svg>
-  <div class="justify"><h1 data-help-entry="Instrument rulers">Rulers <span class="object">button</span></h1>Shows or hides the time and BPM labels on the Instrument curve without changing Guides. <span class="default">Default: on.</span></div>
+  <div class="justify"><h1 data-help-entry="Instrument rulers">Rulers <span class="object">button</span></h1>Shows or hides the time and BPM labels on the Instrument curve without changing Guides. The curve expands when Rulers is off. <span class="default">Default: on.</span></div>
 </div>
 
 <div class="feature-row border">

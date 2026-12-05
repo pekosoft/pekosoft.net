@@ -356,6 +356,13 @@ input[type="range"]::-webkit-slider-runnable-track {
   border-inline-width: 0;
 }
 
+/* Let the adjoining toolbar or exposed module frame draw the top edge. */
+.module-body.border > .controls-buttons:not(.hidden, [hidden]) + .table-uses-module-frame > table:not(.table-cards),
+body.hide-module-headers .module-body.table-container.border > table:not(.table-cards),
+body.hide-module-headers .module-body.border > .table-uses-module-frame:first-child > table:not(.table-cards) {
+  border-top-width: 0;
+}
+
 :is(.updates-scroll, .table-scroll, .table-container, .scrollable, .reference-content-scroll):has(> table:not(.table-cards)) > table,
 :is(.updates-scroll, .table-scroll, .table-container, .scrollable, .reference-content-scroll) > table:not(.table-cards) :is(td, th) {
   border-right: 0;
@@ -424,6 +431,10 @@ tr:first-child th {
 
 tr:last-child td {
   border-bottom: none;
+}
+
+table:not(.table-cards) > tfoot > tr:first-child > td {
+  border-top: 4px solid var(--grey1);
 }
 
 td:last-child,

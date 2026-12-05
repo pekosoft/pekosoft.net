@@ -180,10 +180,12 @@ test('paired card presentation copies each original field once', () => {
   assert.equal(cards.getRowText(row), 'UK: Semibreve\nUSA: Whole');
 });
 
-test('Player last-row separators are restricted to table view', () => {
-  const styles = fs.readFileSync(path.join(__dirname, '..', 'css', 'player.css'), 'utf8');
-  assert.match(styles, /\.playlist-data:not\(\.table-cards\) tbody tr:last-child td\s*\{/);
-  assert.doesNotMatch(styles, /\.playlist-data tbody tr:last-child td\s*\{/);
+test('Playlist summary separator follows the shared table rule without restyling Cards', () => {
+  const player = fs.readFileSync(path.join(__dirname, '..', 'css', 'player.css'), 'utf8');
+  const shared = fs.readFileSync(path.join(__dirname, '..', 'css', 'index.css'), 'utf8');
+  assert.doesNotMatch(player, /\.playlist-data[^\n]* tbody tr:last-child td\s*\{/);
+  assert.match(player, /\.playlist-data\.table-cards tfoot td\s*\{\s*border-top: 1px/);
+  assert.match(shared, /table:not\(\.table-cards\) > tfoot > tr:first-child > td\s*\{\s*border-top: 4px/);
 });
 
 test('Cards width is constrained to its container independently of inline table widths', () => {

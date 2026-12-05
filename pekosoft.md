@@ -214,8 +214,10 @@ double-tap to restore its default width.
 The scroller owns a standalone table's left and right edges so they stay
 visible during horizontal scrolling. A table scroller that sits flush
 inside a bordered module body uses `table-uses-module-frame` to inherit the
-module's side frame instead of drawing a second pair of borders. Keep row
-dividers and table-mode and card-mode behavior unchanged.
+module's side frame instead of drawing a second pair of borders. Where a
+toolbar or exposed module frame meets the table's top edge, it supplies the
+single 4px line. In Table mode, the divider above a summary row is 4px,
+like the closing table edge. Keep Cards mode separate.
 
 ## Shared site interface
 

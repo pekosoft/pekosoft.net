@@ -361,13 +361,11 @@ canvas {
   text-align: center;
   font-weight: bold;
   color: var(--white);
-  border-bottom: 1px solid var(--grey1);
   white-space: nowrap;
 }
 
 .playlist-data td {
   padding: 8px;
-  border-bottom: 1px solid var(--grey1);
   color: var(--white);
 }
 
@@ -375,15 +373,14 @@ canvas {
   color: var(--grey2);
 }
 
-.playlist-data:not(.table-cards) tbody tr:last-child td {
-  border-bottom: 1px solid var(--grey1);
-}
-
 .playlist-data tfoot td {
-  border-top: 1px solid var(--grey1);
   border-bottom: none;
   background: var(--black);
   padding: 8px;
+}
+
+.playlist-data.table-cards tfoot td {
+  border-top: 1px solid var(--grey1);
 }
 
 .playlist-summary-row td {
@@ -506,7 +503,6 @@ td.col-name {
 .marker-data th,
 .marker-data td {
   padding: 8px;
-  border-bottom: 1px solid var(--grey1);
   text-align: center;
   white-space: nowrap;
   width: auto;

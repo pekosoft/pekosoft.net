@@ -3092,6 +3092,7 @@ body > #tool-container.module-minimized > *:not(.module-header),
 body > #meters-container.module-minimized > *:not(.module-header),
 body > #controls-container.module-minimized > *:not(.module-header),
 body > #timeline-container.module-minimized > *:not(.module-header),
+body > #markers-container.module-minimized > *:not(.module-header),
 body > #playlist-container.module-minimized > *:not(.module-header),
 body > #history-container.module-minimized > *:not(.module-header),
 body > #panel-container.module-minimized > *:not(.module-header) {

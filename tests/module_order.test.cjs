@@ -36,3 +36,12 @@ test('shared module reorder saves and applies the same order while preserving ab
   const expected = ['panel', 'controls', 'timeline', 'markers', 'playlist', 'history', 'tool', 'meters'];
   assert.deepEqual(calls, [expected, expected]);
 });
+
+test('every module type hides its content when minimized, including Markers', () => {
+  const moduleIds = JSON.parse(read('modules.js').match(/const moduleIds = (\[[^\n]+\]);/)[1]);
+  const css = fs.readFileSync(path.join(__dirname, '..', 'css', 'index.css'), 'utf8');
+  const rules = css.match(/\/\* Minimized: hide everything except the header \*\/([\s\S]*?)\.container\.module-minimized \{/)[1];
+  for (const id of moduleIds) {
+    assert.match(rules, new RegExp(`body > #${id}-container\\.module-minimized > \\*:not\\(\\.module-header\\)`), id);
+  }
+});

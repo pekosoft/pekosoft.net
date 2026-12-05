@@ -971,10 +971,6 @@ body:not(.hide-module-footers) .container > .module-body:has(+ .module-footer) {
   grid-row: 2;
 }
 
-#meters-frame-loudness .meters-ruler-layout svg text {
-  fill: var(--grey1);
-}
-
 #meters-container .meters-ruler-layout svg {
   display: block;
   width: 100%;

@@ -40,6 +40,9 @@ test('Video Player shares Player modules, with video and independent camera prev
   assert.match(instrument, /<video id="video-camera-preview" playsinline muted hidden/);
   assert.doesNotMatch(instrument, /id="video-preview-(?:zoom|brightness)"/);
   const controls = video.slice(video.indexOf('<!-- CONTROLS -->'), video.indexOf('<!-- TIMELINE -->'));
+  for (const knob of ['bass', 'treble', 'balance']) {
+    assert.match(controls, new RegExp(`id="${knob}-knob" class="knob-control"`));
+  }
   assert.match(controls, /class="controls-knobs wrapper">[\s\S]*id="speed-knob"[\s\S]*id="video-preview-zoom" class="knob-control"[\s\S]*id="video-preview-brightness" class="knob-control"/);
   for (const [id, label] of [['download', 'Download bitmap'], ['copy', 'Copy bitmap'],
       ['grayscale', 'Grayscale'], ['info', 'Info']]) {
@@ -59,6 +62,7 @@ test('Video Player shares Player modules, with video and independent camera prev
   assert.match(viewport, /flex:\s*1 1 0;/);
   assert.match(viewport, /overflow:\s*hidden;/);
   assert.doesNotMatch(styles, /\.module-maximized[^\n]*\.player-video-viewport/);
+  assert.doesNotMatch(styles, /body\[data-video-player\][^\n]*(?:bass|treble|balance)-knob/);
   assert.match(styles, /#audio-player:fullscreen,\s*#video-camera-preview:fullscreen\s*\{\s*transform: none !important;/);
 });
 
@@ -75,6 +79,7 @@ test('Menu, Help, About and History identify both Players with their own pages',
   }
   const help = render('help.php', '/help?t=video_player');
   assert.match(help, /data-help-entry="Zoom preview"/);
+  assert.match(help, /<h1>Bass \/ Treble \/ Balance <span class="object">knobs<\/span><\/h1>/);
   assert.match(help, /data-help-entry="Brightness">Brightness <span class="object">knob/);
   for (const label of ['Download bitmap', 'Copy bitmap', 'Grayscale', 'Info']) {
     assert.ok(help.includes(`<h1>${label} <span class="object">button</span></h1>`), label);

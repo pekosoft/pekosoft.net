@@ -63,6 +63,14 @@
 </div>
 
 <div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#knob" /></svg>
+  <div class="justify">
+    <h1>Bass / Treble / Balance <span class="object">knobs</span></h1>
+    Bass adjusts low frequencies and Treble adjusts high frequencies. Balance adjusts the left and right output levels. These knobs affect playback and microphone monitoring, not recordings or video exports. <span class="default">Default: 0 dB for Bass and Treble, centered for Balance.</span>
+  </div>
+</div>
+
+<div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#zoom_in" /></svg>
   <div class="justify">
     <h1 data-help-entry="Zoom preview">Zoom <span class="object">knob</span></h1>

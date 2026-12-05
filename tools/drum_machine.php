@@ -258,7 +258,7 @@
 
   <div id="playlist-container" class="container">
     <div class="module-body standard border">
-      <div class="playlist-table scrollable">
+      <div class="playlist-table scrollable table-uses-module-frame">
         <table class="recording-playlist-data" data-cards-key="drum_machine.playlist_table_view" data-cards-button="playlist-view-button" data-cards-heading="Recording">
           <thead>
             <tr>
@@ -317,7 +317,7 @@
 
   <div id="history-container" class="container">
     <div class="module-body module-history-body border">
-      <div id="pattern-history-table" class="playlist-table scrollable" role="region" aria-label="Pattern edit history">
+      <div id="pattern-history-table" class="playlist-table scrollable table-uses-module-frame" role="region" aria-label="Pattern edit history">
         <table class="recording-playlist-data history-playlist-data" data-cards-heading="Change">
           <thead>
             <tr>

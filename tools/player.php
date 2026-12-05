@@ -464,7 +464,7 @@
         <button id="marker-delete-button" class="square" type="button" title="Delete selected markers"><svg class="icons"><use href="/icons.svg#delete" /></svg><span class="button-text">Delete marker</span></button>
         <button id="marker-lock-button" class="square" type="button" title="Lock markers" aria-pressed="false"><svg class="icons"><use href="/icons.svg#lock" /></svg><span class="button-text">Lock</span></button>
       </div>
-      <div class="marker-table scrollable">
+      <div class="marker-table scrollable table-uses-module-frame">
         <table class="marker-data">
           <thead><tr><th scope="col">#</th><th scope="col">Play</th><th scope="col">Name</th><th scope="col">Time</th><th scope="col">Delete</th></tr></thead>
           <tbody id="marker-items"></tbody>
@@ -488,7 +488,7 @@
           <span class="button-text">Custom</span>
         </button>
       </div>
-      <div class="playlist-table scrollable">
+      <div class="playlist-table scrollable table-uses-module-frame">
         <table class="playlist-data" data-cards-key="<?php echo $release; ?>.playlist_table_view" data-cards-button="playlist-view-button" data-cards-heading="Name">
           <thead>
             <tr>

@@ -71,7 +71,7 @@
         </button>
       </div>
 
-      <div class="reference-content-scroll">
+      <div class="reference-content-scroll table-uses-module-frame">
         <table class="over scrollable-table">
           <thead>
             <tr id="header-row"></tr>

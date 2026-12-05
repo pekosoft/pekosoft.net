@@ -211,6 +211,12 @@ keep their existing sizes. Every column supports header-edge resizing with a 4px
 `--color1` guide drawn continuously above horizontal borders and double-click or
 double-tap to restore its default width.
 
+The scroller owns a standalone table's left and right edges so they stay
+visible during horizontal scrolling. A table scroller that sits flush
+inside a bordered module body uses `table-uses-module-frame` to inherit the
+module's side frame instead of drawing a second pair of borders. Keep row
+dividers and table-mode and card-mode behavior unchanged.
+
 ## Shared site interface
 
 The root `site_ui.php`, `site_ui.css` and `site_ui.js` files are the canonical

@@ -351,6 +351,11 @@ input[type="range"]::-webkit-slider-runnable-track {
   border-right: 4px solid var(--grey1);
 }
 
+/* A flush table scroller uses the module's stationary side frame. */
+.module-body.border > .table-uses-module-frame:has(> table:not(.table-cards, .hidden, [hidden])) {
+  border-inline-width: 0;
+}
+
 :is(.updates-scroll, .table-scroll, .table-container, .scrollable, .reference-content-scroll):has(> table:not(.table-cards)) > table,
 :is(.updates-scroll, .table-scroll, .table-container, .scrollable, .reference-content-scroll) > table:not(.table-cards) :is(td, th) {
   border-right: 0;

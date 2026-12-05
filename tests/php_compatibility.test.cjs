@@ -617,3 +617,14 @@ test('Pre supports the shared icon and text modes in every tool with Meters', ()
     assert.doesNotMatch(button, /\bicon-only\b/);
   }
 });
+
+test('Only flush table scrollers opt into the existing module side frame', () => {
+  for (const [file, expected] of [
+    ['tools/reference.php', 1], ['tools/player.php', 2], ['tools/video_player.php', 2],
+    ['tools/drum_machine.php', 2], ['tools/bpm_calculator.php', 0], ['updates.php', 0]
+  ]) {
+    const { body, status } = renderPhp(file);
+    assert.equal(status, 200, file);
+    assert.equal([...body.matchAll(/class="[^"]*\btable-uses-module-frame\b[^"]*"/g)].length, expected, file);
+  }
+});

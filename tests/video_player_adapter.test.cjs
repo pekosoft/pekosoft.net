@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { createTransport, durationOf, sliceSegments, replaceSegments, locateTime } = require('../js/video_player_adapter.js');
+const { createTransport, durationOf, sliceSegments, replaceSegments, locateTime, applyGainToSegments } = require('../js/video_player_adapter.js');
 
 test('video ranges use edited time for existing delete, copy and paste operations', () => {
     const source = [{ start: 0, end: 5 }];
@@ -60,4 +60,45 @@ test('empty edit stops the visual transport without changing media source and ca
     assert.ok(video.paused);
     edit.replace(original);
     assert.equal(edit.transport.duration, 5);
+});
+
+test('audio gain follows selections, undo snapshots and timeline cut/paste', () => {
+    const original = [{ start: 0, end: 2 }, { start: 4, end: 5 }];
+    const normalized = applyGainToSegments(original, 1, 2.5, 4);
+    assert.deepEqual(normalized, [
+        { start: 0, end: 1 },
+        { start: 1, end: 2, gain: 4 },
+        { start: 4, end: 4.5, gain: 4 },
+        { start: 4.5, end: 5 }
+    ]);
+    assert.equal(durationOf(normalized), durationOf(original));
+    const copied = sliceSegments(normalized, 1.5, 2.5);
+    assert.deepEqual(copied, [{ start: 1.5, end: 2, gain: 4 }, { start: 4, end: 4.5, gain: 4 }]);
+    assert.deepEqual(replaceSegments(normalized, 0, 1, copied), [...copied, ...normalized.slice(1)]);
+    assert.deepEqual(applyGainToSegments(normalized, 1, 2.5, 0.25), original);
+});
+
+test('playback schedules Normalize on the video clock without jumping at gain boundaries', async () => {
+    const video = new FakeVideo();
+    const edit = createTransport(video);
+    let plan;
+    edit.setGainSchedule((gain, upcoming) => { plan = { gain, upcoming }; });
+    const before = [{ start: 0, end: 5 }];
+    const after = applyGainToSegments(before, 1, 2, 4);
+    edit.replace(after);
+    await edit.transport.play();
+    video.dispatchEvent(new Event('playing'));
+    assert.deepEqual(plan, { gain: 1, upcoming: [{ gain: 4, delay: 1 }, { gain: 1, delay: 2 }] });
+    video.playbackRate = 2;
+    video.dispatchEvent(new Event('ratechange'));
+    assert.equal(plan.upcoming[0].delay, 0.5);
+    video.currentTime = 1.25;
+    video.dispatchEvent(new Event('timeupdate'));
+    assert.equal(edit.transport.currentTime, 1.25);
+    assert.deepEqual(plan, { gain: 4, upcoming: [{ gain: 1, delay: 0.375 }] });
+    video.dispatchEvent(new Event('waiting'));
+    assert.deepEqual(plan, { gain: 4, upcoming: [] });
+    edit.replace(before);
+    assert.equal(edit.transport.currentTime, 1.25);
+    assert.deepEqual(plan, { gain: 1, upcoming: [] });
 });

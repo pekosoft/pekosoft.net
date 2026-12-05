@@ -146,7 +146,15 @@
   <svg class="standard-image-help"><use href="/icons.svg#cut" /></svg>
   <div class="justify">
     <h1>Copy / Cut / Paste / Delete <span class="object">button</span></h1>
-    Reuse the shared selection edits on the current video. The video clipboard stays inside Video Player. Picture and sound cannot be edited independently.
+    Reuse the shared selection edits on the current video. The video clipboard stays inside Video Player. These edits keep picture and sound together.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#eq" /></svg>
+  <div class="justify">
+    <h1>Normalize <span class="object">button</span></h1>
+    Normalizes the selected audio, or the whole clip if nothing is selected, to a peak of 0 dBFS (decibels relative to full scale). It applies the same gain to all channels and leaves the picture and timing unchanged. The audio change is included in video exports.
   </div>
 </div>
 

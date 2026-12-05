@@ -1221,7 +1221,7 @@ async function applyFadeToBuffer(type) {
 }
 
 async function normalizeBufferToZeroDb() {
-    if (!loadedAudioBuffer || videoSession) return;
+    if (!loadedAudioBuffer || (videoSession && !currentPlaylistItem?.videoHasAudio)) return;
 
     const bounds = getProcessSampleBounds();
     if (!bounds) return;
@@ -1243,6 +1243,11 @@ async function normalizeBufferToZeroDb() {
     pushUndoSnapshot();
 
     const gain = 1 / peak;
+    if (videoSession) {
+        const rate = loadedAudioBuffer.sampleRate;
+        videoSession.replace(videoAdapter.applyGainToSegments(videoSession.read(),
+            bounds.startSample / rate, bounds.endSample / rate, gain));
+    }
     for (let channel = 0; channel < loadedAudioBuffer.numberOfChannels; channel++) {
         const channelData = loadedAudioBuffer.getChannelData(channel);
         for (let index = bounds.startSample; index < bounds.endSample; index++) {
@@ -1319,7 +1324,9 @@ function updateActionButtonStates() {
     progressSlider.disabled = !canSeek;
     setButtonGrey(fadeInButton, !hasTimelineDuration || isRecording);
     setButtonGrey(fadeOutButton, !hasTimelineDuration || isRecording);
-    setButtonGrey(normalizeButton, !hasTimelineDuration || isRecording);
+    const normalizeUnavailable = !hasTimelineDuration || isRecording || (videoSession && !currentPlaylistItem?.videoHasAudio);
+    if (videoSession && normalizeButton) normalizeButton.disabled = Boolean(normalizeUnavailable);
+    setButtonGrey(normalizeButton, normalizeUnavailable);
     setButtonGrey(reverseButton, !hasTimelineDuration || isRecording);
     setButtonGrey(copyAudioButton, !hasTimelineDuration || isRecording);
     setButtonGrey(cutButton, !hasTimelineDuration || isRecording);
@@ -1558,7 +1565,7 @@ function initPlayerKnobs() {
     });
 }
 
-let audioPlayerSource = null; // Persistent MediaElementSource
+let audioPlayerSource = null; // Persistent playback source, after any timeline gain.
 let channelSplitter = null;
 let analyserLeft = null;
 let analyserRight = null;
@@ -3296,7 +3303,20 @@ function recreateChannelSplitter(channelCount) {
 // Persistent MediaElementSource for audioPlayer
 function connectAudioElement(element) {
     if (!audioPlayerSource) {
-        audioPlayerSource = mainAudioContext.createMediaElementSource(element);
+        const mediaSource = mainAudioContext.createMediaElementSource(element);
+        audioPlayerSource = mediaSource;
+        if (videoSession) {
+            const editGain = mainAudioContext.createGain();
+            mediaSource.connect(editGain);
+            audioPlayerSource = editGain;
+            videoSession.setGainSchedule((gain, upcoming) => {
+                const now = mainAudioContext.currentTime;
+                const param = editGain.gain;
+                param.cancelScheduledValues(now);
+                param.setValueAtTime(gain, now);
+                for (const event of upcoming) param.setValueAtTime(event.gain, now + event.delay);
+            });
+        }
         connectSourceToMeters(audioPlayerSource);
 
         recreateChannelSplitter(Math.max(2, loadedChannelCount || 1));

@@ -130,15 +130,26 @@ export async function getVideoExportFormats(file) {
 
 function normalizeSegments(segments, duration) {
     if (!Array.isArray(segments) || !segments.length) throw new Error('There is no video left to export.');
-    return segments.map(({ start, end, reverse }) => {
+    return segments.map(({ start, end, reverse, gain = 1 }) => {
         if (reverse) throw new Error('Reversing picture and sound is not supported for video.');
         if (!Number.isFinite(start) || !Number.isFinite(end) || start < -EPSILON || end > duration + 0.03 || end <= start) {
             throw new Error('An edit points outside the video.');
         }
-        const result = { start: Math.max(0, start), end: Math.min(duration, end) };
+        if (!Number.isFinite(gain) || gain <= 0) throw new Error('An audio edit has an invalid gain.');
+        const result = { start: Math.max(0, start), end: Math.min(duration, end), gain };
         if (result.end <= result.start) throw new Error('An edit points outside the video.');
         return result;
     });
+}
+
+function pictureRanges(segments) {
+    const ranges = [];
+    for (const { start, end } of segments) {
+        const last = ranges.at(-1);
+        if (last && Math.abs(last.end - start) < 1e-8) last.end = end;
+        else ranges.push({ start, end });
+    }
+    return ranges;
 }
 
 async function writeVideo({ source, canvasContext, sink, segments, info, signal, onProgress, total }) {
@@ -177,7 +188,7 @@ async function writeVideo({ source, canvasContext, sink, segments, info, signal,
 async function writeAudio({ source, sink, segments, info, signal }) {
     const { rate, channels, origin } = info;
     let elapsed = 0;
-    for (const { start, end } of segments) {
+    for (const { start, end, gain } of segments) {
         throwIfAborted(signal);
         const duration = end - start;
         const sourceStart = Math.round(start * rate);
@@ -198,6 +209,12 @@ async function writeAudio({ source, sink, segments, info, signal }) {
                     previous = next.value;
                     copyAudioOverlap(previous, from, origin, chunk, 0);
                     next = await iterator.next();
+                }
+                if (gain !== 1) {
+                    for (let channel = 0; channel < channels; channel++) {
+                        const samples = chunk.getChannelData(channel);
+                        for (let i = 0; i < samples.length; i++) samples[i] *= gain;
+                    }
                 }
                 await source.add(chunk);
             }
@@ -245,7 +262,7 @@ export async function renderVideo({ file, segments, format, signal, onProgress }
         await output.start();
         await Promise.all([
             writeVideo({ source: videoSource, canvasContext, sink: new CanvasSink(info.video),
-                segments: cuts, info, signal, onProgress, total }),
+                segments: pictureRanges(cuts), info, signal, onProgress, total }),
             audioSource && writeAudio({ source: audioSource, sink: new AudioBufferSink(info.audio), segments: cuts, info, signal })
         ]);
         throwIfAborted(signal);

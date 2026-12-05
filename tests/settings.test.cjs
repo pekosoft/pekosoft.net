@@ -65,7 +65,7 @@ test('Global Reset does not reload before a failed background removal can be rep
   assert.ok(!events.includes('reload'));
 });
 
-test('selected background photos gain an overlay and removal restores the gradient', () => {
+test('selected background photos gain an overlay and removal restores the supplied background', () => {
   const classes = new Set();
   const properties = new Map();
   const revoked = [];

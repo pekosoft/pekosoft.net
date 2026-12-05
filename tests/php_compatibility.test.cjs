@@ -677,3 +677,15 @@ test('BPM Curve has independent Instrument and Timeline Rulers controls and cont
     assert.ok(help.body.includes(`<h1 data-help-entry="${section} rulers">Rulers `));
   }
 });
+
+test('Pekosoft supplies a versioned static dust tile instead of the accent gradient', () => {
+  const result = renderPhp('site_ui.php');
+  const asset = path.join(root, 'svg', 'dust.svg');
+  assert.equal(result.status, 200);
+  assert.match(result.body, new RegExp('data-background="/svg/dust\\.svg\\?v='
+    + Math.floor(fs.statSync(asset).mtimeMs / 1000) + '"'));
+  assert.match(fs.readFileSync(asset, 'utf8'), /<rect width="960" height="720" fill="#000"\/>/);
+  const css = fs.readFileSync(path.join(root, 'css', 'index.css'), 'utf8');
+  assert.match(css, /body > \.site-background \{[^}]*background-repeat: repeat;/);
+  assert.match(css, /body > \.site-background\.background-photo::after \{\s*content: none;/);
+});

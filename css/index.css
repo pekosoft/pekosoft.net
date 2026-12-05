@@ -2354,6 +2354,16 @@ html.show-grid body::before {
   pointer-events: none;
 }
 
+/* The supplied dust tile is already subdued. Keep the overlay for uploaded photos. */
+body > .site-background {
+  background-size: auto;
+  background-repeat: repeat;
+}
+
+html.site-background-enabled body > .site-background.background-photo::after {
+  content: none;
+}
+
 .background-bitmap {
   position: fixed;
   z-index: -2;

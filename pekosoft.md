@@ -250,10 +250,10 @@ Do not add page or module headers to Pekosoft.
 
 Background sits directly above Reset in Settings. It is off by default,
 persists across pages and resets to off.
-Pekosoft's supplied background is a gradient from `--color2` to `--color1`,
-following the current accent colors. A custom bitmap still replaces it and is
-removed by Global Reset. Background photos, including custom bitmaps, have a
-80% black overlay; the gradient remains unchanged. Background hides both when off.
+Pekosoft's supplied background is a static, repeating tile of sparse grey specks
+and short dust marks on black, matching the Demo texture. A custom bitmap still
+replaces it and is removed by Global Reset. The supplied tile is not darkened.
+Custom bitmaps retain their 80% black overlay. Background hides both when off.
 External text links use one decorative `#external` indicator after a single
 normal text space, attached to their final word without separate flex/grid alignment.
 Decorative images do not suppress markers on links with visible text; image-only
@@ -331,7 +331,7 @@ The front page focuses on the official tools without an updates feed. Updates re
 
 Grid, Size, Alpha and Background controls live on `/dev`, not in Settings or General Help. Their saved preferences still apply sitewide through the shared settings code. Their contextual Help links open General Help without targeting a removed entry.
 
-Content panels, including Help, History, Contact and the front-page credits, have black backgrounds so their text does not sit directly on the page gradient or bitmap. Keep section gaps and grid gutters transparent. Preserve the developer Alpha control's explicit module transparency.
+Content panels, including Help, History, Contact and the front-page credits, have black backgrounds so their text does not sit directly on the page texture or custom bitmap. Keep section gaps and grid gutters transparent. Preserve the developer Alpha control's explicit module transparency.
 
 Visible General Help and official tool Help must not reference Phasescope or Bit while those meter views are hidden for launch. Preserve their hidden entries and Beta tool Help for reintroduction.
 

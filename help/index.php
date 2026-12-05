@@ -240,7 +240,7 @@
   </svg>
   <div class="justify">
     <h1>Modules</h1>
-    Each tool is organized into modules. Depending on the tool, these are Instrument, Controls, Timeline, Playlist, History, Panel and Meters. Modules with tabs include the selected tab in their header, such as Instrument: Notes or Meters: Spectroscope. Tab tooltips name their content directly, such as File metadata, Curve or Values. Click a module entry in Menu to show or hide it. Drag an entry, or drag a module header, to change the layout order. On touch screens, hold an entry briefly before dragging. With a module entry focused, Alt+Up and Alt+Down move it by one position. Double click or double tap a module header to minimize or restore it when the two-module Layout is off.
+    Each tool is organized into modules. Depending on the tool, these are Instrument, Controls, Timeline, Playlist, History, Panel and Meters. Modules with tabs include the selected tab in their header, such as Instrument: Notes or Meters: Spectroscope. Tab tooltips name their content directly, such as File metadata, Curve or Values. Click a module entry in Menu to show or hide it. Drag an entry, or drag a module header, to change the layout order. On touch screens, drag the grip directly or hold the rest of the entry briefly before dragging. With a module entry focused, Alt+Up and Alt+Down move it by one position. Double click or double tap a module header to minimize or restore it when the two-module Layout is off.
   </div>
 </div>
 

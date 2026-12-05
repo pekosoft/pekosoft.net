@@ -1832,6 +1832,22 @@ html.invert-colors .meters-all-layout:fullscreen {
   cursor: move;
 }
 
+#toc-module-items .toc-module-grip {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  margin-left: auto;
+  flex: 0 0 32px;
+  touch-action: none;
+}
+
+#toc-module-items .toc-module-grip .icons {
+  width: 16px;
+  height: 16px;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
 #toc-module-items > .toc-module-dragging {
   opacity: 0.55;
 }

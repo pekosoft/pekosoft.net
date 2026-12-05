@@ -532,6 +532,7 @@ function setupTocModuleDrag(group) {
   const holdDelay = 260;
   const edgeScrollZone = 44;
   const suffix = "-toggle-toc-button";
+  const gripSelector = "[data-module-grip]";
   const getId = (button) => button.id.slice(0, -suffix.length);
   const getButton = (target) => {
     const button = target.closest?.(`button[id$="${suffix}"]`);
@@ -566,9 +567,13 @@ function setupTocModuleDrag(group) {
   function findTarget(x, y) {
     const groupRect = group.getBoundingClientRect();
     const scrollRect = scroll.getBoundingClientRect();
-    if (x < groupRect.left || x > groupRect.right || y < Math.max(groupRect.top, scrollRect.top)
-        || y > Math.min(groupRect.bottom, scrollRect.bottom)) return null;
-    for (const button of rows()) {
+    const edgeTolerance = 16;
+    if (x < groupRect.left || x > groupRect.right || y < Math.max(groupRect.top - edgeTolerance, scrollRect.top)
+        || y > Math.min(groupRect.bottom + edgeTolerance, scrollRect.bottom)) return null;
+    const buttons = rows();
+    if (y < groupRect.top && buttons[0] !== gesture.button) return { button: buttons[0], after: false };
+    if (y > groupRect.bottom && buttons.at(-1) !== gesture.button) return { button: buttons.at(-1), after: true };
+    for (const button of buttons) {
       const rect = button.getBoundingClientRect();
       if (y >= rect.top && y <= rect.bottom) {
         if (button === gesture.button) return null;
@@ -602,10 +607,11 @@ function setupTocModuleDrag(group) {
 
   function finish(drop, x, y) {
     if (!gesture) return;
-    const { button, active, listeners } = gesture;
+    const { button, active, listeners, pointerId } = gesture;
     const target = drop && active ? findTarget(x, y) : null;
     gesture = null;
     listeners.abort();
+    if (pointerId !== null && button.hasPointerCapture?.(pointerId)) button.releasePointerCapture(pointerId);
     window.cancelAnimationFrame(frame);
     frame = 0;
     showMarker(null);
@@ -624,6 +630,9 @@ function setupTocModuleDrag(group) {
         return;
       }
       gesture.active = true;
+      if (gesture.pointerId !== null) {
+        try { gesture.button.setPointerCapture(gesture.pointerId); } catch (_) { /* Document listeners still track it. */ }
+      }
       gesture.button.classList.add("toc-module-dragging");
       frame = window.requestAnimationFrame(animateDrag);
     }
@@ -638,7 +647,7 @@ function setupTocModuleDrag(group) {
     const options = { capture: true, signal: listeners.signal };
     const id = touch ? point.identifier : point.pointerId;
     gesture = {
-      button, touch, listeners, active: false, startedAt: performance.now(),
+      button, touch, listeners, pointerId: touch ? null : id, active: false, startedAt: performance.now(),
       startX: point.clientX, startY: point.clientY, x: point.clientX, y: point.clientY
     };
     if (touch) {
@@ -664,6 +673,9 @@ function setupTocModuleDrag(group) {
       };
       document.addEventListener("pointerup", end, options);
       document.addEventListener("pointercancel", end, options);
+      button.addEventListener("lostpointercapture", (event) => {
+        if (event.target === button) end(event);
+      }, options);
     }
     document.addEventListener("keydown", (event) => {
       if (event.key !== "Escape") return;
@@ -676,17 +688,30 @@ function setupTocModuleDrag(group) {
     window.addEventListener("blur", () => finish(false), options);
   }
 
-  rows().forEach((button) => button.setAttribute("aria-keyshortcuts", "Alt+ArrowUp Alt+ArrowDown"));
+  rows().forEach((button) => {
+    button.setAttribute("aria-keyshortcuts", "Alt+ArrowUp Alt+ArrowDown");
+    const grip = document.createElement("span");
+    grip.className = "toc-module-grip";
+    grip.dataset.moduleGrip = "";
+    grip.setAttribute("aria-hidden", "true");
+    grip.innerHTML = '<svg class="icons"><use href="/icons.svg#drag"></use></svg>';
+    button.append(grip);
+  });
   group.addEventListener("pointerdown", (event) => {
-    if (event.pointerType === "touch") return;
+    const grip = event.target.closest?.(gripSelector);
+    if (event.pointerType === "touch" && !grip) return;
     suppressClickUntil = 0;
     const button = getButton(event.target);
     if (!gesture && button && canMove(button) && event.button === 0 && event.isPrimary
         && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) {
+      // Native focus can scroll a partly visible row between press and drag.
+      event.preventDefault();
+      if (event.pointerType !== "touch") button.focus({ preventScroll: true });
       begin(button, event, false);
     }
   });
   group.addEventListener("touchstart", (event) => {
+    if (event.target.closest?.(gripSelector)) return;
     suppressClickUntil = 0;
     const button = getButton(event.target);
     if (!gesture && button && canMove(button) && event.touches.length === 1) {
@@ -694,7 +719,7 @@ function setupTocModuleDrag(group) {
     }
   }, { passive: true });
   group.addEventListener("click", (event) => {
-    if (event.detail === 0 || performance.now() >= suppressClickUntil) return;
+    if (event.detail === 0 || (!event.target.closest?.(gripSelector) && performance.now() >= suppressClickUntil)) return;
     suppressClickUntil = 0;
     event.preventDefault();
     event.stopImmediatePropagation();

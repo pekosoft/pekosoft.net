@@ -404,7 +404,7 @@
   <svg class="standard-image-help"><use href="/icons.svg?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg'); ?>#pre"></use></svg>
   <div class="justify">
     <h1>Pre <span class="object">button</span></h1>
-    Measures before Volume, Balance and tone controls. Turn Pre off to measure after those controls. The reading is unchanged if the signal has no controls between the two meter points. Sound mutes the output without changing either measurement. Switching meter points starts a new history when Freeze is off. <span class="default">Default: off.</span>
+    Measures before Volume, Balance and tone controls. Turn Pre off to measure after those controls. Pre keeps the same number of meter channels. A mono signal that is panned into stereo shows the same reading on both sides before panning. The reading is unchanged if the signal has no controls between the two meter points. Sound mutes the output without changing either measurement. Switching meter points starts a new history when Freeze is off. <span class="default">Default: off.</span>
   </div>
 </div>
 

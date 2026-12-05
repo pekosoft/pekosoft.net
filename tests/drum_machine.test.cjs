@@ -3179,3 +3179,35 @@ test('WAV follows the visible source and includes exact fractional timing while 
   await machine.savePatternAsWav();
   assert.equal(drums.length, 2);
 });
+
+test('Drum Machine provides real centered L/R analyser taps before voice panning', () => {
+  const { machine, context } = createMachine();
+  const makeNode = () => ({
+    connections: [],
+    gain: { setValueAtTime() {}, cancelScheduledValues() {} },
+    threshold: {}, knee: {}, ratio: {}, attack: {}, release: {},
+    connect(node, channel = 0) { this.connections.push({ node, channel }); }
+  });
+  context.window.AudioContext = class {
+    constructor() { this.destination = makeNode(); }
+    createAnalyser() { return makeNode(); }
+    createChannelSplitter() { return makeNode(); }
+    createDynamicsCompressor() { return makeNode(); }
+    createGain() { return makeNode(); }
+  };
+  machine.setupAudio();
+  const source = context.window.__pekosoftMetersSource;
+  assert.equal(source.channelCount, 2);
+  assert.equal(source.pre.channelCount, 2);
+  assert.equal(source.pre.loudnessChannelCount, 1);
+  const center = source.pre.analyser.connections[0].node;
+  assert.equal(center.channelCountMode, 'explicit');
+  assert.equal(center.channelCount, 2);
+  assert.equal(center.gain.value, Math.SQRT1_2);
+  const split = center.connections[0].node;
+  assert.equal(split.connections[0].node, source.pre.analyserLeft);
+  assert.equal(split.connections[0].channel, 0);
+  assert.equal(split.connections[1].node, source.pre.analyserRight);
+  assert.equal(split.connections[1].channel, 1);
+  assert.notEqual(source.pre.analyserLeft, source.pre.analyserRight);
+});

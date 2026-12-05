@@ -252,3 +252,38 @@ test('loading seekable audio enables Progress and resetting its duration disable
     app.update();
     assert.equal(app.context.progressSlider.disabled, true);
 });
+
+test('Player Pre preserves separate stereo channels and shows panned mono centered', () => {
+    const update = source.slice(source.indexOf('function updateMetersSourceBridge()'), source.indexOf('const STORAGE ='));
+    const context = vm.createContext({
+        window: {}, document: {}, stereoPanner: {}, playerKnobState: { balance: 0 },
+        loadedChannelCount: 2, cameraMonitor: null, mainAudioContext: { sampleRate: 48000 },
+        mediaElement: {}, mainAnalyser: {}, analyserLeft: {}, analyserRight: {},
+        postAnalyser: {}, postAnalyserLeft: {}, postAnalyserRight: {},
+        centeredPreLeft: {}, centeredPreRight: {}
+    });
+    vm.runInContext(update, context);
+    context.updateMetersSourceBridge();
+    let tap = context.window.__pekosoftMetersSource;
+    assert.equal(tap.pre.channelCount, 2);
+    assert.equal(tap.pre.analyserLeft, context.analyserLeft);
+    assert.equal(tap.pre.analyserRight, context.analyserRight);
+    assert.equal(tap.pre.loudnessChannelCount, 2);
+
+    context.loadedChannelCount = 1;
+    context.playerKnobState.balance = 100;
+    context.updateMetersSourceBridge();
+    tap = context.window.__pekosoftMetersSource;
+    assert.equal(tap.channelCount, 2);
+    assert.equal(tap.pre.channelCount, 2);
+    assert.equal(tap.pre.analyserLeft, context.centeredPreLeft);
+    assert.equal(tap.pre.analyserRight, context.centeredPreRight);
+    assert.equal(tap.pre.loudnessChannelCount, 1);
+    assert.equal(tap.pre.analyser, context.mainAnalyser);
+
+    context.playerKnobState.balance = 0;
+    context.updateMetersSourceBridge();
+    tap = context.window.__pekosoftMetersSource;
+    assert.equal(tap.channelCount, 1);
+    assert.equal(tap.pre.channelCount, 1);
+});

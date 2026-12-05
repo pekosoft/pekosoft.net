@@ -807,6 +807,17 @@
       this.analyser.channelCount = 2;
       this.preAnalyser = this.audioContext.createAnalyser();
       this.preAnalyser.fftSize = 2048;
+      const preCenter = this.audioContext.createGain();
+      preCenter.channelCountMode = "explicit";
+      preCenter.channelCount = 2;
+      preCenter.gain.value = Math.SQRT1_2;
+      const preSplitter = this.audioContext.createChannelSplitter(2);
+      const preLeft = this.audioContext.createAnalyser();
+      const preRight = this.audioContext.createAnalyser();
+      this.preAnalyser.connect(preCenter);
+      preCenter.connect(preSplitter);
+      preSplitter.connect(preLeft, 0);
+      preSplitter.connect(preRight, 1);
       this.postAnalyser = this.audioContext.createAnalyser();
       this.postAnalyser.fftSize = 2048;
       this.channelSplitter = this.audioContext.createChannelSplitter(2);
@@ -840,7 +851,13 @@
 
       window.__pekosoftMetersSource = {
         analyser: this.postAnalyser,
-        pre: { analyser: this.preAnalyser, channelCount: 1 },
+        pre: {
+          analyser: this.preAnalyser,
+          analyserLeft: preLeft,
+          analyserRight: preRight,
+          channelCount: 2,
+          loudnessChannelCount: 1
+        },
         analyserLeft: this.analyserLeft,
         analyserRight: this.analyserRight,
         channelCount: 2,

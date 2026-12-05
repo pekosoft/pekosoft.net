@@ -118,13 +118,21 @@ const PLAYER_TIMELINE_DETAIL_WIDTH = 4096;
 const PLAYER_TIMELINE_EMPTY_DURATION = 60;
 
 function updateMetersSourceBridge() {
+    const meterChannels = stereoPanner && (loadedChannelCount > 1 || playerKnobState.balance !== 0) ? 2 : loadedChannelCount;
+    const centeredPre = loadedChannelCount === 1 && meterChannels === 2;
     window.__pekosoftMetersSource = {
         analyser: postAnalyser,
         analyserLeft: postAnalyserLeft,
         analyserRight: postAnalyserRight,
-        channelCount: stereoPanner && (loadedChannelCount > 1 || playerKnobState.balance !== 0) ? 2 : loadedChannelCount,
+        channelCount: meterChannels,
         loudnessChannelCount: stereoPanner ? 2 : loadedChannelCount,
-        pre: { analyser: mainAnalyser, analyserLeft, analyserRight, channelCount: loadedChannelCount },
+        pre: {
+            analyser: mainAnalyser,
+            analyserLeft: centeredPre ? centeredPreLeft : analyserLeft,
+            analyserRight: centeredPre ? centeredPreRight : analyserRight,
+            channelCount: meterChannels,
+            loudnessChannelCount: loadedChannelCount
+        },
         sampleRate: mainAudioContext.sampleRate,
         mediaElement: cameraMonitor ? document.getElementById('video-camera-preview') : mediaElement,
         isActive: () => Boolean(cameraMonitor || inputSource || recordingSource || (!audioPlayer.paused && !audioPlayer.ended)),
@@ -1378,6 +1386,19 @@ const postSplitter = mainAudioContext.createChannelSplitter(2);
 postAnalyser.connect(postSplitter);
 postSplitter.connect(postAnalyserLeft, 0);
 postSplitter.connect(postAnalyserRight, 1);
+
+// For a mono source widened by Balance, show its centered signal before Balance.
+const centeredPreGain = mainAudioContext.createGain();
+centeredPreGain.channelCountMode = 'explicit';
+centeredPreGain.channelCount = 2;
+centeredPreGain.gain.value = Math.SQRT1_2;
+const centeredPreSplitter = mainAudioContext.createChannelSplitter(2);
+const centeredPreLeft = mainAudioContext.createAnalyser();
+const centeredPreRight = mainAudioContext.createAnalyser();
+mainAnalyser.connect(centeredPreGain);
+centeredPreGain.connect(centeredPreSplitter);
+centeredPreSplitter.connect(centeredPreLeft, 0);
+centeredPreSplitter.connect(centeredPreRight, 1);
 
 // Master gain node - controls speaker output without interrupting analyser feed
 let masterGain = mainAudioContext.createGain();
@@ -3217,6 +3238,7 @@ function resetAnalyser() {
     mainAnalyser.disconnect();
     mainAnalyser = mainAudioContext.createAnalyser();
     mainAnalyser.fftSize = 2048;
+    mainAnalyser.connect(centeredPreGain);
     if (audioPlayerSource) {
         audioPlayerSource.disconnect();
         connectSourceToMeters(audioPlayerSource);

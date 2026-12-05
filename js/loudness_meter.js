@@ -273,7 +273,7 @@
       if (!started && !show) return;
       started = true;
       const input = source?.analyser || null;
-      const count = source?.channelCount || 0;
+      const count = source?.loudnessChannelCount || source?.channelCount || 0;
       const nextMedia = source?.mediaElement?.currentSrc || '';
       if (input !== analyser || count !== channels) {
         detach();

@@ -1477,3 +1477,36 @@ test('Crosshair blocks meter swipes in both directions without disabling Next', 
   drag(-100);
   assert.equal(mode(), 'spectrogram');
 });
+
+test('Pre defaults to the post tap, preserves the held tap during Freeze, and resets per tool', () => {
+  const meter = createMeter();
+  const post = analyser([0, 0.25]);
+  const pre = analyser([0, 1]);
+  meter.window.__pekosoftMetersSource = {
+    analyser: post,
+    channelCount: 2,
+    loudnessChannelCount: 2,
+    pre: { analyser: pre, channelCount: 1 },
+    isActive: () => true
+  };
+  const button = meter.element('meters-pre-button');
+  assert.equal(button.getAttribute('aria-pressed'), 'false');
+  assert.equal(meter.getSourceConfig(false).analyser, post);
+  assert.equal(meter.getSourceConfig(false).loudnessChannelCount, 2);
+
+  meter.applyFreeze(true);
+  button.click();
+  assert.equal(button.getAttribute('aria-pressed'), 'true');
+  assert.equal(meter.storage.get('meters.player.pre'), 'on');
+  assert.equal(meter.getSourceConfig(false).analyser, post);
+  meter.applyFreeze(false);
+  assert.equal(meter.getSourceConfig(false).analyser, pre);
+  assert.equal(meter.getSourceConfig(false).channelCount, 1);
+  assert.equal(meter.getSourceConfig(false).loudnessChannelCount, undefined);
+  assert.equal(meter.getSourceConfig(false).isActive(), true);
+
+  meter.element('reset-button').click();
+  assert.equal(button.getAttribute('aria-pressed'), 'false');
+  assert.equal(meter.getSourceConfig(false).analyser, post);
+  assert.equal(meter.storage.has('meters.player.pre'), false);
+});

@@ -35,6 +35,7 @@
   const colorButton = document.getElementById('tool-color-button');
   const rulersButton = document.getElementById('tool-rulers-button');
   const allMetersButton = document.getElementById('meters-all-button');
+  const preButton = document.getElementById('meters-pre-button');
   const monoButton = document.getElementById('meters-mono-button');
   const freezeButton = document.getElementById('meters-freeze-button');
   const loudnessReset = document.getElementById('meters-loudness-reset-button');
@@ -903,6 +904,8 @@
   let frozenSource = null;
   let monoOn = localStorage.getItem(`${storagePrefix}.mono`) === 'on';
   let frozenMonoOn = false;
+  let preOn = Boolean(preButton) && localStorage.getItem(`${storagePrefix}.pre`) === 'on';
+  let frozenPreOn = false;
   let meterNeedsRedraw = true;
   let plotsFullscreen = false;
   const wasMeterActiveByMode = Object.fromEntries(availableModes.map((mode) => [mode, false]));
@@ -1216,9 +1219,11 @@
   }
 
   function applyFreeze(nextState) {
+    const applyNewMeterPoint = !nextState && frozen && frozenPreOn !== preOn;
     const applyNewMonoMode = !nextState && frozen && frozenMonoOn !== monoOn;
     if (nextState && !frozen) {
       frozenMonoOn = monoOn;
+      frozenPreOn = preOn;
       frozenLoudness = loudnessCapture?.read() || null;
       levelDisplayState.frozenAtMs = performance.now();
     } else if (!nextState && frozen) {
@@ -1237,7 +1242,8 @@
     freezeButton.classList.toggle('button-on', frozen);
     freezeButton.setAttribute('aria-pressed', String(frozen));
     updateMonoButton();
-    if (applyNewMonoMode) resetChannelMeterHistory();
+    if (applyNewMeterPoint) resetMeterPoint();
+    else if (applyNewMonoMode) resetChannelMeterHistory();
     meterNeedsRedraw = true;
   }
 
@@ -1373,6 +1379,23 @@
     }
   }
 
+  function resetMeterPoint() {
+    pausedFrameState.oscilloscopeReady = false;
+    availableModes.forEach(clearMeterFrame);
+    clearCrosshair();
+    meterNeedsRedraw = true;
+  }
+
+  function applyPre(nextState, persist = true) {
+    if (!preButton) return;
+    const changed = preOn !== nextState;
+    preOn = nextState;
+    if (persist) localStorage.setItem(`${storagePrefix}.pre`, preOn ? 'on' : 'off');
+    preButton.classList.toggle('button-on', preOn);
+    preButton.setAttribute('aria-pressed', String(preOn));
+    if (changed && !frozen) resetMeterPoint();
+  }
+
   function parseCssColorToRgb(input, fallback) {
     if (!input || typeof input !== 'string') return fallback;
     const value = input.trim();
@@ -1457,12 +1480,13 @@
     const source = window.__pekosoftMetersSource;
     if (!source) return null;
 
-    const analyser = source.analyser || null;
+    const tap = (frozen ? frozenPreOn : preOn) && source.pre ? source.pre : source;
+    const analyser = tap.analyser || null;
     if (!analyser) return null;
 
-    const analyserLeft = source.analyserLeft || null;
-    const analyserRight = source.analyserRight || null;
-    const channelCount = Number.isFinite(source.channelCount) ? source.channelCount : (analyserRight ? 2 : 1);
+    const analyserLeft = tap.analyserLeft || null;
+    const analyserRight = tap.analyserRight || null;
+    const channelCount = Number.isFinite(tap.channelCount) ? tap.channelCount : (analyserRight ? 2 : 1);
     const sampleRate = Number.isFinite(source.sampleRate) ? source.sampleRate : 44100;
     const configuration = {
       analyser,
@@ -1470,6 +1494,7 @@
       analyserRight,
       channelCount,
       sampleRate,
+      loudnessChannelCount: tap.loudnessChannelCount,
       mediaElement: source.mediaElement || null,
       isActive: typeof source.isActive === 'function' ? source.isActive : null,
       isStopped: typeof source.isStopped === 'function' ? source.isStopped : null,
@@ -2748,6 +2773,7 @@
     }
     meterNeedsRedraw = true;
   });
+  preButton?.addEventListener('click', () => applyPre(!preOn));
   monoButton?.addEventListener('click', () => applyMono(!monoOn));
   crosshairButton.addEventListener('click', () => applyCrosshair(!crosshairOn));
   saveButton.addEventListener('click', () => {
@@ -2826,6 +2852,8 @@
       applyAllMetersMode(false, false);
       localStorage.removeItem(`${storagePrefix}.mono`);
       applyMono(false, false);
+      localStorage.removeItem(`${storagePrefix}.pre`);
+      applyPre(false, false);
       applyFreeze(false);
       loudnessCapture?.reset();
       clearMeterFrame('spectroscope');
@@ -2844,6 +2872,7 @@
   applyRulers(rulersOn, false);
   applyMulticolor(multicolorOn, false);
   applyMono(monoOn, false);
+  applyPre(preOn, false);
   applyCrosshair(crosshairOn, false);
   setupPlotGestures();
   window.__pekosoftClearMeterFrame = clearMeterFrame;

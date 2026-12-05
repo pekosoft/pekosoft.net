@@ -12,16 +12,21 @@ class Piano {
   constructor() {
     this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
     this.masterGain = this.audioContext.createGain();
-    // Set up analyzer (before masterGain so it measures signal regardless of output mute)
+    this.volumeGain = this.audioContext.createGain();
+    this.postAnalyser = this.audioContext.createAnalyser();
+    this.postAnalyser.fftSize = 2048;
+    // Both analyser taps are before the Sound mute.
     this.analyzer = this.audioContext.createAnalyser();
     this.analyzer.fftSize = 2048;
-    // Route: oscillators → analyzer → masterGain → destination
-    this.analyzer.connect(this.masterGain);
+    this.analyzer.connect(this.volumeGain);
+    this.volumeGain.connect(this.postAnalyser);
+    this.postAnalyser.connect(this.masterGain);
     this.masterGain.connect(this.audioContext.destination);
 
     // Shared source for meters module on Piano page.
     window.__pekosoftMetersSource = {
-      analyser: this.analyzer,
+      analyser: this.postAnalyser,
+      pre: { analyser: this.analyzer, channelCount: 1 },
       channelCount: 1,
       sampleRate: this.audioContext.sampleRate
     };
@@ -965,7 +970,8 @@ class Piano {
   updateMasterGain() {
     if (!this.masterGain) return;
     const globalSoundOn = localStorage.getItem('global.sound') !== 'false';
-    this.masterGain.gain.value = this.isSoundEnabled && globalSoundOn ? this.volume / 100 : 0;
+    this.volumeGain.gain.value = this.volume / 100;
+    this.masterGain.gain.value = this.isSoundEnabled && globalSoundOn ? 1 : 0;
   }
 
   initCopyButton() {

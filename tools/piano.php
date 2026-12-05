@@ -145,7 +145,7 @@
     </div>
   </div>
 
-  <?php require($_SERVER['DOCUMENT_ROOT'] . "/meters.php"); ?>
+  <?php $supportsPreMeters = true; require($_SERVER['DOCUMENT_ROOT'] . "/meters.php"); ?>
 
   <script src="/js/modules.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/modules.js'); ?>"></script>
   <script src="/js/drag.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/drag.js'); ?>"></script>

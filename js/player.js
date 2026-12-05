@@ -119,10 +119,12 @@ const PLAYER_TIMELINE_EMPTY_DURATION = 60;
 
 function updateMetersSourceBridge() {
     window.__pekosoftMetersSource = {
-        analyser: mainAnalyser,
-        analyserLeft,
-        analyserRight,
-        channelCount: loadedChannelCount || 1,
+        analyser: postAnalyser,
+        analyserLeft: postAnalyserLeft,
+        analyserRight: postAnalyserRight,
+        channelCount: stereoPanner && (loadedChannelCount > 1 || playerKnobState.balance !== 0) ? 2 : loadedChannelCount,
+        loudnessChannelCount: stereoPanner ? 2 : loadedChannelCount,
+        pre: { analyser: mainAnalyser, analyserLeft, analyserRight, channelCount: loadedChannelCount },
         sampleRate: mainAudioContext.sampleRate,
         mediaElement: cameraMonitor ? document.getElementById('video-camera-preview') : mediaElement,
         isActive: () => Boolean(cameraMonitor || inputSource || recordingSource || (!audioPlayer.paused && !audioPlayer.ended)),
@@ -1367,6 +1369,15 @@ let freezeVisuals = false;
 let mainAudioContext = new (window.AudioContext || window.webkitAudioContext)();
 let mainAnalyser = mainAudioContext.createAnalyser();
 mainAnalyser.fftSize = 2048;
+const playbackGain = mainAudioContext.createGain();
+const inputGain = mainAudioContext.createGain();
+const postAnalyser = mainAudioContext.createAnalyser();
+const postAnalyserLeft = mainAudioContext.createAnalyser();
+const postAnalyserRight = mainAudioContext.createAnalyser();
+const postSplitter = mainAudioContext.createChannelSplitter(2);
+postAnalyser.connect(postSplitter);
+postSplitter.connect(postAnalyserLeft, 0);
+postSplitter.connect(postAnalyserRight, 1);
 
 // Master gain node - controls speaker output without interrupting analyser feed
 let masterGain = mainAudioContext.createGain();
@@ -1404,24 +1415,25 @@ if (stereoPanner) {
 }
 
 function reconnectOutputChain() {
-    try { mainAnalyser.disconnect(); } catch (error) { }
     try { bassFilter.disconnect(); } catch (error) { }
     try { trebleFilter.disconnect(); } catch (error) { }
     if (stereoPanner) {
         try { stereoPanner.disconnect(); } catch (error) { }
     }
 
-    mainAnalyser.connect(bassFilter);
     bassFilter.connect(trebleFilter);
 
     if (stereoPanner) {
         trebleFilter.connect(stereoPanner);
-        stereoPanner.connect(masterGain);
+        stereoPanner.connect(postAnalyser);
     } else {
-        trebleFilter.connect(masterGain);
+        trebleFilter.connect(postAnalyser);
     }
 }
 
+playbackGain.connect(bassFilter);
+inputGain.connect(bassFilter);
+postAnalyser.connect(masterGain);
 reconnectOutputChain();
 
 const playerKnobState = {
@@ -1464,6 +1476,7 @@ function setBalanceValue(value, persist = true) {
     setKnobAngle(balanceKnob, next, -100, 100);
     if (stereoPanner) {
         stereoPanner.pan.setValueAtTime(next / 100, mainAudioContext.currentTime);
+        updateMetersSourceBridge();
     }
     if (persist) localStorage.setItem(STORAGE.balance, String(next));
 }
@@ -1778,6 +1791,7 @@ function connectSourceToMeters(sourceNode) {
     if (!sourceNode) return;
     if (sourceNode === recordingSource && recordingStream === systemAudioStream && inputSource) return;
     sourceNode.connect(mainAnalyser);
+    sourceNode.connect(sourceNode === audioPlayerSource ? playbackGain : inputGain);
     if (channelSplitter) sourceNode.connect(channelSplitter);
 }
 
@@ -1986,7 +2000,8 @@ function clampVolumePercent(value) {
 function setPlayerVolumePercent(value, persist = true) {
     const percent = clampVolumePercent(value);
     volumeSlider.value = String(percent);
-    audioPlayer.volume = percent / 100;
+    playbackGain.gain.value = percent / 100;
+    inputGain.gain.value = percent / 100;
     if (cameraMonitorGain) cameraMonitorGain.gain.value = percent / 100;
     if (persist) {
         localStorage.setItem(STORAGE.volume, String(percent));
@@ -2027,7 +2042,7 @@ function cancelResponseAnimation(resetToTargets = false) {
     }
 
     if (resetToTargets) {
-        audioPlayer.volume = getTargetVolumeLevel();
+        playbackGain.gain.value = getTargetVolumeLevel();
         audioPlayer.playbackRate = getTargetPlaybackRate();
     }
 }
@@ -2078,7 +2093,7 @@ async function startPlaybackWithResponse() {
     cancelResponseAnimation(false);
 
     if (responseMode === 'instant') {
-        audioPlayer.volume = targetVolume;
+        playbackGain.gain.value = targetVolume;
         audioPlayer.playbackRate = targetRate;
         await audioPlayer.play();
         return;
@@ -2086,14 +2101,14 @@ async function startPlaybackWithResponse() {
 
     if (responseMode === 'fade') {
         audioPlayer.playbackRate = targetRate;
-        audioPlayer.volume = 0;
+        playbackGain.gain.value = 0;
         await audioPlayer.play();
 
         await runResponseAnimation(3000, (ratio) => {
-            audioPlayer.volume = targetVolume * getCurveRatio(ratio, curveMode);
+            playbackGain.gain.value = targetVolume * getCurveRatio(ratio, curveMode);
         });
 
-        audioPlayer.volume = targetVolume;
+        playbackGain.gain.value = targetVolume;
         audioPlayer.playbackRate = targetRate;
         return;
     }
@@ -2108,7 +2123,7 @@ async function pausePlaybackWithResponse() {
     if (!hasLoadedAudioSource() || audioPlayer.paused || responseMode === 'instant') {
         cancelResponseAnimation(false);
         audioPlayer.pause();
-        audioPlayer.volume = targetVolume;
+        playbackGain.gain.value = targetVolume;
         audioPlayer.playbackRate = targetRate;
         playButton.classList.remove('button-on');
         syncVisualFreeze();
@@ -2118,12 +2133,12 @@ async function pausePlaybackWithResponse() {
     cancelResponseAnimation(false);
 
     if (responseMode === 'fade') {
-        const startVolume = Math.max(0, Math.min(1, audioPlayer.volume));
+        const startVolume = Math.max(0, Math.min(1, playbackGain.gain.value));
         await runResponseAnimation(3000, (ratio) => {
-            audioPlayer.volume = startVolume * getCurveRatio(1 - ratio, curveMode);
+            playbackGain.gain.value = startVolume * getCurveRatio(1 - ratio, curveMode);
         });
         audioPlayer.pause();
-        audioPlayer.volume = targetVolume;
+        playbackGain.gain.value = targetVolume;
         audioPlayer.playbackRate = targetRate;
         playButton.classList.remove('button-on');
         syncVisualFreeze();
@@ -2145,7 +2160,7 @@ async function stopPlaybackWithResponse() {
     const finalizeStop = () => {
         audioPlayer.pause();
         audioPlayer.currentTime = 0;
-        audioPlayer.volume = targetVolume;
+        playbackGain.gain.value = targetVolume;
         audioPlayer.playbackRate = targetRate;
         playheadCtx.clearRect(0, 0, playheadCanvas.width, playheadCanvas.height);
         playButton.classList.remove('button-on');
@@ -2171,9 +2186,9 @@ async function stopPlaybackWithResponse() {
     cancelResponseAnimation(false);
 
     if (responseMode === 'fade') {
-        const startVolume = Math.max(0, Math.min(1, audioPlayer.volume));
+        const startVolume = Math.max(0, Math.min(1, playbackGain.gain.value));
         await runResponseAnimation(3000, (ratio) => {
-            audioPlayer.volume = startVolume * getCurveRatio(1 - ratio, curveMode);
+            playbackGain.gain.value = startVolume * getCurveRatio(1 - ratio, curveMode);
         });
         finalizeStop();
         return;
@@ -3202,12 +3217,9 @@ function resetAnalyser() {
     mainAnalyser.disconnect();
     mainAnalyser = mainAudioContext.createAnalyser();
     mainAnalyser.fftSize = 2048;
-    reconnectOutputChain();
-
     if (audioPlayerSource) {
         audioPlayerSource.disconnect();
-        audioPlayerSource.connect(mainAnalyser);
-        if (channelSplitter) audioPlayerSource.connect(channelSplitter);
+        connectSourceToMeters(audioPlayerSource);
     }
     if (inputSource) {
         inputSource.disconnect();
@@ -3217,9 +3229,8 @@ function resetAnalyser() {
         recordingSource.disconnect();
         connectSourceToMeters(recordingSource);
     }
-    if (cameraMonitorGain) {
-        cameraMonitorGain.disconnect();
-        connectSourceToMeters(cameraMonitorGain);
+    if (cameraMonitor) {
+        cameraMonitor.connect(mainAnalyser);
     }
     updateMetersSourceBridge();
 }
@@ -3234,7 +3245,7 @@ function recreateChannelSplitter(channelCount) {
             disconnectSourceFromChannelSplitter(audioPlayerSource);
             disconnectSourceFromChannelSplitter(inputSource);
             disconnectSourceFromChannelSplitter(recordingSource);
-            disconnectSourceFromChannelSplitter(cameraMonitorGain);
+            disconnectSourceFromChannelSplitter(cameraMonitor);
             channelSplitter.disconnect();
         } catch (e) {
             // Ignore errors during disconnect
@@ -3252,7 +3263,7 @@ function recreateChannelSplitter(channelCount) {
     connectSourceToChannelSplitter(audioPlayerSource);
     connectSourceToChannelSplitter(inputSource);
     connectSourceToChannelSplitter(recordingSource);
-    connectSourceToChannelSplitter(cameraMonitorGain);
+    connectSourceToChannelSplitter(cameraMonitor);
     channelSplitter.connect(analyserLeft, 0);
     if (channelCount > 1) {
         channelSplitter.connect(analyserRight, 1);
@@ -3264,8 +3275,7 @@ function recreateChannelSplitter(channelCount) {
 function connectAudioElement(element) {
     if (!audioPlayerSource) {
         audioPlayerSource = mainAudioContext.createMediaElementSource(element);
-        audioPlayerSource.connect(mainAnalyser);
-        reconnectOutputChain();
+        connectSourceToMeters(audioPlayerSource);
 
         recreateChannelSplitter(Math.max(2, loadedChannelCount || 1));
     }
@@ -4760,7 +4770,8 @@ function setCameraMonitor(stream) {
             cameraMonitorGain = mainAudioContext.createGain();
             cameraMonitorGain.gain.value = getTargetVolumeLevel();
             cameraMonitor.connect(cameraMonitorGain);
-            cameraMonitorGain.connect(mainAnalyser);
+            cameraMonitor.connect(mainAnalyser);
+            cameraMonitorGain.connect(bassFilter);
         } catch (error) {
             cameraMonitor?.disconnect();
             cameraMonitorGain?.disconnect();

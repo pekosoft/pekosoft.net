@@ -805,12 +805,16 @@
       this.analyser.fftSize = 2048;
       this.analyser.channelCountMode = "explicit";
       this.analyser.channelCount = 2;
+      this.preAnalyser = this.audioContext.createAnalyser();
+      this.preAnalyser.fftSize = 2048;
+      this.postAnalyser = this.audioContext.createAnalyser();
+      this.postAnalyser.fftSize = 2048;
       this.channelSplitter = this.audioContext.createChannelSplitter(2);
       this.analyserLeft = this.audioContext.createAnalyser();
       this.analyserRight = this.audioContext.createAnalyser();
       this.analyserLeft.fftSize = 2048;
       this.analyserRight.fftSize = 2048;
-      this.analyser.connect(this.channelSplitter);
+      this.postAnalyser.connect(this.channelSplitter);
       this.channelSplitter.connect(this.analyserLeft, 0);
       this.channelSplitter.connect(this.analyserRight, 1);
       this.compressor = this.audioContext.createDynamicsCompressor();
@@ -821,16 +825,22 @@
       this.compressor.release.value = 0.18;
       this.masterGain = this.audioContext.createGain();
       this.analyser.connect(this.compressor);
-      this.compressor.connect(this.masterGain);
+      this.volumeGain = this.audioContext.createGain();
+      this.compressor.connect(this.volumeGain);
+      this.volumeGain.connect(this.postAnalyser);
+      this.postAnalyser.connect(this.masterGain);
       this.masterGain.connect(this.audioContext.destination);
       this.guideGain = this.audioContext.createGain();
       this.guideGain.gain.value = 0.4;
-      this.guideGain.connect(this.masterGain);
+      this.guideVolumeGain = this.audioContext.createGain();
+      this.guideGain.connect(this.guideVolumeGain);
+      this.guideVolumeGain.connect(this.masterGain);
       this.applyMasterGain();
       window.addEventListener('pekosoft:global-sound-change', () => this.applyMasterGain());
 
       window.__pekosoftMetersSource = {
-        analyser: this.analyser,
+        analyser: this.postAnalyser,
+        pre: { analyser: this.preAnalyser, channelCount: 1 },
         analyserLeft: this.analyserLeft,
         analyserRight: this.analyserRight,
         channelCount: 2,
@@ -851,9 +861,11 @@
       if (!this.masterGain || !this.audioContext) return;
       const now = this.audioContext.currentTime;
       const globalSoundOn = localStorage.getItem('global.sound') !== 'false';
-      const gain = this.state.sound && globalSoundOn ? this.state.volume / 100 : 0;
+      const volume = this.state.volume / 100;
+      this.volumeGain.gain.setValueAtTime(volume, now);
+      this.guideVolumeGain.gain.setValueAtTime(volume, now);
       this.masterGain.gain.cancelScheduledValues(now);
-      this.masterGain.gain.setValueAtTime(gain, now);
+      this.masterGain.gain.setValueAtTime(this.state.sound && globalSoundOn ? 1 : 0, now);
     }
 
     setupTimeline() {
@@ -2232,6 +2244,7 @@
       const result = window.playDrumSound({
         audioContext: this.audioContext,
         destinationNode: this.analyser,
+        preDestinationNode: this.preAnalyser,
         voice,
         when,
         velocity: velocity === 2 ? 1 : 0.68,

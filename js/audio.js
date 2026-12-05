@@ -87,7 +87,7 @@
     return buffer;
   }
 
-  function createDrumOutput(audioContext, destinationNode, when, level, velocity, pan) {
+  function createDrumOutput(audioContext, destinationNode, when, level, velocity, pan, preDestinationNode) {
     const outputGain = audioContext.createGain();
     const outputLevel = clampDrumValue(level, 0, 1, 0.8) * clampDrumValue(velocity, 0, 1, 1);
     outputGain.gain.setValueAtTime(outputLevel, when);
@@ -104,7 +104,15 @@
       outputGain.connect(destinationNode || audioContext.destination);
     }
 
-    return { input: outputGain, nodes: panner ? [outputGain, panner] : [outputGain] };
+    const nodes = panner ? [outputGain, panner] : [outputGain];
+    if (!preDestinationNode) return { input: outputGain, nodes };
+    const input = audioContext.createGain();
+    const preGain = audioContext.createGain();
+    preGain.gain.setValueAtTime(clampDrumValue(velocity, 0, 1, 1), when);
+    input.connect(outputGain);
+    input.connect(preGain);
+    preGain.connect(preDestinationNode);
+    return { input, nodes: [...nodes, input, preGain] };
   }
 
   function releaseDrumNodes(sources, nodes) {
@@ -130,6 +138,7 @@
     const {
       audioContext,
       destinationNode = null,
+      preDestinationNode = null,
       voice = "kick",
       when,
       velocity = 1,
@@ -146,7 +155,7 @@
 
     const selectedVoice = ["kick", "snare", "hat", "perc"].includes(voice) ? voice : "kick";
     const startTime = Math.max(when ?? audioContext.currentTime, audioContext.currentTime + 0.001);
-    const output = createDrumOutput(audioContext, destinationNode, startTime, level, velocity, pan);
+    const output = createDrumOutput(audioContext, destinationNode, startTime, level, velocity, pan, preDestinationNode);
     const sources = [];
     const nodes = [...output.nodes];
     let stopTime = startTime;

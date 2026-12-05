@@ -330,7 +330,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#meter"></use></svg>
   <div class="justify">
     <h1>Meters <span class="object">module</span></h1>
-    Displays the current tool's audio signal. Choose Spectroscope, Spectrogram, Level, Loudness meter, Oscilloscope or Wavescope to inspect different aspects of the signal. Visible meters update up to 60 times per second. Use All to show multiple meter views together and toggle each view with its meter button. Play cycles through single-meter views, and Next advances once. Swipe left or right on a plot to go to the next or previous meter, including in fullscreen. Swiping does not change meters in All mode or while Crosshair is on. Mono, Freeze, Crosshair, Guides, Bright, Rulers and Color adjust the view without changing the audio. Save and Copy export the selected plot. Double-click or double-tap a meter plot to show only the plots in fullscreen. Double-click or double-tap again, or press Esc, to leave fullscreen. <span class="default">Default: Oscilloscope.</span>
+    Displays the current tool's audio signal. Choose Spectroscope, Spectrogram, Level, Loudness meter, Oscilloscope or Wavescope to inspect different aspects of the signal. Visible meters update up to 60 times per second. Use All to show multiple meter views together and toggle each view with its meter button. Play cycles through single-meter views, and Next advances once. Swipe left or right on a plot to go to the next or previous meter, including in fullscreen. Swiping does not change meters in All mode or while Crosshair is on. Mono, Freeze, Crosshair, Guides, Bright, Rulers and Color adjust the view without changing the audio. Where available, Pre changes where the signal is measured. Save and Copy export the selected plot. Double-click or double-tap a meter plot to show only the plots in fullscreen. Double-click or double-tap again, or press Esc, to leave fullscreen. <span class="default">Default: Oscilloscope.</span>
   </div>
 </div>
 
@@ -355,7 +355,7 @@
   <svg class="standard-image-help"><use href="/icons.svg?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg'); ?>#loudness_meter"></use></svg>
   <div class="justify">
     <h1>Loudness meter <span class="object">button</span></h1>
-    Measures the original audio channels using ITU-R BS.1770 K-weighting and EBU R 128 programme gating. The I, S and M bars show integrated, short-term (3 s) and momentary (400 ms) loudness on the same LUFS scale. The curve above shows how often each short-term loudness level occurs, not when it occurs. Outlines show programme loudness range for I and recent low/high values for S and M. EBU Tech 3342 Loudness Range (LRA) is marked approximate for the first minute. Freeze holds the display while measurement continues. True peak is not measured.
+    Measures the channels at the selected meter point using ITU-R BS.1770 K-weighting and EBU R 128 programme gating. The I, S and M bars show integrated, short-term (3 s) and momentary (400 ms) loudness on the same LUFS scale. The curve above shows how often each short-term loudness level occurs, not when it occurs. Outlines show programme loudness range for I and recent low/high values for S and M. EBU Tech 3342 Loudness Range (LRA) is marked approximate for the first minute. Freeze holds the display while measurement continues. True peak is not measured.
     Measurement starts when the Loudness meter tab is first shown, including in All, and continues if you switch meters. In Player a new file starts a new measurement. Paused playback is not counted. Supported layouts are mono, stereo, quad and Web Audio 5.1.
   </div>
 </div>
@@ -401,10 +401,18 @@
 </div>
 
 <div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg'); ?>#pre"></use></svg>
+  <div class="justify">
+    <h1>Pre <span class="object">button</span></h1>
+    Measures before Volume, Balance and tone controls where available. Turn Pre off to measure after those controls. Sound mutes the output without changing either measurement. Switching meter points starts a new history when Freeze is off. <span class="default">Default: off.</span>
+  </div>
+</div>
+
+<div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg'); ?>#mono"></use></svg>
   <div class="justify">
     <h1>Mono <span class="object">button</span></h1>
-    Shows the combined stereo signal in one full-height plot instead of separate L and R plots. Mono changes the meters only. Playback and recordings keep their original channels. Loudness meter uses the original channels and ignores Mono. If Freeze is on, the layout changes when live updates resume. <span class="default">Default: off.</span>
+    Shows the combined stereo signal in one full-height plot instead of separate L and R plots. Mono changes the meters only. Playback and recordings keep their original channels. Loudness meter ignores Mono. If Freeze is on, the layout changes when live updates resume. <span class="default">Default: off.</span>
   </div>
 </div>
 

@@ -679,16 +679,22 @@
           this.analyser = this.audioContext.createAnalyser();
           this.analyser.fftSize = 2048;
           this.analyser.smoothingTimeConstant = 0.78;
+          this.volumeGain = this.audioContext.createGain();
           this.masterGain = this.audioContext.createGain();
+          this.postAnalyser = this.audioContext.createAnalyser();
+          this.postAnalyser.fftSize = 2048;
+          this.postAnalyser.smoothingTimeConstant = 0.78;
           this.compressor = this.audioContext.createDynamicsCompressor();
           this.compressor.threshold.value = -18;
           this.compressor.knee.value = 9;
           this.compressor.ratio.value = 12;
           this.compressor.attack.value = 0.003;
           this.compressor.release.value = 0.16;
-          this.analyser.connect(this.masterGain);
-          this.masterGain.connect(this.compressor);
-          this.compressor.connect(this.audioContext.destination);
+          this.analyser.connect(this.volumeGain);
+          this.volumeGain.connect(this.compressor);
+          this.compressor.connect(this.postAnalyser);
+          this.postAnalyser.connect(this.masterGain);
+          this.masterGain.connect(this.audioContext.destination);
           this.updateMasterGain();
           window.addEventListener('pekosoft:global-sound-change', () => this.updateMasterGain());
           this.updateMetersSource();
@@ -696,6 +702,8 @@
           this.audioContext = null;
           this.analyser = null;
           this.masterGain = null;
+          this.volumeGain = null;
+          this.postAnalyser = null;
           this.compressor = null;
           window.__pekosoftMetersSource = null;
           return false;
@@ -716,14 +724,17 @@
     updateMasterGain() {
       if (!this.masterGain || !this.audioContext) return;
       const globalSoundOn = localStorage.getItem('global.sound') !== 'false';
-      const gain = this.soundEnabled && globalSoundOn ? Math.pow(this.clamp(this.volume, 0, 100) / 100, 1.15) * 0.34 : 0;
-      this.masterGain.gain.setTargetAtTime(gain, this.audioContext.currentTime, 0.01);
+      const now = this.audioContext.currentTime;
+      const volume = Math.pow(this.clamp(this.volume, 0, 100) / 100, 1.15) * 0.34;
+      this.volumeGain.gain.setTargetAtTime(volume, now, 0.01);
+      this.masterGain.gain.setTargetAtTime(this.soundEnabled && globalSoundOn ? 1 : 0, now, 0.01);
     }
 
     updateMetersSource() {
       if (!this.audioContext || !this.analyser) return;
       window.__pekosoftMetersSource = {
-        analyser: this.analyser,
+        analyser: this.postAnalyser,
+        pre: { analyser: this.analyser, channelCount: 1 },
         channelCount: 1,
         sampleRate: this.audioContext.sampleRate,
         isActive: () => {

@@ -7,6 +7,7 @@
     const PAN_DRAG_THRESHOLD = 6;
     const MIN_ZOOM = 1;
     const MAX_ZOOM = 4;
+    const MIN_BRIGHTNESS = 0.25;
     const DEFAULT_BRIGHTNESS = 1;
     const MAX_BRIGHTNESS = 2;
     const ZOOM_KEY = 'video_player.preview_zoom';
@@ -404,11 +405,13 @@
         }
 
         function setBrightness(value, persist = true) {
-            brightness = Number.isFinite(value) ? Math.max(0, Math.min(MAX_BRIGHTNESS, value)) : DEFAULT_BRIGHTNESS;
+            brightness = Number.isFinite(value) ? Math.max(MIN_BRIGHTNESS, Math.min(MAX_BRIGHTNESS, value)) : DEFAULT_BRIGHTNESS;
             const percent = Number((brightness * 100).toFixed(3));
-            brightnessKnob.style.setProperty('--knob-angle', `${-135 + brightness / MAX_BRIGHTNESS * 270}deg`);
+            const offset = brightness - DEFAULT_BRIGHTNESS;
+            const span = offset < 0 ? DEFAULT_BRIGHTNESS - MIN_BRIGHTNESS : MAX_BRIGHTNESS - DEFAULT_BRIGHTNESS;
+            brightnessKnob.style.setProperty('--knob-angle', `${offset / span * 135}deg`);
             brightnessKnob.setAttribute('role', 'slider');
-            brightnessKnob.setAttribute('aria-valuemin', '0');
+            brightnessKnob.setAttribute('aria-valuemin', String(MIN_BRIGHTNESS * 100));
             brightnessKnob.setAttribute('aria-valuemax', String(MAX_BRIGHTNESS * 100));
             brightnessKnob.setAttribute('aria-valuenow', String(percent));
             brightnessKnob.setAttribute('aria-valuetext', `${percent}%`);
@@ -422,7 +425,7 @@
                 get: () => brightness,
                 nudge: direction => setBrightness(brightness + direction * 0.01),
                 drag: (startingValue, delta) => setBrightness(startingValue + delta / 100),
-                home: () => setBrightness(0),
+                home: () => setBrightness(MIN_BRIGHTNESS),
                 end: () => setBrightness(MAX_BRIGHTNESS),
                 reset: () => setBrightness(DEFAULT_BRIGHTNESS)
             });

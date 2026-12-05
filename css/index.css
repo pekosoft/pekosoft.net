@@ -1489,9 +1489,24 @@ li h1 img {
   font-weight: normal;
 }
 
+.index-page .releases::after {
+  background-color: var(--grey1);
+}
+
+/* Fill a single empty slot, not a row with several missing cards. */
+@container site-content (width < 1040px) {
+  .index-page .releases:has(> .item:nth-child(2n + 1):last-child)::after {
+    content: "";
+  }
+}
+
 @container site-content (min-width: 1040px) {
   .index-page .releases {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .index-page .releases:has(> .item:nth-child(4n + 3):last-child)::after {
+    content: "";
   }
 }
 

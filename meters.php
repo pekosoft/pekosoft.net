@@ -19,11 +19,11 @@
         </svg>
         <span class="button-text">Level</span>
       </button>
-      <button id="tool-loudness-button" class="square" title="Loudness meter" data-module-tab="Loudness meter" data-help-release="index" data-help-entry="Loudness meter">
+      <button id="tool-loudness-button" class="square" title="Loudness meter" aria-label="Loudness meter" data-status-label="Loudness meter." data-module-tab="Loudness meter" data-help-release="index" data-help-entry="Loudness meter">
         <svg class="icons">
           <use href="/icons.svg?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg'); ?>#loudness_meter" />
         </svg>
-        <span class="button-text">Loudness meter</span>
+        <span class="button-text">LOUDNESS</span>
       </button>
       <button id="tool-oscilloscope-button" class="square" title="Oscilloscope" data-module-tab="Oscilloscope" data-help-release="index" data-help-entry="Oscilloscope">
         <svg class="icons">

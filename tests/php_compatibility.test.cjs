@@ -497,14 +497,26 @@ test('Meters tabs display the requested abbreviated labels', () => {
   assert.equal(meters.status, 200);
   assert.equal(meters.diagnostics, '');
   const labels = Array.from(meters.body.matchAll(
-    /<button\b[^>]*\bid="(tool-(?:spectroscope|oscilloscope|wavescope|phasescope)-button)"[^>]*>[\s\S]*?<span class="button-text">([^<]+)<\/span>/g
+    /<button\b[^>]*\bid="(tool-(?:spectroscope|loudness|oscilloscope|wavescope|phasescope)-button)"[^>]*>[\s\S]*?<span class="button-text">([^<]+)<\/span>/g
   ), match => [match[1], match[2]]);
   assert.deepEqual(labels, [
     ['tool-spectroscope-button', 'SPECTRO'],
+    ['tool-loudness-button', 'LOUDNESS'],
     ['tool-oscilloscope-button', 'OSCILLO'],
     ['tool-wavescope-button', 'WAVE'],
     ['tool-phasescope-button', 'PHASE']
   ]);
+});
+
+test('Loudness tab keeps its full name outside its visible button label', () => {
+  const meters = renderPhp('meters.php');
+  const button = meters.body.match(/<button id="tool-loudness-button"[^>]*>/)?.[0];
+  assert.ok(button);
+  assert.match(button, /title="Loudness meter"/);
+  assert.match(button, /aria-label="Loudness meter"/);
+  assert.match(button, /data-status-label="Loudness meter\."/);
+  assert.match(button, /data-module-tab="Loudness meter"/);
+  assert.match(button, /data-help-entry="Loudness meter"/);
 });
 
 test('Phasescope and Bit meter retain their hidden views and Help entries', () => {

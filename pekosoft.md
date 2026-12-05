@@ -534,6 +534,7 @@ See the shared [deployment procedure](../SITES.md#deployment).
 
 - Use the authored associated label for fields and menus, or the authored `.button-text` for buttons, as the control name. Remove a trailing colon, but retain meaningful abbreviations and units.
 - CSS uppercase rendering is presentation, not the spelling to use in Help prose. A button authored as `Reset` remains "the Reset button" even when displayed as `RESET`.
+- Keep intentionally shortened button text separate from the full control name used elsewhere. Use the existing status label override and explicit Help entry where needed. The `LOUDNESS` button keeps the name Loudness meter in those surfaces.
 - For icon-only controls without a visible label, use the accessible name (`aria-label`). Use the tooltip name only when no visible or accessible name exists.
 - A tooltip describes an action and may be longer than the name. For example, `Reset to default` is a tooltip instruction, not a replacement for the name `Reset`.
 - Use uppercase words only for displayed text-button labels and in-grid labels such as `BEAT` and `NOTE`, apart from standard acronyms. References quoting those grid labels retain their spelling.

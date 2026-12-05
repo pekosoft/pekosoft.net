@@ -22,45 +22,35 @@
   </div>
 
   <div id="settings-menu-container">
-    <button id="toggle-settings-panel-button" class="square" title="Settings" aria-label="Settings" aria-expanded="false">
+    <button id="toggle-settings-panel-button" class="square" type="button" title="Settings" aria-label="Settings" aria-expanded="false" aria-controls="settings-panel">
       <svg class="icons" role="img">
         <use href="/icons.svg#settings" />
       </svg>
     </button>
 
     <div id="settings-panel" class="settings-panel">
-      <div class="settings-panel-scroll">
-      <button id="toggle-mode-button" class="toc-button" title="Toggle dark mode" aria-label="Toggle dark mode">
-        <svg class="icons" role="img">
-          <use href="/icons.svg#moon" />
-        </svg>
-        Dark mode
-      </button>
-
-      <button id="toggle-fullscreen-button" class="toc-button" title="Toggle full screen" aria-label="Toggle full screen">
-        <svg class="icons" role="img">
-          <use href="/icons.svg#full_screen" />
-        </svg>
-        Fullscreen
-      </button>
-
-      <div class="settings-toggle-row">
+      <div class="settings-quick-actions" role="group" aria-label="Quick settings">
+        <button id="toggle-mode-button" type="button" class="square" title="Toggle dark mode" aria-label="Dark mode" data-help-entry="Dark mode" data-help-kind="option">
+          <svg class="icons" aria-hidden="true"><use href="/icons.svg#moon" /></svg>
+        </button>
+        <button id="toggle-fullscreen-button" type="button" class="square" title="Toggle fullscreen" aria-label="Fullscreen" data-help-entry="Fullscreen">
+          <svg class="icons" aria-hidden="true"><use href="/icons.svg#full_screen" /></svg>
+        </button>
         <input type="checkbox" name="screen-saver" id="screen-saver" hidden>
-        <button type="button" data-setting-toggle="screen-saver" data-help-entry="Screen saver" data-help-release="index" title="Starts the screen saver" class="toc-button">
-          <svg class="icons" role="img">
-            <use href="/icons.svg#display" />
-          </svg>
-          Screen saver
+        <button type="button" data-setting-toggle="screen-saver" data-help-entry="Screen saver" data-help-release="index" data-help-kind="option" title="Starts the screen saver" aria-label="Screen saver" class="square">
+          <svg class="icons" aria-hidden="true"><use href="/icons.svg#display" /></svg>
+        </button>
+        <button id="share-settings-button" type="button" class="square" title="Share" aria-label="Share" data-help-release="index">
+          <svg class="icons" aria-hidden="true"><use href="/icons.svg#share" /></svg>
+        </button>
+        <button id="reset-settings-button" class="square" type="button" title="Reset to default" aria-label="Reset" data-help-entry="Reset">
+          <svg class="icons" aria-hidden="true"><use href="/icons.svg#reset" /></svg>
+        </button>
+        <button id="toggle-settings-panel-close-button" class="square button-on" type="button" title="Close Settings" aria-label="Close Settings" aria-controls="settings-panel" aria-expanded="true">
+          <svg class="icons" aria-hidden="true"><use href="/icons.svg#settings" /></svg>
         </button>
       </div>
-
-      <button id="share-settings-button" class="toc-button" title="Share" aria-label="Share" data-help-release="index">
-        <svg class="icons" role="img">
-          <use href="/icons.svg#share" />
-        </svg>
-        Share
-      </button>
-
+      <div class="settings-panel-scroll">
       <button id="play-site-button" class="toc-button" title="Play all pages" aria-label="Play all pages" data-site-play-sequence="<?php echo $isBetaRelease ? 'beta' : 'official'; ?>">
         <svg class="icons" role="img">
           <use href="/icons.svg#play" />
@@ -81,7 +71,6 @@
         <div class="settings-toggle-row"><input type="checkbox" name="layout" id="layout" hidden><button type="button" data-setting-toggle="layout" title="Two modules per row" class="toc-button"><svg class="icons"><use href="/icons.svg#view_grid" /></svg>Layout</button></div>
         <div class="settings-toggle-row"><input type="checkbox" name="toggle-button-text" id="toggle-button-text" hidden><button type="button" data-setting-toggle="toggle-button-text" title="Button text" class="toc-button"><svg class="icons"><use href="/icons.svg#text" /></svg>Text</button></div>
         <div class="settings-toggle-row"><input type="checkbox" name="toggle-bars" id="toggle-bars" hidden><button type="button" data-setting-toggle="toggle-bars" title="Number field bars" class="toc-button"><svg class="icons"><use href="/icons.svg#bars" /></svg>Bars</button></div>
-        <div class="settings-toggle-row settings-reset-row"><button id="reset-settings-button" class="toc-button" type="button" title="Reset to default"><svg class="icons"><use href="/icons.svg#reset" /></svg>Reset</button></div>
         <div class="settings-toggle-row"><input type="checkbox" name="guides" id="guides" hidden><button type="button" data-setting-toggle="guides" title="Timeline guides" class="toc-button"><svg class="icons"><use href="/icons.svg#guides" /></svg>Guides</button></div>
         <div class="settings-toggle-row"><input type="checkbox" name="rulers" id="rulers" hidden><button type="button" data-setting-toggle="rulers" data-help-entry="Rulers" data-help-release="index" title="Timeline and Meters rulers" class="toc-button"><svg class="icons"><use href="/icons.svg#ruler" /></svg>Rulers</button></div>
         <div class="settings-toggle-row"><input type="checkbox" name="bright-guides" id="bright-guides" hidden><button type="button" data-setting-toggle="bright-guides" title="Toggle Bright in all modules" class="toc-button"><svg class="icons"><use href="/icons.svg#sun" /></svg>Bright</button></div>
@@ -113,13 +102,6 @@
 
       </div>
 
-      <div class="toc-close">
-          <button id="toggle-settings-panel-close-button" class="square transparent" title="Close" aria-label="Close">
-            <svg class="icons" role="img">
-              <use href="/icons.svg#close" />
-            </svg>
-          </button>
-        </div>
       </div>
     </div>
   </div>

@@ -239,8 +239,11 @@ the row icons below and place the Next page icon 10px from the opposite edge. Th
 icons use 0.8 opacity on hover without a background change. Preserve official
 and Beta playback sequences and existing tool Settings. Do not add page or module headers.
 Header logos are not selectable, without disabling their links or context
-menus. Desktop sidebars reach the viewport bottom when Status bar is off.
-With Status bar on, preserve its existing sidebar clearance and gap.
+menus. On Pekosoft only, TOC and Settings span the viewport even with Status bar on.
+On desktop, the heading and Status bar occupy the space between open sidebars.
+Pekosoft pins the Menu icon before Home and puts Dark mode, Fullscreen, Screen
+saver, Share, Background, Reset and Settings in a pinned, icon-only Settings
+row. These are site-local adjustments; keep the shared component unchanged.
 
 Existing page and section heading bars use the shared `site_ui.css` rules.
 Single-line bars are 48px high with 8px vertical and 10px horizontal padding.
@@ -329,7 +332,7 @@ The project sits in the space between music production, web tools, and mathemati
 
 The front page focuses on the official tools without an updates feed. Updates remain available from the TOC. Updates restores the last successfully loaded page from `localStorage`, or the last available page if the saved page no longer exists. Share opens a sharing action rather than a page and is available in Settings after Fullscreen.
 
-Grid, Size, Alpha and Background controls live on `/dev`, not in Settings or General Help. Their saved preferences still apply sitewide through the shared settings code. Their contextual Help links open General Help without targeting a removed entry.
+Grid, Size, Alpha and the custom background picker live on `/dev`, not in Settings or General Help. Their saved preferences still apply sitewide through the shared settings code. Their contextual Help links open General Help without targeting a removed entry.
 
 Content panels, including Help, History, Contact and the front-page credits, have black backgrounds so their text does not sit directly on the page texture or custom bitmap. Keep section gaps and grid gutters transparent. Preserve the developer Alpha control's explicit module transparency.
 

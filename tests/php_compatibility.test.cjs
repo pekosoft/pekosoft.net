@@ -365,6 +365,20 @@ test('TOC omits Demo and Share stays in Settings on official and beta pages', ()
   }
 });
 
+test('Pekosoft panel toggles and quick Settings retain accessible controls', () => {
+  const { body } = renderPhp('index.php', '', { setup: "$_SERVER['REQUEST_URI'] = '/';" });
+  assert.match(body, /id="toggle-menu-button"[^>]*aria-controls="toc"/);
+  assert.match(body, /id="toc"[^>]*>\s*<button id="toggle-menu-close-button"[^>]*>[\s\S]*?#burger/);
+  const quick = body.match(/<div class="settings-quick-actions"[^>]*>([\s\S]*?)<\/div>/)?.[1];
+  assert.ok(quick);
+  assert.deepEqual(
+    [...quick.matchAll(/<button[^>]*aria-label="([^"]+)"[^>]*>/g)].map(([, label]) => label),
+    ['Dark mode', 'Fullscreen', 'Screen saver', 'Share', 'Reset', 'Close Settings']
+  );
+  assert.doesNotMatch(quick, /<\/svg>\s*[^<\s]/);
+  assert.match(body, /id="toggle-settings-panel-button"[^>]*aria-controls="settings-panel"/);
+});
+
 test('TOC omits empty groups on standalone pages and preserves release and module navigation', () => {
   for (const [file, query, hasReleaseMenu, hasModules] of [
     ['buy_us_coffee.php', '', false, false],
@@ -398,7 +412,10 @@ test('developer controls move out of Settings and render once on the clean Dev p
     });
     assert.equal(result.status, 200, file);
     assert.equal(result.diagnostics, '', file);
-    const settings = result.body.slice(result.body.indexOf('<div id="settings-panel"'), result.body.indexOf('id="toggle-settings-panel-close-button"'));
+    const start = result.body.indexOf('<div id="settings-panel"');
+    const end = result.body.indexOf('id="speed-of-sound-knob"', start);
+    assert.ok(start >= 0 && end > start, file);
+    const settings = result.body.slice(start, end);
     for (const id of controlIds) {
       assert.ok(!settings.includes(`id="${id}"`), `${id} must not appear in Settings`);
       assert.equal(result.body.split(`id="${id}"`).length - 1, file === 'dev.php' ? 1 : 0, `${file}: ${id}`);

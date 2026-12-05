@@ -1810,18 +1810,17 @@ html.invert-colors .meters-all-layout:fullscreen {
   display: none;
   flex-direction: column;
   position: fixed;
-  top: 48px;
-  bottom: var(--sidebar-footer-height, 0px);
+  top: var(--visual-viewport-offset-top, 0px);
+  bottom: auto;
   left: 0;
   right: 0;
   margin: 0;
   background-color: var(--panel-background);
   border: 4px solid var(--grey1);
-  padding: 0px;
   z-index: 999;
   max-width: var(--maxwidth);
   width: 100%;
-  height: auto;
+  height: var(--visual-viewport-height, 100dvh);
   overflow: hidden;
   padding: 0;
 }
@@ -1894,8 +1893,8 @@ html.invert-colors .meters-all-layout:fullscreen {
   display: none;
   flex-direction: column;
   position: fixed;
-  top: 48px;
-  bottom: var(--sidebar-footer-height, 0px);
+  top: var(--visual-viewport-offset-top, 0px);
+  bottom: auto;
   left: 0;
   right: 0;
   margin: 0;
@@ -1904,24 +1903,52 @@ html.invert-colors .meters-all-layout:fullscreen {
   z-index: 999;
   max-width: var(--maxwidth);
   width: 100%;
-  height: auto;
+  height: var(--visual-viewport-height, 100dvh);
   overflow: hidden;
   padding: 0;
 }
 
-.settings-panel-open {
-  display: flex;
+/* Pekosoft panels use the full viewport even when the status bar is on. */
+#burger-container > #toc,
+#settings-menu-container > #settings-panel {
+  height: var(--visual-viewport-height, 100dvh);
+  margin-block: 0;
 }
 
-.settings-panel-close {
+body.toc-sidebar-open #toggle-menu-button,
+body.settings-sidebar-open #toggle-settings-panel-button {
+  visibility: hidden;
+}
+
+#burger-container #toc > .toc-controls,
+#settings-panel > .settings-quick-actions {
   display: flex;
-  flex: 0 0 auto;
-  margin-top: var(--toc-section-gap);
   align-items: center;
-  justify-content: center;
-  height: 48px;
-  width: 100%;
-  padding: 0;
+  justify-content: space-between;
+  flex: 0 0 auto;
+  padding: 4px 8px;
+}
+
+#settings-panel > .settings-quick-actions {
+  padding-inline: 4px;
+}
+
+.settings-quick-actions > .square {
+  flex: 0 1 var(--size2);
+  min-width: 0;
+}
+
+:is(#toc > .toc-controls, #settings-panel > .settings-quick-actions) > button:hover .icons {
+  opacity: .8;
+}
+
+#toc > .toc-controls + .toc-content,
+.settings-quick-actions + .settings-panel-scroll {
+  padding-top: var(--section-gap);
+}
+
+.settings-panel-open {
+  display: flex;
 }
 
 .settings-panel-scroll {
@@ -1945,10 +1972,6 @@ html.invert-colors .meters-all-layout:fullscreen {
 
 .settings-toggle-row {
   width: 100%;
-}
-
-.settings-reset-row {
-  margin-bottom: var(--toc-section-gap);
 }
 
 .settings-controls-start {
@@ -2111,13 +2134,9 @@ html.invert-colors .meters-all-layout:fullscreen {
 
   .toc-container,
   .settings-panel {
-    top: 48px;
-    bottom: auto;
     left: var(--site-frame-offset);
     right: auto;
     width: var(--sidebar-width);
-    margin: 16px 0;
-    height: calc(var(--visual-viewport-height, 100dvh) - 80px - var(--sidebar-footer-height, 0px));
     background-color: var(--panel-background);
   }
 
@@ -2142,6 +2161,12 @@ html.invert-colors .meters-all-layout:fullscreen {
   .settings-panel {
     left: auto;
     right: var(--site-frame-offset);
+  }
+
+  body:is(.toc-sidebar-open, .settings-sidebar-open) > :is(.top-heading, .footer) {
+    left: calc(var(--site-frame-offset) + var(--toc-sidebar-space, 0px));
+    right: calc(var(--site-frame-offset) + var(--settings-sidebar-space, 0px));
+    width: auto;
   }
 
   body.toc-sidebar-open,
@@ -2210,16 +2235,6 @@ html.invert-colors .meters-all-layout:fullscreen {
 
 .index-focus {
   margin-top: 16px;
-}
-
-.toc-close {
-  display: flex;
-  flex: 0 0 auto;
-  margin-top: auto;
-  align-items: flex-end;
-  justify-content: center;
-  width: 100%;
-  padding: calc(var(--toc-section-gap) + 1px) 0 16px;
 }
 
 .toc-open {

@@ -415,12 +415,33 @@ document.addEventListener('click', (event) => {
   if (event.target.closest('#haptic-button, #clock-haptic-button')) syncGlobalHapticsFromTools();
 });
 
+function mountPanelToolbars() {
+  const toc = document.getElementById('toc');
+  const toolbar = toc?.querySelector('.toc-controls');
+  const closeMenu = document.getElementById('toggle-menu-close-button');
+  if (toolbar && closeMenu) {
+    toolbar.prepend(closeMenu);
+    toc.prepend(toolbar);
+  }
+
+  const background = document.querySelector('.settings-quick-actions #toggle-background-button');
+  if (background) {
+    background.classList.replace('toc-button', 'square');
+    background.querySelector('span')?.remove();
+  }
+}
+
+// The shared component creates navigation and Background on document readiness.
+window.addEventListener('DOMContentLoaded', mountPanelToolbars);
+
 function syncSidebarState() {
   const tocOpen = document.getElementById('toc')?.classList.contains('toc-open') || false;
   const settingsOpen = document.getElementById('settings-panel')?.classList.contains('settings-panel-open') || false;
 
   document.body.classList.toggle('toc-sidebar-open', tocOpen);
   document.body.classList.toggle('settings-sidebar-open', settingsOpen);
+  document.getElementById('toggle-menu-button')?.setAttribute('aria-expanded', String(tocOpen));
+  document.getElementById('toggle-settings-panel-button')?.setAttribute('aria-expanded', String(settingsOpen));
 
   if (isDesktopSidebarLayout()) {
     localStorage.setItem('global.toc_sidebar_open', String(tocOpen));
@@ -437,8 +458,7 @@ function restoreDesktopSidebarState() {
   if (!isDesktopSidebarLayout()) {
     toc.classList.remove('toc-open');
     settingsPanel.classList.remove('settings-panel-open');
-    settingsToggle.setAttribute('aria-expanded', 'false');
-    document.body.classList.remove('toc-sidebar-open', 'settings-sidebar-open');
+    syncSidebarState();
     return;
   }
 
@@ -449,7 +469,6 @@ function restoreDesktopSidebarState() {
 
   toc.classList.toggle('toc-open', tocOpen);
   settingsPanel.classList.toggle('settings-panel-open', settingsOpen);
-  settingsToggle.setAttribute('aria-expanded', String(settingsOpen));
   syncSidebarState();
 }
 
@@ -472,11 +491,11 @@ function toggleMenu() {
 
   if (settingsPanel && !isDesktopSidebarLayout()) {
     settingsPanel.classList.remove('settings-panel-open');
-    document.getElementById('toggle-settings-panel-button')?.setAttribute('aria-expanded', 'false');
   }
 
-  toc.classList.toggle('toc-open');
+  const open = toc.classList.toggle('toc-open');
   syncSidebarState();
+  document.getElementById(open ? 'toggle-menu-close-button' : 'toggle-menu-button')?.focus({ preventScroll: true });
 }
 
 function toggleSettingsPanel() {
@@ -489,9 +508,9 @@ function toggleSettingsPanel() {
     toc.classList.remove('toc-open');
   }
 
-  settingsPanel.classList.toggle('settings-panel-open');
-  settingsToggle.setAttribute('aria-expanded', String(settingsPanel.classList.contains('settings-panel-open')));
+  const open = settingsPanel.classList.toggle('settings-panel-open');
   syncSidebarState();
+  document.getElementById(open ? 'toggle-settings-panel-close-button' : 'toggle-settings-panel-button')?.focus({ preventScroll: true });
 }
 
 // Function to close the TOC when clicked outside
@@ -530,7 +549,6 @@ document.addEventListener('click', function (event) {
 
   if (!isDesktopSidebarLayout() && !settingsPanel.contains(event.target) && !settingsMenu.contains(event.target) && !isDesktopSidebarInteraction) {
     settingsPanel.classList.remove('settings-panel-open');
-    document.getElementById('toggle-settings-panel-button')?.setAttribute('aria-expanded', 'false');
     syncSidebarState();
   }
 });
@@ -540,6 +558,7 @@ document.addEventListener('click', function (event) {
 document.addEventListener('keydown', function (event) {
   if (event.key === 'Escape' && !isDesktopSidebarLayout()) {
     const toc = document.getElementById('toc');
+    const focusedPanel = document.activeElement?.closest('#toc, #settings-panel');
     if (toc.classList.contains('toc-open')) {
       toc.classList.remove('toc-open');
     }
@@ -547,10 +566,12 @@ document.addEventListener('keydown', function (event) {
     const settingsPanel = document.getElementById('settings-panel');
     if (settingsPanel?.classList.contains('settings-panel-open')) {
       settingsPanel.classList.remove('settings-panel-open');
-      document.getElementById('toggle-settings-panel-button')?.setAttribute('aria-expanded', 'false');
     }
 
     syncSidebarState();
+    if (focusedPanel) {
+      document.getElementById(focusedPanel === toc ? 'toggle-menu-button' : 'toggle-settings-panel-button')?.focus({ preventScroll: true });
+    }
   }
 });
 

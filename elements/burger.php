@@ -17,13 +17,16 @@ $hasPlaylistModule = in_array('playlist', $availableModules, true);
 ?>
 <div id="burger-container">
 
-  <button id="toggle-menu-button" class="square" title="Menu" aria-label="Menu">
+  <button id="toggle-menu-button" class="square" type="button" title="Menu" aria-label="Menu" aria-controls="toc" aria-expanded="false">
     <svg class="icons" role="img">
       <use href="/icons.svg#burger"></use>
     </svg>
   </button>
 
   <div id="toc" class="toc-container">
+    <button id="toggle-menu-close-button" class="square button-on" type="button" title="Close Menu" aria-label="Close Menu" aria-controls="toc" aria-expanded="true">
+      <svg class="icons" aria-hidden="true"><use href="/icons.svg#burger"></use></svg>
+    </button>
     <div class="toc-content">
       <div class="toc-column">
 
@@ -145,13 +148,6 @@ $hasPlaylistModule = in_array('playlist', $availableModules, true);
         </button>
       </div>
 
-      <div class="toc-close">
-        <button id="toggle-menu-close-button" class="square transparent" title="Close" aria-label="Close">
-          <svg class="icons" role="img">
-            <use href="/icons.svg#close"></use>
-          </svg>
-        </button>
-      </div>
     </div>
   </div>
 

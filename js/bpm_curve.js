@@ -62,13 +62,28 @@ class BPMCurve {
     this.toneVolumeDecreaseButton = document.getElementById('tone-volume-decrease-button');
     this.toneVolumeIncreaseButton = document.getElementById('tone-volume-increase-button');
 
+    this.instrumentRulersButton = document.getElementById('instrument-rulers-button');
     this.timelineSvg = document.getElementById('curve-timeline-svg');
     this.timelineContainer = document.getElementById('timeline-container');
     this.timelineWidth = 4096;
     this.timelineMinHeight = 256;
+    this.timelineScroll = this.timelineContainer?.querySelector('.timeline-scroll');
     this.svgUtils = window.PekoSvgUtils;
     this.svgTimeline = window.PekoSvgTimeline;
     this.timelineResizeObserver = null;
+    this.timelineRulers = this.svgTimeline?.createRulerLayout({
+      container: this.timelineContainer,
+      scrollElement: this.timelineScroll,
+      cornerRuler: document.getElementById('curve-timeline-ruler-corner'),
+      horizontalRuler: document.getElementById('curve-timeline-horizontal-ruler'),
+      verticalRuler: document.getElementById('curve-timeline-vertical-ruler'),
+      button: document.getElementById('rulers-button'),
+      storageKey: 'bpm_curve.rulers',
+      onVisibilityChange: () => this.renderTimeline()
+    });
+    const savedInstrumentRulers = localStorage.getItem('bpm_curve.instrument_rulers');
+    this.isInstrumentRulersVisible = savedInstrumentRulers === null
+      ? window.PekoRulers.getGlobal() : savedInstrumentRulers !== 'false';
 
     this.svgWidth = 960;
     this.svgHeight = 520;
@@ -221,6 +236,17 @@ class BPMCurve {
       localStorage.setItem('bpm_curve.guides', this.isGuidesVisible ? 'true' : 'false');
       this.syncButtonStates();
       this.render();
+    });
+    this.instrumentRulersButton?.addEventListener('click', () => {
+      this.isInstrumentRulersVisible = !this.isInstrumentRulersVisible;
+      localStorage.setItem('bpm_curve.instrument_rulers', String(this.isInstrumentRulersVisible));
+      this.syncButtonStates();
+      this.renderGrid();
+    });
+    window.addEventListener('pekosoft:rulers-global-change', (event) => {
+      this.isInstrumentRulersVisible = Boolean(event.detail?.enabled);
+      this.syncButtonStates();
+      this.renderGrid();
     });
     this.timelineGuidesButton?.addEventListener('click', () => {
       this.isTimelineGuidesVisible = !this.isTimelineGuidesVisible;
@@ -860,6 +886,8 @@ class BPMCurve {
     this.toneButton?.classList.toggle('button-on', this.isToneEnabled);
     this.beatsButton?.classList.toggle('button-on', this.isBeatsVisible);
     this.guidesButton?.classList.toggle('button-on', this.isGuidesVisible);
+    this.instrumentRulersButton?.classList.toggle('button-on', this.isInstrumentRulersVisible);
+    this.instrumentRulersButton?.setAttribute('aria-pressed', String(this.isInstrumentRulersVisible));
     this.timelineGuidesButton?.classList.toggle('button-on', this.isTimelineGuidesVisible);
     this.timelineBrightButton?.classList.toggle('button-on', this.isTimelineBright);
     this.panelValuesButton?.classList.toggle('button-on', this.panelView === 'values');
@@ -1033,6 +1061,10 @@ class BPMCurve {
     localStorage.removeItem('bpm_curve.state');
     localStorage.removeItem('bpm_curve.guides');
     localStorage.removeItem('bpm_curve.timeline_guides');
+    localStorage.removeItem('bpm_curve.instrument_rulers');
+    localStorage.removeItem('bpm_curve.rulers');
+    this.isInstrumentRulersVisible = window.PekoRulers.getGlobal();
+    this.timelineRulers?.setVisible(window.PekoRulers.getGlobal(), false);
     this.updateMasterSoundOutput();
     this.syncButtonStates();
     this.syncVolumeControls();
@@ -1506,7 +1538,7 @@ class BPMCurve {
   }
 
   renderGrid() {
-    if (!this.isGuidesVisible && !this.isBeatsVisible) {
+    if (!this.isGuidesVisible && !this.isInstrumentRulersVisible && !this.isBeatsVisible) {
       this.gridLayer.replaceChildren();
       return;
     }
@@ -1514,7 +1546,7 @@ class BPMCurve {
     const duration = this.getDuration();
     const innerWidth = this.getInnerWidth();
     const fragment = document.createDocumentFragment();
-    if (this.isGuidesVisible) {
+    if (this.isGuidesVisible || this.isInstrumentRulersVisible) {
       const range = this.getBpmRange();
       const innerHeight = this.getInnerHeight();
       const scale = this.getSvgScaleFactors();
@@ -1523,12 +1555,15 @@ class BPMCurve {
       for (let index = 0; index <= verticalCount; index++) {
         const time = (duration / verticalCount) * index;
         const x = this.padding.left + (time / duration) * innerWidth;
-        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        line.setAttribute('x1', x.toFixed(2));
-        line.setAttribute('y1', this.padding.top);
-        line.setAttribute('x2', x.toFixed(2));
-        line.setAttribute('y2', (this.svgHeight - this.padding.bottom).toFixed(2));
-        fragment.appendChild(line);
+        if (this.isGuidesVisible) {
+          const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          line.setAttribute('x1', x.toFixed(2));
+          line.setAttribute('y1', this.padding.top);
+          line.setAttribute('x2', x.toFixed(2));
+          line.setAttribute('y2', (this.svgHeight - this.padding.bottom).toFixed(2));
+          fragment.appendChild(line);
+        }
+        if (!this.isInstrumentRulersVisible) continue;
 
         const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
         label.setAttribute('x', '0');
@@ -1545,12 +1580,15 @@ class BPMCurve {
       for (let index = 0; index <= horizontalCount; index++) {
         const bpm = range.min + ((range.max - range.min) / horizontalCount) * index;
         const y = this.getYFromBpm(bpm);
-        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        line.setAttribute('x1', this.padding.left);
-        line.setAttribute('y1', y.toFixed(2));
-        line.setAttribute('x2', (this.svgWidth - this.padding.right).toFixed(2));
-        line.setAttribute('y2', y.toFixed(2));
-        fragment.appendChild(line);
+        if (this.isGuidesVisible) {
+          const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          line.setAttribute('x1', this.padding.left);
+          line.setAttribute('y1', y.toFixed(2));
+          line.setAttribute('x2', (this.svgWidth - this.padding.right).toFixed(2));
+          line.setAttribute('y2', y.toFixed(2));
+          fragment.appendChild(line);
+        }
+        if (!this.isInstrumentRulersVisible) continue;
 
         const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
         label.setAttribute('x', '0');
@@ -1750,75 +1788,68 @@ class BPMCurve {
   renderTimeline() {
     if (!this.timelineSvg || !this.svgUtils) return;
 
-    const height = this.svgTimeline?.resolveHeight?.({
-      svg: this.timelineSvg,
-      minHeight: this.timelineMinHeight
-    }) || this.timelineMinHeight;
+    const height = this.timelineScroll?.clientHeight || this.timelineMinHeight;
     const width = this.timelineWidth;
-    const padding = { top: 12, right: 12, bottom: 26, left: 40 };
-    const innerWidth = width - padding.left - padding.right;
-    const innerHeight = height - padding.top - padding.bottom;
     const range = this.getBpmRange();
     const duration = this.getDuration();
+    const rulersVisible = this.timelineRulers?.getVisible();
+    const bright = this.isTimelineBright;
+    const guideColor = bright ? '#fff' : 'var(--grey1)';
+    const timeCount = Math.max(2, Math.min(64, Math.round(duration)));
+    const timeTicks = Array.from({ length: timeCount + 1 }, (_, index) => ({
+      position: index === 0 ? 0.01 : width * index / timeCount,
+      label: (duration * index / timeCount).toFixed(1) + 's',
+      labelPosition: index === timeCount ? 'before' : 'after',
+      drawLine: index > 0 && index < timeCount
+    }));
+    const bpmTicks = Array.from({ length: 7 }, (_, index) => ({
+      position: height * index / 6,
+      label: String(Math.round(range.max - (range.max - range.min) * index / 6)),
+      drawLine: index > 0 && index < 6
+    }));
 
-    this.svgTimeline?.setViewBox?.({
-      svg: this.timelineSvg,
-      width,
-      height
+    this.svgTimeline.setViewBox({ svg: this.timelineSvg, width, height });
+    this.timelineSvg.replaceChildren();
+    this.timelineRulers?.render({
+      width, height, color: guideColor, bright, cornerTitle: 'BPM',
+      drawVertical: (svg, dimensions) => this.svgTimeline.drawVerticalRuler(svg, {
+        ...dimensions, color: guideColor, ticks: bpmTicks
+      }),
+      drawHorizontal: (svg, dimensions) => this.svgTimeline.drawHorizontalRuler(svg, {
+        ...dimensions, color: guideColor, ticks: timeTicks
+      })
     });
-    this.timelineSvg.innerHTML = '';
 
-    const barsLayer = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    const guidesLayer = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    guidesLayer.setAttribute('class', 'curve-timeline-guides');
+    this.timelineSvg.appendChild(guidesLayer);
     if (this.isTimelineGuidesVisible) {
-      const guidesLayer = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-      this.timelineSvg.appendChild(guidesLayer);
-      const guideColor = this.isTimelineBright ? '#fff' : this.getCssVariable('--grey1', '#404040');
-
-      if (this.isTimelineBright) {
-        [[padding.left, padding.top, width - padding.right, padding.top], [width - padding.right, padding.top, width - padding.right, height - padding.bottom], [width - padding.right, height - padding.bottom, padding.left, height - padding.bottom], [padding.left, height - padding.bottom, padding.left, padding.top]].forEach(([x1, y1, x2, y2]) => {
-          guidesLayer.appendChild(this.svgUtils.createLine({ x1, y1, x2, y2, color: guideColor }));
-        });
-      }
-
-      const verticalCount = Math.max(2, Math.round(duration));
-      for (let index = 0; index <= verticalCount; index++) {
-        const time = (duration / verticalCount) * index;
-        const x = padding.left + (time / duration) * innerWidth;
+      this.svgTimeline.drawTickExtensions(guidesLayer, {
+        width, height, color: guideColor, horizontal: timeTicks, vertical: bpmTicks
+      });
+    }
+    if (bright) {
+      const left = 0.5, top = 0.5, right = width - 0.5, bottom = height - 0.5;
+      const edges = [[right, top, right, bottom], [left, bottom, right, bottom]];
+      if (!rulersVisible) edges.push([left, top, right, top], [left, top, left, bottom]);
+      edges.forEach(([x1, y1, x2, y2]) => {
         guidesLayer.appendChild(this.svgUtils.createLine({
-          x1: x,
-          y1: padding.top,
-          x2: x,
-          y2: padding.top + innerHeight,
-          color: guideColor
+          x1, y1, x2, y2, color: guideColor, snap: false, width: 1 / (window.devicePixelRatio || 1)
         }));
-        guidesLayer.appendChild(this.svgUtils.createText({
-          x: x - 14,
-          y: height - 6,
-          text: `${time.toFixed(1)}s`,
-          color: this.isTimelineBright ? '#fff' : this.getCssVariable('--grey2', '#808080'),
-          size: 13,
-          anchor: 'start'
-        }));
-      }
+      });
     }
 
+    const barsLayer = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    barsLayer.setAttribute('class', 'curve-timeline-bars');
     this.timelineSvg.appendChild(barsLayer);
-
-    // Timeline data uses 1px vertical bars only. Height encodes BPM.
-    const barSpacing = 6;
-    const barCount = Math.max(1, Math.floor(innerWidth / barSpacing));
+    const barCount = Math.floor(width / 6);
+    const barColor = this.getCssVariable('--color1', '#0080ff');
     for (let index = 0; index <= barCount; index++) {
-      const time = (duration * index) / barCount;
+      const time = duration * index / barCount;
       const bpm = this.sampleBpmAt(time);
-      const x = padding.left + (index * barSpacing);
-      const y = padding.top + innerHeight - ((bpm - range.min) / (range.max - range.min || 1)) * innerHeight;
-      barsLayer.appendChild(this.svgUtils.createLine({
-        x1: x,
-        y1: y,
-        x2: x,
-        y2: padding.top + innerHeight,
-        color: this.getCssVariable('--color1', '#0080ff')
-      }));
+      const x = 1 + index * (width - 3) / barCount;
+      const y = 1 + (height - 2) * (1 - (bpm - range.min) / (range.max - range.min || 1));
+      barsLayer.appendChild(this.svgUtils.createLine({ x1: x, y1: y, x2: x, y2: height - 1, color: barColor }));
     }
   }
 

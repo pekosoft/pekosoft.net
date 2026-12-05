@@ -31,6 +31,10 @@
         <svg class="icons" role="img"><use href="/icons.svg#guides" /></svg>
         <span class="button-text">Guides</span>
       </button>
+      <button id="instrument-rulers-button" data-help-entry="Instrument rulers" class="square" type="button" title="Toggle rulers" aria-pressed="true">
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#ruler" /></svg>
+        <span class="button-text">Rulers</span>
+      </button>
       <button id="beats-button" class="square" title="Toggle beats">
         <svg class="icons" role="img"><use href="/icons.svg#beat" /></svg>
         <span class="button-text">Beats</span>
@@ -218,8 +222,13 @@
 
   <div id="timeline-container" class="container">
     <div class="module-body canvas-container border">
-      <div class="timeline-scroll scrollable">
-        <svg id="curve-timeline-svg" class="timeline-svg" viewBox="0 0 4096 256" preserveAspectRatio="none" role="img" aria-label="BPM Curve timeline"></svg>
+      <div class="timeline-ruler-layout">
+        <div class="timeline-ruler-corner" aria-hidden="true"><svg id="curve-timeline-ruler-corner" preserveAspectRatio="none"></svg></div>
+        <div class="timeline-horizontal-ruler" aria-hidden="true"><svg id="curve-timeline-horizontal-ruler" preserveAspectRatio="none"></svg></div>
+        <div class="timeline-vertical-ruler" aria-hidden="true"><svg id="curve-timeline-vertical-ruler" preserveAspectRatio="none"></svg></div>
+        <div class="timeline-scroll scrollable">
+          <svg id="curve-timeline-svg" class="timeline-svg" viewBox="0 0 4096 256" preserveAspectRatio="none" role="img" aria-label="BPM Curve timeline"></svg>
+        </div>
       </div>
     </div>
     <div class="module-footer wrapper colored">
@@ -230,6 +239,10 @@
       <button id="timeline-bright-button" class="square" title="Toggle bright guides">
         <svg class="icons" role="img"><use href="/icons.svg#sun" /></svg>
         <span class="button-text">Bright</span>
+      </button>
+      <button id="rulers-button" data-help-entry="Timeline rulers" class="square" type="button" title="Toggle rulers" aria-pressed="true">
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#ruler" /></svg>
+        <span class="button-text">Rulers</span>
       </button>
     </div>
   </div>

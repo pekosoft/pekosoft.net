@@ -43,6 +43,8 @@
     "audio_calculator.rulers",
     "audio_calculator.instrument_rulers",
     "bpm_calculator.rulers",
+    "bpm_curve.rulers",
+    "bpm_curve.instrument_rulers",
     "metronome.rulers",
     "piano.rulers",
     "player.rulers",

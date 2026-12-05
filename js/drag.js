@@ -219,9 +219,7 @@ function setupModuleDrag(container, header, id) {
       document.body.classList.remove("module-order-dragging");
       updateHeaderCursor();
       resetFloatingStyles();
-      const currentOrder = getCurrentModuleOrder();
-      saveModuleOrder(currentOrder);
-      applyModuleOrder(currentOrder);
+      commitModuleOrder(getCurrentModuleOrder());
     }
 
     clearDragState();
@@ -516,6 +514,201 @@ function setupModuleDrag(container, header, id) {
 
   header.addEventListener("pointerdown", startPointerDrag);
   header.addEventListener("touchstart", startTouchDrag, { passive: true });
+}
+
+function moveModuleOrderEntry(order, source, target, after) {
+  if (source === target || !order.includes(source) || !order.includes(target)) return order;
+  const next = order.filter((id) => id !== source);
+  next.splice(next.indexOf(target) + Number(after), 0, source);
+  return next;
+}
+
+function setupTocModuleDrag(group) {
+  if (!group || group.children.length < 2) return;
+  const scroll = group.closest(".toc-content");
+  if (!scroll) return;
+
+  const threshold = 8;
+  const holdDelay = 260;
+  const edgeScrollZone = 44;
+  const suffix = "-toggle-toc-button";
+  const getId = (button) => button.id.slice(0, -suffix.length);
+  const getButton = (target) => {
+    const button = target.closest?.(`button[id$="${suffix}"]`);
+    return button?.parentElement === group ? button : null;
+  };
+  const status = document.createElement("span");
+  status.className = "module-order-status";
+  status.setAttribute("role", "status");
+  group.appendChild(status);
+
+  let gesture = null;
+  let suppressClickUntil = 0;
+  let marker = null;
+  let frame = 0;
+  const rows = () => Array.from(group.children).filter((button) => button.id.endsWith(suffix));
+  const canMove = (button) => {
+    const module = document.getElementById(getId(button) + "-container");
+    return module && !isLockedModule(module) && !module.classList.contains("module-maximized");
+  };
+
+  function moveEntry(button, target, after) {
+    const current = getCurrentModuleOrder();
+    const order = moveModuleOrderEntry(current, getId(button), getId(target), after);
+    if (order.every((id, index) => id === current[index])) return;
+    const restoreFocus = document.activeElement === button;
+    commitModuleOrder(order);
+    if (restoreFocus) button.focus({ preventScroll: true });
+    const position = rows().indexOf(button) + 1;
+    status.textContent = `${button.getAttribute("aria-label")} moved to position ${position} of ${rows().length}.`;
+  }
+
+  function findTarget(x, y) {
+    const groupRect = group.getBoundingClientRect();
+    const scrollRect = scroll.getBoundingClientRect();
+    if (x < groupRect.left || x > groupRect.right || y < Math.max(groupRect.top, scrollRect.top)
+        || y > Math.min(groupRect.bottom, scrollRect.bottom)) return null;
+    for (const button of rows()) {
+      const rect = button.getBoundingClientRect();
+      if (y >= rect.top && y <= rect.bottom) {
+        if (button === gesture.button) return null;
+        return { button, after: y > (rect.top + rect.bottom) / 2 };
+      }
+    }
+    return null;
+  }
+
+  function showMarker(next) {
+    if (marker?.button === next?.button && marker?.after === next?.after) return;
+    marker?.button.removeAttribute("data-module-drop");
+    marker = next;
+    if (marker) marker.button.dataset.moduleDrop = marker.after ? "after" : "before";
+  }
+
+  function animateDrag() {
+    if (!gesture?.active) return;
+    if (!group.getClientRects().length) { finish(false); return; }
+    const { x, y } = gesture;
+    const rect = scroll.getBoundingClientRect();
+    if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
+      const topDepth = rect.top + edgeScrollZone - y;
+      const bottomDepth = y - (rect.bottom - edgeScrollZone);
+      if (topDepth > 0) scroll.scrollTop -= Math.ceil(topDepth / 4);
+      else if (bottomDepth > 0) scroll.scrollTop += Math.ceil(bottomDepth / 4);
+    }
+    showMarker(findTarget(x, y));
+    frame = window.requestAnimationFrame(animateDrag);
+  }
+
+  function finish(drop, x, y) {
+    if (!gesture) return;
+    const { button, active, listeners } = gesture;
+    const target = drop && active ? findTarget(x, y) : null;
+    gesture = null;
+    listeners.abort();
+    window.cancelAnimationFrame(frame);
+    frame = 0;
+    showMarker(null);
+    button.classList.remove("toc-module-dragging");
+    if (!active) return;
+    suppressClickUntil = performance.now() + 450;
+    if (target) moveEntry(button, target.button, target.after);
+  }
+
+  function move(event, point) {
+    const distance = Math.hypot(point.clientX - gesture.startX, point.clientY - gesture.startY);
+    if (!gesture.active) {
+      if (distance < threshold) return;
+      if (gesture.touch && (performance.now() - gesture.startedAt < holdDelay || !event.cancelable)) {
+        finish(false);
+        return;
+      }
+      gesture.active = true;
+      gesture.button.classList.add("toc-module-dragging");
+      frame = window.requestAnimationFrame(animateDrag);
+    }
+    if (event.cancelable) event.preventDefault();
+    gesture.x = point.clientX;
+    gesture.y = point.clientY;
+    showMarker(findTarget(gesture.x, gesture.y));
+  }
+
+  function begin(button, point, touch) {
+    const listeners = new AbortController();
+    const options = { capture: true, signal: listeners.signal };
+    const id = touch ? point.identifier : point.pointerId;
+    gesture = {
+      button, touch, listeners, active: false, startedAt: performance.now(),
+      startX: point.clientX, startY: point.clientY, x: point.clientX, y: point.clientY
+    };
+    if (touch) {
+      document.addEventListener("touchmove", (event) => {
+        if (event.touches.length !== 1) { finish(false); return; }
+        const point = Array.from(event.touches).find((contact) => contact.identifier === id);
+        if (point) move(event, point);
+      }, { ...options, passive: false });
+      const end = (event) => {
+        const point = Array.from(event.changedTouches).find((contact) => contact.identifier === id);
+        if (!point) return;
+        if (gesture.active && event.cancelable) event.preventDefault();
+        finish(event.type === "touchend", point.clientX, point.clientY);
+      };
+      document.addEventListener("touchend", end, { ...options, passive: false });
+      document.addEventListener("touchcancel", end, options);
+    } else {
+      document.addEventListener("pointermove", (event) => {
+        if (event.pointerId === id) move(event, event);
+      }, options);
+      const end = (event) => {
+        if (event.pointerId === id) finish(event.type === "pointerup", event.clientX, event.clientY);
+      };
+      document.addEventListener("pointerup", end, options);
+      document.addEventListener("pointercancel", end, options);
+    }
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      if (gesture.active) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+      finish(false);
+    }, options);
+    window.addEventListener("blur", () => finish(false), options);
+  }
+
+  rows().forEach((button) => button.setAttribute("aria-keyshortcuts", "Alt+ArrowUp Alt+ArrowDown"));
+  group.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "touch") return;
+    suppressClickUntil = 0;
+    const button = getButton(event.target);
+    if (!gesture && button && canMove(button) && event.button === 0 && event.isPrimary
+        && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) {
+      begin(button, event, false);
+    }
+  });
+  group.addEventListener("touchstart", (event) => {
+    suppressClickUntil = 0;
+    const button = getButton(event.target);
+    if (!gesture && button && canMove(button) && event.touches.length === 1) {
+      begin(button, event.changedTouches[0], true);
+    }
+  }, { passive: true });
+  group.addEventListener("click", (event) => {
+    if (event.detail === 0 || performance.now() >= suppressClickUntil) return;
+    suppressClickUntil = 0;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, true);
+  group.addEventListener("keydown", (event) => {
+    const button = getButton(event.target);
+    if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || !button || !canMove(button)) return;
+    const direction = event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : 0;
+    if (!direction) return;
+    event.preventDefault();
+    const buttons = rows();
+    const target = buttons[buttons.indexOf(button) + direction];
+    if (target) moveEntry(button, target, direction > 0);
+  });
 }
 
 // END OF FILE

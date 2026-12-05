@@ -166,6 +166,15 @@ function saveModuleOrder(order) {
   localStorage.setItem(moduleOrderStorageKey, JSON.stringify(normalizeModuleOrder(order)));
 }
 
+function commitModuleOrder(presentOrder) {
+  // Leave module types that are absent from this tool in their existing slots.
+  const present = new Set(presentOrder);
+  let index = 0;
+  const order = loadModuleOrder().map((id) => present.has(id) ? presentOrder[index++] : id);
+  saveModuleOrder(order);
+  applyModuleOrder(order);
+}
+
 function isTwoColumnLayoutEnabled() {
   return localStorage.getItem("global.layout") !== "false";
 }
@@ -1164,6 +1173,7 @@ document.addEventListener("DOMContentLoaded", () => {
   moduleIds.forEach(id => setupModuleHeader(id));
   setupModuleTabSkipButtons();
   applyModuleOrder(loadModuleOrder());
+  if (typeof setupTocModuleDrag === "function") setupTocModuleDrag(document.getElementById("toc-module-items"));
   restoreModuleStates();
   syncFirstModule();
   disableMinimizeForTwoColumnLayout();

@@ -36,10 +36,12 @@
   text-align: center;
 }
 
-#curve-grid line {
+#curve-grid line:not(.curve-beat-line) {
   stroke: var(--grey1);
-  stroke-width: 1;
+  stroke-width: var(--curve-guide-width, 1px);
   shape-rendering: crispEdges;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: butt;
 }
 
 #curve-svg.curve-instrument-bright #curve-grid line:not(.curve-beat-line) {

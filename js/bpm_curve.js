@@ -430,6 +430,8 @@ class BPMCurve {
       'fill',
       'stroke',
       'stroke-width',
+      'vector-effect',
+      'shape-rendering',
       'stroke-linecap',
       'stroke-linejoin',
       'stroke-dasharray',
@@ -1800,6 +1802,7 @@ class BPMCurve {
   }
 
   renderInstrument() {
+    this.gridLayer.style.setProperty('--curve-guide-width', String(1 / (window.devicePixelRatio || 1)) + 'px');
     if (this.isInstrumentRulersVisible) {
       this.padding = this.rulerPadding;
     } else {

@@ -56,6 +56,7 @@ document.addEventListener("DOMContentLoaded", () => {
     toggleButtonText: document.getElementById("toggle-button-text"),
     fontSizeSelector: document.getElementById("font_size_selector"),
     interfaceColorSelector: document.getElementById("interface-color-selector"),
+    interfaceColorKnob: document.getElementById("interface-color-knob"),
     toggleAlpha: document.getElementById("toggle-alpha"),
     multicolor: document.getElementById("multicolor"),
     toggleWrap: document.getElementById("toggle-wrap"),
@@ -164,6 +165,7 @@ document.addEventListener("DOMContentLoaded", () => {
   localStorage.removeItem("global.maximize");
   initGridSizeKnob();
   initFontSizeKnob();
+  initInterfaceColorKnob();
   initNumericKnob(settings.defaultBPMKnob, settings.defaultBPM, {
     defaultValue: defaults.defaultBPM,
     min: numericRanges.defaultBPM.min,
@@ -294,10 +296,6 @@ document.addEventListener("DOMContentLoaded", () => {
       setFontSize(settings.fontSizeSelector.value, true);
     });
   }
-
-  settings.interfaceColorSelector?.addEventListener("change", () => {
-    window.InterfaceColor.save(settings.interfaceColorSelector.value);
-  });
 
   if (settings.toggleAlpha) {
     settings.toggleAlpha.addEventListener("change", () => {
@@ -923,6 +921,38 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  function initInterfaceColorKnob() {
+    const select = settings.interfaceColorSelector;
+    const knob = settings.interfaceColorKnob;
+    if (!select || !knob) return;
+
+    const values = Array.from(select.options, (option) => option.value);
+    const syncKnob = () => {
+      const index = select.selectedIndex;
+      knob.setAttribute("aria-valuenow", String(index));
+      knob.setAttribute("aria-valuetext", select.options[index].textContent);
+    };
+    function setColor(value) {
+      select.value = value;
+      if (window.InterfaceColor.current() !== value) window.InterfaceColor.save(value);
+      syncKnob();
+    }
+
+    knob.setAttribute("aria-valuemin", "0");
+    knob.setAttribute("aria-valuemax", String(values.length - 1));
+    const updateAngle = initDiscreteKnob(knob, {
+      values,
+      getValue: () => select.value,
+      setValue: setColor,
+      defaultValue: "grey",
+    });
+    syncKnob();
+    select.addEventListener("change", () => {
+      setColor(select.value);
+      updateAngle();
+    });
+  }
+
   function formatRPMPreset(value) {
     if (!Number.isFinite(value)) return `${defaults.defaultRPM}`;
     if (Math.abs(value - 16.667) < 0.0005) return "16.667";
@@ -1042,6 +1072,7 @@ document.addEventListener("DOMContentLoaded", () => {
         updateAngle();
       },
     });
+    return updateAngle;
   }
 
   function attachKnobBehavior(knob, handlers) {

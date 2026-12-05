@@ -98,6 +98,7 @@
               <option value="teal">Teal</option>
               <option value="yellow">Yellow</option>
             </select>
+            <button id="interface-color-knob" class="knob-control" type="button" role="slider" aria-label="Color" title="Adjust interface color" data-help-entry="Color" data-help-kind="menu" data-help-release="index"></button>
           </div>
         </div>
         <div class="setting-row">

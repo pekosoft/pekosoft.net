@@ -731,7 +731,7 @@
 
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#menu"></use></svg>
-  <div class="justify"><h1>Color <span class="object">menu</span></h1>Sets the interface tint across Pekosoft without changing meter or waveform color settings. <span class="default">Default: Grey.</span></div>
+  <div class="justify"><h1>Color <span class="object">menu</span></h1>Sets the interface tint across Pekosoft without changing meter or waveform color settings. Use the menu or turn the knob to choose a tint. Double-click the knob to restore the default. <span class="default">Default: Grey.</span></div>
 </div>
 
 <div class="feature-row border">

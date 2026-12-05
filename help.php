@@ -59,7 +59,9 @@ if ($requestedRelease !== '' && !is_file($_SERVER['DOCUMENT_ROOT'] . "/help/$req
       </svg>
     </div>
 
-    <?php require($_SERVER['DOCUMENT_ROOT'] . $footerPath); ?>
+  </div>
+
+  <?php require($_SERVER['DOCUMENT_ROOT'] . $footerPath); ?>
 </body>
 
 </html>

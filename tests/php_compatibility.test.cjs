@@ -170,6 +170,23 @@ test('normal release pages, missing entries and standalone pages retain their re
   assert.equal(result.diagnostics, '');
 });
 
+test('release pages keep Status bar outside the three-column content', () => {
+  for (const file of ['about.php', 'help.php', 'history.php']) {
+    for (const release of ['bpm_calculator', 'audio_player']) {
+      const { body, status } = renderPhp(file, 't=' + release);
+      const page = file + '?t=' + release;
+      assert.equal(status, 200, page);
+      const start = body.indexOf('<div class="three-columns-container">');
+      const end = body.indexOf('<div class="footer-spacer">', start);
+      assert.ok(start >= 0 && end > start, page);
+      const content = body.slice(start, end);
+      assert.equal((content.match(/<div[\s>]/g) || []).length,
+        (content.match(/<\/div>/g) || []).length, page);
+      assert.match(body.slice(end), /^<div class="footer-spacer"><\/div>\s*<div class="footer colored">/, page);
+    }
+  }
+});
+
 test('front page embeds the paused Demo above tool captions and bordered site credits', () => {
   const result = renderPhp('index.php', '', { setup: "$_SERVER['REQUEST_URI'] = '/';" });
   assert.equal(result.status, 200);

@@ -182,10 +182,7 @@ function main(env = process.env, execute = run) {
   const script = path.join(env.RUNNER_TEMP, 'deploy.lftp');
   const prune = mode === 'full' ? (env.DEPLOY_FULL_PRUNE || '').split(' ').filter(Boolean) : [];
   const patterns = fs.readFileSync(path.join(root, '.ftpignore'), 'utf8').split(/\r?\n/).map(line => line.trim());
-  let commands = batch(deployment, remote, prune, patterns);
-  // One-time cleanup of the untracked, pre-tools Audio Player entry point on Host1.
-  if (mode === 'changed') commands = commands.replace(/\nbye\n$/, '\nrm -f "player.php"\nbye\n');
-  fs.writeFileSync(script, commands, { mode: 0o600 });
+  fs.writeFileSync(script, batch(deployment, remote, prune, patterns), { mode: 0o600 });
   try {
     execute('lftp', ['--env-password', '-u', env.SFTP_USERNAME, '-p', String(port),
       '-e', `source ${quote(script)}`, `sftp://${env.SFTP_HOST}`], {

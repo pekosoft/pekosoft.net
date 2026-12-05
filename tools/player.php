@@ -297,6 +297,10 @@
           <button id="video-preview-zoom" class="knob-control" type="button" title="Zoom preview" aria-label="Zoom" data-help-entry="Zoom preview"></button>
           <span>Zoom</span>
         </div>
+        <div class="controls-knob">
+          <button id="video-preview-brightness" class="knob-control" type="button" title="Adjust picture brightness" aria-label="Brightness" data-help-entry="Brightness"></button>
+          <span>Brightness</span>
+        </div>
         <?php endif; ?>
       </div>
 

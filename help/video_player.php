@@ -71,6 +71,14 @@
 </div>
 
 <div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#sun" /></svg>
+  <div class="justify">
+    <h1 data-help-entry="Brightness">Brightness <span class="object">knob</span></h1>
+    Darkens or brightens video and live camera previews, including fullscreen and bitmap captures. Does not change exported video or camera recordings. <span class="default">Default: 100% (original brightness).</span>
+  </div>
+</div>
+
+<div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#eject" /></svg>
   <div class="justify">
     <h1>Open <span class="object">button</span></h1>

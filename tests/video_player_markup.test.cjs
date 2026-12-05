@@ -24,7 +24,7 @@ test('Audio Player keeps the original media markup, route and scripts', () => {
   assert.match(audio, /id="audio-file" accept="audio\/\*"/);
   assert.match(audio, /data-cards-key="player\.playlist_table_view"/);
   assert.match(audio, /id="recording-format-select"[\s\S]*?WAV \(PCM\)/);
-  assert.doesNotMatch(audio, /<body[^>]+data-video-player|id="video-preview-zoom"|<script src="\/js\/video_/);
+  assert.doesNotMatch(audio, /<body[^>]+data-video-player|id="video-preview-(?:zoom|brightness)"|<script src="\/js\/video_/);
   assert.match(audio, /<script src="\/js\/player\.js\?v=\d+"/);
 });
 
@@ -35,9 +35,9 @@ test('Video Player shares Player modules, with video and independent camera prev
   const instrument = video.slice(video.indexOf('id="tool-container"'), video.indexOf('<!-- CONTROLS -->'));
   assert.match(instrument, /<video id="audio-player" playsinline/);
   assert.match(instrument, /<video id="video-camera-preview" playsinline muted hidden/);
-  assert.doesNotMatch(instrument, /id="video-preview-zoom"/);
+  assert.doesNotMatch(instrument, /id="video-preview-(?:zoom|brightness)"/);
   const controls = video.slice(video.indexOf('<!-- CONTROLS -->'), video.indexOf('<!-- TIMELINE -->'));
-  assert.match(controls, /class="controls-knobs wrapper">[\s\S]*id="speed-knob"[\s\S]*id="video-preview-zoom" class="knob-control"/);
+  assert.match(controls, /class="controls-knobs wrapper">[\s\S]*id="speed-knob"[\s\S]*id="video-preview-zoom" class="knob-control"[\s\S]*id="video-preview-brightness" class="knob-control"/);
   for (const [id, label] of [['download', 'Download bitmap'], ['copy', 'Copy bitmap'],
       ['grayscale', 'Grayscale'], ['info', 'Info']]) {
     assert.match(instrument, new RegExp(`id="video-preview-${id}"[^>]*aria-label="${label}"[^>]*data-help-entry="${label}"`));
@@ -72,6 +72,7 @@ test('Menu, Help, About and History identify both Players with their own pages',
   }
   const help = render('help.php', '/help?t=video_player');
   assert.match(help, /data-help-entry="Zoom preview"/);
+  assert.match(help, /data-help-entry="Brightness">Brightness <span class="object">knob/);
   for (const label of ['Download bitmap', 'Copy bitmap', 'Grayscale', 'Info']) {
     assert.ok(help.includes(`<h1>${label} <span class="object">button</span></h1>`), label);
   }

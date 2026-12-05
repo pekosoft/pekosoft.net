@@ -7,6 +7,8 @@
     const PAN_DRAG_THRESHOLD = 6;
     const MIN_ZOOM = 1;
     const MAX_ZOOM = 4;
+    const DEFAULT_BRIGHTNESS = 1;
+    const MAX_BRIGHTNESS = 2;
     const ZOOM_KEY = 'video_player.preview_zoom';
     const FORMATS = [
         { key: 'webm', name: 'WebM', type: 'video/webm', choices: [
@@ -255,7 +257,12 @@
     const stopTracks = stream => stream?.getTracks().forEach(track => track.stop());
     const baseType = type => (type || '').split(';')[0].trim().toLowerCase();
 
-    function previewFrame(video, grayscale) {
+    function pictureFilter(grayscale, brightness) {
+        return [grayscale ? 'grayscale(1)' : '', brightness === DEFAULT_BRIGHTNESS ? '' : `brightness(${brightness})`]
+            .filter(Boolean).join(' ') || 'none';
+    }
+
+    function previewFrame(video, grayscale, brightness) {
         if (!video || video.readyState < 2 || !video.videoWidth || !video.videoHeight) {
             throw new Error('No video frame is available.');
         }
@@ -264,14 +271,21 @@
         canvas.height = video.videoHeight;
         const context = canvas.getContext('2d');
         if (!context) throw new Error('This browser cannot capture a video frame.');
+        const filter = pictureFilter(grayscale, brightness);
         const nativeFilter = typeof context.filter === 'string';
-        if (grayscale && nativeFilter) context.filter = 'grayscale(1)';
+        if (nativeFilter && filter !== 'none') context.filter = filter;
         context.drawImage(video, 0, 0);
-        if (grayscale && !nativeFilter) {
+        if (!nativeFilter && filter !== 'none') {
             const frame = context.getImageData(0, 0, canvas.width, canvas.height);
             for (let i = 0; i < frame.data.length; i += 4) {
-                const gray = frame.data[i] * 0.2126 + frame.data[i + 1] * 0.7152 + frame.data[i + 2] * 0.0722;
-                frame.data[i] = frame.data[i + 1] = frame.data[i + 2] = gray;
+                if (grayscale) {
+                    const gray = frame.data[i] * 0.2126 + frame.data[i + 1] * 0.7152 + frame.data[i + 2] * 0.0722;
+                    frame.data[i] = frame.data[i + 1] = frame.data[i + 2] = gray * brightness;
+                } else {
+                    frame.data[i] *= brightness;
+                    frame.data[i + 1] *= brightness;
+                    frame.data[i + 2] *= brightness;
+                }
             }
             context.putImageData(frame, 0, 0);
         }
@@ -282,6 +296,7 @@
         const doc = video.ownerDocument;
         const download = doc.getElementById('video-preview-download');
         const copy = doc.getElementById('video-preview-copy');
+        const brightnessKnob = doc.getElementById('video-preview-brightness');
         const grayscaleButton = doc.getElementById('video-preview-grayscale');
         const infoButton = doc.getElementById('video-preview-info');
         const overlay = doc.getElementById('video-preview-info-overlay');
@@ -289,6 +304,7 @@
 
         const viewport = video.parentElement;
         const inspected = new WeakMap();
+        let brightness = DEFAULT_BRIGHTNESS;
         let grayscale = loadSaved('preview_grayscale') === 'true';
         let info = loadSaved('preview_info') === 'true';
         let timer = null;
@@ -382,9 +398,36 @@
             button?.setAttribute('aria-pressed', String(active));
         }
 
-        function syncGrayscale() {
-            viewport.classList.toggle('video-preview-grayscale', grayscale);
+        function syncPictureFilter() {
+            viewport.style.setProperty('--video-preview-filter', pictureFilter(grayscale, brightness));
             setToggle(grayscaleButton, grayscale);
+        }
+
+        function setBrightness(value, persist = true) {
+            brightness = Number.isFinite(value) ? Math.max(0, Math.min(MAX_BRIGHTNESS, value)) : DEFAULT_BRIGHTNESS;
+            const percent = Number((brightness * 100).toFixed(3));
+            brightnessKnob.style.setProperty('--knob-angle', `${-135 + brightness / MAX_BRIGHTNESS * 270}deg`);
+            brightnessKnob.setAttribute('role', 'slider');
+            brightnessKnob.setAttribute('aria-valuemin', '0');
+            brightnessKnob.setAttribute('aria-valuemax', String(MAX_BRIGHTNESS * 100));
+            brightnessKnob.setAttribute('aria-valuenow', String(percent));
+            brightnessKnob.setAttribute('aria-valuetext', `${percent}%`);
+            if (persist) saveChoice('preview_brightness', brightness);
+            syncPictureFilter();
+        }
+
+        if (brightnessKnob) {
+            setBrightness(Number.parseFloat(loadSaved('preview_brightness')), false);
+            const connect = () => root.bindKnobControl?.(brightnessKnob, {
+                get: () => brightness,
+                nudge: direction => setBrightness(brightness + direction * 0.01),
+                drag: (startingValue, delta) => setBrightness(startingValue + delta / 100),
+                home: () => setBrightness(0),
+                end: () => setBrightness(MAX_BRIGHTNESS),
+                reset: () => setBrightness(DEFAULT_BRIGHTNESS)
+            });
+            if (typeof root.bindKnobControl === 'function') connect();
+            else doc.addEventListener('DOMContentLoaded', connect, { once: true });
         }
 
         function stopUpdates() {
@@ -406,7 +449,7 @@
         grayscaleButton?.addEventListener('click', () => {
             grayscale = !grayscale;
             saveChoice('preview_grayscale', grayscale);
-            syncGrayscale();
+            syncPictureFilter();
         });
         infoButton?.addEventListener('click', () => {
             info = !info;
@@ -419,12 +462,12 @@
                 const { file, track, name } = source(picture);
                 const stem = (file ? name.replace(/\.[^.]+$/, '') : name).replace(/[^\p{L}\p{N}_-]+/gu, '-').slice(0, 80) || 'video';
                 const suffix = track ? new Date().toISOString().replace(/[:.]/g, '-') : picture.currentTime.toFixed(3);
-                root.triggerDownloadFromCanvas(previewFrame(picture, grayscale), `${stem}-${suffix}.png`);
+                root.triggerDownloadFromCanvas(previewFrame(picture, grayscale, brightness), `${stem}-${suffix}.png`);
             } catch (error) { report('Could not download bitmap. ' + error.message); }
         });
         copy?.addEventListener('click', async () => {
             try {
-                await root.copyBitmapToClipboard(previewFrame(activeVideo(), grayscale));
+                await root.copyBitmapToClipboard(previewFrame(activeVideo(), grayscale, brightness));
                 report('Bitmap copied.');
             } catch (error) { report('Could not copy bitmap. ' + error.message); }
         });
@@ -435,7 +478,7 @@
         }
         root.addEventListener('pagehide', stopUpdates);
         root.addEventListener('pageshow', syncInfo);
-        syncGrayscale();
+        syncPictureFilter();
         syncInfo();
         sync();
         return sync;

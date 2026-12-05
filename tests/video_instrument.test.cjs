@@ -38,32 +38,38 @@ function node(extra = {}) {
     };
 }
 
-function harness() {
+function harness({ saved = [], nativeFilter = true } = {}) {
     let time = 1000;
     let paused = 0;
     const timers = new Map();
-    const storage = new Map();
+    const storage = new Map(saved);
     const elements = new Map();
     const notices = [];
     const files = [];
     const requests = [];
     const tracks = [];
     const monitorCalls = [];
-    let knobHandlers;
+    const knobs = new Map();
+    const bitmaps = [];
+    const pixels = new Uint8ClampedArray([40, 80, 100, 255]);
+    const context = { drawImage() {}, getImageData: () => ({ data: pixels }), putImageData() {} };
+    if (nativeFilter) context.filter = 'none';
 
     const doc = node({ fullscreenElement: null });
     doc.getElementById = id => elements.get(id);
-    doc.createElement = () => node();
+    doc.createElement = tag => node(tag === 'canvas' ? { getContext: () => context } : {});
     doc.exitFullscreen = () => { doc.fullscreenElement = null; return doc.fire('fullscreenchange'); };
     const video = node({
         ownerDocument: doc, paused: false,
-        parentElement: { clientWidth: 300, clientHeight: 200 },
+        parentElement: node({ clientWidth: 300, clientHeight: 200 }),
+        readyState: 2, currentTime: 0,
         videoWidth: 600, videoHeight: 300,
         pause() { this.paused = true; paused++; },
         requestFullscreen() { doc.fullscreenElement = this; return doc.fire('fullscreenchange'); }
     });
     const recordButton = node();
-    for (const id of ['video-camera', 'video-microphone', 'video-record-format', 'video-preview-camera', 'video-preview-zoom', 'video-status']) {
+    for (const id of ['video-camera', 'video-microphone', 'video-record-format', 'video-preview-camera', 'video-preview-zoom', 'video-preview-brightness', 'video-preview-grayscale',
+        'video-preview-download', 'video-preview-copy', 'video-preview-info-overlay', 'video-status']) {
         elements.set(id, node());
     }
     elements.set('video-camera-preview', node({
@@ -105,8 +111,10 @@ function harness() {
         performance: { now: () => time },
         setTimeout(fn) { const id = Symbol(); timers.set(id, fn); return id; },
         clearTimeout: id => timers.delete(id),
-        localStorage: { getItem: k => storage.get(k), setItem: (k, v) => storage.set(k, v) },
-        bindKnobControl: (_, handlers) => { knobHandlers = handlers; }
+        localStorage: { getItem: k => storage.get(k), setItem: (k, v) => storage.set(k, String(v)) },
+        bindKnobControl: (knob, handlers) => knobs.set(knob, handlers),
+        triggerDownloadFromCanvas: canvas => bitmaps.push(canvas),
+        copyBitmapToClipboard: async canvas => bitmaps.push(canvas)
     });
     vm.runInContext(source, vm.createContext({ window, File }));
     const controller = window.PekoVideoInstrument.setup({
@@ -115,7 +123,8 @@ function harness() {
     });
     return {
         video, doc, recordButton, controller, window, elements, notices, files, requests, tracks, storage, monitorCalls,
-        get paused() { return paused; }, get knobHandlers() { return knobHandlers; },
+        get paused() { return paused; }, get knobHandlers() { return knobs.get(elements.get('video-preview-zoom')); },
+        knobs, bitmaps, context, pixels,
         advance() {
             time += 550;
             const current = Array.from(timers.values());
@@ -172,6 +181,39 @@ test('preview zoom uses a continuous fit-based scale and persists only preview s
     assert.match(p.elements.get('video-preview-zoom').attributes['aria-valuetext'], /103.27%/);
     p.controller.resetZoom();
     assert.equal(p.elements.get('video-preview-zoom').attributes['aria-valuetext'], 'Fit');
+});
+
+test('Brightness defaults to original, composes with Grayscale and applies to both bitmap actions', async () => {
+    const p = harness();
+    const control = p.elements.get('video-preview-brightness');
+    const knob = p.knobs.get(control);
+    const filter = () => p.video.parentElement.style['--video-preview-filter'];
+    assert.equal(filter(), 'none');
+    assert.equal(control.attributes['aria-valuetext'], '100%');
+    knob.drag(1, -30.245);
+    assert.equal(control.attributes['aria-valuetext'], '69.755%');
+    assert.equal(p.storage.get('video_player.preview_brightness'), '0.69755');
+    await p.elements.get('video-preview-grayscale').fire('click');
+    assert.equal(filter(), 'grayscale(1) brightness(0.69755)');
+    for (const action of ['download', 'copy']) {
+        await p.elements.get(`video-preview-${action}`).fire('click');
+        assert.equal(p.context.filter, filter());
+    }
+    assert.equal(p.bitmaps.length, 2);
+    knob.home();
+    assert.equal(filter(), 'grayscale(1) brightness(0)');
+    knob.end();
+    assert.equal(control.attributes['aria-valuetext'], '200%');
+    knob.reset();
+    assert.equal(filter(), 'grayscale(1)');
+});
+
+test('saved Brightness loads and works on bitmap canvases without CSS filter support', async () => {
+    const p = harness({ saved: [['video_player.preview_brightness', '1.5']], nativeFilter: false });
+    const control = p.elements.get('video-preview-brightness');
+    assert.equal(control.attributes['aria-valuetext'], '150%');
+    await p.elements.get('video-preview-download').fire('click');
+    assert.deepEqual([...p.pixels], [60, 120, 150, 255]);
 });
 
 test('touch and mouse drags pan within picture edges without pausing or opening fullscreen', async () => {

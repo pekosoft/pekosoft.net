@@ -14,7 +14,7 @@ const hiddenElements = new Set(Array.from(
 ));
 
 // Most renderer tests explicitly exercise the retained, unpublished views as well.
-function createMeter(initialStorage = {}, { publishedOnly = false } = {}) {
+function createMeter(initialStorage = {}, { publishedOnly = false, loudnessReading } = {}) {
   const elements = new Map();
   const storage = new Map(Object.entries(initialStorage));
   const draws = [];
@@ -85,6 +85,12 @@ function createMeter(initialStorage = {}, { publishedOnly = false } = {}) {
     },
     addEventListener() {}
   };
+  if (loudnessReading) {
+    element('loudness-meter').dataset = { workletUrl: '/js/loudness_meter.js' };
+    window.PekoLoudnessMeter = {
+      createCapture: () => ({ sync() {}, read: () => loudnessReading })
+    };
+  }
   const document = element(Symbol());
   document.getElementById = element;
   document.documentElement = {};
@@ -1033,6 +1039,28 @@ test('Guides extend every meter mode’s ruler ticks only when enabled', () => {
   meter.applyGuides(true);
   meter.drawGuidesBehind('oscilloscope', meter.context2d, width, height, source);
   assert.ok(meter.strokes.length > 0);
+});
+
+test('Loudness meter leaves its plot free of idle and startup messages', () => {
+  for (const status of ['waiting', 'loading', 'ready']) {
+    const meter = createMeter({ 'meters.player.mode': 'loudness' }, { loudnessReading: { status } });
+    meter.tick(100);
+    const labels = meter.draws.filter(draw => draw.text).map(draw => draw.text);
+    assert.deepEqual(labels, ['LRA –', 'I', '– LUFS', 'S', '– LUFS', 'M', '– LUFS']);
+    assert.match(meter.canvasByMode.loudness.getAttribute('aria-label'), /Integrated: – LUFS/);
+  }
+});
+
+test('Loudness meter still reports conditions that prevent measurement', () => {
+  for (const [status, warning] of [
+    ['unavailable', 'Loudness measurement unavailable'],
+    ['unsupported', 'Unsupported channel layout']
+  ]) {
+    const meter = createMeter({ 'meters.player.mode': 'loudness' }, { loudnessReading: { status } });
+    meter.tick(100);
+    assert.ok(meter.draws.some(draw => draw.text === warning));
+    assert.equal(meter.canvasByMode.loudness.getAttribute('aria-label'), 'Loudness meter. ' + warning);
+  }
 });
 
 test('Loudness meter draws the Bright bottom and right edges on normal and frozen updates', () => {

@@ -2436,8 +2436,6 @@
     const { bins = [], range, stable, shortTermRange, momentaryRange } = reading.distribution || {};
     const lra = range ? Math.max(0, range.high - range.low).toFixed(1) + ' LU' : '–';
     const status = ({
-      waiting: 'Waiting for audio',
-      loading: 'Starting loudness meter',
       unavailable: 'Loudness measurement unavailable',
       unsupported: 'Unsupported channel layout'
     })[reading.status];

@@ -2465,6 +2465,7 @@ a:has(> svg.icons) {
 
 /* Keep shared meter labels readable on narrow screens in Text mode. */
 .show-button-text #meters-container > .module-footer {
+  flex: 0 0 auto;
   flex-wrap: wrap;
 }
 

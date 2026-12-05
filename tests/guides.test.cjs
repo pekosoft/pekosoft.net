@@ -209,3 +209,14 @@ test('Metronome Instrument guides default off without losing explicit global or 
   browser.values.clear();
   assert.equal(reopened.window.PekoGuides.getModuleState(key, false), false);
 });
+
+test('sitewide display controls clear Audio Calculator Instrument overrides from other pages', () => {
+  const browser = createTabs();
+  const tab = browser.createTab('tap_pad');
+  for (const [name, key] of [['PekoGuides', 'guides'], ['PekoBrightGuides', 'bright'], ['PekoRulers', 'rulers']]) {
+    const override = 'audio_calculator.instrument_' + key;
+    browser.values.set(override, 'true');
+    tab.window[name].setGlobal(false);
+    assert.equal(browser.values.has(override), false, override);
+  }
+});

@@ -5,6 +5,7 @@
   const defaultGuides = true;
   const defaultRulers = true;
   const storageKeys = [
+    "audio_calculator.instrument_guides",
     "audio_calculator.timeline_guides",
     "tap_pad.show_guides",
     "bpm_calculator.show_guides",
@@ -40,6 +41,7 @@
   const rulerStorageKeys = [
     "circle_of_fifths.rulers",
     "audio_calculator.rulers",
+    "audio_calculator.instrument_rulers",
     "bpm_calculator.rulers",
     "metronome.rulers",
     "piano.rulers",

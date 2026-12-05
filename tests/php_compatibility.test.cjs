@@ -649,3 +649,17 @@ test('retired Player URL has no entry point or release subpages', () => {
     assert.match(result.body, /404 Error/);
   }
 });
+
+test('Audio Calculator Instrument has separate Guides, Rulers and Bright controls and Help', () => {
+  const tool = renderPhp('tools/audio_calculator.php');
+  assert.equal(tool.status, 200);
+  const help = renderPhp('help.php', 't=audio_calculator');
+  assert.equal(help.status, 200);
+  const instrument = tool.body.slice(tool.body.indexOf('id="tool-container"'), tool.body.indexOf('<!-- CONTROLS -->'));
+  assert.doesNotMatch(instrument, /toggle-values-button/);
+  for (const label of ['Guides', 'Rulers', 'Bright']) {
+    const id = label.toLowerCase();
+    assert.match(instrument, new RegExp(`id="instrument-${id}-button" data-help-entry="Instrument ${id}"`));
+    assert.match(help.body, new RegExp(`<h1 data-help-entry="Instrument ${id}">${label} `));
+  }
+});

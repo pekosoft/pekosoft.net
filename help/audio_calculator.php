@@ -14,18 +14,23 @@
   </svg>
   <div class="justify">
     <h1>Instrument <span class="object">module</span></h1>
-    The grid maps sample rate on the horizontal axis and bit depth on the vertical axis. Clicking a cell sets those two values. The selected cell displays the channel count from 1 to 10. The Values button toggles axis labels without hiding the channel count.
+    The grid maps sample rate on the horizontal axis and bit depth on the vertical axis. Clicking a cell sets those two values. The selected cell displays the channel count from 1 to 10. The display controls do not change the calculator values.
   </div>
 </div>
 
 <div class="feature-row border">
-  <svg class="standard-image-help">
-    <use href="/icons.svg#ruler"></use>
-  </svg>
-  <div class="justify">
-    <h1>Values <span class="object">button</span></h1>
-    Shows or hides the grid labels.
-  </div>
+  <svg class="standard-image-help"><use href="/icons.svg#guides"></use></svg>
+  <div class="justify"><h1 data-help-entry="Instrument guides">Guides <span class="object">button</span></h1>Shows or hides the Instrument grid lines. <span class="default">Default: on.</span></div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#sun"></use></svg>
+  <div class="justify"><h1 data-help-entry="Instrument bright">Bright <span class="object">button</span></h1>Increases the contrast of the Instrument guides and rulers. <span class="default">Default: off.</span></div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#ruler"></use></svg>
+  <div class="justify"><h1 data-help-entry="Instrument rulers">Rulers <span class="object">button</span></h1>Shows or hides the Instrument’s axis labels without hiding the selected cell’s channel count. <span class="default">Default: on.</span></div>
 </div>
 
 <div class="feature-row module">

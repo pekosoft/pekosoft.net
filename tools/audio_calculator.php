@@ -24,9 +24,17 @@
       </div>
     </div>
     <div class="module-footer wrapper colored">
-      <button id="toggle-values-button" class="square button-on" type="button" title="Toggle grid values" aria-label="Values" aria-pressed="true">
-        <svg class="icons" role="img"><use href="/icons.svg#ruler" /></svg>
-        <span class="button-text">Values</span>
+      <button id="instrument-guides-button" data-help-entry="Instrument guides" class="square" type="button" title="Toggle guides" aria-pressed="true">
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#guides" /></svg>
+        <span class="button-text">Guides</span>
+      </button>
+      <button id="instrument-bright-button" data-help-entry="Instrument bright" class="square" type="button" title="Toggle bright guides" aria-pressed="false">
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#sun" /></svg>
+        <span class="button-text">Bright</span>
+      </button>
+      <button id="instrument-rulers-button" data-help-entry="Instrument rulers" class="square" type="button" title="Toggle rulers" aria-pressed="true">
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#ruler" /></svg>
+        <span class="button-text">Rulers</span>
       </button>
     </div>
   </div>

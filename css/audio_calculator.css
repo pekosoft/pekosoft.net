@@ -27,15 +27,15 @@
   width: 100%;
   height: 100%;
   display: block;
+  --instrument-reference-color: var(--grey1);
 }
 
-.grid-line {
-  stroke: var(--grey1);
-  stroke-width: 1;
+#tool-container #quality-grid.grid-bright {
+  --instrument-reference-color: var(--white);
 }
 
 .grid-label {
-  fill: var(--white);
+  fill: var(--instrument-reference-color);
   font-size: var(--font-size);
 }
 

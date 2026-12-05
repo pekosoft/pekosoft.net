@@ -27,7 +27,9 @@ window.addEventListener('DOMContentLoaded', () => {
     panel: document.getElementById('audio-calculator-panel'),
     copyButton: document.getElementById('copy-button'),
     resetButton: document.getElementById('reset-button'),
-    valuesButton: document.getElementById('toggle-values-button'),
+    instrumentGuidesButton: document.getElementById('instrument-guides-button'),
+    instrumentBrightButton: document.getElementById('instrument-bright-button'),
+    instrumentRulersButton: document.getElementById('instrument-rulers-button'),
     timeline: document.getElementById('sampling-timeline'),
     timelineScroll: document.querySelector('#timeline-container .timeline-scroll'),
     timelineGuidesButton: document.getElementById('timeline-guides-button'),
@@ -51,7 +53,6 @@ window.addEventListener('DOMContentLoaded', () => {
     signalAmplitude: 0.025,
     signalWindow: 0.001,
     preset: 'custom',
-    valuesVisible: true,
     signalVisible: true,
     quantizedVisible: true,
     samplePointsVisible: true
@@ -75,11 +76,25 @@ window.addEventListener('DOMContentLoaded', () => {
   let signalWindow = DEFAULT_STATE.signalWindow;
   let geometry = null;
   let panelView = 'selected';
-  let valuesVisible = DEFAULT_STATE.valuesVisible;
-  let valuesLayer = null;
+  let instrumentGuidesLayer = null;
+  let instrumentRulersLayer = null;
+  let sampleRateRulerLabels = [];
   let resizeObserver = null;
   const svgUtils = window.PekoSvgUtils;
   const timelineUtils = window.PekoSvgTimeline;
+  const instrumentDisplay = [
+    { button: refs.instrumentGuidesButton, key: 'audio_calculator.instrument_guides', fallback: window.PekoGuides.getGlobal,
+      event: 'pekosoft:guides-global-change' },
+    { button: refs.instrumentBrightButton, key: 'audio_calculator.instrument_bright', fallback: window.PekoBrightGuides.getGlobal,
+      event: 'pekosoft:bright-guides-global-change' },
+    { button: refs.instrumentRulersButton, key: 'audio_calculator.instrument_rulers', fallback: window.PekoRulers.getGlobal,
+      event: 'pekosoft:rulers-global-change' }
+  ];
+
+  function getInstrumentDisplay({ key, fallback }) {
+    const saved = localStorage.getItem(key);
+    return saved === null ? fallback() : saved === 'true';
+  }
   let timelineGuidesVisible = localStorage.getItem('audio_calculator.timeline_guides') === null
     ? window.PekoGuides.getGlobal()
     : localStorage.getItem('audio_calculator.timeline_guides') === 'true';
@@ -144,7 +159,7 @@ window.addEventListener('DOMContentLoaded', () => {
         signalAmplitude: readIllustrationSetting(parsed.signalAmplitude, DEFAULT_STATE.signalAmplitude, refs.signalAmplitude, 100),
         signalWindow: readIllustrationSetting(parsed.signalWindow, DEFAULT_STATE.signalWindow, refs.signalWindow, 1000),
         preset: typeof parsed.preset === 'string' ? parsed.preset : DEFAULT_STATE.preset,
-        valuesVisible: typeof parsed.valuesVisible === 'boolean' ? parsed.valuesVisible : DEFAULT_STATE.valuesVisible,
+        legacyValuesVisible: parsed.valuesVisible,
         signalVisible: typeof parsed.signalVisible === 'boolean' ? parsed.signalVisible : DEFAULT_STATE.signalVisible,
         quantizedVisible: typeof parsed.quantizedVisible === 'boolean' ? parsed.quantizedVisible : DEFAULT_STATE.quantizedVisible,
         samplePointsVisible: typeof parsed.samplePointsVisible === 'boolean' ? parsed.samplePointsVisible : DEFAULT_STATE.samplePointsVisible
@@ -182,12 +197,9 @@ window.addEventListener('DOMContentLoaded', () => {
     if (refs.preset) {
       refs.preset.value = state.preset || 'custom';
     }
-    valuesVisible = state.valuesVisible !== false;
     samplingLayers.forEach(({ key }) => {
       samplingLayerVisibility[key] = state[key] !== false;
     });
-    syncValuesButton();
-    applyValuesVisibility();
   }
 
   function saveState() {
@@ -201,7 +213,6 @@ window.addEventListener('DOMContentLoaded', () => {
         signalAmplitude,
         signalWindow,
         preset: refs.preset ? refs.preset.value : 'custom',
-        valuesVisible,
         ...samplingLayerVisibility
       };
 
@@ -212,7 +223,9 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 
   function resetState() {
-    ['audio_calculator.timeline_guides', 'audio_calculator.rulers', 'audio_calculator.timeline_bright'].forEach((key) => localStorage.removeItem(key));
+    ['audio_calculator.timeline_guides', 'audio_calculator.rulers', 'audio_calculator.timeline_bright',
+      ...instrumentDisplay.map(({ key }) => key)].forEach((key) => localStorage.removeItem(key));
+    syncInstrumentDisplay();
     timelineGuidesVisible = window.PekoGuides.getGlobal();
     timelineRulers.setVisible(window.PekoRulers.getGlobal(), false);
     const brightButton = document.getElementById('timeline-bright-button');
@@ -741,14 +754,38 @@ window.addEventListener('DOMContentLoaded', () => {
     updatePanel();
   }
 
-  function syncValuesButton() {
-    if (!refs.valuesButton) return;
-    refs.valuesButton.classList.toggle('button-on', valuesVisible);
-    refs.valuesButton.setAttribute('aria-pressed', String(valuesVisible));
+  function syncInstrumentDisplay() {
+    const [guides, bright, rulers] = instrumentDisplay.map((control) => {
+      const enabled = getInstrumentDisplay(control);
+      control.button.classList.toggle('button-on', enabled);
+      control.button.setAttribute('aria-pressed', String(enabled));
+      return enabled;
+    });
+    instrumentGuidesLayer?.setAttribute('display', guides ? 'inline' : 'none');
+    instrumentRulersLayer?.setAttribute('display', rulers ? 'inline' : 'none');
+    refs.grid.classList.toggle('grid-bright', bright);
+    if (rulers) fitSampleRateRulers();
   }
 
-  function applyValuesVisibility() {
-    valuesLayer?.setAttribute('display', valuesVisible ? 'inline' : 'none');
+  function fitSampleRateRulers() {
+    if (!geometry || instrumentRulersLayer?.getAttribute('display') !== 'inline') return;
+    const selected = config.sampleRates.indexOf(Number(refs.sampleRate.value));
+    const occupied = [];
+    const fit = (index) => {
+      const pair = sampleRateRulerLabels[index];
+      if (!pair) return;
+      const x = Number(pair[0].getAttribute('x'));
+      const halfWidth = Math.max(...pair.map((label) => label.getComputedTextLength())) / 2 + 2;
+      const start = x - halfWidth;
+      const end = x + halfWidth;
+      const visible = index === selected || !occupied.some(([left, right]) => start < right && end > left);
+      if (visible) occupied.push([start, end]);
+      pair.forEach((label) => label.setAttribute('visibility', visible ? 'visible' : 'hidden'));
+    };
+    fit(selected);
+    sampleRateRulerLabels.forEach((_, index) => {
+      if (index !== selected) fit(index);
+    });
   }
 
   function setCellRect(rect, sampleRateIndex, bitDepthIndex) {
@@ -837,7 +874,6 @@ window.addEventListener('DOMContentLoaded', () => {
     refs.grid.setAttribute('viewBox', `0 0 ${viewportWidth} ${viewportHeight}`);
     refs.grid.setAttribute('preserveAspectRatio', 'xMinYMin meet');
     refs.grid.innerHTML = '';
-    valuesLayer = null;
     clearHoverCell();
 
     geometry = {
@@ -851,32 +887,29 @@ window.addEventListener('DOMContentLoaded', () => {
       innerHeight
     };
 
+    instrumentGuidesLayer = createSvgNode('g', { id: 'quality-grid-guides', 'aria-hidden': 'true' });
+    refs.grid.appendChild(instrumentGuidesLayer);
+    const lineWidth = 1 / (window.devicePixelRatio || 1);
     for (let i = 0; i <= config.sampleRates.length; i += 1) {
       const x = marginX + (i * cellWidth);
-      refs.grid.appendChild(createSvgNode('line', {
-        class: 'grid-line',
-        x1: x,
-        y1: marginY,
-        x2: x,
-        y2: viewportHeight - marginY
+      instrumentGuidesLayer.appendChild(svgUtils.createLine({
+        x1: x, y1: marginY, x2: x, y2: viewportHeight - marginY,
+        color: 'var(--instrument-reference-color)', width: lineWidth, snap: false
       }));
     }
 
     for (let i = 0; i <= config.bitDepths.length; i += 1) {
       const y = marginY + (i * cellHeight);
-      refs.grid.appendChild(createSvgNode('line', {
-        class: 'grid-line',
-        x1: marginX,
-        y1: y,
-        x2: viewportWidth - marginX,
-        y2: y
+      instrumentGuidesLayer.appendChild(svgUtils.createLine({
+        x1: marginX, y1: y, x2: viewportWidth - marginX, y2: y,
+        color: 'var(--instrument-reference-color)', width: lineWidth, snap: false
       }));
     }
 
-    valuesLayer = createSvgNode('g', { id: 'quality-grid-values' });
-    refs.grid.appendChild(valuesLayer);
+    instrumentRulersLayer = createSvgNode('g', { id: 'quality-grid-rulers' });
+    refs.grid.appendChild(instrumentRulersLayer);
 
-    config.sampleRates.forEach((rate, index) => {
+    sampleRateRulerLabels = config.sampleRates.map((rate, index) => {
       const x = marginX + (index * cellWidth) + (cellWidth / 2);
 
       const bottomLabel = createSvgNode('text', {
@@ -886,7 +919,7 @@ window.addEventListener('DOMContentLoaded', () => {
         'text-anchor': 'middle'
       });
       bottomLabel.textContent = formatSampleRate(rate);
-      valuesLayer.appendChild(bottomLabel);
+      instrumentRulersLayer.appendChild(bottomLabel);
 
       const topLabel = createSvgNode('text', {
         class: 'grid-label',
@@ -895,7 +928,8 @@ window.addEventListener('DOMContentLoaded', () => {
         'text-anchor': 'middle'
       });
       topLabel.textContent = Math.round((rate / 2) / 1000);
-      valuesLayer.appendChild(topLabel);
+      instrumentRulersLayer.appendChild(topLabel);
+      return [bottomLabel, topLabel];
     });
 
     config.bitDepths.forEach((depth, index) => {
@@ -909,7 +943,7 @@ window.addEventListener('DOMContentLoaded', () => {
         'dominant-baseline': 'middle'
       });
       leftLabel.textContent = depth;
-      valuesLayer.appendChild(leftLabel);
+      instrumentRulersLayer.appendChild(leftLabel);
 
       const dynamicRangeLabel = createSvgNode('text', {
         class: 'grid-label',
@@ -919,7 +953,7 @@ window.addEventListener('DOMContentLoaded', () => {
         'dominant-baseline': 'middle'
       });
       dynamicRangeLabel.textContent = (20 * Math.log10(Math.pow(2, depth))).toFixed(0);
-      valuesLayer.appendChild(dynamicRangeLabel);
+      instrumentRulersLayer.appendChild(dynamicRangeLabel);
     });
 
     const hoverCell = createSvgNode('rect', {
@@ -939,7 +973,7 @@ window.addEventListener('DOMContentLoaded', () => {
     });
     refs.grid.appendChild(selectedCellLabel);
 
-    applyValuesVisibility();
+    syncInstrumentDisplay();
     updateSelectedCell();
   }
 
@@ -963,6 +997,7 @@ window.addEventListener('DOMContentLoaded', () => {
     label.setAttribute('y', String(geometry.marginY + (config.bitDepths.length - bitDepthIndex - 0.5) * geometry.cellHeight));
     label.style.setProperty('--selected-cell-font-size', `${Math.min(geometry.cellWidth * 0.65, geometry.cellHeight * 0.6)}px`);
     label.textContent = refs.channels.value;
+    fitSampleRateRulers();
   }
 
   function selectFromGridPoint(clientX, clientY) {
@@ -1047,11 +1082,15 @@ window.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  refs.valuesButton?.addEventListener('click', () => {
-    valuesVisible = !valuesVisible;
-    syncValuesButton();
-    applyValuesVisibility();
-    saveState();
+  instrumentDisplay.forEach((control) => {
+    control.button.addEventListener('click', () => {
+      localStorage.setItem(control.key, String(!getInstrumentDisplay(control)));
+      syncInstrumentDisplay();
+    });
+    window.addEventListener(control.event, () => {
+      localStorage.removeItem(control.key);
+      syncInstrumentDisplay();
+    });
   });
 
   refs.timelineGuidesButton.addEventListener('click', () => {
@@ -1089,6 +1128,11 @@ window.addEventListener('DOMContentLoaded', () => {
 
   const storedState = readStoredState();
   if (storedState) {
+    const rulerKey = 'audio_calculator.instrument_rulers';
+    if (typeof storedState.legacyValuesVisible === 'boolean' && localStorage.getItem(rulerKey) === null
+        && localStorage.getItem('global.rulers') === null) {
+      localStorage.setItem(rulerKey, String(storedState.legacyValuesVisible));
+    }
     applyState(storedState);
   } else {
     applyState(DEFAULT_STATE);

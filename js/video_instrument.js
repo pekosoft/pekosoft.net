@@ -255,8 +255,194 @@
     const stopTracks = stream => stream?.getTracks().forEach(track => track.stop());
     const baseType = type => (type || '').split(';')[0].trim().toLowerCase();
 
+    function previewFrame(video, grayscale) {
+        if (!video || video.readyState < 2 || !video.videoWidth || !video.videoHeight) {
+            throw new Error('No video frame is available.');
+        }
+        const canvas = video.ownerDocument.createElement('canvas');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const context = canvas.getContext('2d');
+        if (!context) throw new Error('This browser cannot capture a video frame.');
+        const nativeFilter = typeof context.filter === 'string';
+        if (grayscale && nativeFilter) context.filter = 'grayscale(1)';
+        context.drawImage(video, 0, 0);
+        if (grayscale && !nativeFilter) {
+            const frame = context.getImageData(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < frame.data.length; i += 4) {
+                const gray = frame.data[i] * 0.2126 + frame.data[i + 1] * 0.7152 + frame.data[i + 2] * 0.0722;
+                frame.data[i] = frame.data[i + 1] = frame.data[i + 2] = gray;
+            }
+            context.putImageData(frame, 0, 0);
+        }
+        return canvas;
+    }
+
+    function bindPreviewTools(video, preview, report, getSourceFile, inspectFile, loadSaved, saveChoice, getRecorder) {
+        const doc = video.ownerDocument;
+        const download = doc.getElementById('video-preview-download');
+        const copy = doc.getElementById('video-preview-copy');
+        const grayscaleButton = doc.getElementById('video-preview-grayscale');
+        const infoButton = doc.getElementById('video-preview-info');
+        const overlay = doc.getElementById('video-preview-info-overlay');
+        if (!overlay) return () => {};
+
+        const viewport = video.parentElement;
+        const inspected = new WeakMap();
+        let grayscale = loadSaved('preview_grayscale') === 'true';
+        let info = loadSaved('preview_info') === 'true';
+        let timer = null;
+        let lastSource = null;
+        let sample = null;
+        let playbackFps = null;
+        const activeVideo = () => preview?.srcObject && !preview.hidden ? preview : video;
+        const hasFrame = picture => picture.readyState >= 2 && picture.videoWidth > 0 && picture.videoHeight > 0;
+        const number = value => Number.isFinite(value) && value > 0 ? value.toFixed(3) : '–';
+        const rate = value => Number.isFinite(value) && value > 0 ? `${(value / 1000).toFixed(3)} kb/s` : '–';
+
+        function source(picture) {
+            const track = picture === preview ? picture.srcObject?.getVideoTracks()[0] : null;
+            const file = picture === video ? getSourceFile() : null;
+            return {
+                track, file,
+                name: track?.label || file?.name || (picture === preview ? 'Camera preview' : 'Video')
+            };
+        }
+
+        function fileDetails(file) {
+            if (!file || !inspectFile) return null;
+            if (!inspected.has(file)) {
+                inspected.set(file, null);
+                Promise.resolve().then(() => inspectFile(file)).then(details => {
+                    inspected.set(file, details);
+                    sync();
+                }, () => { /* Playback can support files the metadata reader does not. */ });
+            }
+            return inspected.get(file);
+        }
+
+        function renderInfo(picture) {
+            if (!hasFrame(picture)) {
+                sample = null;
+                playbackFps = null;
+                overlay.textContent = 'No video frame available.';
+                return;
+            }
+            const { track, file, name } = source(picture);
+            const sourceKey = track || file || picture.currentSrc;
+            if (lastSource !== sourceKey) {
+                lastSource = sourceKey;
+                sample = null;
+                playbackFps = null;
+            }
+            const details = fileDetails(file);
+            const quality = picture.getVideoPlaybackQuality?.();
+            const dropped = quality?.droppedVideoFrames;
+            const displayed = quality && quality.totalVideoFrames - dropped;
+            if (!picture.paused && !picture.seeking && !picture.ended && Number.isFinite(displayed)) {
+                const now = root.performance.now();
+                if (!sample || displayed < sample.frames) sample = { now, frames: displayed };
+                else if (now - sample.now >= 750) {
+                    playbackFps = (displayed - sample.frames) * 1000 / (now - sample.now);
+                    sample = { now, frames: displayed };
+                }
+            } else sample = null;
+
+            const lines = [name, `${picture.videoWidth} × ${picture.videoHeight}`];
+            if (track) {
+                lines.push(`Camera FPS: ${number(track.getSettings?.().frameRate)}`);
+            } else if (Number.isFinite(details?.fps) && details.fps > 0) {
+                lines.push(`Source FPS (sample): ${number(details.fps)}`);
+            }
+            lines.push(`Playback FPS: ${number(playbackFps)}`);
+            lines.push(`Dropped frames: ${quality?.totalVideoFrames > 0 && Number.isFinite(dropped) ? dropped : '–'}`);
+            if (track) {
+                const recorder = getRecorder();
+                lines.push(recorder ? `Recording video bitrate (target): ${rate(recorder.videoBitsPerSecond)}`
+                    : 'Bitrate: Not encoded');
+            } else if (Number.isFinite(details?.bitrate) && details.bitrate > 0) {
+                lines.push(`Video bitrate (sample): ${rate(details.bitrate)}`);
+            } else {
+                lines.push(`File bitrate (average): ${rate(file?.size * 8 / picture.duration)}`);
+            }
+            if (details?.codec) lines.push(`Codec: ${details.codec.toUpperCase()}`);
+            const text = lines.join('\n');
+            if (overlay.textContent !== text) overlay.textContent = text;
+        }
+
+        function sync() {
+            const picture = activeVideo();
+            if (download) download.disabled = !hasFrame(picture);
+            if (copy) copy.disabled = !hasFrame(picture);
+            if (info) renderInfo(picture);
+        }
+
+        function setToggle(button, active) {
+            button?.classList.toggle('button-on', active);
+            button?.setAttribute('aria-pressed', String(active));
+        }
+
+        function syncGrayscale() {
+            viewport.classList.toggle('video-preview-grayscale', grayscale);
+            setToggle(grayscaleButton, grayscale);
+        }
+
+        function stopUpdates() {
+            if (timer !== null) root.clearInterval(timer);
+            timer = null;
+        }
+
+        function syncInfo() {
+            overlay.hidden = !info;
+            setToggle(infoButton, info);
+            stopUpdates();
+            sample = null;
+            if (info) {
+                sync();
+                timer = root.setInterval(sync, 1000);
+            }
+        }
+
+        grayscaleButton?.addEventListener('click', () => {
+            grayscale = !grayscale;
+            saveChoice('preview_grayscale', grayscale);
+            syncGrayscale();
+        });
+        infoButton?.addEventListener('click', () => {
+            info = !info;
+            saveChoice('preview_info', info);
+            syncInfo();
+        });
+        download?.addEventListener('click', () => {
+            try {
+                const picture = activeVideo();
+                const { file, track, name } = source(picture);
+                const stem = (file ? name.replace(/\.[^.]+$/, '') : name).replace(/[^\p{L}\p{N}_-]+/gu, '-').slice(0, 80) || 'video';
+                const suffix = track ? new Date().toISOString().replace(/[:.]/g, '-') : picture.currentTime.toFixed(3);
+                root.triggerDownloadFromCanvas(previewFrame(picture, grayscale), `${stem}-${suffix}.png`);
+            } catch (error) { report('Could not download bitmap. ' + error.message); }
+        });
+        copy?.addEventListener('click', async () => {
+            try {
+                await root.copyBitmapToClipboard(previewFrame(activeVideo(), grayscale));
+                report('Bitmap copied.');
+            } catch (error) { report('Could not copy bitmap. ' + error.message); }
+        });
+        for (const picture of [video, preview].filter(Boolean)) {
+            for (const event of ['emptied', 'loadeddata', 'playing', 'pause', 'seeking', 'seeked', 'resize']) {
+                picture.addEventListener(event, sync);
+            }
+        }
+        root.addEventListener('pagehide', stopUpdates);
+        root.addEventListener('pageshow', syncInfo);
+        syncGrayscale();
+        syncInfo();
+        sync();
+        return sync;
+    }
+
     function setup({ video, recordButton, onRecording, report = () => {},
-        prepareMonitor = () => {}, monitor = () => {} }) {
+        prepareMonitor = () => {}, monitor = () => {}, getSourceFile = () => null, inspectPreviewFile }) {
         if (!video || !recordButton) throw new TypeError('Video and Record button are required.');
         const doc = video.ownerDocument;
         const preview = doc.getElementById('video-camera-preview');
@@ -315,6 +501,9 @@
             try { root.localStorage.setItem(`video_player.${key}`, value); } catch (_) { /* Use current choice. */ }
         }
 
+        const syncPreviewTools = bindPreviewTools(video, preview, tell, getSourceFile, inspectPreviewFile,
+            loadSaved, saveChoice, () => recording?.recorder);
+
         const canPreview = Boolean(media?.getUserMedia && preview);
         const canRecord = canPreview && Boolean(options.length);
         selectOptions(format, options.length ? options.map(o => [o.key, o.name]) : [['', 'Unavailable']], loadSaved('record_format'));
@@ -334,10 +523,12 @@
                 const name = previewActive ? 'Stop camera preview' : 'Preview camera';
                 previewButton.title = name;
                 previewButton.setAttribute('aria-label', name);
+                previewButton.setAttribute('data-status-label', name + '.');
             }
             if (camera) camera.disabled = !canPreview || unavailable || active;
             if (microphone) microphone.disabled = !canPreview || unavailable || active;
             if (format) format.disabled = !canRecord || unavailable || active;
+            syncPreviewTools();
         }
 
         async function refreshDevices() {

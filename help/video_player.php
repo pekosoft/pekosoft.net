@@ -30,6 +30,38 @@
   </div>
 </div>
 
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#photo" /></svg>
+  <div class="justify">
+    <h1>Download bitmap <span class="object">button</span></h1>
+    Downloads the current video or camera frame as a PNG at its original resolution. Includes Grayscale when on. Does not include Zoom, panning or Info.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#copy" /></svg>
+  <div class="justify">
+    <h1>Copy bitmap <span class="object">button</span></h1>
+    Copies the same PNG as Download bitmap to the clipboard in supported browsers.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#color_depth" /></svg>
+  <div class="justify">
+    <h1>Grayscale <span class="object">button</span></h1>
+    Toggles grayscale for the preview and bitmap captures. Does not change exported video or camera recordings. <span class="default">Default: off.</span>
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#about" /></svg>
+  <div class="justify">
+    <h1>Info <span class="object">button</span></h1>
+    Shows the file or camera name, frame dimensions, frames per second (FPS), dropped frames and bitrate over the picture. Source FPS and video bitrate are sampled from the file when available. An unencoded live preview has no bitrate. <span class="default">Default: off.</span>
+  </div>
+</div>
+
 <div class="feature-row module">
   <svg class="standard-image-help"><use href="/icons.svg#controls" /></svg>
   <div class="justify">

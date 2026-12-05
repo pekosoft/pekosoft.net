@@ -79,6 +79,20 @@ export async function inspectVideo(file, context) {
     }
 }
 
+export async function inspectVideoPreview(file) {
+    const input = inputFrom(file);
+    try {
+        const track = await input.getPrimaryVideoTrack();
+        if (!track) return null;
+        const [codec, stats] = await Promise.all([
+            track.getCodec(), track.computePacketStats(120)
+        ]);
+        return { codec, fps: stats.averagePacketRate, bitrate: stats.averageBitrate };
+    } finally {
+        input.dispose();
+    }
+}
+
 async function availableFormats(info) {
     if (!(await info.video.canDecode()) || (info.audio && !(await info.audio.canDecode()))) return [];
     const { width, height, audio, channels, rate } = info;

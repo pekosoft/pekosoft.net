@@ -614,6 +614,30 @@ body[data-video-player] #audio-player,
   cursor: grabbing;
 }
 
+body[data-video-player] .player-video-viewport.video-preview-grayscale > video {
+  filter: grayscale(1);
+}
+
+.video-preview-info {
+  grid-area: 1 / 1;
+  align-self: start;
+  justify-self: start;
+  position: relative;
+  z-index: 1;
+  max-width: calc(100% - 16px);
+  max-height: calc(100% - 16px);
+  margin: 8px;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  color: #fff;
+  text-shadow: 0 1px 2px #000, 0 0 3px #000, 0 0 6px #000;
+  font: 14px/1.4 Arial, sans-serif;
+  text-align: left;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
 body[data-video-player] #audio-player:fullscreen,
 #video-camera-preview:fullscreen {
   transform: none !important;
@@ -635,6 +659,22 @@ body[data-video-player] :is(#fade-in-button, #fade-out-button, #normalize-button
 body[data-video-player] #playlist-presets-button,
 body[data-video-player] #panel-input-button {
   display: none;
+}
+
+.video-preview-footer {
+  container-type: inline-size;
+}
+
+.show-button-text #tool-container > .video-preview-footer > button {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  padding-inline: 1px;
+}
+
+.show-button-text .video-preview-footer :is(.button-text, .video-preview-zoom-control > span) {
+  font-size: min(var(--font-size), clamp(9.5px, 3.1cqw, 16px));
+  white-space: nowrap;
 }
 
 .video-preview-zoom-control {

@@ -5415,7 +5415,9 @@ if (isVideoPlayer) {
     window.addEventListener('DOMContentLoaded', () => {
         videoInstrument = window.PekoVideoInstrument?.setup({
             video: mediaElement, recordButton, onRecording: (file) => importPlaylistFiles([file]),
-            report: reportVideoStatus, prepareMonitor: prepareCameraMonitor, monitor: setCameraMonitor
+            report: reportVideoStatus, prepareMonitor: prepareCameraMonitor, monitor: setCameraMonitor,
+            getSourceFile: () => currentPlaylistItem?.file,
+            inspectPreviewFile: (file) => getVideoMedia().then(engine => engine.inspectVideoPreview(file))
         });
     });
 }

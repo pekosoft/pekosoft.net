@@ -36,6 +36,11 @@ test('Video Player shares Player modules, with video and independent camera prev
   assert.match(instrument, /<video id="audio-player" playsinline/);
   assert.match(instrument, /<video id="video-camera-preview" playsinline muted hidden/);
   assert.match(instrument, /id="video-preview-zoom" class="knob-control"/);
+  for (const [id, label] of [['download', 'Download bitmap'], ['copy', 'Copy bitmap'],
+      ['grayscale', 'Grayscale'], ['info', 'Info']]) {
+    assert.match(instrument, new RegExp(`id="video-preview-${id}"[^>]*aria-label="${label}"[^>]*data-help-entry="${label}"`));
+  }
+  assert.match(instrument, /id="video-preview-info-overlay"[^>]*hidden/);
   for (const id of ['video-camera', 'video-microphone', 'video-record-format', 'video-export-format',
     'video-status', 'static-waveform', 'marker-next-button', 'meters-container', 'playlist-container']) {
     assert.ok(video.includes(`id="${id}"`), id);
@@ -63,5 +68,9 @@ test('Menu, Help, About and History identify both Players with their own pages',
     assert.match(render(page + '.php', `/${page}?t=video_player`),
       new RegExp(`<title>Pekosoft - ${named} - Video Player</title>`));
   }
-  assert.match(render('help.php', '/help?t=video_player'), /data-help-entry="Zoom preview"/);
+  const help = render('help.php', '/help?t=video_player');
+  assert.match(help, /data-help-entry="Zoom preview"/);
+  for (const label of ['Download bitmap', 'Copy bitmap', 'Grayscale', 'Info']) {
+    assert.ok(help.includes(`<h1>${label} <span class="object">button</span></h1>`), label);
+  }
 });

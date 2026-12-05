@@ -32,20 +32,37 @@
       <div id="video-preview-viewport" class="player-video-viewport">
         <video id="audio-player" playsinline preload="metadata" aria-label="Video"></video>
         <video id="video-camera-preview" playsinline muted hidden aria-label="Camera preview"></video>
+        <div id="video-preview-info-overlay" class="video-preview-info" role="region" aria-label="Video information" hidden></div>
       </div>
       <?php endif; ?>
       <div id="tool-timer-display" class="player-tool-timer"<?php if ($isVideoPlayer) echo ' hidden'; ?> aria-live="polite">00:00:000</div>
     </div>
-    <div class="module-footer wrapper colored">
+    <div class="module-footer wrapper colored<?php if ($isVideoPlayer) echo ' video-preview-footer'; ?>">
       <?php if ($isVideoPlayer): ?>
-      <button id="video-preview-camera" type="button" class="square" title="Preview camera" aria-pressed="false">
+      <button id="video-preview-camera" type="button" class="square" title="Preview camera" aria-label="Preview camera" data-help-entry="Preview camera" data-status-label="Preview camera." aria-pressed="false">
         <svg class="icons" aria-hidden="true"><use href="/icons.svg#film" /></svg>
-        <span class="button-text">Preview camera</span>
+        <span class="button-text">Camera</span>
       </button>
       <div class="controls-knob video-preview-zoom-control">
         <button id="video-preview-zoom" class="knob-control" type="button" title="Zoom preview" aria-label="Zoom" data-help-entry="Zoom preview"></button>
         <span>Zoom</span>
       </div>
+      <button id="video-preview-download" type="button" class="square" title="Download the current frame as PNG" aria-label="Download bitmap" data-help-entry="Download bitmap" data-status-label="Download bitmap: Download the current frame as PNG." disabled>
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#photo" /></svg>
+        <span class="button-text">Download</span>
+      </button>
+      <button id="video-preview-copy" type="button" class="square" title="Copy the current frame as PNG" aria-label="Copy bitmap" data-help-entry="Copy bitmap" data-status-label="Copy bitmap: Copy the current frame as PNG." disabled>
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#copy" /></svg>
+        <span class="button-text">Copy</span>
+      </button>
+      <button id="video-preview-grayscale" type="button" class="square" title="Toggle grayscale preview" aria-label="Grayscale" data-help-entry="Grayscale" aria-pressed="false">
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#color_depth" /></svg>
+        <span class="button-text">Grayscale</span>
+      </button>
+      <button id="video-preview-info" type="button" class="square" title="Toggle video information" aria-label="Info" data-help-entry="Info" aria-pressed="false" aria-controls="video-preview-info-overlay">
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#about" /></svg>
+        <span class="button-text">Info</span>
+      </button>
       <?php endif; ?>
       <button id="instrument-bright-button"<?php if ($isVideoPlayer) echo ' hidden'; ?> type="button" data-help-entry="Instrument bright" class="square" title="Toggle timer contrast" aria-pressed="false">
         <svg class="icons">

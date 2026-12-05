@@ -564,6 +564,14 @@ Drag or scroll to move a zoomed-in picture, clamped to the picture edges.
 Fit recenters the picture. A drag must not pause playback or toggle fullscreen.
 Fullscreen and video export do not use preview zoom or position.
 
+Instrument's Download bitmap and Copy bitmap capture the current full frame
+at its native resolution, including Grayscale but without Zoom, pan or Info.
+Grayscale and Info are preview preferences and never affect the recording or
+video export. Keep the Info overlay white and readable without intercepting
+picture gestures. Show measured or reported values only. Distinguish sampled
+video bitrate, average total file bitrate and the recorder's bitrate target.
+Keep Info out of picture-only fullscreen.
+
 ## Reset scope policy
 
 Player System Audio uses `getDisplayMedia` through the existing Input menu. Request stereo with echo cancellation, noise suppression and automatic gain control disabled to preserve the captured signal. Use the audio track's reported channel count, not the `MediaStreamAudioSourceNode.channelCount` input configuration, for live Meters and input details. Rebuild the channel splitter and update the Meters bridge when restoring another source after monitoring or recording ends. Monitoring and recording share one audio-only stream and do not route it twice into Meters. The browser's video track is retained only for sharing-session lifetime and is never processed or recorded. Do not reopen display capture automatically on reload. Windows system audio requires a supported browser and an audio-enabled sharing source.

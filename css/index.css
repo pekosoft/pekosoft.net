@@ -1844,12 +1844,11 @@ html.invert-colors .meters-all-layout:fullscreen {
 #toc-module-items .toc-module-grip .icons {
   width: 16px;
   height: 16px;
-  opacity: 0.6;
   pointer-events: none;
 }
 
 #toc-module-items > .toc-module-dragging {
-  opacity: 0.55;
+  background-color: var(--grey1);
 }
 
 #toc-module-items > [data-module-drop="before"] {

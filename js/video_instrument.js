@@ -24,7 +24,7 @@
         });
     }
 
-    function bindPicture(video, report) {
+    function bindPicture(video, report, togglePause = false) {
         let pauseTimer = null;
         let lastToggle = -Infinity;
         let touchStart = null;
@@ -56,6 +56,9 @@
             pauseTimer = root.setTimeout(() => {
                 pauseTimer = null;
                 if (!video.paused) video.pause();
+                else if (togglePause && video.srcObject) {
+                    video.play().catch(error => report('Could not resume camera preview. ' + (error.message || '')));
+                }
             }, CLICK_DELAY);
         };
 
@@ -79,10 +82,12 @@
             } else schedulePause();
         });
         video.addEventListener('click', event => {
-            if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey
-                || event.pointerType === 'touch' || (lastTouch && event.timeStamp - lastTouch.timeStamp < 40)) return;
+            if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+            // The native fullscreen video can toggle playback on click even
+            // without controls. Let only our single-click handler pause it.
+            event.preventDefault();
+            if (event.pointerType === 'touch' || (lastTouch && event.timeStamp - lastTouch.timeStamp < 40)) return;
             if (pauseTimer !== null || event.detail > 1) {
-                event.preventDefault();
                 if (root.performance.now() - lastToggle > CLICK_DELAY) void toggleFullscreen();
                 else cancelPause();
                 return;
@@ -106,13 +111,14 @@
         root.addEventListener('pagehide', cancelPause);
     }
 
-    function bindZoom(video, knob) {
+    function bindZoom(video, knob, preview) {
         if (!knob) return () => {};
         let scale = MIN_ZOOM;
         function setZoom(value, persist = true) {
             scale = Number.isFinite(value) ? Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, value)) : MIN_ZOOM;
             const percent = Number((scale * 100).toFixed(2));
             video.style.setProperty('--video-preview-scale', String(scale));
+            preview?.style.setProperty('--video-preview-scale', String(scale));
             knob.style.setProperty('--knob-angle', `${-135 + (scale - MIN_ZOOM) / (MAX_ZOOM - MIN_ZOOM) * 270}deg`);
             knob.setAttribute('role', 'slider');
             knob.setAttribute('aria-valuemin', String(MIN_ZOOM * 100));
@@ -146,7 +152,8 @@
     const stopTracks = stream => stream?.getTracks().forEach(track => track.stop());
     const baseType = type => (type || '').split(';')[0].trim().toLowerCase();
 
-    function setup({ video, recordButton, onRecording, report = () => {} }) {
+    function setup({ video, recordButton, onRecording, report = () => {},
+        prepareMonitor = () => {}, monitor = () => {} }) {
         if (!video || !recordButton) throw new TypeError('Video and Record button are required.');
         const doc = video.ownerDocument;
         const preview = doc.getElementById('video-camera-preview');
@@ -170,7 +177,16 @@
         }
 
         bindPicture(video, tell);
-        const resetZoom = bindZoom(video, doc.getElementById('video-preview-zoom'));
+        if (preview) {
+            bindPicture(preview, tell, true);
+            preview.addEventListener('playing', () => {
+                if (stream && preview.srcObject === stream && !preview.paused) monitor(stream);
+            });
+            preview.addEventListener('pause', () => {
+                if (preview.paused) monitor(null);
+            });
+        }
+        const resetZoom = bindZoom(video, doc.getElementById('video-preview-zoom'), preview);
 
         function addOption(select, value, name) {
             const option = doc.createElement('option');
@@ -240,8 +256,11 @@
         function closeStream() {
             const previous = stream;
             stream = null;
+            monitor(null);
             stopTracks(previous);
             if (preview) {
+                if (doc.fullscreenElement === preview) doc.exitFullscreen()?.catch(() => {});
+                else if (preview.webkitDisplayingFullscreen) preview.webkitExitFullscreen?.();
                 preview.srcObject = null;
                 preview.hidden = true;
             }
@@ -261,6 +280,7 @@
             if (!canPreview || closed || pending || busyFinalizing) return null;
             if (stream) return stream;
             const ticket = ++generation;
+            prepareMonitor();
             pending = true;
             syncButtons();
             const videoChoice = camera?.value || '';
@@ -289,7 +309,10 @@
                 }, { once: true });
                 await preview.play();
                 if (closed || ticket !== generation || stream !== next) return null;
-                tell('Camera ready.');
+                tell(next.getAudioTracks().length
+                    ? 'Camera ready. Use headphones when monitoring the microphone.'
+                    : audioChoice === 'none' ? 'Camera ready. Microphone is set to None.'
+                        : 'Camera ready, but no microphone track was returned.');
                 void refreshDevices();
                 return stream;
             } catch (error) {

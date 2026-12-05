@@ -612,14 +612,16 @@ body[data-video-player] #audio-player,
   background: #000;
 }
 
-body[data-video-player] #audio-player {
+body[data-video-player] #audio-player,
+#video-camera-preview {
   transform: scale(var(--video-preview-scale, 1));
   transform-origin: center;
   cursor: pointer;
   touch-action: manipulation;
 }
 
-body[data-video-player] #audio-player:fullscreen {
+body[data-video-player] #audio-player:fullscreen,
+#video-camera-preview:fullscreen {
   transform: none !important;
   object-fit: contain;
   width: 100%;

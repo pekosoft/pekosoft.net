@@ -48,6 +48,7 @@ function harness() {
     const files = [];
     const requests = [];
     const tracks = [];
+    const monitorCalls = [];
     let knobHandlers;
 
     const doc = node({ fullscreenElement: null });
@@ -63,7 +64,12 @@ function harness() {
     for (const id of ['video-camera', 'video-microphone', 'video-record-format', 'video-preview-camera', 'video-preview-zoom', 'video-status']) {
         elements.set(id, node());
     }
-    elements.set('video-camera-preview', node({ hidden: true, play: async () => {} }));
+    elements.set('video-camera-preview', node({
+        ownerDocument: doc, hidden: true, paused: true,
+        async play() { this.paused = false; await this.fire('playing'); },
+        pause() { this.paused = true; void this.fire('pause'); },
+        requestFullscreen() { doc.fullscreenElement = this; return doc.fire('fullscreenchange'); }
+    }));
 
     class FakeRecorder {
         static isTypeSupported(type) { return type.startsWith('video/webm'); }
@@ -88,7 +94,7 @@ function harness() {
             const audio = node({ stop: () => { audio.stopped = true; } });
             const local = constraints.audio === false ? [video] : [video, audio];
             tracks.push(...local);
-            return { getTracks: () => local, getVideoTracks: () => [video] };
+            return { getTracks: () => local, getVideoTracks: () => [video], getAudioTracks: () => local.slice(1) };
         }
     });
     const window = node({
@@ -102,10 +108,11 @@ function harness() {
     });
     vm.runInContext(source, vm.createContext({ window, File }));
     const controller = window.PekoVideoInstrument.setup({
-        video, recordButton, onRecording: file => files.push(file), report: message => notices.push(message)
+        video, recordButton, onRecording: file => files.push(file), report: message => notices.push(message),
+        monitor: stream => monitorCalls.push(stream)
     });
     return {
-        video, doc, recordButton, controller, window, elements, notices, files, requests, tracks, storage,
+        video, doc, recordButton, controller, window, elements, notices, files, requests, tracks, storage, monitorCalls,
         get paused() { return paused; }, get knobHandlers() { return knobHandlers; },
         advance() {
             time += 550;
@@ -189,6 +196,35 @@ test('camera preview honors inputs, recording delivers a typed File, and release
     assert.equal(p.tracks.every(track => track.stopped), true);
     assert.equal(p.video.hidden, false);
     assert.equal(p.controller.isRecording(), false);
+});
+
+test('camera preview zooms, toggles pause and monitoring, and has its own picture fullscreen', async () => {
+    const p = harness();
+    await flush();
+    await p.elements.get('video-preview-camera').fire('click');
+    await flush();
+    const preview = p.elements.get('video-camera-preview');
+    assert.equal(p.monitorCalls.at(-1), preview.srcObject);
+    p.knobHandlers.drag(1, 20);
+    assert.equal(preview.style['--video-preview-scale'], '1.2');
+    await preview.fire('click', { detail: 1 });
+    p.advance();
+    assert.equal(preview.paused, true);
+    assert.equal(p.monitorCalls.at(-1), null);
+    assert.ok(p.tracks.every(track => !track.stopped));
+    await preview.fire('click', { detail: 1 });
+    p.advance();
+    await flush();
+    assert.equal(preview.paused, false);
+    assert.equal(p.monitorCalls.at(-1), preview.srcObject);
+    await preview.fire('click', { detail: 1 });
+    await preview.fire('click', { detail: 2 });
+    p.advance();
+    assert.equal(p.doc.fullscreenElement, preview);
+    assert.equal(preview.paused, false);
+    p.controller.stopPreview();
+    assert.equal(p.doc.fullscreenElement, null);
+    assert.equal(p.monitorCalls.at(-1), null);
 });
 
 test('camera-only capture can omit the microphone and videos are not imported when leaving', async () => {

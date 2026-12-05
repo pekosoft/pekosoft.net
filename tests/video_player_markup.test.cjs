@@ -44,7 +44,7 @@ test('Video Player shares Player modules, with video and independent camera prev
   assert.match(video, /id="audio-file" accept="video\/\*/);
   assert.match(video, /<script src="\/js\/video_instrument\.js[^"]+"[\s\S]*<script src="\/js\/video_player_adapter\.js[^"]+"[\s\S]*<script src="\/js\/player\.js[^"]+"/);
   const styles = fs.readFileSync(path.join(root, 'css', 'player.css'), 'utf8');
-  assert.match(styles, /#audio-player:fullscreen\s*\{\s*transform: none !important;/);
+  assert.match(styles, /#audio-player:fullscreen,\s*#video-camera-preview:fullscreen\s*\{\s*transform: none !important;/);
 });
 
 test('Menu, Help, About and History identify both Players with their own pages', () => {

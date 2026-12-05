@@ -18,7 +18,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#zoom_in" /></svg>
   <div class="justify">
     <h1 data-help-entry="Zoom preview">Zoom <span class="object">knob</span></h1>
-    Magnifies the preview without changing the original aspect ratio. The lowest setting fits the entire picture. The preview setting does not affect fullscreen or the exported file.
+    Magnifies the video or live camera preview without changing its aspect ratio. The lowest setting fits the entire picture. The preview setting does not affect fullscreen or the exported file.
   </div>
 </div>
 
@@ -26,7 +26,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#film" /></svg>
   <div class="justify">
     <h1>Preview camera <span class="object">button</span></h1>
-    Opens the selected camera in Instrument before recording. Choose the camera and microphone in Controls and allow access when the browser asks. Turn off Preview camera to return to the video.
+    Opens the selected camera in Instrument before recording. Choose the camera and microphone in Controls and allow access when the browser asks. Sound and Volume control live microphone monitoring, not the recorded sound. Use headphones to avoid feedback. Click the preview to pause or resume it; double-click for fullscreen. Pausing the preview does not pause a recording. Turn off Preview camera to return to the video.
   </div>
 </div>
 

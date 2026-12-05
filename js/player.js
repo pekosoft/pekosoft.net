@@ -13,6 +13,8 @@ let videoMediaPromise = null;
 let videoExportRunning = false;
 let videoClipboardSegments = null;
 let videoInstrument = null;
+let cameraMonitor = null;
+let cameraMonitorGain = null;
 let videoLoadGeneration = 0;
 
 const ejectButton = document.getElementById('eject-button');
@@ -122,10 +124,10 @@ function updateMetersSourceBridge() {
         analyserRight,
         channelCount: loadedChannelCount || 1,
         sampleRate: mainAudioContext.sampleRate,
-        mediaElement: mediaElement,
-        isActive: () => Boolean(inputSource || recordingSource || (!audioPlayer.paused && !audioPlayer.ended)),
+        mediaElement: cameraMonitor ? document.getElementById('video-camera-preview') : mediaElement,
+        isActive: () => Boolean(cameraMonitor || inputSource || recordingSource || (!audioPlayer.paused && !audioPlayer.ended)),
         isStopped: () => {
-            if (!audioPlayer.paused) return false;
+            if (cameraMonitor || !audioPlayer.paused) return false;
             if (audioPlayer.ended) return true;
             const t = Number.isFinite(audioPlayer.currentTime) ? audioPlayer.currentTime : 0;
             return t <= 0.02;
@@ -1807,7 +1809,9 @@ function getInputChannelCount(source) {
 }
 
 function restoreMeterChannelCount() {
-    if (recordingSource) {
+    if (cameraMonitor) {
+        loadedChannelCount = getInputChannelCount(cameraMonitor);
+    } else if (recordingSource) {
         loadedChannelCount = getInputChannelCount(recordingSource);
     } else if (inputSource) {
         loadedChannelCount = getInputChannelCount(inputSource);
@@ -1822,7 +1826,7 @@ function restoreMeterChannelCount() {
 function syncVisualFreeze() {
     const isPlaying = !audioPlayer.paused && !audioPlayer.ended && Boolean(audioPlayer.currentSrc);
     const isRecording = Boolean(mediaRecorder && mediaRecorder.state === 'recording');
-    const hasLiveInput = Boolean(inputSource || recordingSource);
+    const hasLiveInput = Boolean(cameraMonitor || inputSource || recordingSource);
     freezeVisuals = !(isPlaying || isRecording || hasLiveInput);
 }
 
@@ -1983,6 +1987,7 @@ function setPlayerVolumePercent(value, persist = true) {
     const percent = clampVolumePercent(value);
     volumeSlider.value = String(percent);
     audioPlayer.volume = percent / 100;
+    if (cameraMonitorGain) cameraMonitorGain.gain.value = percent / 100;
     if (persist) {
         localStorage.setItem(STORAGE.volume, String(percent));
     }
@@ -3212,6 +3217,10 @@ function resetAnalyser() {
         recordingSource.disconnect();
         connectSourceToMeters(recordingSource);
     }
+    if (cameraMonitorGain) {
+        cameraMonitorGain.disconnect();
+        connectSourceToMeters(cameraMonitorGain);
+    }
     updateMetersSourceBridge();
 }
 
@@ -3225,6 +3234,7 @@ function recreateChannelSplitter(channelCount) {
             disconnectSourceFromChannelSplitter(audioPlayerSource);
             disconnectSourceFromChannelSplitter(inputSource);
             disconnectSourceFromChannelSplitter(recordingSource);
+            disconnectSourceFromChannelSplitter(cameraMonitorGain);
             channelSplitter.disconnect();
         } catch (e) {
             // Ignore errors during disconnect
@@ -3242,6 +3252,7 @@ function recreateChannelSplitter(channelCount) {
     connectSourceToChannelSplitter(audioPlayerSource);
     connectSourceToChannelSplitter(inputSource);
     connectSourceToChannelSplitter(recordingSource);
+    connectSourceToChannelSplitter(cameraMonitorGain);
     channelSplitter.connect(analyserLeft, 0);
     if (channelCount > 1) {
         channelSplitter.connect(analyserRight, 1);
@@ -4730,6 +4741,38 @@ function renderPlaylist() {
     if (localStorage.getItem(STORAGE.panelSource) === 'playlist') renderPanel();
 }
 
+function prepareCameraMonitor() {
+    if (mainAudioContext.state === 'suspended') mainAudioContext.resume().catch(() => {});
+}
+
+function setCameraMonitor(stream) {
+    // The muted preview element paints video; the mic is heard only through
+    // Player's volume and Sound controls, and recording uses the raw stream.
+    if (cameraMonitor && cameraMonitor.mediaStream === stream) return;
+    if (!cameraMonitor && !stream?.getAudioTracks().length) return;
+    cameraMonitor?.disconnect();
+    cameraMonitorGain?.disconnect();
+    cameraMonitor = cameraMonitorGain = null;
+    if (stream?.getAudioTracks().length) {
+        try {
+            prepareCameraMonitor();
+            cameraMonitor = mainAudioContext.createMediaStreamSource(stream);
+            cameraMonitorGain = mainAudioContext.createGain();
+            cameraMonitorGain.gain.value = getTargetVolumeLevel();
+            cameraMonitor.connect(cameraMonitorGain);
+            cameraMonitorGain.connect(mainAnalyser);
+        } catch (error) {
+            cameraMonitor?.disconnect();
+            cameraMonitorGain?.disconnect();
+            cameraMonitor = cameraMonitorGain = null;
+            reportVideoStatus('Microphone monitoring is unavailable. ' + (error.message || ''));
+        }
+    }
+    restoreMeterChannelCount();
+    syncVisualFreeze();
+    updateActionButtonStates();
+}
+
 function reportVideoStatus(message) {
     const status = document.getElementById('video-status');
     if (status) status.textContent = message;
@@ -5339,7 +5382,7 @@ if (isVideoPlayer) {
     window.addEventListener('DOMContentLoaded', () => {
         videoInstrument = window.PekoVideoInstrument?.setup({
             video: mediaElement, recordButton, onRecording: (file) => importPlaylistFiles([file]),
-            report: reportVideoStatus
+            report: reportVideoStatus, prepareMonitor: prepareCameraMonitor, monitor: setCameraMonitor
         });
     });
 }

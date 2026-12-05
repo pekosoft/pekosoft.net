@@ -122,30 +122,6 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
 
-    // ALPHA TOGGLE
-
-    const alphaOn = localStorage.getItem("global.alpha") === "true";
-    document.documentElement.classList.toggle("alpha-enabled", alphaOn);
-
-    // Read --grey1 from index.css
-    let baseGrey = getComputedStyle(document.documentElement)
-      .getPropertyValue("--grey1")
-      .trim();
-
-    // Expand shorthand hex (#222 → #222222)
-    if (baseGrey.length === 4) {
-      baseGrey = "#" + baseGrey[1] + baseGrey[1] + baseGrey[2] + baseGrey[2] + baseGrey[3] + baseGrey[3];
-    }
-
-    // Remove existing alpha if already present (e.g. #22222280)
-    baseGrey = baseGrey.slice(0, 7);
-
-    // Append alpha if enabled
-    const finalGrey = alphaOn ? baseGrey + "80" : baseGrey;
-
-    // Apply
-    document.documentElement.style.setProperty("--grey1", finalGrey);
-
     const heading = document.querySelector(".top-heading");
     const layoutTopPadding = heading ? Math.ceil(heading.getBoundingClientRect().bottom + 16) : 64;
     document.body.style.paddingTop = `${layoutTopPadding}px`;

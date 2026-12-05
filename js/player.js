@@ -112,7 +112,11 @@ const cssVars = getComputedStyle(document.documentElement);
 const colorPrimary = cssVars.getPropertyValue('--color1').trim();
 const colorSecondary = cssVars.getPropertyValue('--color2').trim();
 const colorWhite = cssVars.getPropertyValue('--white').trim();
-const colorGrey1 = cssVars.getPropertyValue('--grey1').trim();
+let colorGrey1 = cssVars.getPropertyValue('--grey1').trim();
+window.addEventListener('interface-color-change', (event) => {
+    colorGrey1 = event.detail.color;
+    redrawTimelineCanvas();
+});
 const colorGrey2 = cssVars.getPropertyValue('--grey2').trim();
 const PLAYER_TIMELINE_DETAIL_WIDTH = 4096;
 const PLAYER_TIMELINE_EMPTY_DURATION = 60;

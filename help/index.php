@@ -730,6 +730,11 @@
 </div>
 
 <div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#menu"></use></svg>
+  <div class="justify"><h1>Color <span class="object">menu</span></h1>Sets the interface tint across Pekosoft without changing meter or waveform color settings. <span class="default">Default: Grey.</span></div>
+</div>
+
+<div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#field"></use></svg>
   <div class="justify"><h1>BPM <span class="object">field</span></h1>Sets the default beats per minute and updates supported open tools.</div>
 </div>

@@ -83,6 +83,23 @@
           <label for="font_size_selector" title="Default font size" class="settings-control-label">Font:</label>
           <div class="knob-wrap"><select id="font_size_selector"><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select><button id="font-size-knob" class="knob-control" type="button" title="Default font size" aria-label="Font"></button></div>
         </div>
+        <div class="setting-row settings-native-menu">
+          <label for="interface-color-selector" title="Set interface color" class="settings-control-label" data-help-entry="Color" data-help-kind="menu" data-help-release="index">Color:</label>
+          <div class="knob-wrap">
+            <select id="interface-color-selector">
+              <option value="grey">Grey</option>
+              <option value="purple">Purple</option>
+              <option value="blue">Blue</option>
+              <option value="red">Red</option>
+              <option value="pink">Pink</option>
+              <option value="brown">Brown</option>
+              <option value="orange">Orange</option>
+              <option value="green">Green</option>
+              <option value="teal">Teal</option>
+              <option value="yellow">Yellow</option>
+            </select>
+          </div>
+        </div>
         <div class="setting-row">
           <label for="default_bpm" title="Default Beats Per Minute" class="settings-control-label">BPM:</label>
           <div class="knob-wrap"><input type="number" id="default_bpm" name="default_bpm" value="120" min="30" max="320" step="1"><button id="default-bpm-knob" class="knob-control" type="button" title="Default Beats Per Minute" aria-label="BPM"></button></div>

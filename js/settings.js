@@ -55,6 +55,7 @@ document.addEventListener("DOMContentLoaded", () => {
     haptics: document.getElementById("haptics"),
     toggleButtonText: document.getElementById("toggle-button-text"),
     fontSizeSelector: document.getElementById("font_size_selector"),
+    interfaceColorSelector: document.getElementById("interface-color-selector"),
     toggleAlpha: document.getElementById("toggle-alpha"),
     multicolor: document.getElementById("multicolor"),
     toggleWrap: document.getElementById("toggle-wrap"),
@@ -121,7 +122,7 @@ document.addEventListener("DOMContentLoaded", () => {
   screenSaverOverlay.append(screenSaverIcon);
   document.body.append(screenSaverOverlay);
 
-  document.querySelectorAll(":is(.settings-panel, .dev-controls) .setting-row:not(.background-image-row) :is(label, input, select)").forEach((field) => {
+  document.querySelectorAll(":is(.settings-panel, .dev-controls) .setting-row:not(.background-image-row, .settings-native-menu) :is(label, input, select)").forEach((field) => {
     field.addEventListener("pointerdown", (event) => {
       if (!phoneSettingsQuery.matches) return;
 
@@ -293,6 +294,10 @@ document.addEventListener("DOMContentLoaded", () => {
       setFontSize(settings.fontSizeSelector.value, true);
     });
   }
+
+  settings.interfaceColorSelector?.addEventListener("change", () => {
+    window.InterfaceColor.save(settings.interfaceColorSelector.value);
+  });
 
   if (settings.toggleAlpha) {
     settings.toggleAlpha.addEventListener("change", () => {
@@ -469,6 +474,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (settings.fontSizeSelector) {
       const savedFontSize = localStorage.getItem("global.font_size") ?? defaults.fontSize;
       setFontSize(savedFontSize, false);
+    }
+    if (settings.interfaceColorSelector) {
+      settings.interfaceColorSelector.value = window.InterfaceColor.current();
     }
     if (settings.toggleAlpha) {
       settings.toggleAlpha.checked = (localStorage.getItem("global.alpha") ?? defaults.alpha) === "true";
@@ -703,20 +711,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function applyAlphaSetting() {
     const alphaOn = localStorage.getItem("global.alpha") === "true";
-    document.documentElement.classList.toggle("alpha-enabled", alphaOn);
+    window.InterfaceColor?.apply();
     window.dispatchEvent(new CustomEvent("pekosoft:alpha-change", {
       detail: { enabled: alphaOn }
     }));
-
-    const originalGrey = getComputedStyle(document.documentElement)
-      .getPropertyValue("--grey1")
-      .trim();
-
-    const color = alphaOn
-      ? expandHex(originalGrey) + "80"
-      : originalGrey;
-
-    document.documentElement.style.setProperty("--grey1", color);
   }
 
   function getBackgroundImageDatabase() {
@@ -798,14 +796,6 @@ document.addEventListener("DOMContentLoaded", () => {
     backgroundImageUrl = URL.createObjectURL(file);
     document.documentElement.style.setProperty("--selected-background-image", `url("${backgroundImageUrl}")`);
     if (settings.backgroundImagePicker) settings.backgroundImagePicker.textContent = "Change bitmap";
-  }
-
-  function expandHex(hex) {
-    // expand shorthand like #222 → #222222
-    if (hex.length === 4) {
-      return "#" + hex[1] + hex[1] + hex[2] + hex[2] + hex[3] + hex[3];
-    }
-    return hex.slice(0, 7); // removes alpha if present
   }
 
   // Reset settings to defaults

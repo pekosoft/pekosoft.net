@@ -154,7 +154,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  const colorGrey1 = getComputedStyle(document.documentElement).getPropertyValue('--grey1').trim() || '#222';
+  let colorGrey1 = getComputedStyle(document.documentElement).getPropertyValue('--grey1').trim() || '#222';
   let guideColor = colorGrey1;
   const meterLabelFont = '12px Arial, sans-serif';
 
@@ -2852,6 +2852,11 @@
     meterNeedsRedraw = true;
   });
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
+  window.addEventListener('interface-color-change', (event) => {
+    colorGrey1 = event.detail.color;
+    applyBright(brightGuides, false);
+  });
 
   window.addEventListener('pekosoft:bright-guides-global-change', (event) => {
     applyBright(event.detail?.enabled, false);

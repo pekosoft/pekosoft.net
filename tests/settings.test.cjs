@@ -83,7 +83,7 @@ test('selected background photos gain an overlay and removal restores the suppli
     settings: { backgroundImagePicker: { textContent: '' } }
   });
   vm.runInContext('let backgroundImageUrl = "";', context);
-  vm.runInContext(source.slice(source.indexOf('  function applyBackgroundImageSetting('), source.indexOf('  function expandHex(')), context);
+  vm.runInContext(source.slice(source.indexOf('  function applyBackgroundImageSetting('), source.indexOf('  // Reset settings to defaults')), context);
   context.applyBackgroundImageSetting(new Blob(['photo']));
   assert.equal(classes.has('background-photo'), true);
   assert.equal(properties.get('--selected-background-image'), 'url("blob:photo")');
@@ -113,4 +113,43 @@ test('pages without the developer Size control retain the saved grid size', () =
   context.settings.gridSizeValue = { value: '32' };
   context.applyGridSizeSetting();
   assert.equal(context.gridSize, '32px');
+});
+
+test('the saved interface color applies before rendering and changes only grey1', () => {
+  const colorSource = fs.readFileSync(path.join(__dirname, '..', 'js', 'interface_color.js'), 'utf8');
+  const values = new Map([['global.interface_color', 'blue']]);
+  const style = new Map([['--grey2', '#444'], ['--color1', '#0080ff'], ['--color2', '#ff00ff']]);
+  const classes = new Set();
+  const events = [];
+  const window = { dispatchEvent: event => events.push(event) };
+  vm.runInNewContext(colorSource, {
+    window,
+    CustomEvent: class { constructor(type, { detail }) { Object.assign(this, { type, detail }); } },
+    localStorage: { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) },
+    document: { documentElement: {
+      style: { getPropertyValue: key => style.get(key), setProperty: (key, value) => style.set(key, value) },
+      classList: { toggle: (name, enabled) => enabled ? classes.add(name) : classes.delete(name) }
+    } }
+  });
+  assert.equal(window.InterfaceColor.current(), 'blue');
+  assert.equal(style.get('--grey1'), '#222233');
+
+  values.set('global.alpha', 'true');
+  window.InterfaceColor.apply();
+  window.InterfaceColor.save('purple');
+  assert.equal(values.get('global.interface_color'), 'purple');
+  assert.equal(style.get('--grey1'), '#2b223380');
+  assert.ok(classes.has('alpha-enabled'));
+  assert.equal(events.at(-1).detail.color, '#2b223380');
+  assert.equal(events.at(-1).type, 'interface-color-change');
+
+  values.delete('global.alpha');
+  window.InterfaceColor.apply();
+  assert.equal(style.get('--grey1'), '#2b2233');
+  window.InterfaceColor.save('constructor');
+  assert.equal(window.InterfaceColor.current(), 'grey');
+  assert.equal(style.get('--grey1'), '#222222');
+  assert.equal(style.get('--grey2'), '#444');
+  assert.equal(style.get('--color1'), '#0080ff');
+  assert.equal(style.get('--color2'), '#ff00ff');
 });

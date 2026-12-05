@@ -155,6 +155,7 @@
 
   const colorGrey1 = getComputedStyle(document.documentElement).getPropertyValue('--grey1').trim() || '#222';
   let guideColor = colorGrey1;
+  const meterLabelFont = '12px Arial, sans-serif';
 
   function snapGuideCoordinate(value) {
     const dpr = window.devicePixelRatio || 1;
@@ -452,7 +453,7 @@
       labelPosition: db === 0 ? 'before' : 'after'
     }));
     ctx.save();
-    ctx.font = '12px Arial, sans-serif';
+    ctx.font = meterLabelFont;
     const endLabelLeft = width - 0.5 - 3 - ctx.measureText('0 dB').width;
     let labelRight = 0;
     const visibleTicks = ticks.filter((tick) => {
@@ -935,7 +936,7 @@
           total += count;
           if (Math.abs(level - cursor) < 0.5) matches += count;
         }
-        return 'Level: ' + cursor.toFixed(3) + ' LUFS\n' + (total ? (100 * matches / total).toFixed(1) + '% near this level (±0.5 LU)' : 'No distribution yet');
+        return 'Level: ' + cursor.toFixed(3) + ' LUFS\n' + (total ? (100 * matches / total).toFixed(1) + '% near this level (±0.5 LU)' : 'No loudness history yet');
       }
       const index = Math.max(0, Math.min(2, Math.floor((y - graphBottom) / (lane || 1))));
       const [key] = loudnessLabels[index];
@@ -1546,7 +1547,7 @@
     ctx.save();
     ctx.strokeStyle = guideColor;
     ctx.fillStyle = guideColor;
-    ctx.font = '12px Arial, sans-serif';
+    ctx.font = meterLabelFont;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     setCrispGuideStroke(ctx);
@@ -1596,7 +1597,7 @@
     }
     ctx.save();
     ctx.fillStyle = getMeterColorStyle(paletteSource, 0);
-    ctx.font = '12px Arial, sans-serif';
+    ctx.font = meterLabelFont;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     const label = source && bitMeterState.invalidSource ? 'Stereo unavailable' : '32-bit PCM activity';
@@ -1717,7 +1718,7 @@
     const warning = getPhasescopeWarning(source);
     if (warning) {
       ctx.save();
-      ctx.font = '12px Arial, sans-serif';
+      ctx.font = meterLabelFont;
       ctx.fillStyle = getMeterColorStyle(source, 1);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -1765,7 +1766,7 @@
     const scaleWidth = Math.max(0, width - scaleLeft * 2);
     const scaleY = Math.max(0, height - 12);
     ctx.save();
-    ctx.font = '12px Arial, sans-serif';
+    ctx.font = meterLabelFont;
     if (guidesOn && !plotsFullscreen) {
       ctx.strokeStyle = guideColor;
       ctx.fillStyle = guideColor;
@@ -2157,6 +2158,14 @@
     });
   }
 
+  function getLevelBarFill(ctx, source, left, right) {
+    if (!multicolorOn) return getMeterColorStyle(source, 0);
+    const gradient = ctx.createLinearGradient(left, 0, right, 0);
+    gradient.addColorStop(0, getMeterColorStyle(source, 0, true));
+    gradient.addColorStop(1, getMeterColorStyle(source, 1, true));
+    return gradient;
+  }
+
   function drawLevelFromValues(ctx, width, height, source) {
     drawGuidesBehind('level', ctx, width, height, source, 0);
 
@@ -2168,14 +2177,7 @@
       const barTop = top;
       const valueWidth = Math.round(width * level);
       if (valueWidth > 0) {
-        if (multicolorOn) {
-          const gradient = ctx.createLinearGradient(0, top, width, top);
-          gradient.addColorStop(0, getMeterColorStyle(source, 0, true));
-          gradient.addColorStop(1, getMeterColorStyle(source, 1, true));
-          ctx.fillStyle = gradient;
-        } else {
-          ctx.fillStyle = getMeterColorStyle(source, 0);
-        }
+        ctx.fillStyle = getLevelBarFill(ctx, source, 0, width);
         ctx.fillRect(0, barTop, valueWidth, barHeight);
       }
       const averageWidth = Math.round(width * Math.sqrt(meanSquare));
@@ -2355,7 +2357,7 @@
       ctx.moveTo(centerX - diagonal, centerY + diagonal);
       ctx.lineTo(centerX + diagonal, centerY - diagonal);
       ctx.stroke();
-      ctx.font = '12px Arial, sans-serif';
+      ctx.font = meterLabelFont;
       ctx.fillStyle = guideColor;
       ctx.textAlign = 'left';
       ctx.fillText('L', centerX - radius, centerY - radius + 12);
@@ -2448,38 +2450,26 @@
     const palette = source || { palette: getMeterPalette() };
     const { r, g, b } = palette.palette.white;
     const text = 'rgb(' + r + ', ' + g + ', ' + b + ')';
-    const blue = getMeterColorStyle(palette, 1);
     ctx.clearRect(0, 0, width, height);
+    drawGuidesBehind('loudness', ctx, width, height, source);
     ctx.save();
     ctx.textBaseline = 'middle';
+    ctx.font = meterLabelFont;
 
-    if (guidesOn && !plotsFullscreen) {
-      const ticks = getMeterTicks('loudness', width, height).horizontal;
-      setCrispGuideStroke(ctx);
-      ctx.strokeStyle = guideColor;
-      ctx.beginPath();
-      timelineUtils.getTickExtensionLines({ width, height: height - 3, horizontal: ticks })
-        .forEach(([x1, y1, x2, y2]) => {
-          ctx.moveTo(snapGuideCoordinate(x1), snapGuideCoordinate(y1));
-          ctx.lineTo(snapGuideCoordinate(x2), snapGuideCoordinate(y2));
-        });
-      ctx.stroke();
-    }
+    let barFill;
     drawLoudnessDistribution(ctx, bins, layout, text);
-    if (graphBottom >= 34 && !plotsFullscreen) {
+    if (graphBottom >= (status ? 48 : 34) && !plotsFullscreen) {
       ctx.fillStyle = text;
-      ctx.font = '11px Arial, sans-serif';
       ctx.textAlign = 'right';
       ctx.fillText('LRA ' + (range && !stable ? '≈ ' : '') + lra, width - 6, 12);
     }
     if (status) {
       ctx.fillStyle = text;
-      ctx.font = '13px Arial, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(status, (left + right) / 2, graphBottom / 2, Math.max(1, right - left));
     }
 
-    ctx.font = Math.min(13, Math.max(8, lane * 0.56)) + 'px Consolas, monospace';
+    if (lane < 14) ctx.font = `${Math.max(8, Math.floor(lane - 2))}px Arial, sans-serif`;
     loudnessLabels.forEach(([key, short], index) => {
       const middle = graphBottom + lane * (index + 0.5);
       const barHeight = Math.max(1 / dpr, lane * 0.44);
@@ -2487,10 +2477,12 @@
       const value = reading[key];
       const end = Number.isFinite(value) ? x(value) : left;
       const extent = [range, shortTermRange, momentaryRange][index];
-      ctx.fillStyle = guideColor;
+      ctx.fillStyle = colorGrey1;
       ctx.fillRect(left, top, right - left, barHeight);
-      ctx.fillStyle = blue;
-      ctx.fillRect(left, top, end - left, barHeight);
+      if (end > left) {
+        ctx.fillStyle = barFill ??= getLevelBarFill(ctx, palette, left, right);
+        ctx.fillRect(left, top, end - left, barHeight);
+      }
       if (extent && extent.high > loudnessMin && extent.low < loudnessMax) {
         ctx.strokeStyle = text;
         ctx.globalAlpha = 0.65;
@@ -2506,7 +2498,6 @@
       ctx.fillText(formatLUFS(value) + units, width - 6, middle, Math.max(1, width - right - 12));
     });
     ctx.restore();
-    if (guidesOn) drawBrightGuideBoundary(ctx, width, height);
   }
 
   function drawIdleMeterFrame(canvas, ctx, source, mode = activeMode) {

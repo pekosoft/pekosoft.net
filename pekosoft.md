@@ -560,7 +560,9 @@ See the shared [deployment procedure](../SITES.md#deployment).
 Use the entire Instrument body as the picture area in normal and maximized
 layouts. Fit shows the whole picture without stretching. Zoom crops at the
 edges of the available area for both loaded video and camera preview.
-Fullscreen and video export do not use the preview zoom.
+Drag or scroll to move a zoomed-in picture, clamped to the picture edges.
+Fit recenters the picture. A drag must not pause playback or toggle fullscreen.
+Fullscreen and video export do not use preview zoom or position.
 
 ## Reset scope policy
 

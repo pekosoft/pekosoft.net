@@ -598,10 +598,20 @@ body[data-video-player] #audio-player,
   min-height: 0;
   object-fit: contain;
   background: #000;
-  transform: scale(var(--video-preview-scale, 1));
+  transform: translate(var(--video-preview-pan-x, 0px), var(--video-preview-pan-y, 0px))
+    scale(var(--video-preview-scale, 1));
   transform-origin: center;
   cursor: pointer;
   touch-action: manipulation;
+}
+
+:is(#audio-player, #video-camera-preview).video-can-pan:not(:fullscreen) {
+  cursor: grab;
+  touch-action: none;
+}
+
+:is(#audio-player, #video-camera-preview).video-panning:not(:fullscreen) {
+  cursor: grabbing;
 }
 
 body[data-video-player] #audio-player:fullscreen,

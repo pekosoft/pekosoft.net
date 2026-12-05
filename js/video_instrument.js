@@ -4,6 +4,7 @@
     'use strict';
 
     const CLICK_DELAY = 475;
+    const PAN_DRAG_THRESHOLD = 6;
     const MIN_ZOOM = 1;
     const MAX_ZOOM = 4;
     const ZOOM_KEY = 'video_player.preview_zoom';
@@ -24,10 +25,67 @@
         });
     }
 
-    function bindPicture(video, report, togglePause = false) {
+    function createPreviewPan(video) {
+        const viewport = video.parentElement;
+        let scale = MIN_ZOOM;
+        let x = 0;
+        let y = 0;
+
+        function bounds() {
+            const width = viewport?.clientWidth || 0;
+            const height = viewport?.clientHeight || 0;
+            if (!width || !height || !video.videoWidth || !video.videoHeight || scale === MIN_ZOOM) return [0, 0];
+            const fit = Math.min(width / video.videoWidth, height / video.videoHeight);
+            return [
+                Math.max(0, (fit * video.videoWidth * scale - width) / 2),
+                Math.max(0, (fit * video.videoHeight * scale - height) / 2)
+            ];
+        }
+
+        function render() {
+            const [maxX, maxY] = bounds();
+            video.style.setProperty('--video-preview-pan-x', `${x * maxX}px`);
+            video.style.setProperty('--video-preview-pan-y', `${y * maxY}px`);
+            video.classList.toggle('video-can-pan', maxX > 0 || maxY > 0);
+        }
+
+        const reset = () => {
+            x = y = 0;
+            render();
+        };
+        video.addEventListener('resize', render);
+        video.addEventListener('loadedmetadata', render);
+        video.addEventListener('emptied', reset);
+        if (viewport && root.ResizeObserver) new root.ResizeObserver(render).observe(viewport);
+
+        const clamp = value => Math.max(-1, Math.min(1, value));
+        return {
+            setScale(value) {
+                scale = value;
+                video.style.setProperty('--video-preview-scale', String(scale));
+                if (scale === MIN_ZOOM) reset();
+                else render();
+            },
+            canMove: () => bounds().some(value => value > 0),
+            move(dx, dy) {
+                const [maxX, maxY] = bounds();
+                const nextX = maxX ? clamp(x + dx / maxX) : x;
+                const nextY = maxY ? clamp(y + dy / maxY) : y;
+                if (x === nextX && y === nextY) return false;
+                x = nextX;
+                y = nextY;
+                render();
+                return true;
+            }
+        };
+    }
+
+    function bindPicture(video, pan, report, togglePause = false) {
         let pauseTimer = null;
         let lastToggle = -Infinity;
-        let touchStart = null;
+        let pointer = null;
+        let skipClick = false;
+        let skipDoubleClick = false;
         let lastTouch = null;
         const doc = video.ownerDocument;
         const cancelPause = () => {
@@ -62,14 +120,58 @@
             }, CLICK_DELAY);
         };
 
+        const canPan = () => doc.fullscreenElement !== video && !video.webkitDisplayingFullscreen && pan.canMove();
+        const clearPointer = () => {
+            pointer = null;
+            video.classList.toggle('video-panning', false);
+        };
         video.addEventListener('pointerdown', event => {
-            if (event.pointerType === 'touch' && event.isPrimary) touchStart = event;
+            if (!event.isPrimary || event.button > 0) return;
+            skipClick = false;
+            pointer = { start: event, x: event.clientX, y: event.clientY, dragged: false };
         });
-        video.addEventListener('pointercancel', () => { touchStart = null; });
+        video.addEventListener('pointermove', event => {
+            if (event.pointerId !== pointer?.start.pointerId) return;
+            if (event.pointerType === 'mouse' && event.buttons === 0) {
+                clearPointer();
+                return;
+            }
+            if (!canPan()) return;
+            if (!pointer.dragged) {
+                if (Math.hypot(event.clientX - pointer.x, event.clientY - pointer.y) < PAN_DRAG_THRESHOLD) return;
+                pointer.dragged = skipClick = skipDoubleClick = true;
+                lastTouch = null;
+                cancelPause();
+                video.setPointerCapture?.(event.pointerId);
+                video.classList.toggle('video-panning', true);
+            }
+            pan.move(event.clientX - pointer.x, event.clientY - pointer.y);
+            pointer.x = event.clientX;
+            pointer.y = event.clientY;
+            event.preventDefault();
+        });
+        video.addEventListener('dragstart', event => event.preventDefault());
+        video.addEventListener('pointercancel', event => {
+            if (event.pointerId !== pointer?.start.pointerId) return;
+            lastTouch = null;
+            clearPointer();
+        });
+        video.addEventListener('lostpointercapture', event => {
+            if (event.pointerId === pointer?.start.pointerId) clearPointer();
+        });
+        video.addEventListener('wheel', event => {
+            if (!canPan() || event.ctrlKey || event.metaKey) return;
+            const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? video.parentElement.clientHeight : 1;
+            const horizontal = event.shiftKey && !event.deltaX;
+            const dx = horizontal ? event.deltaY : event.deltaX;
+            const dy = horizontal ? 0 : event.deltaY;
+            if (pan.move(-dx * unit, -dy * unit)) event.preventDefault();
+        }, { passive: false });
         video.addEventListener('pointerup', event => {
-            if (event.pointerType !== 'touch' || event.pointerId !== touchStart?.pointerId) return;
-            const start = touchStart;
-            touchStart = null;
+            if (event.pointerId !== pointer?.start.pointerId) return;
+            const { start, dragged } = pointer;
+            clearPointer();
+            if (dragged || event.pointerType !== 'touch') return;
             const near = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) <= 24;
             if (!near(start, event) || event.timeStamp - start.timeStamp > CLICK_DELAY) return;
             const repeat = lastTouch && event.timeStamp - lastTouch.timeStamp <= CLICK_DELAY && near(lastTouch, event);
@@ -86,17 +188,19 @@
             // The native fullscreen video can toggle playback on click even
             // without controls. Let only our single-click handler pause it.
             event.preventDefault();
-            if (event.pointerType === 'touch' || (lastTouch && event.timeStamp - lastTouch.timeStamp < 40)) return;
-            if (pauseTimer !== null || event.detail > 1) {
+            if (skipClick || event.pointerType === 'touch' || (lastTouch && event.timeStamp - lastTouch.timeStamp < 40)) return;
+            if (pauseTimer !== null || (!skipDoubleClick && event.detail > 1)) {
                 if (root.performance.now() - lastToggle > CLICK_DELAY) void toggleFullscreen();
                 else cancelPause();
                 return;
             }
+            if (event.detail <= 1) skipDoubleClick = false;
             schedulePause();
         });
         video.addEventListener('dblclick', event => {
             if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
             event.preventDefault();
+            if (skipDoubleClick) return;
             cancelPause();
             // A second click (including taps with detail=1) has already handled
             // fullscreen when browsers dispatch a subsequent dblclick.
@@ -111,14 +215,13 @@
         root.addEventListener('pagehide', cancelPause);
     }
 
-    function bindZoom(video, knob, preview) {
+    function bindZoom(video, knob, pans) {
         if (!knob) return () => {};
         let scale = MIN_ZOOM;
         function setZoom(value, persist = true) {
             scale = Number.isFinite(value) ? Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, value)) : MIN_ZOOM;
             const percent = Number((scale * 100).toFixed(2));
-            video.style.setProperty('--video-preview-scale', String(scale));
-            preview?.style.setProperty('--video-preview-scale', String(scale));
+            pans.forEach(pan => pan.setScale(scale));
             knob.style.setProperty('--knob-angle', `${-135 + (scale - MIN_ZOOM) / (MAX_ZOOM - MIN_ZOOM) * 270}deg`);
             knob.setAttribute('role', 'slider');
             knob.setAttribute('aria-valuemin', String(MIN_ZOOM * 100));
@@ -176,9 +279,11 @@
             report(message);
         }
 
-        bindPicture(video, tell);
+        const videoPan = createPreviewPan(video);
+        const previewPan = preview ? createPreviewPan(preview) : null;
+        bindPicture(video, videoPan, tell);
         if (preview) {
-            bindPicture(preview, tell, true);
+            bindPicture(preview, previewPan, tell, true);
             preview.addEventListener('playing', () => {
                 if (stream && preview.srcObject === stream && !preview.paused) monitor(stream);
             });
@@ -186,7 +291,7 @@
                 if (preview.paused) monitor(null);
             });
         }
-        const resetZoom = bindZoom(video, doc.getElementById('video-preview-zoom'), preview);
+        const resetZoom = bindZoom(video, doc.getElementById('video-preview-zoom'), [videoPan, previewPan].filter(Boolean));
 
         function addOption(select, value, name) {
             const option = doc.createElement('option');

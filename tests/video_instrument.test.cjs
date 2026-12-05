@@ -57,6 +57,8 @@ function harness() {
     doc.exitFullscreen = () => { doc.fullscreenElement = null; return doc.fire('fullscreenchange'); };
     const video = node({
         ownerDocument: doc, paused: false,
+        parentElement: { clientWidth: 300, clientHeight: 200 },
+        videoWidth: 600, videoHeight: 300,
         pause() { this.paused = true; paused++; },
         requestFullscreen() { doc.fullscreenElement = this; return doc.fire('fullscreenchange'); }
     });
@@ -170,6 +172,44 @@ test('preview zoom uses a continuous fit-based scale and persists only preview s
     assert.match(p.elements.get('video-preview-zoom').attributes['aria-valuetext'], /103.27%/);
     p.controller.resetZoom();
     assert.equal(p.elements.get('video-preview-zoom').attributes['aria-valuetext'], 'Fit');
+});
+
+test('touch and mouse drags pan within picture edges without pausing or opening fullscreen', async () => {
+    const p = harness();
+    p.knobHandlers.drag(1, 100);
+    const offset = () => [p.video.style['--video-preview-pan-x'], p.video.style['--video-preview-pan-y']];
+    const at = (x, y, pointerType) => ({
+        pointerType, pointerId: 1, isPrimary: true, button: 0, buttons: 1,
+        clientX: x, clientY: y, timeStamp: 1000
+    });
+    for (const pointerType of ['touch', 'mouse']) {
+        await p.video.fire('pointerdown', at(10, 10, pointerType));
+        await p.video.fire('pointermove', at(210, 110, pointerType));
+        await p.video.fire('pointerup', at(210, 110, pointerType));
+        await p.video.fire('click', { detail: 1, pointerType });
+        await p.video.fire('dblclick', { detail: 2 });
+        p.advance();
+        assert.deepEqual(offset(), ['150px', '50px']);
+        assert.equal(p.paused, 0);
+        assert.equal(p.doc.fullscreenElement, null);
+    }
+    let scrollConsumed = false;
+    await p.video.fire('wheel', { deltaX: 600, deltaY: 600, deltaMode: 0, preventDefault() { scrollConsumed = true; } });
+    assert.deepEqual(offset(), ['-150px', '-50px']);
+    assert.ok(scrollConsumed);
+    p.video.parentElement.clientWidth = 400;
+    await p.video.fire('resize');
+    assert.deepEqual(offset(), ['-200px', '-100px']);
+    p.controller.resetZoom();
+    assert.deepEqual(offset(), ['0px', '0px']);
+    scrollConsumed = false;
+    await p.video.fire('wheel', { deltaX: 600, deltaY: 600, deltaMode: 0, preventDefault() { scrollConsumed = true; } });
+    assert.equal(scrollConsumed, false);
+    await p.video.fire('pointerdown', at(100, 100, 'mouse'));
+    await p.video.fire('pointerup', at(100, 100, 'mouse'));
+    await p.video.fire('click', { detail: 1 });
+    p.advance();
+    assert.equal(p.paused, 1);
 });
 
 test('camera preview honors inputs, recording delivers a typed File, and releases the tracks', async () => {

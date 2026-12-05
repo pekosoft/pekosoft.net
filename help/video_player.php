@@ -18,7 +18,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#zoom_in" /></svg>
   <div class="justify">
     <h1 data-help-entry="Zoom preview">Zoom <span class="object">knob</span></h1>
-    Magnifies the video or live camera preview without changing its aspect ratio. The lowest setting fits the entire picture. The preview setting does not affect fullscreen or the exported file.
+    Magnifies the video or live camera preview without changing its aspect ratio. The lowest setting fits the entire picture. Drag the zoomed-in picture to move around it, or use a mouse wheel or trackpad. Preview zoom and position do not affect fullscreen or the exported file.
   </div>
 </div>
 

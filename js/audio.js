@@ -297,7 +297,9 @@
       pitchRatio = 1,
       durationSec = 0.05,
       baseFrequencyHz = null,
-      destinationNode = null
+      destinationNode = null,
+      preDestinationNode = null,
+      volume = 1
     } = options;
 
     if (!audioContext) return null;
@@ -310,7 +312,22 @@
     const selectedTone = normalizeTone(tone);
     const now = audioContext.currentTime;
     const startTime = Math.max(when ?? now, now + 0.001);
-    const outputNode = destinationNode || audioContext.destination;
+    let outputNode = destinationNode || audioContext.destination;
+    let volumeNode = null;
+    let disconnectMeterVolume = () => {};
+    if (preDestinationNode) {
+      const input = audioContext.createGain();
+      volumeNode = audioContext.createGain();
+      volumeNode.gain.setValueAtTime(Math.max(0, Number(volume) || 0), startTime);
+      input.connect(preDestinationNode);
+      input.connect(volumeNode);
+      volumeNode.connect(outputNode);
+      outputNode = input;
+      disconnectMeterVolume = () => {
+        input.disconnect();
+        volumeNode.disconnect();
+      };
+    }
 
     if (selectedTone === "click") {
       const buffer = getClickNoiseBuffer(audioContext);
@@ -349,9 +366,10 @@
         highPass.disconnect();
         lowPass.disconnect();
         gainNode.disconnect();
+        disconnectMeterVolume();
       };
 
-      return { stopNode: noiseSource, gainNode, stopTime: startTime + 0.024 };
+      return { stopNode: noiseSource, gainNode, volumeNode, stopTime: startTime + 0.024 };
     }
 
     if (selectedTone === "kick") {
@@ -401,10 +419,10 @@
       snapSource.start(startTime);
       snapSource.stop(startTime + snapDur);
 
-      kickOsc.onended = () => { kickOsc.disconnect(); kickGain.disconnect(); };
+      kickOsc.onended = () => { kickOsc.disconnect(); kickGain.disconnect(); disconnectMeterVolume(); };
       snapSource.onended = () => { snapSource.disconnect(); snapHp.disconnect(); snapGain.disconnect(); };
 
-      return { stopNode: kickOsc, gainNode: kickGain, stopTime };
+      return { stopNode: kickOsc, gainNode: kickGain, volumeNode, stopTime };
     }
 
     if (selectedTone === "hat") {
@@ -421,10 +439,16 @@
         tone: 0.78
       });
 
-      if (!hatEvent) return null;
+      const stopNode = hatEvent?.sources?.[0];
+      if (!stopNode) {
+        disconnectMeterVolume();
+        return null;
+      }
+      if (volumeNode) stopNode.addEventListener("ended", disconnectMeterVolume, { once: true });
       return {
-        stopNode: hatEvent.sources?.[0] || null,
+        stopNode,
         gainNode: null,
+        volumeNode,
         stopTime: hatEvent.stopTime
       };
     }
@@ -477,9 +501,10 @@
     oscillator.onended = () => {
       oscillator.disconnect();
       gainNode.disconnect();
+      disconnectMeterVolume();
     };
 
-    return { stopNode: oscillator, gainNode, stopTime };
+    return { stopNode: oscillator, gainNode, volumeNode, stopTime };
   };
 
   window.stopContinuousToneVoice = function (voiceState) {

@@ -73,6 +73,8 @@ let audioContext = null;
 let toneVoice = null;
 let isTonePlaying = false;
 let metersAnalyserNode = null;
+let preMetersAnalyser = null;
+let meterVolumeGain = null;
 let masterMuteGainNode = null;
 let metersLastActiveSec = 0;
 
@@ -106,7 +108,13 @@ function ensureMetersAnalyserNode() {
   if (!audioContext) return null;
   if (!metersAnalyserNode) {
     metersAnalyserNode = audioContext.createAnalyser();
+    preMetersAnalyser = audioContext.createAnalyser();
+    preMetersAnalyser.fftSize = 2048;
     metersAnalyserNode.fftSize = 2048;
+    meterVolumeGain = audioContext.createGain();
+    meterVolumeGain.gain.value = getVolumeGain();
+    preMetersAnalyser.connect(meterVolumeGain);
+    meterVolumeGain.connect(metersAnalyserNode);
     metersAnalyserNode.connect(ensureMasterMuteGainNode());
   }
   return metersAnalyserNode;
@@ -127,6 +135,7 @@ function updateMetersSourceBridge() {
 
   window.__pekosoftMetersSource = {
     analyser,
+    pre: { analyser: preMetersAnalyser, channelCount: 1 },
     channelCount: 1,
     sampleRate: audioContext.sampleRate,
     isActive: () => isPlaying || !!toneVoice || ((audioContext.currentTime - metersLastActiveSec) < 0.20),
@@ -297,11 +306,10 @@ function updateVolume(value) {
   if (volumeSlider) {
     volumeSlider.value = String(soundVolume);
   }
-  if (toneVoice && toneVoice.gainNode && audioContext) {
+  if (meterVolumeGain && audioContext) {
     const now = audioContext.currentTime;
-    const targetGain = getVolumeGain();
-    toneVoice.gainNode.gain.cancelScheduledValues(now);
-    toneVoice.gainNode.gain.setTargetAtTime(targetGain, now, 0.015);
+    meterVolumeGain.gain.cancelScheduledValues(now);
+    meterVolumeGain.gain.setTargetAtTime(getVolumeGain(), now, 0.015);
   }
   // masterMuteGainNode is mute-only (0 or 1), not used for volume.
   saveSettings();
@@ -628,7 +636,7 @@ function animateTurntable(timestamp) {
       const scratchAudible = idleMs <= 50;
       const now = audioContext.currentTime;
       toneVoice.gainNode.gain.cancelScheduledValues(now);
-      toneVoice.gainNode.gain.setTargetAtTime(scratchAudible ? getVolumeGain() : 0, now, 0.01);
+      toneVoice.gainNode.gain.setTargetAtTime(scratchAudible ? 1 : 0, now, 0.01);
     }
   } else if (torqueMode) {
     currentSpeed = moveTowards(
@@ -1077,7 +1085,7 @@ function moveScratch(x, y) {
     const gainNode = toneVoice.gainNode;
     if (gainNode && gainNode.gain) {
       gainNode.gain.cancelScheduledValues(audioNow);
-      gainNode.gain.setTargetAtTime(isMoving ? getVolumeGain() : 0, audioNow, 0.01);
+      gainNode.gain.setTargetAtTime(isMoving ? 1 : 0, audioNow, 0.01);
     }
 
     if (isMoving) {
@@ -1126,7 +1134,7 @@ function endScratch() {
     if (toneVoice && toneVoice.gainNode && audioContext) {
       const now = audioContext.currentTime;
       toneVoice.gainNode.gain.cancelScheduledValues(now);
-      toneVoice.gainNode.gain.setTargetAtTime(getVolumeGain(), now, 0.01);
+      toneVoice.gainNode.gain.setTargetAtTime(1, now, 0.01);
     }
   }
   if (!torqueMode && !isPlaying) {
@@ -1143,15 +1151,17 @@ function endScratch() {
 function startTone() {
   ensureAudioContext();
   referenceFrequency = rpmToReferenceHz(currentSpeed);
+  ensureMetersAnalyserNode();
+  meterVolumeGain.gain.value = getVolumeGain();
   if (typeof window.createSustainedToneVoice === 'function') {
     toneVoice = window.createSustainedToneVoice({
       audioContext,
       tone: normalizeToneType(toneType),
       frequency: referenceFrequency,
-      destinationNode: ensureMetersAnalyserNode(),
-      standardGain: getVolumeGain(),
-      pianoPeakGain: Math.max(getVolumeGain(), 0.0001),
-      pianoBodyGain: Math.max(getVolumeGain() * 0.5, 0.0001)
+      destinationNode: preMetersAnalyser,
+      standardGain: 1,
+      pianoPeakGain: 1,
+      pianoBodyGain: 0.5
     });
     touchMetersActivity(audioContext.currentTime);
     updateMetersSourceBridge();
@@ -1171,8 +1181,8 @@ function startTone() {
   }
   oscillator.frequency.setValueAtTime(referenceFrequency, audioContext.currentTime);
   gainNode.gain.setValueAtTime(0, audioContext.currentTime);
-  gainNode.gain.linearRampToValueAtTime(getVolumeGain(), audioContext.currentTime + 0.05);
-  oscillator.connect(gainNode).connect(ensureMetersAnalyserNode());
+  gainNode.gain.linearRampToValueAtTime(1, audioContext.currentTime + 0.05);
+  oscillator.connect(gainNode).connect(preMetersAnalyser);
   oscillator.start();
   toneVoice = { oscillator, gainNode, tone: selectedTone };
   touchMetersActivity(audioContext.currentTime);

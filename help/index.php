@@ -330,7 +330,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#meter"></use></svg>
   <div class="justify">
     <h1>Meters <span class="object">module</span></h1>
-    Displays the current tool's audio signal. Choose Spectroscope, Spectrogram, Level, Loudness meter, Oscilloscope or Wavescope to inspect different aspects of the signal. Visible meters update up to 60 times per second. Use All to show multiple meter views together and toggle each view with its meter button. Play cycles through single-meter views, and Next advances once. Swipe left or right on a plot to go to the next or previous meter, including in fullscreen. Swiping does not change meters in All mode or while Crosshair is on. Mono, Freeze, Crosshair, Guides, Bright, Rulers and Color adjust the view without changing the audio. Where available, Pre changes where the signal is measured. Save and Copy export the selected plot. Double-click or double-tap a meter plot to show only the plots in fullscreen. Double-click or double-tap again, or press Esc, to leave fullscreen. <span class="default">Default: Oscilloscope.</span>
+    Displays the current tool's audio signal. Choose Spectroscope, Spectrogram, Level, Loudness meter, Oscilloscope or Wavescope to inspect different aspects of the signal. Visible meters update up to 60 times per second. Use All to show multiple meter views together and toggle each view with its meter button. Play cycles through single-meter views, and Next advances once. Swipe left or right on a plot to go to the next or previous meter, including in fullscreen. Swiping does not change meters in All mode or while Crosshair is on. Mono, Freeze, Crosshair, Guides, Bright, Rulers and Color adjust the view without changing the audio. Pre changes where the signal is measured. Save and Copy export the selected plot. Double-click or double-tap a meter plot to show only the plots in fullscreen. Double-click or double-tap again, or press Esc, to leave fullscreen. <span class="default">Default: Oscilloscope.</span>
   </div>
 </div>
 
@@ -404,7 +404,7 @@
   <svg class="standard-image-help"><use href="/icons.svg?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg'); ?>#pre"></use></svg>
   <div class="justify">
     <h1>Pre <span class="object">button</span></h1>
-    Measures before Volume, Balance and tone controls where available. Turn Pre off to measure after those controls. Sound mutes the output without changing either measurement. Switching meter points starts a new history when Freeze is off. <span class="default">Default: off.</span>
+    Measures before Volume, Balance and tone controls. Turn Pre off to measure after those controls. The reading is unchanged if the signal has no controls between the two meter points. Sound mutes the output without changing either measurement. Switching meter points starts a new history when Freeze is off. <span class="default">Default: off.</span>
   </div>
 </div>
 

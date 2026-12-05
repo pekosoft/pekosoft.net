@@ -74,6 +74,7 @@ class BPMVisualizer {
 
     this.audioContext = null;
     this.metersAnalyser = null;
+    this.preMetersAnalyser = null;
     this.masterMuteGainNode = null;
     this.metersLastActiveSec = 0;
     this.initAudio();
@@ -192,6 +193,8 @@ class BPMVisualizer {
     if (!this.audioContext) return null;
     if (!this.metersAnalyser) {
       this.metersAnalyser = this.audioContext.createAnalyser();
+      this.preMetersAnalyser = this.audioContext.createAnalyser();
+      this.preMetersAnalyser.fftSize = 2048;
       this.metersAnalyser.fftSize = 2048;
       this.metersAnalyser.connect(this.ensureMasterMuteGainNode());
     }
@@ -213,6 +216,7 @@ class BPMVisualizer {
 
     window.__pekosoftMetersSource = {
       analyser,
+      pre: { analyser: this.preMetersAnalyser, channelCount: 1 },
       channelCount: 1,
       sampleRate: this.audioContext.sampleRate,
       isActive: () => this.isPlaying || ((this.audioContext.currentTime - this.metersLastActiveSec) < 0.20),
@@ -515,7 +519,9 @@ class BPMVisualizer {
       audioContext: this.audioContext,
       destinationNode: this.ensureMetersAnalyser(),
       tone,
-      gain: Math.max(0, this.masterVolume * 0.35),
+      preDestinationNode: this.preMetersAnalyser,
+      gain: 0.35,
+      volume: this.masterVolume,
       pitchRatio: ratio,
       durationSec: 0.06,
       ignoreGlobalSound: true

@@ -53,7 +53,11 @@ function createAudio() {
   };
   const context = { window: {}, localStorage: { getItem: () => null } };
   vm.runInNewContext(source, context);
-  return { audioContext, nodes, play: options => context.window.playDrumSound({ audioContext, ...options }) };
+  return {
+    audioContext, nodes,
+    play: options => context.window.playDrumSound({ audioContext, ...options }),
+    transient: options => context.window.playTransientSound({ audioContext, ...options })
+  };
 }
 
 test('default PERC is filtered noise with a multi-burst shaker envelope, not an oscillator', () => {
@@ -155,5 +159,24 @@ test('other drum voices keep their source types and default durations', () => {
     const hit = play({ voice, when: 2 });
     assert.deepEqual(Array.from(hit.sources, node => node.kind), kinds);
     assert.ok(Math.abs(hit.stopTime - 2 - duration) < 1e-10);
+  }
+});
+
+
+test('transient Pre reads the same voice before its volume and cleans up both routes', () => {
+  for (const tone of ['sine', 'kick', 'click', 'hat']) {
+    const { nodes, transient } = createAudio();
+    const pre = {};
+    const post = {};
+    const event = transient({ tone, when: 2, gain: 0.6, volume: 0, destinationNode: post, preDestinationNode: pre });
+    const fanout = nodes.find(node => node.connections.includes(pre));
+    assert.ok(event.stopNode, tone);
+    assert.deepEqual(fanout.connections, [pre, event.volumeNode], tone);
+    assert.deepEqual(event.volumeNode.connections, [post], tone);
+    assert.deepEqual(event.volumeNode.gain.events, [['set', 0, 2]], tone);
+    if (event.stopNode.onended) event.stopNode.onended();
+    if (event.stopNode.end) event.stopNode.end();
+    assert.equal(fanout.disconnected, true, tone);
+    assert.equal(event.volumeNode.disconnected, true, tone);
   }
 });

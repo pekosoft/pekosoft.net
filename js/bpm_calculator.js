@@ -234,6 +234,7 @@ let state = createDefaultState();
 let audioContext = null;
 let masterOutputGainNode = null;
 let metersAnalyserNode = null;
+let preMetersAnalyser = null;
 let metersLastActiveSec = 0;
 let playbackTimer = null;
 let timelineStartTime = 0;
@@ -1422,6 +1423,8 @@ function ensureMetersAnalyserNode() {
   if (!audioContext) return null;
   if (!metersAnalyserNode) {
     metersAnalyserNode = audioContext.createAnalyser();
+    preMetersAnalyser = audioContext.createAnalyser();
+    preMetersAnalyser.fftSize = 2048;
     metersAnalyserNode.fftSize = 2048;
     metersAnalyserNode.connect(ensureMasterOutputGainNode());
   }
@@ -1437,6 +1440,7 @@ function updateMetersSourceBridge() {
 
   window.__pekosoftMetersSource = {
     analyser,
+    pre: { analyser: preMetersAnalyser, channelCount: 1 },
     channelCount: 1,
     sampleRate: audioContext.sampleRate,
     isActive: () => state.isPlaying || activeRowPreviews.size > 0 || ((audioContext.currentTime - metersLastActiveSec) < 0.20),
@@ -1486,7 +1490,8 @@ function playClick(when, durationSec) {
     destinationNode,
     tone: normalizeTone(state.beatSound),
     when: startTime,
-    gain: getSoundGain(),
+    preDestinationNode: preMetersAnalyser,
+    volume: getSoundGain(),
     pitchRatio: 1,
     durationSec: dur
   });
@@ -1509,7 +1514,9 @@ function playDelayClick(when, durationSec) {
     destinationNode,
     tone: normalizeTone(state.beatSound),
     when: startTime,
-    gain: getSoundGain() * DELAY_GAIN_RATIO,
+    preDestinationNode: preMetersAnalyser,
+    gain: DELAY_GAIN_RATIO,
+    volume: getSoundGain(),
     pitchRatio: DELAY_PITCH_RATIO,
     durationSec: dur
   });
@@ -1534,7 +1541,8 @@ function playNote(durationMs) {
     destinationNode,
     tone: normalizeTone(state.beatSound),
     when: startTime,
-    gain: getSoundGain(),
+    preDestinationNode: preMetersAnalyser,
+    volume: getSoundGain(),
     pitchRatio: 1,
     durationSec
   });
@@ -1591,14 +1599,15 @@ function startRowPreview(rowId, durationMs) {
     destinationNode,
     tone: normalizeToneType(state.toneType),
     when: startTime,
-    gain: getSoundGain(),
+    preDestinationNode: preMetersAnalyser,
+    volume: getSoundGain(),
     pitchRatio: 1,
     baseFrequencyHz,
     durationSec
   });
   if (event?.stopNode) {
     oscillator = event.stopNode;
-    gainNode = event.gainNode;
+    gainNode = event.volumeNode;
   }
 
   const timeoutId = setTimeout(() => {
@@ -1635,7 +1644,7 @@ function toggleRowPreview(rowId, durationMs) {
 function updateActiveRowPreviewVolume() {
   if (!audioContext) return;
   const now = audioContext.currentTime;
-  const gain = Math.max(getSoundGain(), 0.0001);
+  const gain = getSoundGain();
 
   activeRowPreviews.forEach((active) => {
     const node = active?.gainNode;

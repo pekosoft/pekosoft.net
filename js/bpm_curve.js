@@ -107,6 +107,7 @@ class BPMCurve {
       : localStorage.getItem('bpm_curve.timeline_bright') === 'true';
     this.audioContext = null;
     this.metersAnalyser = null;
+    this.preMetersAnalyser = null;
     this.masterMuteGainNode = null;
     this.metersLastActiveSec = 0;
     this.toneVoiceState = {};
@@ -1838,6 +1839,8 @@ class BPMCurve {
     if (!this.audioContext) return null;
     if (!this.metersAnalyser) {
       this.metersAnalyser = this.audioContext.createAnalyser();
+      this.preMetersAnalyser = this.audioContext.createAnalyser();
+      this.preMetersAnalyser.fftSize = 2048;
       this.metersAnalyser.fftSize = 2048;
       if (!this.masterMuteGainNode) {
         this.masterMuteGainNode = this.audioContext.createGain();
@@ -1845,6 +1848,13 @@ class BPMCurve {
         this.masterMuteGainNode.connect(this.audioContext.destination);
       }
       this.metersAnalyser.connect(this.masterMuteGainNode);
+      this.toneMeterInput = this.audioContext.createGain();
+      this.toneMeterVolume = this.audioContext.createGain();
+      this.lastToneMeterVolume = this.getToneGain();
+      this.toneMeterVolume.gain.value = this.lastToneMeterVolume;
+      this.toneMeterInput.connect(this.preMetersAnalyser);
+      this.toneMeterInput.connect(this.toneMeterVolume);
+      this.toneMeterVolume.connect(this.metersAnalyser);
     }
     return this.metersAnalyser;
   }
@@ -1872,6 +1882,7 @@ class BPMCurve {
 
     window.__pekosoftMetersSource = {
       analyser,
+      pre: { analyser: this.preMetersAnalyser, channelCount: 1 },
       channelCount: 1,
       sampleRate: this.audioContext.sampleRate,
       isActive: () => this.isPlaying || ((this.audioContext.currentTime - this.metersLastActiveSec) < 0.20),
@@ -1895,7 +1906,9 @@ class BPMCurve {
       audioContext,
       destinationNode: this.ensureMetersAnalyser(),
       tone: beatTone,
-      gain: 0.4 * this.getBeatGain(),
+      preDestinationNode: this.preMetersAnalyser,
+      gain: 0.4,
+      volume: this.getBeatGain(),
       pitchRatio: frequencyRatio,
       durationSec: 0.06
     });
@@ -1928,14 +1941,22 @@ class BPMCurve {
     const toneLevel = 0.08;
 
     if (typeof window.updateContinuousToneVoice === 'function') {
+      this.ensureMetersAnalyser();
+      const volume = this.getToneGain();
+      if (volume !== this.lastToneMeterVolume) {
+        this.lastToneMeterVolume = volume;
+        const now = audioContext.currentTime;
+        this.toneMeterVolume.gain.cancelScheduledValues(now);
+        this.toneMeterVolume.gain.setTargetAtTime(volume, now, 0.01);
+      }
       this.toneVoiceState = window.updateContinuousToneVoice({
         audioContext,
         tone: selectedTone,
         baseHz: this.getHz(),
         bpmRatio,
-        gain: toneLevel * this.getToneGain(),
+        gain: toneLevel,
         enabled: true,
-        destinationNode: this.ensureMetersAnalyser(),
+        destinationNode: this.toneMeterInput,
         voiceState: this.toneVoiceState
       }) || this.toneVoiceState;
     }

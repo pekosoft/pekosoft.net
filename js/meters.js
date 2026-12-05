@@ -1219,7 +1219,7 @@
   }
 
   function applyFreeze(nextState) {
-    const applyNewMeterPoint = !nextState && frozen && frozenPreOn !== preOn;
+    const applyNewMeterPoint = !nextState && frozen && frozenPreOn !== preOn && hasSeparateMeterPoints();
     const applyNewMonoMode = !nextState && frozen && frozenMonoOn !== monoOn;
     if (nextState && !frozen) {
       frozenMonoOn = monoOn;
@@ -1356,7 +1356,7 @@
     monoButton.classList.toggle('grey', originalOnly);
     monoButton.classList.toggle('button-on', monoOn && !originalOnly);
     monoButton.setAttribute('aria-pressed', String(monoOn && !originalOnly));
-    monoButton.title = originalOnly ? (displayedModes[0] === 'phasescope' ? 'Phasescope uses original channels' : 'Loudness meter measures original channels')
+    monoButton.title = originalOnly ? (displayedModes[0] === 'phasescope' ? 'Phasescope uses original channels' : 'Loudness meter ignores Mono')
       : frozen && frozenMonoOn !== monoOn ? 'Mono display changes when Freeze is off' : 'Toggle mono visuals';
   }
 
@@ -1379,6 +1379,11 @@
     }
   }
 
+  function hasSeparateMeterPoints() {
+    const source = window.__pekosoftMetersSource;
+    return Boolean(source?.pre?.analyser && source.pre.analyser !== source.analyser);
+  }
+
   function resetMeterPoint() {
     pausedFrameState.oscilloscopeReady = false;
     availableModes.forEach(clearMeterFrame);
@@ -1393,7 +1398,7 @@
     if (persist) localStorage.setItem(`${storagePrefix}.pre`, preOn ? 'on' : 'off');
     preButton.classList.toggle('button-on', preOn);
     preButton.setAttribute('aria-pressed', String(preOn));
-    if (changed && !frozen) resetMeterPoint();
+    if (changed && !frozen && hasSeparateMeterPoints()) resetMeterPoint();
   }
 
   function parseCssColorToRgb(input, fallback) {

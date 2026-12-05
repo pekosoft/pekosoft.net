@@ -717,7 +717,8 @@ function playTapTransient(context, when, durationSec = TAP_CLICK_DURATION_SEC) {
     destinationNode: ensureTapMetersAnalyser(context),
     tone: beatSound,
     when: startTime,
-    gain: soundVolume / 100,
+    preDestinationNode: tapPreMetersAnalyser,
+    volume: soundVolume / 100,
     pitchRatio: 1,
     durationSec
   });
@@ -729,6 +730,7 @@ function playTapTransient(context, when, durationSec = TAP_CLICK_DURATION_SEC) {
 let tapAudioContext = null;
 let tapAudioResumePromise = null;
 let tapMetersAnalyser = null;
+let tapPreMetersAnalyser = null;
 let tapMasterMuteGainNode = null;
 let tapMetersLastActiveSec = 0;
 
@@ -753,6 +755,8 @@ function ensureTapMetersAnalyser(context) {
   if (!context) return null;
   if (!tapMetersAnalyser) {
     tapMetersAnalyser = context.createAnalyser();
+    tapPreMetersAnalyser = context.createAnalyser();
+    tapPreMetersAnalyser.fftSize = 2048;
     tapMetersAnalyser.fftSize = 2048;
     tapMetersAnalyser.connect(ensureTapMasterMuteGainNode(context));
   }
@@ -769,6 +773,7 @@ function updateTapMetersSourceBridge() {
 
   window.__pekosoftMetersSource = {
     analyser,
+    pre: { analyser: tapPreMetersAnalyser, channelCount: 1 },
     channelCount: 1,
     sampleRate: context.sampleRate,
     isActive: () => isTapPlaybackOn || (context.currentTime - tapMetersLastActiveSec) < 0.20,

@@ -104,6 +104,8 @@ let mediaSource = null;
 let analyserNode = null;
 let meterSinkGainNode = null;
 let toneAnalyserNode = null;
+let tonePreAnalyser = null;
+let toneVolumeGain = null;
 let toneOutputGainNode = null;
 let timeDomainBuffer = null;
 let targetToneVoice = null;
@@ -606,6 +608,7 @@ function updateMetersSourceBridge() {
   if (toneAnalyserNode) {
     window.__pekosoftMetersSource = {
       analyser: toneAnalyserNode,
+      pre: { analyser: tonePreAnalyser, channelCount: 1 },
       channelCount: 1,
       sampleRate: audioContext.sampleRate,
       isActive: () => targetToneRunning,
@@ -653,12 +656,19 @@ function ensureToneMetersAnalyserNode() {
     toneAnalyserNode = audioContext.createAnalyser();
     toneAnalyserNode.fftSize = 2048;
     toneAnalyserNode.smoothingTimeConstant = 0.15;
+    tonePreAnalyser = audioContext.createAnalyser();
+    tonePreAnalyser.fftSize = 2048;
+    tonePreAnalyser.smoothingTimeConstant = 0.15;
+    toneVolumeGain = audioContext.createGain();
+    toneVolumeGain.gain.value = state.volume / 100;
+    tonePreAnalyser.connect(toneVolumeGain);
+    toneVolumeGain.connect(toneAnalyserNode);
     toneOutputGainNode = audioContext.createGain();
     toneAnalyserNode.connect(toneOutputGainNode);
     toneOutputGainNode.connect(audioContext.destination);
     updateToneOutputGain();
   }
-  return toneAnalyserNode;
+  return tonePreAnalyser;
 }
 
 function updateToneOutputGain() {
@@ -784,13 +794,12 @@ function updateVoiceFrequency(voice, frequency) {
   }
 }
 
-function updateVoiceGain(voice, audible) {
-  if (!voice || !voice.gainNode || !audioContext) return;
+function updateToneVolume() {
+  if (!toneVolumeGain || !audioContext) return;
 
-  const targetGain = audible ? clamp(state.volume / 100, 0, 1) : 0;
   const now = audioContext.currentTime;
-  voice.gainNode.gain.cancelScheduledValues(now);
-  voice.gainNode.gain.setTargetAtTime(targetGain, now, 0.015);
+  toneVolumeGain.gain.cancelScheduledValues(now);
+  toneVolumeGain.gain.setTargetAtTime(state.volume / 100, now, 0.015);
 }
 
 function createToneVoice(frequency, destinationNode) {
@@ -800,9 +809,9 @@ function createToneVoice(frequency, destinationNode) {
       tone: state.toneType,
       frequency,
       destinationNode,
-      standardGain: state.volume / 100,
-      pianoPeakGain: Math.max(state.volume / 100, 0.0001),
-      pianoBodyGain: Math.max((state.volume / 100) * 0.5, 0.0001)
+      standardGain: 1,
+      pianoPeakGain: 1,
+      pianoBodyGain: 0.5
     });
   }
 
@@ -811,7 +820,7 @@ function createToneVoice(frequency, destinationNode) {
   oscillator.type = state.toneType;
   oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
   gainNode.gain.setValueAtTime(0, audioContext.currentTime);
-  gainNode.gain.linearRampToValueAtTime(state.volume / 100, audioContext.currentTime + 0.03);
+  gainNode.gain.linearRampToValueAtTime(1, audioContext.currentTime + 0.03);
   oscillator.connect(gainNode);
   gainNode.connect(destinationNode);
   oscillator.start();
@@ -849,6 +858,7 @@ async function startTargetTone(target) {
   try {
     await ensureAudioContext();
     const toneDestinationNode = ensureToneMetersAnalyserNode() || audioContext.destination;
+    updateToneVolume();
     targetToneVoice = createToneVoice(target.hz, toneDestinationNode);
     targetToneRunning = true;
     updateMetersSourceBridge();
@@ -1088,7 +1098,7 @@ toneTypeSelect.addEventListener('change', () => {
 volumeSlider.addEventListener('input', () => {
   state.volume = clamp(parseInt(volumeSlider.value, 10) || 0, 0, 100);
   volumeSlider.value = String(state.volume);
-  updateVoiceGain(targetToneVoice, targetToneRunning);
+  updateToneVolume();
   saveSettings();
 });
 
@@ -1137,14 +1147,14 @@ function bindHoldAction(button, action) {
 bindHoldAction(volumeIncreaseButton, () => {
   state.volume = clamp(state.volume + 1, 0, 100);
   volumeSlider.value = String(state.volume);
-  updateVoiceGain(targetToneVoice, targetToneRunning);
+  updateToneVolume();
   saveSettings();
 });
 
 bindHoldAction(volumeDecreaseButton, () => {
   state.volume = clamp(state.volume - 1, 0, 100);
   volumeSlider.value = String(state.volume);
-  updateVoiceGain(targetToneVoice, targetToneRunning);
+  updateToneVolume();
   saveSettings();
 });
 

@@ -599,3 +599,19 @@ test('failed About metadata reads are logged and return only the 500 page', t =>
   assert.match(result.diagnostics, /About: file\(/);
   assert.doesNotMatch(result.diagnostics, /Fatal error|TypeError/);
 });
+
+
+test('Pre is the same icon-only control in every tool with Meters', () => {
+  const pages = ['bpm_calculator', 'bpm_circle', 'bpm_curve', 'circle_of_fifths', 'drum_machine',
+    'metronome', 'piano', 'player', 'tap_pad', 'tuner', 'turntable', 'video_player'];
+  for (const page of pages) {
+    const { body, status } = renderPhp(`tools/${page}.php`);
+    assert.equal(status, 200, page);
+    const matches = [...body.matchAll(/<button[^>]*id="meters-pre-button"[^>]*>[\s\S]*?<\/button>/g)];
+    assert.equal(matches.length, 1, page);
+    const button = matches[0][0];
+    assert.match(button, /aria-label="Pre".*aria-pressed="false".*data-help-entry="Pre"/);
+    assert.match(button, /#pre"/);
+    assert.doesNotMatch(button, /button-text/);
+  }
+});

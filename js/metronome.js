@@ -48,6 +48,7 @@ const instrumentBrightButton = document.getElementById('instrument-bright-button
 
 let audioContext = new AudioContext();
 let metersAnalyserNode = null;
+let preMetersAnalyser = null;
 let masterMuteGainNode = null;
 let metersLastActiveSec = 0;
 let isPlaying = false;
@@ -125,6 +126,8 @@ function ensureMetersAnalyserNode() {
   if (!audioContext) return null;
   if (!metersAnalyserNode) {
     metersAnalyserNode = audioContext.createAnalyser();
+    preMetersAnalyser = audioContext.createAnalyser();
+    preMetersAnalyser.fftSize = 2048;
     metersAnalyserNode.fftSize = 2048;
     metersAnalyserNode.connect(ensureMasterMuteGainNode());
   }
@@ -146,6 +149,7 @@ function updateMetersSourceBridge() {
 
   window.__pekosoftMetersSource = {
     analyser,
+    pre: { analyser: preMetersAnalyser, channelCount: 1 },
     channelCount: 1,
     sampleRate: audioContext.sampleRate,
     isActive: () => isPlaying || ((audioContext.currentTime - metersLastActiveSec) < 0.20),
@@ -595,7 +599,9 @@ function playClick(when, accented = false) {
     destinationNode: ensureMetersAnalyserNode(),
     tone,
     when,
-    gain: Math.min(1, getVolumeGain() * gainMultiplier),
+    preDestinationNode: preMetersAnalyser,
+    gain: Math.min(1, gainMultiplier),
+    volume: Math.min(1, getVolumeGain() * gainMultiplier) / Math.min(1, gainMultiplier),
     pitchRatio,
     durationSec: 0.05
   });

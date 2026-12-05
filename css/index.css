@@ -71,7 +71,7 @@ body {
   line-height: 1.5;
   text-align: center;
   padding-top: 96px;
-  padding-bottom: 64px;
+  padding-bottom: var(--page-footer-space, 64px);
   container-type: inline-size;
   container-name: site-content;
 }
@@ -537,7 +537,7 @@ html.modules-page body:not(.layout-two-columns) > .container.first-module {
 }
 
 html.modules-page body:not(.layout-two-columns) {
-  padding-bottom: 54px;
+  padding-bottom: var(--page-footer-space, 54px);
 }
 
 @media (min-width: 800px) {
@@ -553,7 +553,7 @@ html.modules-page body:not(.layout-two-columns) {
     width: 100%;
     max-width: var(--maxwidth);
     margin: 0 auto;
-    padding: 114px 0 64px;
+    padding: 114px 0 var(--page-footer-space, 64px);
   }
 
   html.modules-page.layout-two-columns .container,
@@ -1730,6 +1730,11 @@ body.settings-sidebar-open #toggle-settings-panel-button .icons {
 
 .footer-spacer {
   height: 2px;
+}
+
+/* A hidden status bar must not leave space at the end of the page. */
+:root.footer-hidden {
+  --page-footer-space: 0px;
 }
 
 .footer-hidden .footer,

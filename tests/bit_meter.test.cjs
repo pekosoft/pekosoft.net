@@ -1510,3 +1510,101 @@ test('Pre defaults to the post tap, preserves the held tap during Freeze, and re
   assert.equal(meter.getSourceConfig(false).analyser, post);
   assert.equal(meter.storage.has('meters.player.pre'), false);
 });
+
+test('Switching Pre appends to Spectrogram history, including after Freeze', () => {
+  const meter = createMeter({ 'meters.player.mode': 'spectrogram' });
+  const analyserAt = level => ({
+    fftSize: 2048,
+    frequencyBinCount: 1024,
+    getFloatFrequencyData(target) { target.fill(level); }
+  });
+  const media = { currentSrc: 'track-a' };
+  meter.window.__pekosoftMetersSource = {
+    analyser: analyserAt(-50), pre: { analyser: analyserAt(-20) },
+    sampleRate: 48000, mediaElement: media, isActive: () => true
+  };
+  meter.tick(100);
+  const history = meter.spectrogramState.channels[0].levels;
+  const first = history[0];
+  meter.element('meters-pre-button').click();
+  meter.tick(140);
+  assert.equal(meter.spectrogramState.count, 2);
+  assert.equal(meter.spectrogramState.channels[0].levels, history);
+  assert.equal(history[0], first);
+  assert.ok(history[192] > first);
+
+  meter.applyFreeze(true);
+  meter.element('meters-pre-button').click();
+  meter.tick(180);
+  assert.equal(meter.spectrogramState.count, 2);
+  meter.applyFreeze(false);
+  meter.tick(220);
+  assert.equal(meter.spectrogramState.count, 3);
+  assert.equal(history[384], first);
+
+  media.currentSrc = 'track-b';
+  meter.element('meters-pre-button').click();
+  meter.tick(260);
+  assert.equal(meter.spectrogramState.count, 1);
+});
+
+function byteTap(samples) {
+  return {
+    getByteTimeDomainData(target) {
+      for (let i = 0; i < target.length; i++) target[i] = samples[i % samples.length];
+    }
+  };
+}
+
+test('Pre changes the Level signal without restarting its averages or peak history', () => {
+  const meter = createMeter({ 'meters.player.mode': 'level', 'meters.player.multicolor': 'off' });
+  meter.window.__pekosoftMetersSource = {
+    analyser: byteTap([192]), pre: { analyser: byteTap([144]) },
+    sampleRate: 48000, isActive: () => true
+  };
+  meter.tick(100);
+  const before = meter.levelDisplayState.leftHistory;
+  const firstEdge = before.edge, firstAverage = before.meanSquare;
+  meter.element('meters-pre-button').click();
+  meter.tick(140);
+  const after = meter.levelDisplayState.leftHistory;
+  assert.ok(after.edge > 0.4 && after.edge < firstEdge);
+  assert.ok(after.meanSquare > 0.2 && after.meanSquare < firstAverage);
+});
+
+test('Pre appends Wavescope samples without clearing the scrolling history', () => {
+  const meter = createMeter({ 'meters.player.mode': 'wavescope' });
+  meter.window.__pekosoftMetersSource = {
+    analyser: byteTap([96, 160]), pre: { analyser: byteTap([64, 192]) },
+    sampleRate: 48000, isActive: () => true
+  };
+  meter.tick(100);
+  const history = meter.wavescopeState.historyMaxL;
+  assert.ok(history.some(value => value !== null));
+  const first = history.at(-1);
+  meter.element('meters-pre-button').click();
+  meter.tick(134);
+  assert.ok(meter.wavescopeState.historyMaxL.filter(value => value !== null).length > 1);
+  assert.ok(meter.wavescopeState.historyMaxL.includes(first));
+});
+
+test('Spectroscope retains its peaks and switches the live signal when toggling Pre', () => {
+  const meter = createMeter({ 'meters.player.mode': 'spectroscope' });
+  const tap = value => ({
+    fftSize: 2048, frequencyBinCount: 1024, reads: 0,
+    getByteFrequencyData(target) { this.reads++; target.fill(value); }
+  });
+  const post = tap(220), pre = tap(40);
+  meter.window.__pekosoftMetersSource = {
+    analyser: post, pre: { analyser: pre },
+    sampleRate: 48000, isActive: () => true
+  };
+  meter.tick(100);
+  const peaks = meter.spectrumChannels[0].peaks;
+  const initial = Math.max(...peaks);
+  assert.ok(initial > 0);
+  meter.element('meters-pre-button').click();
+  meter.tick(140);
+  assert.ok(Math.max(...peaks) > initial * 0.9);
+  assert.equal(pre.reads, 1);
+});

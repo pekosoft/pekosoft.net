@@ -253,9 +253,13 @@
     const changed = () => refresh();
     const notifyNode = () => node?.port.postMessage({ epoch: ++epoch, active });
 
+    function disconnectInput() {
+      try { analyser.disconnect(node); } catch (_) { /* The tool may already have disconnected its analyser. */ }
+    }
+
     function detach() {
       if (!node) return;
-      try { analyser.disconnect(node); } catch (_) { /* The tool may already have disconnected its analyser. */ }
+      disconnectInput();
       node.disconnect();
       node.port.onmessage = null;
       node.port.postMessage({ type: 'close' });
@@ -269,25 +273,38 @@
       changed();
     }
 
-    function sync(source, show, sourceActive) {
+    function sync(source, show, sourceActive, meterPointSwitch = false) {
       if (!started && !show) return;
       started = true;
       const input = source?.analyser || null;
       const count = source?.loudnessChannelCount || source?.channelCount || 0;
       const nextMedia = source?.mediaElement?.currentSrc || '';
+      const mediaChanged = nextMedia !== media && Boolean(media || nextMedia);
+      const keepHistory = meterPointSwitch && !mediaChanged && input && analyser && input.context === analyser.context;
+      if (keepHistory && input !== analyser && node && count === channels) {
+        disconnectInput();
+        analyser = input;
+        analyser.connect(node);
+      }
       if (input !== analyser || count !== channels) {
+        const activeChanged = active !== sourceActive;
         detach();
         const ticket = ++generation;
         analyser = input;
         channels = count;
         media = nextMedia;
         active = sourceActive;
-        reset();
+        if (!keepHistory) reset();
+        else if (activeChanged) {
+          windows.resetWindow();
+          if (active) values = { ...empty(), integrated: values.integrated };
+        }
         const context = input?.context;
-        status = !input ? 'waiting' : !weights[count] ? 'unsupported'
+        const nextStatus = !input ? 'waiting' : !weights[count] ? 'unsupported'
           : !context?.audioWorklet || typeof AudioWorkletNode !== 'function' ? 'unavailable' : 'loading';
+        if (!keepHistory || status !== 'ready' || nextStatus !== 'loading') status = nextStatus;
         changed();
-        if (status !== 'loading') return;
+        if (nextStatus !== 'loading') return;
         if (!registered.has(context)) {
           registered.set(context, context.audioWorklet.addModule(url).catch(error => {
             registered.delete(context);
@@ -326,7 +343,6 @@
         });
         return;
       }
-      const mediaChanged = nextMedia !== media && Boolean(media || nextMedia);
       media = nextMedia;
       const activeChanged = active !== sourceActive;
       active = sourceActive;

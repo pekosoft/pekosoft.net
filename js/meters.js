@@ -566,6 +566,7 @@
   const spectrogramColorStartDb = -36;
   const spectrogramColorPeakDb = -12;
   const spectrogramState = {
+    source: null,
     left: null,
     right: null,
     sampleRate: 0,
@@ -628,14 +629,20 @@
     const left = (unavailable ? null : stereo ? source.analyserLeft : source?.analyser) ?? null;
     const right = stereo && !unavailable ? source.analyserRight : null;
     const sampleRate = source?.sampleRate ?? 0;
+    const analysers = left ? (right ? [left, right] : [left]) : [];
+    const keepHistory = isMeterPointSwitch(state.source, source) && state.channels.length === analysers.length;
+    state.source = source;
     if (state.left === left && state.right === right && state.sampleRate === sampleRate
       && state.channels.every(({ analyser, bins }) => bins.length === analyser.frequencyBinCount)) return false;
-    resetSpectrogram();
+    if (!keepHistory) resetSpectrogram();
     state.left = left;
     state.right = right;
     state.sampleRate = sampleRate;
-    state.channels = left ? (right ? [left, right] : [left]).map((analyser) =>
-      createSpectrogramChannel(analyser, source)) : [];
+    state.channels = analysers.map((analyser, index) => {
+      const channel = createSpectrogramChannel(analyser, source);
+      if (keepHistory) channel.levels = state.channels[index].levels;
+      return channel;
+    });
     return true;
   }
 
@@ -760,6 +767,7 @@
   };
 
   const levelDisplayState = {
+    source: null,
     left: 0,
     right: 0,
     leftHistory: { analyser: null, edge: 0, meanSquare: 0 },
@@ -777,6 +785,7 @@
     lastUpdateMs: 0
   }));
   let spectrumSampleRate = 0;
+  let spectrumSource = null;
 
   function syncSpectrumSource(source) {
     const stereo = source?.channelCount > 1;
@@ -784,11 +793,16 @@
     const left = (unavailable ? null : stereo ? source.analyserLeft : source?.analyser) ?? null;
     const right = stereo && !unavailable ? source.analyserRight : null;
     const sampleRate = source?.sampleRate ?? 0;
+    const keepHistory = isMeterPointSwitch(spectrumSource, source)
+      && Boolean(spectrumChannels[0].analyser) === Boolean(left)
+      && Boolean(spectrumChannels[1].analyser) === Boolean(right);
+    spectrumSource = source;
     if (spectrumChannels[0].analyser === left && spectrumChannels[1].analyser === right
       && spectrumSampleRate === sampleRate) return false;
     spectrumSampleRate = sampleRate;
     spectrumChannels[0].analyser = left;
     spectrumChannels[1].analyser = right;
+    if (keepHistory) return true;
     for (const channel of spectrumChannels) {
       channel.levels.fill(0);
       channel.peaks.fill(0);
@@ -799,6 +813,7 @@
   }
 
   const phasescopeState = {
+    source: null,
     left: new Float32Array(0),
     right: new Float32Array(0),
     ready: false,
@@ -824,6 +839,7 @@
   };
 
   const wavescopeState = {
+    source: null,
     leftAnalyser: null,
     rightAnalyser: null,
     historyMinL: [],
@@ -1219,7 +1235,6 @@
   }
 
   function applyFreeze(nextState) {
-    const applyNewMeterPoint = !nextState && frozen && frozenPreOn !== preOn && hasSeparateMeterPoints();
     const applyNewMonoMode = !nextState && frozen && frozenMonoOn !== monoOn;
     if (nextState && !frozen) {
       frozenMonoOn = monoOn;
@@ -1242,8 +1257,7 @@
     freezeButton.classList.toggle('button-on', frozen);
     freezeButton.setAttribute('aria-pressed', String(frozen));
     updateMonoButton();
-    if (applyNewMeterPoint) resetMeterPoint();
-    else if (applyNewMonoMode) resetChannelMeterHistory();
+    if (applyNewMonoMode) resetChannelMeterHistory();
     meterNeedsRedraw = true;
   }
 
@@ -1379,16 +1393,11 @@
     }
   }
 
-  function hasSeparateMeterPoints() {
-    const source = window.__pekosoftMetersSource;
-    return Boolean(source?.pre?.analyser && source.pre.analyser !== source.analyser);
-  }
-
-  function resetMeterPoint() {
-    pausedFrameState.oscilloscopeReady = false;
-    availableModes.forEach(clearMeterFrame);
-    clearCrosshair();
-    meterNeedsRedraw = true;
+  function isMeterPointSwitch(previous, next) {
+    return Boolean(previous?.preTap && next?.preTap
+      && previous.preTap === next.preTap && previous.postTap === next.postTap
+      && previous.mediaKey === next.mediaKey && previous.isPre !== next.isPre
+      && previous.channelCount === next.channelCount && previous.sampleRate === next.sampleRate);
   }
 
   function applyPre(nextState, persist = true) {
@@ -1398,7 +1407,7 @@
     if (persist) localStorage.setItem(`${storagePrefix}.pre`, preOn ? 'on' : 'off');
     preButton.classList.toggle('button-on', preOn);
     preButton.setAttribute('aria-pressed', String(preOn));
-    if (changed && !frozen && hasSeparateMeterPoints()) resetMeterPoint();
+    if (changed) meterNeedsRedraw = true;
   }
 
   function parseCssColorToRgb(input, fallback) {
@@ -1494,6 +1503,10 @@
     const channelCount = Number.isFinite(tap.channelCount) ? tap.channelCount : (analyserRight ? 2 : 1);
     const sampleRate = Number.isFinite(source.sampleRate) ? source.sampleRate : 44100;
     const configuration = {
+      preTap: source.pre?.analyser,
+      postTap: source.analyser,
+      isPre: tap !== source,
+      mediaKey: source.mediaElement?.currentSrc || '',
       analyser,
       analyserLeft,
       analyserRight,
@@ -1726,13 +1739,17 @@
   function syncPhasescopeSource(source) {
     const warning = getPhasescopeWarning(source);
     const [left, right] = getPhasescopeAnalysers(warning ? null : source);
+    const keepHistory = isMeterPointSwitch(phasescopeState.source, source) && phasescopeState.warning === warning;
+    phasescopeState.source = source;
     if (phasescopeState.analyserLeft === left && phasescopeState.analyserRight === right
       && phasescopeState.warning === warning) return false;
     phasescopeState.warning = warning;
     phasescopeState.analyserLeft = left;
     phasescopeState.analyserRight = right;
-    phasescopeState.ready = false;
-    updatePhaseCorrelation(null);
+    if (!keepHistory) {
+      phasescopeState.ready = false;
+      updatePhaseCorrelation(null);
+    }
     return true;
   }
 
@@ -2034,10 +2051,11 @@
     const leftAnalyser = stereo ? source.analyserLeft : source.analyserLeft || source.analyser;
     const rightAnalyser = stereo ? source.analyserRight : null;
     if (wavescopeState.leftAnalyser !== leftAnalyser || wavescopeState.rightAnalyser !== rightAnalyser) {
-      resetWavescopeHistory();
+      if (!isMeterPointSwitch(wavescopeState.source, source)) resetWavescopeHistory();
       wavescopeState.leftAnalyser = leftAnalyser;
       wavescopeState.rightAnalyser = rightAnalyser;
     }
+    wavescopeState.source = source;
     const pixelWidth = Math.max(1, Math.floor(width));
     if (wavescopeState.width !== pixelWidth) {
       resizeWavescopeHistory(pixelWidth);
@@ -2237,6 +2255,8 @@
     const elapsedMs = levelDisplayState.lastUpdateMs ? nowMs - levelDisplayState.lastUpdateMs : 0;
     const historyRelease = Math.exp(-elapsedMs / meterHistoryReleaseMs);
     const averageRetention = Math.exp(-elapsedMs / levelAverageMs);
+    const keepHistory = isMeterPointSwitch(levelDisplayState.source, source);
+    levelDisplayState.source = source;
     const getRms = (analyser, history) => {
       analyser.getByteTimeDomainData(timeArray);
       let sum = 0;
@@ -2246,9 +2266,10 @@
       }
       const meanSquare = sum / timeArray.length;
       const rms = Math.sqrt(meanSquare);
-      if (history.analyser !== analyser) {
+      if (history.analyser !== analyser && !keepHistory) {
         Object.assign(history, { analyser, edge: rms, meanSquare });
       } else {
+        history.analyser = analyser;
         history.edge = Math.max(rms, history.edge * historyRelease);
         history.meanSquare = meanSquare + (history.meanSquare - meanSquare) * averageRetention;
       }
@@ -2259,8 +2280,9 @@
 
     const stereo = source.channelCount > 1;
     const leftAnalyser = stereo ? source.analyserLeft : source.analyserLeft || source.analyser;
-    const previousLeft = levelDisplayState.leftHistory.analyser === leftAnalyser ? levelDisplayState.left : 0;
-    const previousRight = stereo && levelDisplayState.rightHistory.analyser === source.analyserRight ? levelDisplayState.right : 0;
+    const previousLeft = keepHistory || levelDisplayState.leftHistory.analyser === leftAnalyser ? levelDisplayState.left : 0;
+    const previousRight = stereo && (keepHistory || levelDisplayState.rightHistory.analyser === source.analyserRight)
+      ? levelDisplayState.right : 0;
     const currentLeft = getRms(leftAnalyser, levelDisplayState.leftHistory);
     const currentRight = stereo ? getRms(source.analyserRight, levelDisplayState.rightHistory) : 0;
     if (!stereo) Object.assign(levelDisplayState.rightHistory, { analyser: null, edge: 0, meanSquare: 0 });
@@ -2292,6 +2314,7 @@
     }
     if (modeToClear === 'level') {
       pausedFrameState.levelReady = false;
+      levelDisplayState.source = null;
       levelDisplayState.left = 0;
       levelDisplayState.right = 0;
       levelDisplayState.lastUpdateMs = 0;
@@ -2621,6 +2644,7 @@
 
   const meterFrameIntervalMs = 1000 / 60;
   let lastMeterFrameMs = 0;
+  let loudnessSource = null;
 
   function tick(timestamp) {
     const elapsedMs = timestamp - lastMeterFrameMs;
@@ -2634,7 +2658,8 @@
     const visualSource = isVisualMono() ? downmixMeterSource(rawSource) : rawSource;
     const sourceIsActive = Boolean(rawSource && (!rawSource.isActive || rawSource.isActive()));
     const modes = getDisplayedModes();
-    loudnessCapture?.sync(rawSource, modes.includes('loudness'), sourceIsActive);
+    loudnessCapture?.sync(rawSource, modes.includes('loudness'), sourceIsActive, isMeterPointSwitch(loudnessSource, rawSource));
+    loudnessSource = rawSource;
     if (frozen) {
       if (meterNeedsRedraw) redrawMeterFrame();
       updateCrosshair();

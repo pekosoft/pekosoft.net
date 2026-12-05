@@ -133,3 +133,77 @@ test('distribution groups by level with no timestamp, gates LRA, and retains imm
   assert.equal(distribution.state.range, null);
   assert.deepEqual(distribution.state.bins, []);
 });
+
+test('Loudness capture continues through Pre, including a change in capture channel count', async () => {
+  const fs = require('node:fs');
+  const vm = require('node:vm');
+  const nodes = [];
+  const runtime = {
+    AudioWorkletNode: class {
+      constructor() {
+        this.port = { postMessage: message => { if (message.epoch) this.epoch = message.epoch; } };
+        nodes.push(this);
+      }
+      connect() {}
+      disconnect() {}
+    }
+  };
+  vm.runInNewContext(fs.readFileSync(require.resolve('../js/loudness_meter.js'), 'utf8'), runtime);
+  const capture = runtime.PekoLoudnessMeter.createCapture('/worklet.js', () => {});
+  const context = { audioWorklet: { addModule: async () => {} } };
+  const tap = () => ({
+    context,
+    connected: null,
+    connect(node) { this.connected = node; },
+    disconnect(node) { assert.equal(this.connected, node); this.connected = null; }
+  });
+  const post = tap(), pre = tap(), mono = tap();
+  const mediaElement = { currentSrc: 'track-a' };
+  const sync = (analyser, channelCount, keep = false) =>
+    capture.sync({ analyser, channelCount, mediaElement }, true, true, keep);
+  const settle = () => new Promise(resolve => setImmediate(resolve));
+  function feed(node, count, power) {
+    for (let i = 0; i < count; i++) node.port.onmessage({ data: { epoch: node.epoch, energy: power * 960, frames: 960 } });
+  }
+
+  sync(post, 2);
+  await settle();
+  assert.equal(nodes.length, 1);
+  feed(nodes[0], 160, 0.01);
+  const baseline = capture.read();
+  assert.equal(baseline.status, 'ready');
+  assert.ok(Number.isFinite(baseline.integrated));
+  assert.ok(Number.isFinite(baseline.shortTerm));
+  assert.ok(baseline.distribution.bins.length > 0);
+
+  sync(pre, 2, true);
+  assert.equal(nodes.length, 1);
+  assert.equal(post.connected, null);
+  assert.equal(pre.connected, nodes[0]);
+  assert.equal(capture.read().integrated, baseline.integrated);
+  feed(nodes[0], 20, 0.001);
+  const latest = capture.read();
+  assert.ok(latest.integrated < baseline.integrated);
+  assert.ok(latest.distribution.bins.length > 0);
+
+  sync(mono, 1, true);
+  assert.equal(capture.read().integrated, latest.integrated);
+  assert.equal(capture.read().status, 'ready');
+  await settle();
+  assert.equal(nodes.length, 2);
+  assert.equal(pre.connected, null);
+  assert.equal(mono.connected, nodes[1]);
+  feed(nodes[1], 20, 0.001);
+  assert.ok(capture.read().shortTerm < latest.shortTerm);
+  assert.ok(capture.read().integrated < latest.integrated);
+
+  mediaElement.currentSrc = 'track-b';
+  sync(post, 2, true);
+  assert.equal(capture.read().integrated, null);
+  assert.equal(capture.read().distribution.bins.length, 0);
+  await settle();
+  feed(nodes[2], 30, 0.01);
+  assert.ok(Number.isFinite(capture.read().integrated));
+  capture.reset();
+  assert.equal(capture.read().integrated, null);
+});

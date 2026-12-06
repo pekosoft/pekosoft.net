@@ -1065,7 +1065,7 @@ class Piano {
     this.tempoIncrease = document.getElementById('tempo-increase-button');
     this.countInSelect = document.getElementById('count-in-select');
     this.metronomeButton = document.getElementById('metronome-button');
-    this.recordingStatus = document.getElementById('recording-status');
+    this.recordingStatus = document.getElementById('piano-recording-status');
     const updateBpm = value => {
       if (this.recordingArmed) return;
       this.bpm = normalizeBpm(value);

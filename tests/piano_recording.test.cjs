@@ -110,7 +110,7 @@ test('Empty recording does not discard the selected take or add an empty row', (
   assert.deepEqual(plain(piano.recordedNotes), savedNotes);
 });
 
-test('Controls status remains present when Piano is idle and preserves active count-in', () => {
+test('Recording announcements preserve active count-in and follow transport state', () => {
   const { piano } = createPiano();
   piano.updateRecordingStatus();
   assert.equal(piano.recordingStatus.textContent, 'Ready');

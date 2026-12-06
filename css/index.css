@@ -2652,7 +2652,6 @@ a:has(> svg.icons) {
 }
 
 .show-button-text .module-footer:not(.statusbar) {
-  display: flex;
   flex-wrap: nowrap;
   gap: 4px;
 }

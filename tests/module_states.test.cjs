@@ -40,6 +40,14 @@ test('visible footers meet borderless module bodies without painting over the bo
   assert.doesNotMatch(footerRule?.[1] || '', /margin-top:\s*-|padding-top:\s*5px/);
 });
 
+test('Text mode styles footers without overriding their shared visibility', () => {
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'css', 'index.css'), 'utf8');
+  const rule = styles.match(/\.show-button-text \.module-footer:not\(\.statusbar\)\s*\{([^}]*)\}/);
+  assert.ok(rule);
+  assert.doesNotMatch(rule[1], /display\s*:/);
+  assert.match(styles, /body\.hide-module-footers \.module-footer\s*\{\s*display:\s*none\s*;/);
+});
+
 function extractSource(startMarker, endMarker) {
   const start = source.indexOf(startMarker);
   const end = source.indexOf(endMarker, start);

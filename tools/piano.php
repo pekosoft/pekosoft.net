@@ -113,10 +113,9 @@
       </div>
 
       <input type="file" id="file-input" accept=".txt" style="display: none;">
+      <output id="piano-recording-status" role="status" aria-live="polite"></output>
     </div>
-    <div class="module-footer wrapper colored">
-      <output id="recording-status" role="status" aria-live="polite">Ready</output>
-    </div>
+    <div class="module-footer wrapper colored"></div>
   </div>
 
   <div id="timeline-container" class="container">

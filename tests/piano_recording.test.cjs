@@ -109,3 +109,24 @@ test('Empty recording does not discard the selected take or add an empty row', (
   assert.equal(piano.selectedRecordingIndex, 0);
   assert.deepEqual(plain(piano.recordedNotes), savedNotes);
 });
+
+test('Controls status remains present when Piano is idle and preserves active count-in', () => {
+  const { piano } = createPiano();
+  piano.updateRecordingStatus();
+  assert.equal(piano.recordingStatus.textContent, 'Ready');
+  piano.recordingStatus.textContent = 'Count-in: 1 / 4 beats';
+  piano.countInEndTime = 12;
+  piano.updateRecordingStatus();
+  assert.equal(piano.recordingStatus.textContent, 'Count-in: 1 / 4 beats');
+  piano.countInEndTime = null;
+  piano.isRecording = true;
+  piano.updateRecordingStatus();
+  assert.equal(piano.recordingStatus.textContent, 'Recording');
+  piano.isRecording = false;
+  piano.isPlaying = true;
+  piano.updateRecordingStatus();
+  assert.equal(piano.recordingStatus.textContent, 'Playing');
+  piano.isPlaying = false;
+  piano.updateRecordingStatus();
+  assert.equal(piano.recordingStatus.textContent, 'Ready');
+});

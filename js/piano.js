@@ -1111,10 +1111,15 @@ class Piano {
       control.disabled = armed;
     }
     document.getElementById('recordingText').readOnly = armed;
-    document.getElementById('recording-status-footer').hidden = !armed;
-    this.recordingStatus.textContent = this.isRecording ? 'Recording' : '';
+    this.updateRecordingStatus();
     this.updatePlaylistControls();
     this.updateActionButtonStates();
+  }
+
+  updateRecordingStatus() {
+    if (this.countInEndTime !== null) return;
+    const status = this.isRecording ? 'Recording' : this.isPlaying ? 'Playing' : 'Ready';
+    if (this.recordingStatus.textContent !== status) this.recordingStatus.textContent = status;
   }
 
   syncGuideToTransport() {
@@ -1290,6 +1295,7 @@ class Piano {
     const button = document.getElementById('play-button');
     button.classList.toggle('button-on', this.isPlaying);
     button.setAttribute('aria-pressed', String(this.isPlaying));
+    this.updateRecordingStatus();
     this.updatePlaylistControls();
   }
 

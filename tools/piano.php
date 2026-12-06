@@ -114,8 +114,8 @@
 
       <input type="file" id="file-input" accept=".txt" style="display: none;">
     </div>
-    <div class="module-footer wrapper colored" id="recording-status-footer" hidden>
-      <output id="recording-status" role="status" aria-live="polite"></output>
+    <div class="module-footer wrapper colored">
+      <output id="recording-status" role="status" aria-live="polite">Ready</output>
     </div>
   </div>
 

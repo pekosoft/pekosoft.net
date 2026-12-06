@@ -24,7 +24,7 @@
   </svg>
   <div class="justify">
     <h1>Play <span class="object">button</span></h1>
-    Advances through the current profile every 10 seconds. Press again to stop advancing and keep the current note. Sound controls whether the reference tone is audible.
+    Advances through the current profile every 10 seconds. Press Play again to hold the current note, or press any target note to stop on that note. Sound controls whether the reference tone is audible.
   </div>
 </div>
 

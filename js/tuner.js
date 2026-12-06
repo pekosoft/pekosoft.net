@@ -247,7 +247,9 @@ function renderTargetButtons() {
 
     button.innerHTML = `<svg class="icons"><use href="/icons.svg#letter_${target.noteName[0].toLowerCase()}" /></svg><span class="button-text">${target.noteName}</span>`;
     button.addEventListener('click', () => {
-      selectTarget(!targetSequenceRunning && index === getCurrentSelectedIndex() ? -1 : index);
+      const deselect = !targetSequenceRunning && index === getCurrentSelectedIndex();
+      if (targetSequenceRunning) stopTargetSequence();
+      selectTarget(deselect ? -1 : index);
     });
 
     targetGrid.insertBefore(button, targetPlayButton);

@@ -93,3 +93,30 @@ test('Target keys retain letter icons when button text is enabled', () => {
   assert.match(button.innerHTML, /href="\/icons\.svg#letter_c"/);
   assert.match(button.innerHTML, /<span class="button-text">C#4<\/span>/);
 });
+
+test('pressing a target note stops Play and holds it, even if it is already selected', () => {
+  const buttons = [];
+  const actions = [];
+  const context = {
+    state: { profile: 'guitar' },
+    targetSequenceRunning: true,
+    getProfileTargets: () => [{ noteName: 'E2' }, { noteName: 'A2' }],
+    getCurrentSelectedIndex: () => 0,
+    stopTargetSequence() { actions.push('stop'); context.targetSequenceRunning = false; },
+    selectTarget(index) { actions.push(index); },
+    targetGrid: { querySelectorAll: () => [], insertBefore: button => buttons.push(button) },
+    targetPlayButton: {},
+    document: {
+      body: { classList: { contains: () => false } },
+      createElement: () => ({ addEventListener(type, handler) { this[type] = handler; } })
+    },
+    updateTargetSelection() {}
+  };
+  vm.runInNewContext(`${renderTargetButtons}
+renderTargetButtons();`, context);
+  buttons[0].click();
+  buttons[0].click();
+  context.targetSequenceRunning = true;
+  buttons[1].click();
+  assert.deepEqual(actions, ['stop', 0, -1, 'stop', 1]);
+});

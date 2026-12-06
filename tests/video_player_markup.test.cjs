@@ -85,3 +85,26 @@ test('Menu, Help, About and History identify both Players with their own pages',
     assert.ok(help.includes(`<h1>${label} <span class="object">button</span></h1>`), label);
   }
 });
+
+test('both Players shorten Markers button text without renaming controls in Help or Status', () => {
+  const labels = {
+    drop: ['Drop', 'Drop marker'],
+    previous: ['Prev', 'Previous marker'],
+    next: ['Next', 'Next marker'],
+    'select-all': ['All', 'Select all'],
+    'deselect-all': ['None', 'Deselect all'],
+    show: ['Markers', 'Show markers'],
+    lines: ['Lines', 'Show lines'],
+    delete: ['Delete', 'Delete marker']
+  };
+  for (const tool of ['audio_player', 'video_player']) {
+    const html = render(`tools/${tool}.php`, `/${tool}`);
+    for (const [id, [short, full]] of Object.entries(labels)) {
+      const button = html.match(new RegExp(`<button id="marker-${id}-button"[^>]*>[\\s\\S]*?<\\/button>`))[0];
+      assert.ok(button.includes(`class="button-text">${short}</span>`), id);
+      assert.ok(button.includes(`aria-label="${full}"`), id);
+      assert.ok(button.includes(`data-help-entry="${full}"`), id);
+      assert.match(button, new RegExp(`data-status-label="${full}[:.]`));
+    }
+  }
+});

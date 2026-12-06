@@ -406,6 +406,7 @@
       this.recordings = savedPlaylist.recordings;
       this.selectedRecordingIndex = savedPlaylist.selectedRecordingIndex;
       this.gridSource = savedPlaylist.gridSource;
+      this.getPlaylistStore().remember(this.recordings);
       this.hitGesture = null;
       this.isPlaying = false;
       this.isRecording = false;
@@ -534,6 +535,11 @@
       this.bindEvents();
       this.updateAll();
         this.renderRecordingPlaylist();
+      this.getPlaylistStore().watch(
+        () => this.isRecording || this.isCountingIn || this.isPlaying || this.isRecordingPlayback ||
+          this.controlEdit || this.hitGesture || this.paintGesture || document.activeElement === this.elements.patternText,
+        recordings => this.refreshSharedPlaylist(recordings)
+      );
       this.gridObserver = new ResizeObserver(() => this.renderGridHits());
       this.gridObserver.observe(this.elements.grid);
 
@@ -545,18 +551,27 @@
       });
     }
 
+      getPlaylistStore() {
+        return this.playlistStore ??= new window.RecordingPlaylistStore(PLAYLIST_STORAGE_KEY,
+          (recording, index) => normalizeRecording(recording && {
+            ...recording, id: recording.id || `legacy_${index}`
+          }, index),
+          error => {
+            this.reportStorageError("Recordings", error);
+            window.alert?.("Drum Machine Playlist could not be saved in this browser. Use Save in Playlist to export your recordings.");
+          });
+      }
+
       loadRecordingPlaylist() {
         try {
-          const saved = JSON.parse(localStorage.getItem(PLAYLIST_STORAGE_KEY) || "null");
-          const source = Array.isArray(saved) ? saved : saved?.recordings;
-          const recordings = (Array.isArray(source) ? source : [])
-            .map(normalizeRecording)
-            .filter(Boolean);
-          const selectedId = Array.isArray(saved) ? null : saved?.selectedId;
-          const selectedIndex = recordings.findIndex((recording) => recording.id === selectedId);
+          const store = this.getPlaylistStore();
+          const saved = store.read();
+          const selection = store.readSelection() || saved.legacy;
+          const recordings = saved.recordings;
+          const selectedIndex = recordings.findIndex(recording => recording.id === selection?.selectedId);
           return {
             recordings,
-            gridSource: recordings.length && saved?.source !== "pattern" ? "recording" : "pattern",
+            gridSource: recordings.length && selection?.source !== "pattern" ? "recording" : "pattern",
             selectedRecordingIndex: selectedIndex >= 0 ? selectedIndex : (recordings.length ? recordings.length - 1 : -1)
           };
         } catch (error) {
@@ -565,19 +580,28 @@
         }
       }
 
-      saveRecordingPlaylist() {
-        const selected = this.recordings[this.selectedRecordingIndex] || null;
-        const data = {
-          version: 1,
+      saveRecordingSelection() {
+        this.getPlaylistStore().saveSelection({
           source: this.gridSource,
-          selectedId: selected?.id || null,
-          recordings: this.recordings
-        };
-        try {
-          localStorage.setItem(PLAYLIST_STORAGE_KEY, JSON.stringify(data));
-        } catch (error) {
-          this.reportStorageError("Recordings", error);
+          selectedId: this.recordings[this.selectedRecordingIndex]?.id || null
+        });
+      }
+
+      saveRecordingPlaylist() {
+        this.saveRecordingSelection();
+        return this.getPlaylistStore().save(this.recordings);
+      }
+
+      refreshSharedPlaylist(recordings) {
+        const selectedId = this.recordings[this.selectedRecordingIndex]?.id;
+        this.recordings = recordings;
+        this.selectedRecordingIndex = recordings.findIndex(recording => recording.id === selectedId);
+        if (this.selectedRecordingIndex < 0) {
+          this.selectedRecordingIndex = recordings.length - 1;
+          this.gridSource = "pattern";
         }
+        this.refreshGrid();
+        this.renderRecordingPlaylist();
       }
 
       reportStorageError(subject, error) {
@@ -720,7 +744,7 @@
         this.selectedRecordingIndex = index;
         this.gridSource = "recording";
         this.refreshGrid();
-        this.saveRecordingPlaylist();
+        this.saveRecordingSelection();
         this.renderRecordingPlaylist();
       }
 
@@ -782,7 +806,9 @@
           const data = JSON.parse(await file.text());
           const source = Array.isArray(data) ? data : data?.recordings;
           if (!Array.isArray(source)) throw new Error("Recordings array is missing");
-          const imported = source.map(normalizeRecording).filter(Boolean);
+          const imported = source.map(normalizeRecording).filter(Boolean).map(recording => ({
+            ...recording, id: window.RecordingPlaylistStore.newId()
+          }));
           if (!imported.length) throw new Error("No valid recordings found");
           this.stopAll(true);
           this.recordings = imported;
@@ -1956,7 +1982,7 @@
           settings: source.voices[hit.voice]
         }));
       const recording = normalizeRecording({
-        id: `${createdAt}-${Math.random().toString(36).slice(2, 8)}`,
+        id: window.RecordingPlaylistStore.newId(),
         name: this.getNextRecordingName(),
         createdAt,
         durationMs: current ? current.durationMs : timeAtStep(this.state.length, source.bpm, source.swing) * 1000,
@@ -2004,7 +2030,7 @@
       if (!this.isPlaying) this.stopGuide();
 
       const recording = normalizeRecording({
-        id: `${this.recordingStartedAt}-${Math.random().toString(36).slice(2, 8)}`,
+        id: window.RecordingPlaylistStore.newId(),
         name: this.getNextRecordingName(),
         createdAt: this.recordingStartedAt,
         durationMs: this.recordingDuration * 1000,
@@ -2076,7 +2102,7 @@
       this.scheduleRecordingPlayback();
       this.startGuide();
 
-      this.saveRecordingPlaylist();
+      this.saveRecordingSelection();
       this.renderRecordingPlaylist();
       this.updateToggleButtons();
     }
@@ -2781,10 +2807,10 @@
     reset() {
       this.stopAll(true);
       localStorage.removeItem(STORAGE_KEY);
-      localStorage.removeItem(PLAYLIST_STORAGE_KEY);
       this.recordings = [];
       this.selectedRecordingIndex = -1;
       this.gridSource = "pattern";
+      this.saveRecordingPlaylist();
       this.renderRecordingPlaylist();
       this.state = createDefaultState();
       this.history.clear();
@@ -2880,7 +2906,7 @@
           }
         } else if (imported) {
           if (this.recordings.some((item) => item.id === imported.id)) {
-            imported.id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+            imported.id = window.RecordingPlaylistStore.newId();
           }
           this.recordings.push(imported);
           this.selectedRecordingIndex = this.recordings.length - 1;

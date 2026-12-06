@@ -270,7 +270,7 @@ class Piano {
     this.updateMasterGain();
     this.updateNoteLabels();
     this.updateOctaveLabels();
-    this.savePlaylist();
+    this.savePlaylistSelection();
     this.renderPlaylist();
     this.syncRecordingControls();
     this.updateRecordingText();
@@ -1239,6 +1239,7 @@ class Piano {
       const names = new Set(this.recordings.map(recording => recording.name));
       while (names.has(`Recording ${number}`)) number++;
       this.recordings.push({
+        id: window.RecordingPlaylistStore.newId(),
         name: `Recording ${number}`,
         createdAt: Date.now(),
         bpm: this.bpm,
@@ -1309,12 +1310,13 @@ class Piano {
     this.updatePlaybackState();
   }
 
-  normalizeRecording(recording) {
+  normalizeRecording(recording, index = 0) {
     if (!recording || !Array.isArray(recording.notes) || !recording.notes.length) return null;
     if (!recording.notes.every(event => event && this.keysByNote.has(event.note) &&
         ['start', 'stop'].includes(event.type) && Number.isSafeInteger(event.timestamp) && event.timestamp >= 0) ||
         !recording.notes.some(event => event.type === 'start')) return null;
     return {
+      id: typeof recording.id === 'string' && recording.id ? recording.id : `legacy_${index}`,
       name: typeof recording.name === 'string' && recording.name.trim() ? recording.name.trim().slice(0, 120) : 'Recording',
       createdAt: Number.isFinite(recording.createdAt) && Math.abs(recording.createdAt) <= 8.64e15 ? recording.createdAt : Date.now(),
       bpm: normalizeBpm(recording.bpm),
@@ -1325,28 +1327,48 @@ class Piano {
   }
 
   restorePlaylist() {
+    this.playlistStore = new window.RecordingPlaylistStore(playlistKey,
+      (recording, index) => this.normalizeRecording(recording, index), error => {
+        console.warn('Unable to save Piano Playlist:', error);
+        window.alert('Piano Playlist could not be saved in this browser. Use Save in Playlist to export your recordings.');
+      });
     try {
-      const saved = JSON.parse(localStorage.getItem(playlistKey) || 'null');
-      if (Array.isArray(saved?.recordings)) {
-        const restored = saved.recordings.map(recording => this.normalizeRecording(recording));
-        this.selectedRecordingIndex = restored[saved.selectedIndex] ?
-          restored.slice(0, saved.selectedIndex).filter(Boolean).length : -1;
-        this.recordings = restored.filter(Boolean);
-      } else {
+      const saved = this.playlistStore.read();
+      const selection = this.playlistStore.readSelection();
+      this.recordings = saved.recordings;
+      this.playlistStore.remember(this.recordings);
+      const selectedId = selection ? selection.id : saved.rows[saved.legacy?.selectedIndex]?.id;
+      this.selectedRecordingIndex = this.recordings.findIndex(recording => recording.id === selectedId);
+      if (!saved.hasPlaylist && !selection) {
+        const draft = localStorage.getItem(draftKey);
         const previous = this.normalizeRecording({
-          name: 'Recording 1', bpm: this.bpm, tone: this.toneType,
-          notes: JSON.parse(localStorage.getItem(draftKey) || 'null')
+          id: 'legacy_draft', name: 'Recording 1', bpm: this.bpm, tone: this.toneType,
+          notes: JSON.parse(draft || 'null')
         });
         if (previous) {
-          this.recordings.push(previous);
+          this.recordings = [previous];
           this.selectedRecordingIndex = 0;
-          if (this.savePlaylist()) localStorage.removeItem(draftKey);
+          if (this.savePlaylist() && localStorage.getItem(draftKey) === draft) localStorage.removeItem(draftKey);
         }
       }
     } catch (error) {
       console.warn('Unable to restore Piano Playlist:', error);
     }
     this.restoreWorkingNotes();
+  }
+
+  refreshSharedPlaylist(recordings) {
+    const selected = this.recordings[this.selectedRecordingIndex];
+    this.recordings = recordings;
+    this.selectedRecordingIndex = recordings.findIndex(recording => recording.id === selected?.id);
+    if (selected) {
+      const current = recordings[this.selectedRecordingIndex];
+      if (JSON.stringify(current) !== JSON.stringify(selected)) {
+        this.restoreWorkingNotes();
+        this.updateRecordingText();
+      }
+    }
+    this.renderPlaylist();
   }
 
   restoreWorkingNotes() {
@@ -1363,17 +1385,13 @@ class Piano {
     }
   }
 
+  savePlaylistSelection() {
+    this.playlistStore.saveSelection({ id: this.recordings[this.selectedRecordingIndex]?.id || null });
+  }
+
   savePlaylist() {
-    try {
-      localStorage.setItem(playlistKey, JSON.stringify({
-        recordings: this.recordings, selectedIndex: this.selectedRecordingIndex
-      }));
-      return true;
-    } catch (error) {
-      console.warn('Unable to save Piano Playlist:', error);
-      window.alert('Piano Playlist could not be saved in this browser. Use Save in Playlist to export your recordings.');
-      return false;
-    }
+    this.savePlaylistSelection();
+    return this.playlistStore.save(this.recordings);
   }
 
   getPlaylistButton(action) {
@@ -1395,6 +1413,8 @@ class Piano {
     this.getPlaylistButton('load').addEventListener('click', () => input.click());
     input.addEventListener('change', () => this.importPlaylist(input));
     this.getPlaylistButton('save').addEventListener('click', () => this.exportPlaylist());
+    this.playlistStore.watch(() => this.recordingArmed || this.isPlaying,
+      recordings => this.refreshSharedPlaylist(recordings));
     this.renderPlaylist();
   }
 
@@ -1402,10 +1422,8 @@ class Piano {
     this.stopPlayback();
     this.recordedNotes = notes;
     localStorage.setItem(draftKey, JSON.stringify(notes));
-    if (this.selectedRecordingIndex !== -1) {
-      this.selectedRecordingIndex = -1;
-      this.savePlaylist();
-    }
+    this.selectedRecordingIndex = -1;
+    this.savePlaylistSelection();
     this.updatePlaylistControls();
   }
 
@@ -1421,7 +1439,7 @@ class Piano {
       document.getElementById('tone-type').value = this.toneType;
       document.getElementById('recordingText').classList.remove('error');
       this.saveSettings();
-      this.savePlaylist();
+      this.savePlaylistSelection();
       this.updateRecordingText();
       this.syncRecordingControls();
     }
@@ -1494,12 +1512,16 @@ class Piano {
       if (data?.release !== 'piano' || data.version !== 1 || !Array.isArray(data.recordings) ||
           !data.recordings.length) throw new Error('Invalid Piano Playlist');
       const imported = data.recordings.map(recording => this.normalizeRecording(recording));
+      for (const recording of imported) {
+        if (recording) recording.id = window.RecordingPlaylistStore.newId();
+      }
       if (imported.some(recording => !recording)) throw new Error('Invalid recording');
       if (this.recordingArmed) return;
       const first = this.recordings.length;
       this.recordings.push(...imported);
       this.renderPlaylist();
       this.selectRecording(first);
+      this.playlistStore.save(this.recordings);
     } catch {
       window.alert('Could not open Piano recordings. Choose a Playlist file saved from Piano.');
     } finally {

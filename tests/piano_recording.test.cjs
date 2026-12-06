@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const test = require('node:test');
 const vm = require('node:vm');
 
+const storageSource = fs.readFileSync(require.resolve('../js/recording_playlist_store.js'), 'utf8');
 const source = fs.readFileSync(require.resolve('../js/piano.js'), 'utf8');
 const savedNotes = [
   { note: 'C4', type: 'start', timestamp: 0 },
@@ -23,6 +24,8 @@ function createPiano(saved = {}) {
       }
     },
     localStorage: {
+      get length() { return storage.size; },
+      key: index => [...storage.keys()][index] ?? null,
       getItem: key => storage.get(key) ?? null,
       setItem: (key, value) => storage.set(key, value),
       removeItem: key => storage.delete(key)
@@ -30,6 +33,7 @@ function createPiano(saved = {}) {
     clearTimeout() {},
     setTimeout: () => 1
   });
+  vm.runInContext(storageSource, context);
   vm.runInContext(source + '\nglobalThis.PianoClass = Piano;', context);
   const piano = Object.assign(Object.create(context.PianoClass.prototype), {
     audioContext: { currentTime: 10, resume: async () => {} },
@@ -86,8 +90,8 @@ test('A new take appends, closes held notes, and survives reload without overwri
   piano.captureNote('E4', 'start');
   piano.audioContext.currentTime += 0.25;
   piano.stopRecording();
-  const saved = JSON.parse(storage.get('piano.playlist'));
-  assert.equal(saved.selectedIndex, 1);
+  const saved = plain(piano.playlistStore.read());
+  assert.equal(piano.playlistStore.readSelection().id, saved.recordings[1].id);
   assert.deepEqual(saved.recordings[0].notes, savedNotes);
   assert.equal(saved.recordings[1].bpm, 90);
   assert.deepEqual(saved.recordings[1].notes, [

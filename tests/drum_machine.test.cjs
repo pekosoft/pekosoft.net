@@ -4,12 +4,15 @@ const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
 
+const storageSource = fs.readFileSync(require.resolve('../js/recording_playlist_store.js'), 'utf8');
 const source = fs.readFileSync(path.join(__dirname, '..', 'js', 'drum_machine.js'), 'utf8');
 
 function createMachine(saved = {}) {
   const storage = new Map(Object.entries(saved));
   const context = {
     localStorage: {
+      get length() { return storage.size; },
+      key: index => [...storage.keys()][index] ?? null,
       getItem: key => storage.get(key) ?? null,
       setItem: (key, value) => storage.set(key, String(value)),
       removeItem: key => storage.delete(key)
@@ -19,6 +22,7 @@ function createMachine(saved = {}) {
     bindKnobControl() {}
   };
   vm.createContext(context);
+  vm.runInContext(storageSource, context);
   vm.runInContext(source.replace('  document.addEventListener("DOMContentLoaded",', `
     globalThis.api = { DrumMachine, createDefaultState, normalizeState, loadState, normalizeRecording, timeAtStep, stepAtTime };
     document.addEventListener("DOMContentLoaded",
@@ -1813,8 +1817,8 @@ test('Add to Playlist stores an independent cycle with exact swung and free-hit 
   assert.equal(machine.gridSource, 'pattern');
   assert.equal(machine.isPlaying, true);
   assert.equal(machine.patternSnapshot(), before);
-  const saved = storage.get('drum_machine.playlist');
-  assert.ok(saved.includes(added.id));
+  const saved = machine.loadRecordingPlaylist().recordings;
+  assert.ok(saved.some(recording => recording.id === added.id));
   const frequency = added.events[0].settings.frequency;
   machine.state.voices.kick.frequency++;
   assert.equal(added.events[0].settings.frequency, frequency);
@@ -2628,7 +2632,7 @@ test('All pattern hits can move between voices and off steps, overlap, delete an
 });
 
 test('Recording edits preserve the exact window, per-hit settings and unsnapped timing through undo and reload', () => {
-  const { machine, api, storage, edits } = createEditor();
+  const { machine, api, edits } = createEditor();
   const originalSettings = { ...machine.state.voices.kick, frequency: 77 };
   const recording = api.normalizeRecording({
     id: 'editor-take', name: 'Take', fixedDuration: true, durationMs: 2000, bpm: 120, swing: 25,
@@ -2650,8 +2654,7 @@ test('Recording edits preserve the exact window, per-hit settings and unsnapped 
   machine.restoreGridSnapshot(edits[0].after);
   machine.editGridHit('recording:0', 'perc', 9.125, 1);
   assert.equal(machine.recordings[0].events[0].settings.frequency, machine.state.voices.perc.frequency);
-  const playlist = [...storage.entries()].find(([key]) => key.includes('playlist'));
-  const reloaded = api.normalizeRecording(JSON.parse(playlist[1]).recordings[0]);
+  const reloaded = machine.loadRecordingPlaylist().recordings[0];
   assert.equal(reloaded.durationMs, 2000);
   assert.equal(reloaded.events[0].timestampMs, machine.recordings[0].events[0].timestampMs);
   machine.editGridHit('recording:0', 'perc', 9.125, 0);

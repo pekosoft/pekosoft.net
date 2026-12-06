@@ -960,3 +960,11 @@ Pekosoft is free and ad-free. Donations are welcome through the bitcoin-only add
 - **Audio Calculator** - For calculating resolution and size.
 - **Piano** - For playing, recording and visualizing pitch.
 - **Icons** - Free music icons.
+
+### Recording playlists across tabs
+
+Piano and Drum Machine each keep one local playlist per browser profile.
+Selection is stored separately from recordings. Save only the changed takes
+by ID. Stage each change durably before compacting under a browser lock so
+another tab or a closing page cannot discard it. If two tabs edit the same
+take, keep the earlier conflicting edit as a separate copy.

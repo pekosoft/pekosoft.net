@@ -170,3 +170,13 @@
 }
 
 /* END OF FILE */
+
+#recording-status-footer[hidden] {
+  display: none;
+}
+
+#record-button.recording,
+#record-button.recording .icons {
+  color: var(--color2);
+  fill: var(--color2);
+}

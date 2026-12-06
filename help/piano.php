@@ -104,7 +104,31 @@
   </svg>
   <div class="justify">
     <h1>Record <span class="object">button</span></h1>
-    Starts or stops recording note on and note off events to the Panel text area. The button is highlighted while recording. <span class="default">Default: off.</span>
+    Starts or stops recording notes. Press during Count-in to cancel. Each take with notes is added to Playlist. <span class="default">Default: off.</span>
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#menu"></use></svg>
+  <div class="justify">
+    <h1>Count-in <span class="object">menu</span></h1>
+    Plays a count of one, two or four bars of four beats before recording begins. Off starts recording immediately. <span class="default">Default: one bar.</span>
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#field"></use></svg>
+  <div class="justify">
+    <h1>BPM <span class="object">field</span></h1>
+    Sets the pace for Count-in and Metronome from 30 to 320 BPM (beats per minute). It does not change the timing of recorded notes. <span class="default">Default: 120 BPM.</span>
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#metronome"></use></svg>
+  <div class="justify">
+    <h1>Metronome <span class="object">button</span></h1>
+    Plays a click on each beat during recording and playback, with an accent every four beats. Count-in plays even when Metronome is off. <span class="default">Default: off.</span>
   </div>
 </div>
 
@@ -143,8 +167,8 @@
     <use href="/icons.svg#download"></use>
   </svg>
   <div class="justify">
-    <h1>Save <span class="object">button</span></h1>
-    Exports the current recording as a WAV audio file.
+    <h1 data-help-entry="Save WAV">Save <span class="object">button</span></h1>
+    Exports the current recording as a WAV audio file without the metronome.
   </div>
 </div>
 
@@ -154,7 +178,7 @@
   </svg>
   <div class="justify">
     <h1>Reset <span class="object">button</span></h1>
-    Clears recording data and restores Piano settings to defaults.
+    Clears the working recording and restores Piano settings to defaults without deleting Playlist recordings.
   </div>
 </div>
 
@@ -245,6 +269,62 @@
   <div class="justify">
     <h1>Copy <span class="object">button</span></h1>
     Copies the Timeline as a PNG image to clipboard.
+  </div>
+</div>
+
+<div class="feature-row module">
+  <svg class="standard-image-help"><use href="/icons.svg#view_list"></use></svg>
+  <div class="justify">
+    <h1>Playlist <span class="object">module</span></h1>
+    Collects completed takes automatically. Select a recording to load its notes, tone and BPM. Double-click it to play. Editing the notes in Panel does not overwrite the original take.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#skip_left"></use></svg>
+  <div class="justify">
+    <h1>Previous / Next <span class="object">buttons</span></h1>
+    Plays the previous or next take in Playlist.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#play"></use></svg>
+  <div class="justify">
+    <h1>Toggle recording playback <span class="object">button</span></h1>
+    Starts or stops playback of the take on that row.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#delete"></use></svg>
+  <div class="justify">
+    <h1>Remove recording <span class="object">button</span></h1>
+    Removes the take on that row from Playlist.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#delete"></use></svg>
+  <div class="justify">
+    <h1>Clear <span class="object">button</span></h1>
+    Removes all takes from Playlist after confirmation.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#open"></use></svg>
+  <div class="justify">
+    <h1 data-help-entry="Playlist Open">Open <span class="object">button</span></h1>
+    Adds recordings from a Piano Playlist file to the current list.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#download"></use></svg>
+  <div class="justify">
+    <h1 data-help-entry="Playlist Save">Save <span class="object">button</span></h1>
+    Exports all takes in Playlist as one JSON file.
   </div>
 </div>
 

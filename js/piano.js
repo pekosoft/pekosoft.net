@@ -8,6 +8,21 @@ function clampVolume(value) {
   return Math.max(0, Math.min(100, Number(value) || 0));
 }
 
+const defaultBpm = 120;
+const defaultCountIn = 1;
+const countInOptions = [0, 1, 2, 4];
+const playlistKey = 'piano.playlist';
+const draftKey = 'piano.recording';
+
+function normalizeBpm(value) {
+  return Number.isFinite(value) ? Math.max(30, Math.min(320, Math.round(value))) : defaultBpm;
+}
+
+function formatDuration(milliseconds) {
+  return [Math.floor(milliseconds / 60000), Math.floor(milliseconds / 1000) % 60, milliseconds % 1000]
+    .map((part, index) => String(part).padStart(index === 2 ? 3 : 2, '0')).join(':');
+}
+
 class Piano {
   constructor() {
     this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
@@ -22,6 +37,12 @@ class Piano {
     this.volumeGain.connect(this.postAnalyser);
     this.postAnalyser.connect(this.masterGain);
     this.masterGain.connect(this.audioContext.destination);
+    // As in Drum Machine, the guide follows Volume and Sound but is not recorded or metered.
+    this.guideGain = this.audioContext.createGain();
+    this.guideGain.connect(this.masterGain);
+    this.guideSources = new Set();
+    this.guideTimer = null;
+    this.countInEndTime = null;
 
     // Shared source for meters module on Piano page.
     window.__pekosoftMetersSource = {
@@ -40,6 +61,9 @@ class Piano {
     this.hapticEnabled = settings.hapticEnabled || false;
     this.volume = Number.isFinite(settings.volume) ? settings.volume : 100;
     this.isSoundEnabled = settings.isSoundEnabled !== undefined ? settings.isSoundEnabled : true;
+    this.bpm = normalizeBpm(settings.bpm);
+    this.countIn = countInOptions.includes(settings.countIn) ? settings.countIn : defaultCountIn;
+    this.metronomeOn = settings.metronomeOn === true;
     this.updateMasterGain();
     window.addEventListener('pekosoft:global-sound-change', () => this.updateMasterGain());
     this.glideEnabled = settings.glideEnabled !== undefined ? settings.glideEnabled : true;
@@ -65,6 +89,7 @@ class Piano {
     this.minOctave = Math.min(...this.keys.map(key => key.octave));
     this.maxOctave = Math.max(...this.keys.map(key => key.octave));
     this.startOctave = this.getClampedStartOctave(this.startOctave);
+    this.keysByNote = new Map(this.keys.map(key => [key.note, key]));
 
     // Map to store active oscillators and gains
     this.activeOscillators = new Map();
@@ -77,15 +102,10 @@ class Piano {
     this.recordStartTime = 0;
     this.playbackInterval = null;
 
-    // Load recorded sequence from localStorage
-    try {
-      const savedRecording = localStorage.getItem('piano.recording');
-      if (savedRecording) {
-        this.recordedNotes = JSON.parse(savedRecording);
-      }
-    } catch (e) {
-      this.recordedNotes = [];
-    }
+    this.recordingNotesHeld = new Set();
+    this.recordings = [];
+    this.selectedRecordingIndex = -1;
+    this.restorePlaylist();
 
     // Add new property for formatted text
     this.formattedRecording = '';
@@ -117,6 +137,8 @@ class Piano {
     this.initSoundButton(); // Add this line for master sound toggle
     this.initCopyButton(); // Add this line before end of constructor
     this.initVolumeControls();
+    this.initRecordingGuide();
+    this.initPlaylist();
     this.updateActionButtonStates();
   }
 
@@ -151,7 +173,10 @@ class Piano {
       volume: this.volume,
       timelineGuides: this.timelineGuides,
       rangeMode: this.rangeMode,
-      startOctave: this.startOctave
+      startOctave: this.startOctave,
+      bpm: this.bpm,
+      countIn: this.countIn,
+      metronomeOn: this.metronomeOn
     };
     localStorage.setItem('piano.settings', JSON.stringify(settings));
   }
@@ -170,10 +195,10 @@ class Piano {
     const hasRecordedNotes = this.recordedNotes.length > 0;
     const hasPanelText = textarea ? textarea.value.trim().length > 0 : false;
 
-    this.setButtonGrey('play-button', !hasRecordedNotes);
+    this.setButtonGrey('play-button', this.recordingArmed || !hasRecordedNotes);
     this.setButtonGrey('loop-button', !hasRecordedNotes);
-    this.setButtonGrey('save-controls-button', !hasRecordedNotes);
-    this.setButtonGrey('save-button', !hasRecordedNotes);
+    this.setButtonGrey('save-controls-button', this.recordingArmed || !hasRecordedNotes);
+    this.setButtonGrey('save-button', this.recordingArmed || !hasRecordedNotes);
     this.setButtonGrey('copy-button', !hasPanelText);
   }
 
@@ -185,7 +210,7 @@ class Piano {
 
     return trimmedContent.split('\n').map(line => {
       const match = line.trim().match(/^(\d+)ms: (start|stop) (.+)$/);
-      if (!match) {
+      if (!match || !this.keysByNote.has(match[3]) || !Number.isSafeInteger(Number(match[1]))) {
         throw new Error('Invalid recording line');
       }
 
@@ -198,12 +223,20 @@ class Piano {
   }
 
   resetSettings() {
+    this.stopGuide();
+    this.countInEndTime = null;
     this.isRecording = false;
-    this.isPlaying = false;
+    this.recordingNotesHeld.clear();
+    this.stopPlayback();
+    this.releasePlaybackNotes();
+    this.bpm = defaultBpm;
+    this.countIn = defaultCountIn;
+    this.metronomeOn = false;
+    this.selectedRecordingIndex = -1;
     localStorage.removeItem('piano.settings');
     localStorage.removeItem('piano.rulers');
     this.timelineRulers.setVisible(window.PekoRulers.getGlobal(), false);
-    localStorage.removeItem('piano.recording');
+    localStorage.removeItem(draftKey);
     this.recordedNotes = [];
     this.toneType = 'sine';
     this.showNoteLabels = false;
@@ -217,16 +250,6 @@ class Piano {
     this.startOctave = 4;
     this.rollNotes = [];
     this.activeRollNotes.clear();
-    if (this.playbackInterval) {
-      clearInterval(this.playbackInterval);
-      this.playbackInterval = null;
-    }
-    Array.from(this.activeOscillators.keys()).forEach(note => {
-      const key = this.keys.find(currentKey => currentKey.note === note);
-      if (key) {
-        this.stopNote(key);
-      }
-    });
     document.getElementById('haptic-button').classList.remove('button-on');
     document.getElementById('glide-button').classList.add('button-on');
     // Update UI
@@ -247,6 +270,9 @@ class Piano {
     this.updateMasterGain();
     this.updateNoteLabels();
     this.updateOctaveLabels();
+    this.savePlaylist();
+    this.renderPlaylist();
+    this.syncRecordingControls();
     this.updateRecordingText();
     this.updateActionButtonStates();
   }
@@ -860,10 +886,15 @@ class Piano {
   initRecordButton() {
     const button = document.getElementById('record-button');
     button.addEventListener('click', () => {
-      if (!this.isRecording) {
-        this.startRecording();
-      } else {
+      this.advanceCountIn(this.audioContext.currentTime);
+      if (this.countInEndTime !== null) {
+        this.countInEndTime = null;
+        this.stopGuide();
+        this.syncRecordingControls();
+      } else if (this.isRecording) {
         this.stopRecording();
+      } else {
+        this.startRecording();
       }
     });
   }
@@ -909,22 +940,20 @@ class Piano {
     fileInput.addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (file) {
+        fileInput.value = '';
         const reader = new FileReader();
         
         reader.onload = (event) => {
           try {
             const textarea = document.getElementById('recordingText');
-            this.recordedNotes = this.parseRecordingText(event.target.result);
-            
-            // Save to localStorage
-            localStorage.setItem('piano.recording', JSON.stringify(this.recordedNotes));
+            if (this.recordingArmed) return;
+            const notes = this.parseRecordingText(event.target.result);
+            this.setWorkingDraft(notes);
             
             // Update display
             this.updateRecordingText();
             textarea.classList.remove('error');
-            
-            // Reset file input
-            fileInput.value = '';
+
           } catch (e) {
             document.getElementById('recordingText').classList.add('error');
           }
@@ -971,6 +1000,7 @@ class Piano {
     if (!this.masterGain) return;
     const globalSoundOn = localStorage.getItem('global.sound') !== 'false';
     this.volumeGain.gain.value = this.volume / 100;
+    this.guideGain.gain.value = 0.4 * this.volume / 100;
     this.masterGain.gain.value = this.isSoundEnabled && globalSoundOn ? 1 : 0;
   }
 
@@ -1024,92 +1054,537 @@ class Piano {
     }
   }
 
-  startRecording() {
-    this.isRecording = true;
-    this.recordedNotes = [];
-    this.recordStartTime = Date.now();
-    const button = document.getElementById('record-button');
-    button.classList.add('recording');
-    this.updateRecordingText();
+  get recordingArmed() {
+    return this.isRecording || this.countInEndTime !== null;
+  }
+
+  initRecordingGuide() {
+    this.bpmInput = document.getElementById('bpm-input');
+    this.tempoSlider = document.getElementById('tempo-slider');
+    this.tempoDecrease = document.getElementById('tempo-decrease-button');
+    this.tempoIncrease = document.getElementById('tempo-increase-button');
+    this.countInSelect = document.getElementById('count-in-select');
+    this.metronomeButton = document.getElementById('metronome-button');
+    this.recordingStatus = document.getElementById('recording-status');
+    const updateBpm = value => {
+      if (this.recordingArmed) return;
+      this.bpm = normalizeBpm(value);
+      if (this.isPlaying && this.metronomeOn) this.syncGuideToTransport();
+      this.saveSettings();
+      this.syncRecordingControls();
+    };
+    this.bpmInput.addEventListener('change', () => updateBpm(this.bpmInput.valueAsNumber));
+    this.tempoSlider.addEventListener('input', () => updateBpm(this.tempoSlider.valueAsNumber));
+    window.bindPekosoftRangeButtons(this.tempoSlider, this.tempoDecrease, this.tempoIncrease);
+    this.countInSelect.addEventListener('change', () => {
+      const bars = Number(this.countInSelect.value);
+      this.countIn = countInOptions.includes(bars) ? bars : defaultCountIn;
+      this.saveSettings();
+    });
+    this.metronomeButton.addEventListener('click', () => {
+      this.metronomeOn = !this.metronomeOn;
+      if (this.countInEndTime === null) {
+        if (this.metronomeOn && (this.isRecording || this.isPlaying)) {
+          this.syncGuideToTransport();
+        } else {
+          this.stopGuide();
+        }
+      }
+      this.saveSettings();
+      this.syncRecordingControls();
+    });
+    this.syncRecordingControls();
+  }
+
+  syncRecordingControls() {
+    this.bpmInput.value = this.tempoSlider.value = String(this.bpm);
+    this.countInSelect.value = String(this.countIn);
+    this.metronomeButton.classList.toggle('button-on', this.metronomeOn);
+    this.metronomeButton.setAttribute('aria-pressed', String(this.metronomeOn));
+    const armed = this.recordingArmed;
+    const recordButton = document.getElementById('record-button');
+    recordButton.classList.toggle('recording', armed);
+    recordButton.setAttribute('aria-pressed', String(armed));
+    recordButton.title = this.countInEndTime !== null ? 'Cancel count-in' : this.isRecording ? 'Stop recording' : 'Start recording';
+    for (const control of [this.bpmInput, this.tempoSlider, this.tempoDecrease, this.tempoIncrease,
+      this.countInSelect, document.getElementById('open-button'), document.getElementById('tone-type')]) {
+      control.disabled = armed;
+    }
+    document.getElementById('recordingText').readOnly = armed;
+    document.getElementById('recording-status-footer').hidden = !armed;
+    this.recordingStatus.textContent = this.isRecording ? 'Recording' : '';
+    this.updatePlaylistControls();
     this.updateActionButtonStates();
+  }
+
+  syncGuideToTransport() {
+    const origin = this.isRecording ? this.recordStartTime : this.playGuideOrigin;
+    const beatLength = 60 / this.bpm;
+    const beat = Math.max(0, Math.ceil((this.audioContext.currentTime - origin) / beatLength));
+    this.startGuide(origin + beat * beatLength, beat);
+  }
+
+  startGuide(when, beat = 0) {
+    this.stopGuide();
+    this.nextGuideTime = when;
+    this.guideBeat = beat;
+    this.scheduleGuide();
+  }
+
+  scheduleGuide() {
+    const now = this.audioContext.currentTime;
+    const beatLength = 60 / this.bpm;
+    this.advanceCountIn(now);
+    if (this.countInEndTime !== null) {
+      const total = this.countIn * 4;
+      const remaining = Math.min(total, Math.ceil((this.countInEndTime - now) / beatLength));
+      const status = `Count-in: ${Math.min(total, total - remaining + 1)} / ${total} beats`;
+      if (this.recordingStatus.textContent !== status) this.recordingStatus.textContent = status;
+    }
+    // A busy tab should not play a backlog of clicks.
+    if (this.nextGuideTime < now - 0.05) {
+      const skipped = Math.ceil((now - this.nextGuideTime) / beatLength);
+      this.nextGuideTime += skipped * beatLength;
+      this.guideBeat += skipped;
+    }
+    while (this.nextGuideTime < now + 0.06) {
+      const counting = this.countInEndTime !== null && this.guideBeat < this.countIn * 4;
+      if (!counting && !this.metronomeOn) break;
+      const click = window.playTransientSound({
+        audioContext: this.audioContext,
+        destinationNode: this.guideGain,
+        tone: 'click',
+        when: Math.max(now, this.nextGuideTime),
+        pitchRatio: this.guideBeat % 4 === 0 ? 1.5 : 1
+      });
+      if (click) {
+        this.guideSources.add(click.stopNode);
+        click.stopNode.addEventListener('ended', () => this.guideSources.delete(click.stopNode), { once: true });
+      }
+      this.nextGuideTime += beatLength;
+      this.guideBeat++;
+    }
+    if (this.countInEndTime !== null || this.metronomeOn) {
+      this.guideTimer = setTimeout(() => this.scheduleGuide(), 20);
+    } else {
+      this.guideTimer = null;
+    }
+  }
+
+  stopGuide() {
+    clearTimeout(this.guideTimer);
+    this.guideTimer = null;
+    for (const source of this.guideSources) {
+      try { source.stop(); } catch { /* The source may have ended. */ }
+    }
+    this.guideSources.clear();
+  }
+
+  advanceCountIn(now) {
+    if (this.countInEndTime === null || now < this.countInEndTime) return;
+    const startTime = this.countInEndTime;
+    this.countInEndTime = null;
+    this.beginRecording(startTime);
+  }
+
+  startRecording() {
+    this.stopPlayback();
+    this.audioContext.resume().catch(() => {});
+    const now = this.audioContext.currentTime;
+    if (this.countIn === 0) {
+      this.beginRecording(now);
+      if (this.metronomeOn) this.startGuide(now);
+      return;
+    }
+    const firstBeat = now + 0.03;
+    this.countInEndTime = firstBeat + this.countIn * 4 * 60 / this.bpm;
+    this.syncRecordingControls();
+    this.startGuide(firstBeat);
+  }
+
+  beginRecording(when) {
+    this.isRecording = true;
+    this.recordStartTime = when;
+    this.recordedNotes = [];
+    this.recordingNotesHeld.clear();
+    // Notes already held when the count-in ends start at the first beat.
+    for (const note of this.activeOscillators.keys()) {
+      this.recordingNotesHeld.add(note);
+      this.recordedNotes.push({ note, type: 'start', timestamp: 0 });
+    }
+    document.getElementById('recordingText').classList.remove('error');
+    this.updateRecordingText();
+    this.syncRecordingControls();
+  }
+
+  captureNote(note, type) {
+    this.recordedNotes.push({
+      note, type, timestamp: Math.max(0, Math.round((this.audioContext.currentTime - this.recordStartTime) * 1000))
+    });
+    this.updateRecordingText();
   }
 
   stopRecording() {
+    this.stopGuide();
+    for (const note of this.recordingNotesHeld) this.captureNote(note, 'stop');
+    this.recordingNotesHeld.clear();
     this.isRecording = false;
-    const button = document.getElementById('record-button');
-    button.classList.remove('recording');
-    
-    // Save recording to localStorage
-    // Save recording and last played note to localStorage
-    localStorage.setItem('piano.recording', JSON.stringify(this.recordedNotes));
-    this.saveSettings();
+    if (this.recordedNotes.some(event => event.type === 'start')) {
+      let number = 1;
+      const names = new Set(this.recordings.map(recording => recording.name));
+      while (names.has(`Recording ${number}`)) number++;
+      this.recordings.push({
+        name: `Recording ${number}`,
+        createdAt: Date.now(),
+        bpm: this.bpm,
+        tone: this.toneType,
+        notes: this.recordedNotes.slice()
+      });
+      this.selectedRecordingIndex = this.recordings.length - 1;
+      this.savePlaylist();
+      this.renderPlaylist();
+    } else {
+      this.restoreWorkingNotes();
+    }
+    this.syncRecordingControls();
     this.updateRecordingText();
-    this.updateActionButtonStates();
   }
 
   startPlayback() {
-    if (this.recordedNotes.length === 0) {
-      this.updateActionButtonStates();
-      return;
-    }
-
+    if (this.recordingArmed || this.recordedNotes.length === 0 || this.isPlaying) return;
+    this.audioContext.resume().catch(() => {});
     this.isPlaying = true;
-    const button = document.getElementById('play-button');
-    button.classList.add('button-on');
-
+    this.updatePlaybackState();
     let currentIndex = 0;
-    let startTime = Date.now();
+    this.playGuideOrigin = this.playStartTime = this.audioContext.currentTime + 0.03;
+    if (this.metronomeOn) this.startGuide(this.playStartTime);
 
     this.playbackInterval = setInterval(() => {
-      const currentTime = Date.now() - startTime;
-      
-      while (currentIndex < this.recordedNotes.length && 
+      const currentTime = (this.audioContext.currentTime - this.playStartTime) * 1000;
+      while (currentIndex < this.recordedNotes.length &&
              this.recordedNotes[currentIndex].timestamp <= currentTime) {
-        const note = this.recordedNotes[currentIndex];
-        const key = this.keys.find(k => k.note === note.note);
-        
+        const note = this.recordedNotes[currentIndex++];
+        const key = this.keysByNote.get(note.note);
         if (note.type === 'start') {
           this.playNote(key, { persistLastNote: false, allowHaptic: false });
         } else {
           this.stopNote(key);
         }
-        
-        currentIndex++;
       }
-
-      if (currentIndex >= this.recordedNotes.length) {
-        if (this.isLooping) {
-          // Reset for next loop
-          currentIndex = 0;
-          startTime = Date.now();
-          // Stop any lingering notes
-          Array.from(this.activeOscillators.keys()).forEach(note => {
-            const key = this.keys.find(k => k.note === note);
-            this.stopNote(key);
-          });
-        } else {
-          this.stopPlayback();
-        }
+      if (currentIndex < this.recordedNotes.length) return;
+      if (!this.isLooping) {
+        this.stopPlayback();
+        return;
       }
+      currentIndex = 0;
+      this.playStartTime = this.audioContext.currentTime;
+      this.releasePlaybackNotes();
     }, 10);
   }
 
-  stopPlayback() {
-    this.isPlaying = false;
-    if (this.playbackInterval) {
-      clearInterval(this.playbackInterval);
-      this.playbackInterval = null;
-    }
-    
-    // Stop all active notes
-    Array.from(this.activeOscillators.keys()).forEach(note => {
-      const key = this.keys.find(k => k.note === note);
-      this.stopNote(key);
-    });
+  releasePlaybackNotes() {
+    for (const note of this.activeOscillators.keys()) this.stopNote(this.keysByNote.get(note));
+  }
 
+  updatePlaybackState() {
     const button = document.getElementById('play-button');
-    button.classList.remove('button-on');
-    this.updateActionButtonStates();
+    button.classList.toggle('button-on', this.isPlaying);
+    button.setAttribute('aria-pressed', String(this.isPlaying));
+    this.updatePlaylistControls();
+  }
+
+  stopPlayback() {
+    if (!this.isPlaying) return;
+    this.isPlaying = false;
+    clearInterval(this.playbackInterval);
+    this.playbackInterval = null;
+    this.stopGuide();
+    this.releasePlaybackNotes();
+    this.updatePlaybackState();
+  }
+
+  normalizeRecording(recording) {
+    if (!recording || !Array.isArray(recording.notes) || !recording.notes.length) return null;
+    if (!recording.notes.every(event => event && this.keysByNote.has(event.note) &&
+        ['start', 'stop'].includes(event.type) && Number.isSafeInteger(event.timestamp) && event.timestamp >= 0) ||
+        !recording.notes.some(event => event.type === 'start')) return null;
+    return {
+      name: typeof recording.name === 'string' && recording.name.trim() ? recording.name.trim().slice(0, 120) : 'Recording',
+      createdAt: Number.isFinite(recording.createdAt) && Math.abs(recording.createdAt) <= 8.64e15 ? recording.createdAt : Date.now(),
+      bpm: normalizeBpm(recording.bpm),
+      tone: this.normalizeToneType(recording.tone),
+      notes: recording.notes.map(({ note, type, timestamp }) => ({ note, type, timestamp }))
+        .sort((a, b) => a.timestamp - b.timestamp)
+    };
+  }
+
+  restorePlaylist() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(playlistKey) || 'null');
+      if (Array.isArray(saved?.recordings)) {
+        const restored = saved.recordings.map(recording => this.normalizeRecording(recording));
+        this.selectedRecordingIndex = restored[saved.selectedIndex] ?
+          restored.slice(0, saved.selectedIndex).filter(Boolean).length : -1;
+        this.recordings = restored.filter(Boolean);
+      } else {
+        const previous = this.normalizeRecording({
+          name: 'Recording 1', bpm: this.bpm, tone: this.toneType,
+          notes: JSON.parse(localStorage.getItem(draftKey) || 'null')
+        });
+        if (previous) {
+          this.recordings.push(previous);
+          this.selectedRecordingIndex = 0;
+          if (this.savePlaylist()) localStorage.removeItem(draftKey);
+        }
+      }
+    } catch (error) {
+      console.warn('Unable to restore Piano Playlist:', error);
+    }
+    this.restoreWorkingNotes();
+  }
+
+  restoreWorkingNotes() {
+    const recording = this.recordings[this.selectedRecordingIndex];
+    if (recording) {
+      this.recordedNotes = recording.notes.slice();
+      return;
+    }
+    try {
+      const notes = JSON.parse(localStorage.getItem(draftKey) || '[]');
+      this.recordedNotes = this.normalizeRecording({ notes })?.notes || [];
+    } catch {
+      this.recordedNotes = [];
+    }
+  }
+
+  savePlaylist() {
+    try {
+      localStorage.setItem(playlistKey, JSON.stringify({
+        recordings: this.recordings, selectedIndex: this.selectedRecordingIndex
+      }));
+      return true;
+    } catch (error) {
+      console.warn('Unable to save Piano Playlist:', error);
+      window.alert('Piano Playlist could not be saved in this browser. Use Save in Playlist to export your recordings.');
+      return false;
+    }
+  }
+
+  getPlaylistButton(action) {
+    return document.getElementById(`playlist-${action}-button`);
+  }
+
+  initPlaylist() {
+    this.playlistBody = document.getElementById('recording-playlist-items');
+    const input = document.getElementById('playlist-file-input');
+    this.getPlaylistButton('previous').addEventListener('click', () => this.playAdjacentRecording(-1));
+    this.getPlaylistButton('next').addEventListener('click', () => this.playAdjacentRecording(1));
+    this.getPlaylistButton('clear').addEventListener('click', () => {
+      if (this.recordingArmed || !this.recordings.length || !window.confirm('Clear all Piano recordings?')) return;
+      this.clearPlaylistSelection();
+      this.recordings = [];
+      this.savePlaylist();
+      this.renderPlaylist();
+    });
+    this.getPlaylistButton('load').addEventListener('click', () => input.click());
+    input.addEventListener('change', () => this.importPlaylist(input));
+    this.getPlaylistButton('save').addEventListener('click', () => this.exportPlaylist());
+    this.renderPlaylist();
+  }
+
+  setWorkingDraft(notes) {
+    this.stopPlayback();
+    this.recordedNotes = notes;
+    localStorage.setItem(draftKey, JSON.stringify(notes));
+    if (this.selectedRecordingIndex !== -1) {
+      this.selectedRecordingIndex = -1;
+      this.savePlaylist();
+    }
+    this.updatePlaylistControls();
+  }
+
+  selectRecording(index) {
+    if (this.recordingArmed || !this.recordings[index]) return false;
+    if (this.selectedRecordingIndex !== index) {
+      this.stopPlayback();
+      this.selectedRecordingIndex = index;
+      const recording = this.recordings[index];
+      this.recordedNotes = recording.notes.slice();
+      this.bpm = recording.bpm;
+      this.toneType = recording.tone;
+      document.getElementById('tone-type').value = this.toneType;
+      document.getElementById('recordingText').classList.remove('error');
+      this.saveSettings();
+      this.savePlaylist();
+      this.updateRecordingText();
+      this.syncRecordingControls();
+    }
+    return true;
+  }
+
+  playAdjacentRecording(direction) {
+    const count = this.recordings.length;
+    if (this.recordingArmed || !count) return;
+    const index = this.selectedRecordingIndex < 0 ? (direction > 0 ? 0 : count - 1)
+      : (this.selectedRecordingIndex + direction + count) % count;
+    if (this.selectRecording(index)) this.startPlayback();
+  }
+
+  clearPlaylistSelection() {
+    if (this.selectedRecordingIndex < 0) return;
+    this.stopPlayback();
+    this.selectedRecordingIndex = -1;
+    this.restoreWorkingNotes();
+    this.updateRecordingText();
+  }
+
+  removeRecording(index) {
+    if (this.recordingArmed || !this.recordings[index]) return;
+    if (this.selectedRecordingIndex === index) this.clearPlaylistSelection();
+    else if (this.selectedRecordingIndex > index) this.selectedRecordingIndex--;
+    this.recordings.splice(index, 1);
+    this.savePlaylist();
+    this.renderPlaylist();
+  }
+
+  updatePlaylistControls() {
+    if (!this.playlistBody) return;
+    const armed = this.recordingArmed;
+    const count = this.recordings.length;
+    this.getPlaylistButton('previous').disabled = armed || count < 2;
+    this.getPlaylistButton('next').disabled = armed || count < 2;
+    this.getPlaylistButton('clear').disabled = armed || count === 0;
+    this.getPlaylistButton('load').disabled = armed;
+    this.getPlaylistButton('save').disabled = count === 0;
+    for (const [index, row] of Array.from(this.playlistBody.rows).entries()) {
+      const selected = index === this.selectedRecordingIndex;
+      const playing = selected && this.isPlaying;
+      row.classList.toggle('table-row-selected', selected);
+      const play = row.querySelector('.recording-col-play button');
+      play.disabled = armed;
+      play.classList.toggle('button-on', playing);
+      play.setAttribute('aria-pressed', String(playing));
+      play.setAttribute('aria-label', `${playing ? 'Stop' : 'Play'} ${this.recordings[index].name}`);
+      row.querySelector('.recording-col-remove button').disabled = armed;
+    }
+  }
+
+  exportPlaylist() {
+    if (!this.recordings.length) return;
+    const json = JSON.stringify({ release: 'piano', version: 1, recordings: this.recordings }, null, 2);
+    const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'pekosoft_piano_recordings.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async importPlaylist(input) {
+    const file = input.files[0];
+    if (!file || this.recordingArmed) return;
+    try {
+      const data = JSON.parse(await file.text());
+      if (data?.release !== 'piano' || data.version !== 1 || !Array.isArray(data.recordings) ||
+          !data.recordings.length) throw new Error('Invalid Piano Playlist');
+      const imported = data.recordings.map(recording => this.normalizeRecording(recording));
+      if (imported.some(recording => !recording)) throw new Error('Invalid recording');
+      if (this.recordingArmed) return;
+      const first = this.recordings.length;
+      this.recordings.push(...imported);
+      this.renderPlaylist();
+      this.selectRecording(first);
+    } catch {
+      window.alert('Could not open Piano recordings. Choose a Playlist file saved from Piano.');
+    } finally {
+      input.value = '';
+    }
+  }
+
+  renderPlaylist() {
+    const rows = document.createDocumentFragment();
+    let totalNotes = 0;
+    let totalDuration = 0;
+    this.recordings.forEach((recording, index) => {
+      const row = document.createElement('tr');
+      const cell = (column, value = '') => {
+        const element = row.insertCell();
+        element.className = `recording-col-${column}`;
+        element.textContent = value;
+        return element;
+      };
+      const action = (column, icon, title, label, handler) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'square icon-only';
+        button.title = title;
+        button.setAttribute('aria-label', label);
+        button.dataset.helpEntry = title;
+        button.innerHTML = `<svg class="icons" aria-hidden="true"><use href="/icons.svg#${icon}" /></svg>`;
+        button.addEventListener('click', handler);
+        cell(column).appendChild(button);
+      };
+      const duration = recording.notes.at(-1).timestamp;
+      const notes = recording.notes.filter(event => event.type === 'start').length;
+      totalNotes += notes;
+      totalDuration += duration;
+
+      cell('index', index + 1);
+      const name = cell('name', recording.name);
+      name.title = recording.name;
+      const preview = document.createElement('canvas');
+      preview.className = 'recording-preview-canvas';
+      preview.width = 160;
+      preview.height = 24;
+      preview.setAttribute('aria-label', `${recording.name} preview`);
+      this.drawRecordingPreview(preview, recording.notes, duration);
+      cell('preview').appendChild(preview);
+      cell('duration', formatDuration(duration));
+      cell('hits', notes);
+      cell('bpm', recording.bpm);
+      const added = new Date(recording.createdAt);
+      const pad = part => String(part).padStart(2, '0');
+      cell('added', `${pad(added.getDate())}-${pad(added.getMonth() + 1)}-${added.getFullYear()} ${pad(added.getHours())}:${pad(added.getMinutes())}:${pad(added.getSeconds())}`);
+      action('play', 'play', 'Toggle recording playback', `Play ${recording.name}`, () => {
+        if (this.isPlaying && this.selectedRecordingIndex === index) this.stopPlayback();
+        else if (this.selectRecording(index)) this.startPlayback();
+      });
+      action('remove', 'delete', 'Remove recording', `Remove ${recording.name}`, () => this.removeRecording(index));
+      row.addEventListener('click', event => {
+        if (!event.target.closest('button')) this.selectRecording(index);
+      });
+      row.addEventListener('dblclick', event => {
+        if (!event.target.closest('button') && this.selectRecording(index)) this.startPlayback();
+      });
+      rows.appendChild(row);
+    });
+    this.playlistBody.replaceChildren(rows);
+    document.getElementById('recording-playlist-count').textContent = String(this.recordings.length);
+    document.getElementById('recording-playlist-duration').textContent = formatDuration(totalDuration);
+    document.getElementById('recording-playlist-hits').textContent = String(totalNotes);
+    this.updatePlaylistControls();
+  }
+
+  drawRecordingPreview(canvas, notes, duration) {
+    const context = canvas.getContext('2d');
+    const pitches = notes.map(event => this.keysByNote.get(event.note).midi);
+    const lo = pitches.reduce((min, pitch) => Math.min(min, pitch), Infinity);
+    const hi = pitches.reduce((max, pitch) => Math.max(max, pitch), -Infinity);
+    const starts = new Map();
+    context.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--color1').trim();
+    const draw = (note, start, end) => {
+      const midi = this.keysByNote.get(note).midi;
+      const y = hi === lo ? 11 : Math.round((hi - midi) / (hi - lo) * 22);
+      const x = Math.min(canvas.width - 1, start / (duration || 1) * canvas.width);
+      context.fillRect(x, y, Math.max(1, (end - start) / (duration || 1) * canvas.width), 2);
+    };
+    for (const event of notes) {
+      const start = starts.get(event.note);
+      if (start !== undefined) draw(event.note, start, event.timestamp);
+      if (event.type === 'start') starts.set(event.note, event.timestamp);
+      else starts.delete(event.note);
+    }
+    for (const [note, start] of starts) draw(note, start, duration);
   }
 
   updateNoteLabels() {
@@ -1215,11 +1690,12 @@ class Piano {
       });
     }
     if (allowHaptic) {
+      this.advanceCountIn(this.audioContext.currentTime);
       this.vibrate();
     }
     if (!this.activeOscillators.has(key.note)) {
       const keyElement = document.querySelector(`[data-note="${key.note}"]`);
-      keyElement.classList.add('active');
+      keyElement?.classList.add('active');
       
       const { oscillator, gainNode, tone } = this.createOscillator(key.freq);
       this.activeOscillators.set(key.note, oscillator);
@@ -1235,22 +1711,18 @@ class Piano {
         this.saveSettings();
       }
       this.startRollNote(key);
-      // Record note if recording
       if (this.isRecording) {
-        this.recordedNotes.push({
-          note: key.note,
-          type: 'start',
-          timestamp: Date.now() - this.recordStartTime
-        });
-        this.updateRecordingText();
+        this.recordingNotesHeld.add(key.note);
+        this.captureNote(key.note, 'start');
       }
     }
   }
 
   stopNote(key) {
+    this.advanceCountIn(this.audioContext.currentTime);
     if (this.activeOscillators.has(key.note)) {
       const keyElement = document.querySelector(`[data-note="${key.note}"]`);
-      keyElement.classList.remove('active');
+      keyElement?.classList.remove('active');
       
       const activeVoice = this.activeGains.get(key.note);
       const gainNode = activeVoice.gainNode;
@@ -1291,14 +1763,8 @@ class Piano {
       this.activeGains.delete(key.note);
       this.stopRollNote(key);
 
-      // Record note stop if recording
-      if (this.isRecording) {
-        this.recordedNotes.push({
-          note: key.note,
-          type: 'stop',
-          timestamp: Date.now() - this.recordStartTime
-        });
-        this.updateRecordingText();
+      if (this.isRecording && this.recordingNotesHeld.delete(key.note)) {
+        this.captureNote(key.note, 'stop');
       }
     }
   }
@@ -1307,10 +1773,10 @@ class Piano {
     const textarea = document.getElementById('recordingText');
     textarea.addEventListener('input', () => {
       try {
-        this.recordedNotes = this.parseRecordingText(textarea.value);
-        
-        // Save to localStorage
-        localStorage.setItem('piano.recording', JSON.stringify(this.recordedNotes));
+        if (this.recordingArmed) return;
+        const notes = this.parseRecordingText(textarea.value);
+        this.setWorkingDraft(notes);
+        this.formattedRecording = textarea.value;
         
         // Remove error styling if present
         textarea.classList.remove('error');
@@ -1335,7 +1801,7 @@ class Piano {
   }
 
   saveRecordingToFile() {
-    if (this.recordedNotes.length === 0) return;
+    if (this.recordingArmed || this.recordedNotes.length === 0) return;
 
     // Create text content
     const content = this.formattedRecording;
@@ -1375,7 +1841,7 @@ class Piano {
   }
 
   async synthesizeRecordingAsWav() {
-    if (this.recordedNotes.length === 0) return;
+    if (this.recordingArmed || this.recordedNotes.length === 0) return;
 
     const maxTimestamp = Math.max(...this.recordedNotes.map(n => n.timestamp));
     const sampleRate = 44100;

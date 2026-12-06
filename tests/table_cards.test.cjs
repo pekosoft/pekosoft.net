@@ -338,10 +338,17 @@ test('supported tables retain Cards while Updates remains table-only', () => {
   for (const [file, key, button] of [
     ['bpm_calculator.php', 'bpm_calculator.table_view', 'table-view-button'],
     ['audio_player.php', 'player.playlist_table_view', 'playlist-view-button'],
-    ['drum_machine.php', 'drum_machine.playlist_table_view', 'playlist-view-button']
+    ['drum_machine.php', 'drum_machine', 'playlist-view-button'],
+    ['piano.php', 'piano', 'playlist-view-button']
   ]) {
-    const template = fs.readFileSync(path.join(root, 'tools', file), 'utf8');
-    if (file === 'audio_player.php') {
+    let template = fs.readFileSync(path.join(root, 'tools', file), 'utf8');
+    if (file === 'drum_machine.php' || file === 'piano.php') {
+      assert.ok(template.includes('/elements/recording_playlist.php'));
+      assert.ok(template.includes(`$release = "${key}"`));
+      template = fs.readFileSync(path.join(root, 'elements', 'recording_playlist.php'), 'utf8')
+        .replace('<?php echo $release; ?>', key);
+      assert.ok(template.includes(`data-cards-key="${key}.playlist_table_view"`));
+    } else if (file === 'audio_player.php') {
       assert.ok(template.includes('data-cards-key="<?php echo $toolStorage; ?>.playlist_table_view"'));
     } else {
       assert.ok(template.includes(`data-cards-key="${key}"`));

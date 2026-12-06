@@ -1,0 +1,111 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const test = require('node:test');
+const vm = require('node:vm');
+
+const source = fs.readFileSync(require.resolve('../js/piano.js'), 'utf8');
+const savedNotes = [
+  { note: 'C4', type: 'start', timestamp: 0 },
+  { note: 'C4', type: 'stop', timestamp: 200 }
+];
+const plain = value => JSON.parse(JSON.stringify(value));
+
+function createPiano(saved = {}) {
+  const storage = new Map(Object.entries(saved));
+  const guide = [];
+  const context = vm.createContext({
+    getComputedStyle: () => ({ getPropertyValue: () => '' }),
+    document: { documentElement: {}, addEventListener() {}, getElementById: () => ({ classList: { remove() {} } }) },
+    window: {
+      playTransientSound({ when, pitchRatio }) {
+        guide.push({ when, pitchRatio });
+        return { stopNode: { stop() {}, addEventListener() {} } };
+      }
+    },
+    localStorage: {
+      getItem: key => storage.get(key) ?? null,
+      setItem: (key, value) => storage.set(key, value),
+      removeItem: key => storage.delete(key)
+    },
+    clearTimeout() {},
+    setTimeout: () => 1
+  });
+  vm.runInContext(source + '\nglobalThis.PianoClass = Piano;', context);
+  const piano = Object.assign(Object.create(context.PianoClass.prototype), {
+    audioContext: { currentTime: 10, resume: async () => {} },
+    activeOscillators: new Map(),
+    guideSources: new Set(),
+    recordingNotesHeld: new Set(),
+    countInEndTime: null,
+    isRecording: false,
+    countIn: 1,
+    bpm: 120,
+    toneType: 'sine',
+    recordings: [],
+    selectedRecordingIndex: -1,
+    recordedNotes: [],
+    keysByNote: new Map([['C4', { midi: 60 }], ['E4', { midi: 64 }]]),
+    recordingStatus: {},
+    syncRecordingControls() {},
+    updateRecordingText() {},
+    renderPlaylist() {}
+  });
+  return { piano, storage, guide };
+}
+
+test('Count-in uses four accented beats at selected BPM without capturing lead-in clicks', () => {
+  const { piano, guide } = createPiano();
+  piano.startRecording();
+  assert.equal(piano.isRecording, false);
+  for (const time of [10.5, 11, 11.5, 12]) {
+    piano.audioContext.currentTime = time;
+    piano.scheduleGuide();
+  }
+  assert.equal(piano.isRecording, false);
+  piano.audioContext.currentTime = 12.04;
+  piano.scheduleGuide();
+  assert.equal(piano.isRecording, true);
+  assert.equal(piano.recordStartTime, 12.03);
+  assert.deepEqual(guide, [
+    { when: 10.03, pitchRatio: 1.5 }, { when: 10.53, pitchRatio: 1 },
+    { when: 11.03, pitchRatio: 1 }, { when: 11.53, pitchRatio: 1 }
+  ]);
+  assert.equal(piano.recordedNotes.length, 0);
+  assert.equal(piano.guideTimer, null);
+});
+
+test('A new take appends, closes held notes, and survives reload without overwriting earlier takes', () => {
+  const { piano, storage } = createPiano({ 'piano.recording': JSON.stringify(savedNotes) });
+  piano.restorePlaylist();
+  assert.deepEqual(plain(piano.recordedNotes), savedNotes);
+  assert.equal(storage.has('piano.recording'), false);
+  piano.countIn = 0;
+  piano.bpm = 90;
+  piano.startRecording();
+  piano.recordingNotesHeld.add('E4');
+  piano.captureNote('E4', 'start');
+  piano.audioContext.currentTime += 0.25;
+  piano.stopRecording();
+  const saved = JSON.parse(storage.get('piano.playlist'));
+  assert.equal(saved.selectedIndex, 1);
+  assert.deepEqual(saved.recordings[0].notes, savedNotes);
+  assert.equal(saved.recordings[1].bpm, 90);
+  assert.deepEqual(saved.recordings[1].notes, [
+    { note: 'E4', type: 'start', timestamp: 0 },
+    { note: 'E4', type: 'stop', timestamp: 250 }
+  ]);
+  const reloaded = createPiano(Object.fromEntries(storage)).piano;
+  reloaded.restorePlaylist();
+  assert.deepEqual(plain(reloaded.recordedNotes), saved.recordings[1].notes);
+});
+
+test('Empty recording does not discard the selected take or add an empty row', () => {
+  const { piano } = createPiano({ 'piano.recording': JSON.stringify(savedNotes) });
+  piano.restorePlaylist();
+  piano.countIn = 0;
+  piano.startRecording();
+  piano.stopRecording();
+  assert.equal(piano.recordings.length, 1);
+  assert.equal(piano.selectedRecordingIndex, 0);
+  assert.deepEqual(plain(piano.recordedNotes), savedNotes);
+});

@@ -6,8 +6,9 @@
   $release = "piano";
   $releaseName = "Piano";
   $releasePage = "";
-  $availableModules = ["tool", "controls", "timeline", "panel", "meters"];
+  $availableModules = ["tool", "controls", "timeline", "playlist", "panel", "meters"];
   ?>
+  <link rel="stylesheet" href="/css/recording_playlist.css?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/css/recording_playlist.css'); ?>">
   <link rel="stylesheet" type="text/css" href="/css/<?php echo $release; ?>.css?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/css/' . $release . '.css'); ?>">
 </head>
 
@@ -37,15 +38,32 @@
     <div class="module-body controls border">
       <div class="controls-buttons wrapper">
         <button id="play-button" title="Play recording"><svg class="icons" role="img"><use href="/icons.svg#play" /></svg><span class="button-text">Play</span></button>
-        <button id="record-button" title="Record notes"><svg class="icons" role="img"><use href="/icons.svg#record" /></svg><span class="button-text">Record</span></button>
+        <button id="record-button" title="Start recording" aria-pressed="false"><svg class="icons" role="img"><use href="/icons.svg#record" /></svg><span class="button-text">Record</span></button>
         <button id="loop-button" title="Loop playback"><svg class="icons" role="img"><use href="/icons.svg#loop" /></svg><span class="button-text">Loop</span></button>
+        <button id="metronome-button" class="square" title="Toggle metronome" aria-pressed="false">
+          <svg class="icons"><use href="/icons.svg#metronome" /></svg>
+          <span class="button-text">Metronome</span>
+        </button>
         <button id="haptic-button" title="Toggle haptic feedback"><svg class="icons" role="img"><use href="/icons.svg#haptic" /></svg><span class="button-text">Haptic</span></button>
         <button id="sound-master-button" title="Toggle all sounds"><svg class="icons" role="img"><use href="/icons.svg#sound" /></svg><span class="button-text">Sound</span></button>
-        <button id="save-controls-button" title="Save recording as WAV"><svg class="icons" role="img"><use href="/icons.svg#download" /></svg><span class="button-text">Save</span></button>
+        <button id="save-controls-button" data-help-entry="Save WAV" title="Save recording as WAV"><svg class="icons" role="img"><use href="/icons.svg#download" /></svg><span class="button-text">Save</span></button>
         <button id="reset-button" title="Reset to default"><svg class="icons" role="img"><use href="/icons.svg#reset" /></svg><span class="button-text">Reset</span></button>
       </div>
 
       <div class="controls-values wrapper">
+        <div class="pair">
+          <label for="count-in-select" title="Count beats before recording">Count-in:</label>
+          <select id="count-in-select">
+            <option value="0">Off</option>
+            <option value="1" selected>One bar</option>
+            <option value="2">Two bars</option>
+            <option value="4">Four bars</option>
+          </select>
+        </div>
+        <div class="pair">
+          <label for="bpm-input" title="Beats per minute">BPM:</label>
+          <input type="number" id="bpm-input" min="30" max="320" step="1" value="120">
+        </div>
         <div class="pair">
           <label for="tone-type" title="Tone waveform">Tone:</label>
           <select id="tone-type">
@@ -72,6 +90,17 @@
       <div class="controls-sliders">
         <div class="controls-slider-block">
           <div class="range-input-wrapper">
+            <button id="tempo-decrease-button" class="square icon-only colored" title="Decrease BPM" aria-label="Decrease BPM" data-help-entry="BPM">
+              <svg class="icons" role="img"><use href="/icons.svg#chevron_left" /></svg>
+            </button>
+            <input type="range" id="tempo-slider" min="30" max="320" step="1" value="120" aria-label="Tempo">
+            <button id="tempo-increase-button" class="square icon-only colored" title="Increase BPM" aria-label="Increase BPM" data-help-entry="BPM">
+              <svg class="icons" role="img"><use href="/icons.svg#chevron_right" /></svg>
+            </button>
+          </div>
+        </div>
+        <div class="controls-slider-block">
+          <div class="range-input-wrapper">
             <button id="volume-decrease-button" class="square icon-only colored" title="Decrease volume" aria-label="Decrease volume">
               <svg class="icons" role="img"><use href="/icons.svg#chevron_left" /></svg>
             </button>
@@ -84,6 +113,9 @@
       </div>
 
       <input type="file" id="file-input" accept=".txt" style="display: none;">
+    </div>
+    <div class="module-footer wrapper colored" id="recording-status-footer" hidden>
+      <output id="recording-status" role="status" aria-live="polite"></output>
     </div>
   </div>
 
@@ -125,6 +157,11 @@
     </div>
   </div>
 
+  <?php
+  $playlistEventLabel = "notes";
+  require $_SERVER['DOCUMENT_ROOT'] . "/elements/recording_playlist.php";
+  ?>
+
   <div id="panel-container" class="container">
     <div class="module-body standard border">
       <textarea id="recordingText" class="recording-text" placeholder="Recording data will appear here. Each line format: {timestamp}ms: {start|stop} {note}"></textarea>
@@ -149,6 +186,7 @@
 
   <script src="/js/modules.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/modules.js'); ?>"></script>
   <script src="/js/drag.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/drag.js'); ?>"></script>
+  <script src="/js/audio.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/audio.js'); ?>"></script>
   <script type="module" src="/js/piano.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/piano.js'); ?>"></script>
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/elements/beta_footer.php"); ?>
 </body>

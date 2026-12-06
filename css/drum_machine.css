@@ -305,13 +305,6 @@
   flex-wrap: wrap;
 }
 
-#recording-status {
-  display: block;
-  width: 100%;
-  padding: 4px;
-  text-align: center;
-}
-
 #timeline-container #drum-roll {
   display: block;
   width: 100%;
@@ -341,25 +334,6 @@
   border: none;
 }
 
-#playlist-container .standard {
-  padding: 0;
-  flex: 1 1 auto;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-#playlist-container.module-maximized .standard {
-  height: 100%;
-}
-
-#playlist-container .playlist-table {
-  flex: 1 1 auto;
-  min-height: 0;
-  max-height: none;
-  overflow: auto;
-}
-
 #history-container .module-history-body {
   padding: 0;
   display: flex;
@@ -372,15 +346,6 @@
   min-height: 0;
   max-height: none;
   overflow: auto;
-}
-
-.recording-playlist-data {
-  min-width: 900px;
-  margin: 0;
-}
-
-.recording-playlist-data tbody tr {
-  cursor: pointer;
 }
 
 .history-playlist-data {
@@ -434,65 +399,6 @@ td.history-col-label {
   width: 20px;
   height: 20px;
   fill: var(--white);
-}
-
-.recording-playlist-data th,
-.recording-playlist-data td {
-  padding: 4px 8px;
-}
-
-.recording-playlist-data tfoot td {
-  text-align: left;
-  background: var(--black);
-}
-
-.recording-col-index,
-.recording-col-hits,
-.recording-col-bpm {
-  width: 64px;
-}
-
-.recording-col-name {
-  width: 180px;
-}
-
-td.recording-col-name {
-  text-align: left;
-}
-
-.recording-col-preview {
-  width: 180px;
-}
-
-.recording-col-duration {
-  width: 104px;
-}
-
-.recording-col-added {
-  width: 160px;
-}
-
-.recording-col-play,
-.recording-col-remove {
-  width: 44px;
-}
-
-.recording-preview-canvas {
-  display: block;
-  width: 160px;
-  height: 24px;
-  margin: auto;
-}
-
-.recording-col-play button,
-.recording-col-remove button {
-  min-width: var(--size2);
-}
-
-.recording-playlist-summary {
-  display: inline-block;
-  margin-right: 20px;
-  white-space: nowrap;
 }
 
 #record-button.recording,

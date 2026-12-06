@@ -20,6 +20,26 @@
 
 <div class="feature-row border">
   <svg class="standard-image-help">
+    <use href="/icons.svg#play"></use>
+  </svg>
+  <div class="justify">
+    <h1>Play <span class="object">button</span></h1>
+    Plays or pauses the selected reference tone without clearing the target. If no note is selected, starts with the first note in the current profile.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help">
+    <use href="/icons.svg#skip_right"></use>
+  </svg>
+  <div class="justify">
+    <h1>Next <span class="object">button</span></h1>
+    Selects the next target note and wraps back to the first after the last. If a reference tone is playing, switches to the next tone without pausing.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help">
     <use href="/icons.svg#mic"></use>
   </svg>
   <div class="justify">
@@ -85,7 +105,7 @@
   </svg>
   <div class="justify">
     <h1>Follow <span class="object">button</span></h1>
-    Auto-selects nearest target note from active profile during live detection. Turning this off lets you lock a target manually by pressing one of the target note buttons. <span class="default">Default: on.</span>
+    Auto-selects nearest target note from active profile during live detection. Turning this off lets you lock a target manually by using the target note buttons or Next. <span class="default">Default: on.</span>
   </div>
 </div>
 
@@ -95,7 +115,7 @@
   </svg>
   <div class="justify">
     <h1>Sound <span class="object">button</span></h1>
-    Toggles output from target note buttons. <span class="default">Default: on.</span>
+    Toggles reference tone output. <span class="default">Default: on.</span>
   </div>
 </div>
 

@@ -24,6 +24,8 @@ const centsReadout = document.getElementById('cents-readout');
 const statusReadout = document.getElementById('status-readout');
 
 const targetGrid = document.getElementById('target-grid');
+const targetPlayButton = document.getElementById('target-play-button');
+const targetNextButton = document.getElementById('target-next-button');
 const tunerNeedle = document.getElementById('tuner-needle');
 
 const volumeSlider = document.getElementById('volume-slider');
@@ -110,6 +112,7 @@ let toneOutputGainNode = null;
 let timeDomainBuffer = null;
 let targetToneVoice = null;
 let targetToneRunning = false;
+let targetToneStarting = false;
 let targetToneFrequency = 0;
 let targetToneRequest = 0;
 
@@ -231,7 +234,7 @@ function findNearestTargetIndexByMidi(targets, midi) {
 
 function renderTargetButtons() {
   const targets = getProfileTargets(state.profile);
-  targetGrid.innerHTML = '';
+  targetGrid.querySelectorAll('.tuner-target-button').forEach(button => button.remove());
 
   const showButtonText = document.body.classList.contains('show-button-text');
 
@@ -241,25 +244,11 @@ function renderTargetButtons() {
     button.title = `Set target to ${target.noteName}`;
 
     button.innerHTML = `<svg class="icons"><use href="/icons.svg#letter_${target.noteName[0].toLowerCase()}" /></svg><span class="button-text">${target.noteName}</span>`;
-    button.addEventListener('click', async () => {
-      const isAlreadySelected = index === getCurrentSelectedIndex();
-      setCurrentSelectedIndex(isAlreadySelected ? -1 : index);
-      state.followTarget = false;
-      updateFollowButton();
-      updateCurrentTarget();
-
-      if (isAlreadySelected) {
-        stopTargetTone();
-      } else {
-        await startTargetTone();
-      }
-
-      saveSettings();
-      updateTargetSelection();
-      syncReadout();
+    button.addEventListener('click', () => {
+      selectTarget(index === getCurrentSelectedIndex() ? -1 : index, true);
     });
 
-    targetGrid.appendChild(button);
+    targetGrid.insertBefore(button, targetPlayButton);
   });
 
   updateTargetSelection();
@@ -268,9 +257,44 @@ function renderTargetButtons() {
 // Toggle which target button looks selected, without rebuilding the button set
 function updateTargetSelection() {
   const selectedIndex = getCurrentSelectedIndex();
-  Array.from(targetGrid.children).forEach((button, index) => {
-    button.classList.toggle('button-on', index === selectedIndex);
+  targetGrid.querySelectorAll('.tuner-target-button').forEach((button, index) => {
+    const selected = index === selectedIndex;
+    button.classList.toggle('button-on', selected);
+    button.setAttribute('aria-pressed', String(selected));
   });
+}
+
+function selectTarget(index, play) {
+  setCurrentSelectedIndex(index);
+  state.followTarget = false;
+  updateFollowButton();
+  updateCurrentTarget();
+  if (index === -1) stopTargetTone();
+  else if (play) startTargetTone();
+
+  saveSettings();
+  updateTargetSelection();
+  syncReadout();
+}
+
+function isTargetToneActive() {
+  return targetToneStarting || targetToneRunning;
+}
+
+function updateTargetPlayButton() {
+  const active = isTargetToneActive();
+  targetPlayButton.classList.toggle('button-on', active);
+  targetPlayButton.setAttribute('aria-pressed', String(active));
+}
+
+function toggleTargetPlayback() {
+  if (isTargetToneActive()) stopTargetTone();
+  else selectTarget(Math.max(0, getCurrentSelectedIndex()), true);
+}
+
+function selectNextTarget() {
+  const count = getProfileTargets(state.profile).length;
+  if (count) selectTarget((getCurrentSelectedIndex() + 1) % count, isTargetToneActive());
 }
 
 function clamp(value, min, max) {
@@ -815,6 +839,8 @@ function releaseToneVoice(voice) {
 
 async function startTargetTone() {
   const request = ++targetToneRequest;
+  targetToneStarting = true;
+  updateTargetPlayButton();
   try {
     await ensureAudioContext();
     const target = getCurrentTarget();
@@ -828,6 +854,11 @@ async function startTargetTone() {
     }
   } catch (error) {
     console.error('Unable to start tuner target tone:', error);
+  } finally {
+    if (request === targetToneRequest) {
+      targetToneStarting = false;
+      updateTargetPlayButton();
+    }
   }
 }
 
@@ -836,6 +867,8 @@ function stopTargetTone() {
   releaseToneVoice(targetToneVoice);
   targetToneVoice = null;
   targetToneRunning = false;
+  targetToneStarting = false;
+  updateTargetPlayButton();
   updateMetersSourceBridge();
 }
 
@@ -1008,6 +1041,9 @@ function resetAll() {
   syncReadout();
   saveSettings();
 }
+
+targetPlayButton.addEventListener('click', toggleTargetPlayback);
+targetNextButton.addEventListener('click', selectNextTarget);
 
 listenButton.addEventListener('click', () => {
   if (state.listening) {

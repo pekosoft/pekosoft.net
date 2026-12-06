@@ -143,6 +143,7 @@ test('Tuner replaces target voices with shared fades without resetting Meters', 
     audioContext: context,
     targetToneVoice: null,
     targetToneRunning: false,
+    targetToneStarting: false,
     targetToneFrequency: 0,
     targetToneRequest: 0,
     TARGET_TONE_FADE_SEC: 0.02,
@@ -151,6 +152,7 @@ test('Tuner replaces target voices with shared fades without resetting Meters', 
     ensureAudioContext: () => audioReady,
     ensureToneMetersAnalyserNode: () => destination,
     updateToneVolume() {},
+    updateTargetPlayButton() {},
     updateMetersSourceBridge() { meterUpdates++; },
     console,
     window: {
@@ -214,3 +216,32 @@ for (const supportsHold of [true, false]) {
     assert.deepEqual(events.slice(-2), ['oscillator disconnected', 'gain disconnected']);
   });
 }
+
+test('Play and Next start at the first note, retain selection on pause and wrap in profile order', () => {
+  let index = -1;
+  const actions = [];
+  const tuner = vm.runInNewContext(`
+    ${source.slice(source.indexOf('function toggleTargetPlayback('), source.indexOf('function clamp('))}
+    ({ toggleTargetPlayback, selectNextTarget })
+  `, {
+    state: { profile: 'guitar' },
+    isTargetToneActive: () => actions.at(-1)?.[1] === true,
+    getCurrentSelectedIndex: () => index,
+    getProfileTargets: () => Array(6),
+    selectTarget(next, play) { index = next; actions.push([next, play]); },
+    stopTargetTone() { actions.push([null, false]); }
+  });
+  tuner.selectNextTarget();
+  tuner.toggleTargetPlayback();
+  for (let i = 0; i < 6; i++) tuner.selectNextTarget();
+  tuner.toggleTargetPlayback();
+  tuner.selectNextTarget();
+  tuner.toggleTargetPlayback();
+  assert.deepEqual(actions, [
+    [0, false], [0, true], [1, true], [2, true], [3, true], [4, true], [5, true],
+    [0, true], [null, false], [1, false], [1, true]
+  ]);
+  assert.match(template, /id="target-grid"[^>]*>\s*<button id="target-play-button"[\s\S]*?<button id="target-next-button"/);
+  assert.match(help, /<h1>Play <span class="object">button/);
+  assert.match(help, /<h1>Next <span class="object">button/);
+});

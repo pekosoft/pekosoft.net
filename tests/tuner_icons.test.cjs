@@ -54,7 +54,8 @@ function renderTargetNotes(profile, noteNames, showButtonText = false) {
   vm.runInNewContext(`${renderTargetButtons}\nrenderTargetButtons();`, {
     state: { profile },
     getProfileTargets: () => noteNames.map(noteName => ({ noteName })),
-    targetGrid: { innerHTML: '', appendChild: button => buttons.push(button) },
+    targetGrid: { querySelectorAll: () => [], insertBefore: button => buttons.push(button) },
+    targetPlayButton: {},
     document: {
       body: { classList: { contains: () => showButtonText } },
       createElement: () => ({ addEventListener() {} })

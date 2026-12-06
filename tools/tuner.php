@@ -20,7 +20,16 @@
 
   <div id="tool-container" class="container">
     <div class="module-body border">
-      <div id="target-grid" class="controls-buttons wrapper"></div>
+      <div id="target-grid" class="controls-buttons wrapper">
+        <button id="target-play-button" type="button" class="square" title="Toggle reference tone playback" aria-pressed="false">
+          <svg class="icons"><use href="/icons.svg#play" /></svg>
+          <span class="button-text">Play</span>
+        </button>
+        <button id="target-next-button" type="button" class="square" title="Select next target note">
+          <svg class="icons"><use href="/icons.svg#skip_right" /></svg>
+          <span class="button-text">Next</span>
+        </button>
+      </div>
 
       <div class="standard tuner-stage-wrapper">
         <div class="tuner-stage">

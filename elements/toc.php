@@ -79,40 +79,42 @@
         <div class="settings-toggle-row"><input type="checkbox" name="multicolor" id="multicolor" hidden><button type="button" data-setting-toggle="multicolor" title="Multicolor meters" class="toc-button"><svg class="icons"><use href="/icons.svg#alpha" /></svg>Multicolor</button></div>
         <div class="settings-toggle-row"><input type="checkbox" name="toggle-wrap" id="toggle-wrap" hidden><button type="button" data-setting-toggle="toggle-wrap" title="Panel text wrap" class="toc-button"><svg class="icons"><use href="/icons.svg#wrap_text" /></svg>Wrap</button></div>
 
-        <div class="setting-row settings-controls-start">
-          <label for="font_size_selector" title="Default font size" class="settings-control-label">Font:</label>
-          <div class="knob-wrap"><select id="font_size_selector"><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select><button id="font-size-knob" class="knob-control" type="button" title="Default font size" aria-label="Font"></button></div>
-        </div>
-        <div class="setting-row settings-native-menu">
-          <label for="interface-color-selector" title="Set interface color" class="settings-control-label" data-help-entry="Color" data-help-kind="menu" data-help-release="index">Color:</label>
-          <div class="knob-wrap">
-            <select id="interface-color-selector">
-              <option value="grey">Grey</option>
-              <option value="purple">Purple</option>
-              <option value="blue">Blue</option>
-              <option value="red">Red</option>
-              <option value="green">Green</option>
-              <option value="teal">Teal</option>
-              <option value="yellow">Yellow</option>
-            </select>
-            <button id="interface-color-knob" class="knob-control" type="button" role="slider" aria-label="Color" title="Adjust interface color" data-help-entry="Color" data-help-kind="menu" data-help-release="index"></button>
+        <div class="settings-value-grid">
+          <div class="setting-row">
+            <label for="font_size_selector" title="Default font size" class="settings-control-label">Font:</label>
+            <div class="knob-wrap"><select id="font_size_selector"><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select><button id="font-size-knob" class="knob-control" type="button" title="Default font size" aria-label="Font"></button></div>
           </div>
-        </div>
-        <div class="setting-row">
-          <label for="default_bpm" title="Default Beats Per Minute" class="settings-control-label">BPM:</label>
-          <div class="knob-wrap"><input type="number" id="default_bpm" name="default_bpm" value="120" min="30" max="320" step="1"><button id="default-bpm-knob" class="knob-control" type="button" title="Default Beats Per Minute" aria-label="BPM"></button></div>
-        </div>
-        <div class="setting-row">
-          <label for="default_rpm" title="Default Rounds Per Minute" class="settings-control-label">RPM:</label>
-          <div class="knob-wrap"><input type="number" id="default_rpm" name="default_rpm" value="33.333" min="8" max="78" step="0.001" readonly><button id="default-rpm-knob" class="knob-control" type="button" title="Default Rounds Per Minute" aria-label="RPM"></button></div>
-        </div>
-        <div class="setting-row">
-          <label for="a4_hz" title="Default frequency for A4" class="settings-control-label">A4 Hz:</label>
-          <div class="knob-wrap"><input type="number" id="a4_hz" name="a4_hz" value="440" min="400" max="480" step="1"><button id="a4-hz-knob" class="knob-control" type="button" title="Default frequency for A4" aria-label="A4 Hz"></button></div>
-        </div>
-        <div class="setting-row">
-          <label for="speed_of_sound" title="Speed Of Sound in meters per second" class="settings-control-label">SOS:</label>
-          <div class="knob-wrap"><input type="number" id="speed_of_sound" name="speed_of_sound" value="343" min="300" max="380" step="1"><button id="speed-of-sound-knob" class="knob-control" type="button" title="Speed Of Sound in meters per second" aria-label="SOS"></button></div>
+          <div class="setting-row settings-native-menu">
+            <label for="interface-color-selector" title="Set interface color" class="settings-control-label" data-help-entry="Color" data-help-kind="menu" data-help-release="index">Color:</label>
+            <div class="knob-wrap">
+              <select id="interface-color-selector">
+                <option value="grey">Grey</option>
+                <option value="purple">Purple</option>
+                <option value="blue">Blue</option>
+                <option value="red">Red</option>
+                <option value="green">Green</option>
+                <option value="teal">Teal</option>
+                <option value="yellow">Yellow</option>
+              </select>
+              <button id="interface-color-knob" class="knob-control" type="button" role="slider" aria-label="Color" title="Adjust interface color" data-help-entry="Color" data-help-kind="menu" data-help-release="index"></button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <label for="default_bpm" title="Default Beats Per Minute" class="settings-control-label">BPM:</label>
+            <div class="knob-wrap"><input type="number" id="default_bpm" name="default_bpm" value="120" min="30" max="320" step="1"><button id="default-bpm-knob" class="knob-control" type="button" title="Default Beats Per Minute" aria-label="BPM"></button></div>
+          </div>
+          <div class="setting-row">
+            <label for="default_rpm" title="Default Rounds Per Minute" class="settings-control-label">RPM:</label>
+            <div class="knob-wrap"><input type="number" id="default_rpm" name="default_rpm" value="33.333" min="8" max="78" step="0.001" readonly><button id="default-rpm-knob" class="knob-control" type="button" title="Default Rounds Per Minute" aria-label="RPM"></button></div>
+          </div>
+          <div class="setting-row">
+            <label for="a4_hz" title="Default frequency for A4" class="settings-control-label">A4 Hz:</label>
+            <div class="knob-wrap"><input type="number" id="a4_hz" name="a4_hz" value="440" min="400" max="480" step="1"><button id="a4-hz-knob" class="knob-control" type="button" title="Default frequency for A4" aria-label="A4 Hz"></button></div>
+          </div>
+          <div class="setting-row">
+            <label for="speed_of_sound" title="Speed Of Sound in meters per second" class="settings-control-label">SOS:</label>
+            <div class="knob-wrap"><input type="number" id="speed_of_sound" name="speed_of_sound" value="343" min="300" max="380" step="1"><button id="speed-of-sound-knob" class="knob-control" type="button" title="Speed Of Sound in meters per second" aria-label="SOS"></button></div>
+          </div>
         </div>
 
       </div>

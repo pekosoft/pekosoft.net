@@ -1322,22 +1322,27 @@ body:not(.hide-module-footers) .container > .module-body:has(+ .module-footer) {
   height: auto;
 }
 
-/* Draw one divider per shared edge without filling empty cells or field backgrounds. */
-.controls-values.wrapper > .pair::before,
-.controls-values.wrapper > .pair::after {
+/* Empty pairs continue the same dividers without painting a field background. */
+.controls-values.wrapper > .control-grid-filler {
+  position: relative;
+  min-width: 0;
+}
+
+.controls-values.wrapper > :is(.pair, .control-grid-filler)::before,
+.controls-values.wrapper > :is(.pair, .control-grid-filler)::after {
   content: "";
   position: absolute;
   pointer-events: none;
 }
 
-.controls-values.wrapper > .pair::before {
+.controls-values.wrapper > :is(.pair, .control-grid-filler)::before {
   inset-block: 0;
   inset-inline-start: calc((100% - var(--value-grid-divider)) / 2);
   width: var(--value-grid-divider);
   background: var(--grey1);
 }
 
-.controls-values.wrapper > .pair::after {
+.controls-values.wrapper > :is(.pair, .control-grid-filler)::after {
   inset: 0;
   inset-inline-end: calc(-1 * var(--value-grid-divider));
   inset-block-end: calc(-1 * var(--value-grid-divider));
@@ -2626,6 +2631,24 @@ a:has(> svg.icons) {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 4px;
+}
+
+/* Decorative cells are never interactive and only appear in text-button grids. */
+.control-grid-filler {
+  align-self: stretch;
+  justify-self: stretch;
+  order: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+.controls-buttons > .control-grid-filler {
+  display: none;
+}
+
+.show-button-text .controls-buttons > .control-grid-filler {
+  display: block;
+  background: var(--grey1);
 }
 
 .show-button-text .module-footer:not(.statusbar) {

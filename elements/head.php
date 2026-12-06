@@ -169,6 +169,7 @@ try {
 } catch (_) {}
 </script>
 <script src="/js/interface_color.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/interface_color.js'); ?>"></script>
+<script defer src="/js/control_grid.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/control_grid.js'); ?>"></script>
 <title><?php echo htmlspecialchars($documentTitle, ENT_QUOTES, 'UTF-8'); ?></title>
 <meta charset="utf-8">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">

@@ -2724,11 +2724,15 @@ a:has(> svg.icons) {
   .controls-sliders > .controls-slider-block:nth-child(odd):not(:last-child)::after {
     content: "";
     position: absolute;
-    inset-block: 0;
+    inset-block: 0 calc(-1 * var(--controls-slider-gap));
     inset-inline-start: calc(100% + var(--controls-slider-gap));
     inline-size: var(--controls-slider-gap);
     background: var(--grey1);
     pointer-events: none;
+  }
+
+  .controls-sliders > .controls-slider-block:first-child:not(:last-child)::after {
+    inset-block-start: calc(-1 * var(--controls-slider-gap));
   }
 }
 

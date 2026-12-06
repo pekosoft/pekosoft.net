@@ -2,19 +2,15 @@
   "use strict";
 
   const storageKey = "global.interface_color";
+  // Keep the stored IDs tied to their swatches when display names change.
   const palette = Object.freeze({
     grey: "#222222",
     purple: "#332233",
-    blue: "#222233",
-    red: "#332222",
-    green: "#223322",
-    teal: "#223333",
-    yellow: "#333322"
+    blue: "#222233"
   });
   const root = document.documentElement;
   function normalize(name) {
     if (name === "pink") return "purple";
-    if (name === "brown" || name === "orange") return "red";
     return Object.hasOwn(palette, name) ? name : "grey";
   }
 

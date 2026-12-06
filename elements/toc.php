@@ -88,12 +88,8 @@
           <div class="knob-wrap">
             <select id="interface-color-selector">
               <option value="grey">Grey</option>
-              <option value="purple">Purple</option>
-              <option value="blue">Blue</option>
-              <option value="red">Red</option>
-              <option value="green">Green</option>
-              <option value="teal">Teal</option>
-              <option value="yellow">Yellow</option>
+              <option value="purple">Pink</option>
+              <option value="blue">Purple</option>
             </select>
             <button id="interface-color-knob" class="knob-control" type="button" role="slider" aria-label="Color" title="Adjust interface color" data-help-entry="Color" data-help-kind="menu" data-help-release="index"></button>
           </div>

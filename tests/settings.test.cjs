@@ -149,7 +149,10 @@ test('the saved interface color applies before rendering and changes only grey1'
   const palette = new Set();
   const toc = fs.readFileSync(path.join(__dirname, '..', 'elements', 'toc.php'), 'utf8');
   const menu = toc.match(/<select id="interface-color-selector">([\s\S]*?)<\/select>/)[1];
-  for (const [, name] of menu.matchAll(/<option value="([^"]+)">/g)) {
+  const options = Array.from(menu.matchAll(/<option value="([^"]+)">([^<]+)<\/option>/g),
+    ([, id, label]) => [id, label]);
+  assert.deepEqual(options, [['grey', 'Grey'], ['purple', 'Pink'], ['blue', 'Purple']]);
+  for (const [name] of options) {
     window.InterfaceColor.save(name);
     assert.equal(window.InterfaceColor.current(), name);
     const color = style.get('--grey1');
@@ -157,10 +160,12 @@ test('the saved interface color applies before rendering and changes only grey1'
     assert.ok(!palette.has(color), name);
     palette.add(color);
   }
-  assert.equal(palette.size, 7);
-  for (const [saved, expected] of [['pink', 'purple'], ['brown', 'red'], ['orange', 'red']]) {
-    values.set('global.interface_color', saved);
-    assert.equal(window.InterfaceColor.current(), expected);
+  assert.deepEqual([...palette], ["#222222", "#332233", "#222233"]);
+  values.set('global.interface_color', 'pink');
+  assert.equal(window.InterfaceColor.current(), 'purple');
+  for (const removed of ['red', 'green', 'teal', 'yellow', 'brown', 'orange']) {
+    values.set('global.interface_color', removed);
+    assert.equal(window.InterfaceColor.current(), 'grey');
   }
   window.InterfaceColor.save('constructor');
   assert.equal(window.InterfaceColor.current(), 'grey');

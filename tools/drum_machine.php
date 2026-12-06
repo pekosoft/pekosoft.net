@@ -235,10 +235,9 @@
         <div class="controls-knob"><button id="level-knob" class="knob-control" type="button" title="Adjust level" aria-label="Level"></button><span>Level</span></div>
         <div class="controls-knob"><button id="pan-knob" class="knob-control" type="button" title="Adjust pan" aria-label="Pan"></button><span>Pan</span></div>
       </div>
+      <output id="recording-status" class="recording-status-announcement" role="status" aria-live="polite"></output>
     </div>
-    <div class="module-footer wrapper colored">
-      <output id="recording-status" role="status" aria-live="polite">Ready</output>
-    </div>
+    <div class="module-footer wrapper colored"></div>
   </div>
 
   <div id="timeline-container" class="container">

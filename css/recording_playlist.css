@@ -1,8 +1,9 @@
-#recording-status {
-  display: block;
-  width: 100%;
-  padding: 4px;
-  text-align: center;
+.recording-status-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 #playlist-container .standard {

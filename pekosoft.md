@@ -401,6 +401,10 @@ To recover from an incomplete deployment, run Deploy site manually on `main` wit
 - Failed reads of existing About metadata are logged and return the HTTP 500 page before normal page output.
 - Run the PHP compatibility regression tests with `node --test tests/php_compatibility.test.cjs` using PHP on `PATH`.
 
+## Controls footers
+
+- Keep Controls footers empty when they have no footer controls. Keep recording announcements outside the footer, as on Piano and Drum Machine.
+
 ## Circular instrument layout
 
 - Use the shared `circular-instrument` module-body class for a single circular instrument. It fits a square into the module's available content width and height with standard margins, including when maximized.

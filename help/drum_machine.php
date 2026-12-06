@@ -166,7 +166,7 @@
   </svg>
   <div class="justify">
     <h1>Count-in <span class="object">menu</span></h1>
-    Selects Off, One bar, Two bars or Four bars before recording. Each bar contains four beats at the selected BPM. Count-in clicks sound even when Metronome is off and follow Sound and Volume. The recording status shows count-in progress and when recording begins. The menu is unavailable until Count-in or recording ends. Stop, Reset or starting Playlist playback cancels Count-in without creating a take. Applying pattern data or importing Playlist recordings also stops the active take or Count-in. <span class="default">Default: One bar.</span>
+    Selects Off, One bar, Two bars or Four bars before recording. Each bar contains four beats at the selected BPM. Count-in clicks sound even when Metronome is off and follow Sound and Volume. The menu is unavailable until Count-in or recording ends. Stop, Reset or starting Playlist playback cancels Count-in without creating a take. Applying pattern data or importing Playlist recordings also stops the active take or Count-in. <span class="default">Default: One bar.</span>
   </div>
 </div>
 

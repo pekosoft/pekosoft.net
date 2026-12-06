@@ -113,7 +113,7 @@
       </div>
 
       <input type="file" id="file-input" accept=".txt" style="display: none;">
-      <output id="piano-recording-status" role="status" aria-live="polite"></output>
+      <output id="piano-recording-status" class="recording-status-announcement" role="status" aria-live="polite"></output>
     </div>
     <div class="module-footer wrapper colored"></div>
   </div>

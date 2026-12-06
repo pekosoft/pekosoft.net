@@ -110,6 +110,10 @@ let toneOutputGainNode = null;
 let timeDomainBuffer = null;
 let targetToneVoice = null;
 let targetToneRunning = false;
+let targetToneFrequency = 0;
+let targetToneRequest = 0;
+
+const TARGET_TONE_FADE_SEC = 0.02;
 
 const TUNER_TIMELINE_WIDTH = 4096;
 const TUNER_TIMELINE_MIN_HEIGHT = 256;
@@ -204,7 +208,7 @@ function updateCurrentTarget() {
   state.targetHz = target.hz;
 
   if (targetToneRunning && targetToneVoice) {
-    updateVoiceFrequency(targetToneVoice, target.hz);
+    replaceTargetTone(target);
   }
 }
 
@@ -247,8 +251,7 @@ function renderTargetButtons() {
       if (isAlreadySelected) {
         stopTargetTone();
       } else {
-        stopTargetTone();
-        await startTargetTone(target);
+        await startTargetTone();
       }
 
       saveSettings();
@@ -775,25 +778,6 @@ function processPitchFrame() {
   state.rafId = requestAnimationFrame(processPitchFrame);
 }
 
-function updateVoiceFrequency(voice, frequency) {
-  if (!voice || !voice.oscillator) return;
-
-  if (typeof window.updateSustainedToneFrequency === 'function') {
-    window.updateSustainedToneFrequency(voice, {
-      frequency,
-      audioContext,
-      glideSec: 0.012
-    });
-    return;
-  }
-
-  if (audioContext) {
-    voice.oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
-  } else {
-    voice.oscillator.frequency.value = frequency;
-  }
-}
-
 function updateToneVolume() {
   if (!toneVolumeGain || !audioContext) return;
 
@@ -802,72 +786,53 @@ function updateToneVolume() {
   toneVolumeGain.gain.setTargetAtTime(state.volume / 100, now, 0.015);
 }
 
-function createToneVoice(frequency, destinationNode) {
-  if (typeof window.createSustainedToneVoice === 'function') {
-    return window.createSustainedToneVoice({
-      audioContext,
-      tone: state.toneType,
-      frequency,
-      destinationNode,
-      standardGain: 1,
-      pianoPeakGain: 1,
-      pianoBodyGain: 0.5
-    });
-  }
+function replaceTargetTone(target) {
+  if (!target || (targetToneVoice?.tone === state.toneType && targetToneFrequency === target.hz)) return;
 
-  const oscillator = audioContext.createOscillator();
-  const gainNode = audioContext.createGain();
-  oscillator.type = state.toneType;
-  oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
-  gainNode.gain.setValueAtTime(0, audioContext.currentTime);
-  gainNode.gain.linearRampToValueAtTime(1, audioContext.currentTime + 0.03);
-  oscillator.connect(gainNode);
-  gainNode.connect(destinationNode);
-  oscillator.start();
-  return { oscillator, gainNode, tone: state.toneType };
+  const previousVoice = targetToneVoice;
+  targetToneVoice = window.createSustainedToneVoice({
+    audioContext,
+    tone: state.toneType,
+    frequency: target.hz,
+    destinationNode: ensureToneMetersAnalyserNode(),
+    standardGain: 1,
+    attackSec: TARGET_TONE_FADE_SEC,
+    pianoPeakGain: 1,
+    pianoBodyGain: 0.5
+  });
+  targetToneFrequency = target.hz;
+  releaseToneVoice(previousVoice);
 }
 
 function releaseToneVoice(voice) {
-  if (!voice || !voice.oscillator) return;
-
-  if (typeof window.releaseSustainedToneVoice === 'function' && audioContext) {
-    window.releaseSustainedToneVoice({
-      audioContext,
-      voice,
-      releaseSec: 0.08
-    });
-    return;
-  }
-
-  const now = audioContext ? audioContext.currentTime : 0;
-  const gainNode = voice.gainNode;
-  const oscillator = voice.oscillator;
-  gainNode.gain.cancelScheduledValues(now);
-  gainNode.gain.setValueAtTime(gainNode.gain.value, now);
-  gainNode.gain.linearRampToValueAtTime(0, now + 0.08);
-  oscillator.stop(now + 0.09);
-  oscillator.onended = () => {
-    try { oscillator.disconnect(); } catch (error) { }
-    try { gainNode.disconnect(); } catch (error) { }
-  };
+  if (!voice) return;
+  window.releaseSustainedToneVoice({
+    audioContext,
+    voice,
+    releaseSec: TARGET_TONE_FADE_SEC
+  });
 }
 
-async function startTargetTone(target) {
-  if (!target) return;
-
+async function startTargetTone() {
+  const request = ++targetToneRequest;
   try {
     await ensureAudioContext();
-    const toneDestinationNode = ensureToneMetersAnalyserNode() || audioContext.destination;
-    updateToneVolume();
-    targetToneVoice = createToneVoice(target.hz, toneDestinationNode);
-    targetToneRunning = true;
-    updateMetersSourceBridge();
+    const target = getCurrentTarget();
+    if (request !== targetToneRequest || !target) return;
+
+    replaceTargetTone(target);
+    if (!targetToneRunning) {
+      updateToneVolume();
+      targetToneRunning = true;
+      updateMetersSourceBridge();
+    }
   } catch (error) {
     console.error('Unable to start tuner target tone:', error);
   }
 }
 
 function stopTargetTone() {
+  targetToneRequest++;
   releaseToneVoice(targetToneVoice);
   targetToneVoice = null;
   targetToneRunning = false;
@@ -1087,9 +1052,7 @@ toneTypeSelect.addEventListener('change', () => {
   toneTypeSelect.value = state.toneType;
 
   if (targetToneRunning) {
-    const target = getCurrentTarget();
-    stopTargetTone();
-    startTargetTone(target);
+    replaceTargetTone(getCurrentTarget());
   }
 
   saveSettings();

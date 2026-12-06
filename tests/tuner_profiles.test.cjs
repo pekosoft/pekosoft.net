@@ -126,3 +126,91 @@ test('each instrument retains its own selected target until Reset clears every p
     assert.equal(tuner.getCurrentTarget(), null);
   }
 });
+
+test('Tuner replaces target voices with shared fades without resetting Meters', async () => {
+  const created = [];
+  const released = [];
+  const destination = {};
+  const context = {};
+  let meterUpdates = 0;
+  let currentTarget = { hz: 82.407 };
+  let resumeAudio;
+  const audioReady = new Promise(resolve => { resumeAudio = resolve; });
+  const tuner = vm.runInNewContext(`
+    ${source.slice(source.indexOf('function replaceTargetTone('), source.indexOf('function setProfile('))}
+    ({ startTargetTone, stopTargetTone, replaceTargetTone })
+  `, {
+    audioContext: context,
+    targetToneVoice: null,
+    targetToneRunning: false,
+    targetToneFrequency: 0,
+    targetToneRequest: 0,
+    TARGET_TONE_FADE_SEC: 0.02,
+    state: { toneType: 'sine' },
+    getCurrentTarget: () => currentTarget,
+    ensureAudioContext: () => audioReady,
+    ensureToneMetersAnalyserNode: () => destination,
+    updateToneVolume() {},
+    updateMetersSourceBridge() { meterUpdates++; },
+    console,
+    window: {
+      createSustainedToneVoice(options) {
+        const voice = { tone: options.tone };
+        created.push({ options, voice });
+        return voice;
+      },
+      releaseSustainedToneVoice(options) { released.push(options); }
+    }
+  });
+
+  const firstStart = tuner.startTargetTone();
+  currentTarget = { hz: 110 };
+  const secondStart = tuner.startTargetTone();
+  resumeAudio();
+  await Promise.all([firstStart, secondStart]);
+  assert.equal(created.length, 1);
+  assert.equal(created[0].options.frequency, 110);
+  assert.equal(meterUpdates, 1);
+
+  tuner.replaceTargetTone({ hz: 329.628 });
+  tuner.replaceTargetTone({ hz: 329.628 });
+  assert.equal(created.length, 2);
+  assert.equal(created[1].options.frequency, 329.628);
+  assert.equal(created[1].options.destinationNode, destination);
+  assert.equal(released[0].voice, created[0].voice);
+  assert.equal(released[0].releaseSec, created[1].options.attackSec);
+  assert.equal(meterUpdates, 1);
+
+  const lateStart = tuner.startTargetTone();
+  tuner.stopTargetTone();
+  await lateStart;
+  assert.equal(created.length, 2);
+  assert.equal(released[1].voice, created[1].voice);
+});
+
+for (const supportsHold of [true, false]) {
+  test(`shared sustained release anchors the live gain and reaches silence (hold: ${supportsHold})`, () => {
+    const audio = fs.readFileSync(path.join(__dirname, '..', 'js', 'audio.js'), 'utf8');
+    const window = {};
+    vm.runInNewContext(audio, { window });
+    const events = [];
+    const gain = {
+      value: 0.25,
+      cancelScheduledValues(time) { events.push(['cancel', time]); this.value = 1; },
+      setValueAtTime(value, time) { events.push(['anchor', value, time]); },
+      linearRampToValueAtTime(value, time) { events.push(['ramp', value, time]); }
+    };
+    if (supportsHold) gain.cancelAndHoldAtTime = time => events.push(['hold', time]);
+    const voice = {
+      gainNode: { gain, disconnect() { events.push('gain disconnected'); } },
+      oscillator: {
+        stop(time) { events.push(['stop', time]); },
+        disconnect() { events.push('oscillator disconnected'); }
+      }
+    };
+    window.releaseSustainedToneVoice({ audioContext: { currentTime: 1 }, voice, releaseSec: 0.02 });
+    assert.deepEqual(events, [[supportsHold ? 'hold' : 'cancel', 1], ['anchor', 0.25, 1], ['ramp', 0, 1.02], ['stop', 1.03]]);
+    voice.oscillator.onended();
+    assert.deepEqual(events.slice(-2), ['oscillator disconnected', 'gain disconnected']);
+  });
+}

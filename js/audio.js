@@ -602,6 +602,7 @@
       frequency = 440,
       destinationNode = null,
       standardGain = 0.5,
+      attackSec = 0,
       pianoPeakGain = 0.65,
       pianoBodyGain = 0.25
     } = options;
@@ -638,6 +639,8 @@
       gainNode.gain.setValueAtTime(0.0001, now);
       gainNode.gain.exponentialRampToValueAtTime(Math.max(pianoPeakGain, 0.0001), now + 0.01);
       gainNode.gain.exponentialRampToValueAtTime(Math.max(pianoBodyGain, 0.0001), now + 0.08);
+    } else if (attackSec > 0) {
+      gainNode.gain.linearRampToValueAtTime(Math.max(standardGain, 0), now + attackSec);
     } else {
       gainNode.gain.setTargetAtTime(Math.max(standardGain, 0), now, 0.01);
     }
@@ -678,19 +681,20 @@
 
     const now = audioContext.currentTime;
     const safeRelease = Math.max(Number(releaseSec) || 0.1, 0.01);
-    const isPiano = voice.tone === "piano";
-    const gainNode = voice.gainNode;
+    const gain = voice.gainNode.gain;
     const oscillator = voice.oscillator;
 
-    gainNode.gain.cancelScheduledValues(now);
-    if (isPiano) {
-      gainNode.gain.setValueAtTime(Math.max(gainNode.gain.value, 0.0001), now);
-      gainNode.gain.exponentialRampToValueAtTime(0.0001, now + safeRelease);
+    // Hold the current envelope, even if a note is released during its attack.
+    const currentGain = gain.value;
+    if (typeof gain.cancelAndHoldAtTime === "function") {
+      gain.cancelAndHoldAtTime(now);
     } else {
-      gainNode.gain.setValueAtTime(Math.max(gainNode.gain.value, 0), now);
-      gainNode.gain.setTargetAtTime(0, now, Math.max(safeRelease * 0.5, 0.01));
+      gain.cancelScheduledValues(now);
     }
+    gain.setValueAtTime(currentGain, now);
+    gain.linearRampToValueAtTime(0, now + safeRelease);
 
+    // Stop only after the envelope reaches silence.
     oscillator.stop(now + safeRelease + 0.01);
     oscillator.onended = () => {
       try {
@@ -699,7 +703,7 @@
         // ignore disconnect races
       }
       try {
-        gainNode.disconnect();
+        voice.gainNode.disconnect();
       } catch {
         // ignore disconnect races
       }

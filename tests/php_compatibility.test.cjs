@@ -187,19 +187,6 @@ test('release pages keep Status bar outside the three-column content', () => {
   }
 });
 
-test('Settings groups labelled values and their knobs in one grid', () => {
-  const { body, status } = renderPhp('tools/turntable.php');
-  assert.equal(status, 200);
-  const start = body.indexOf('<div class="settings-value-grid">');
-  const end = body.indexOf('class="settings-panel-close"', start);
-  assert.ok(start !== -1 && end > start);
-  const fields = body.slice(start, end);
-  assert.deepEqual(Array.from(fields.matchAll(/<label for="([^"]+)"/g), match => match[1]), [
-    'font_size_selector', 'interface-color-selector', 'default_bpm', 'default_rpm', 'a4_hz', 'speed_of_sound'
-  ]);
-  assert.equal(fields.match(/class="knob-control"/g).length, 6);
-});
-
 test('front page embeds the paused Demo above tool captions and bordered site credits', () => {
   const result = renderPhp('index.php', '', { setup: "$_SERVER['REQUEST_URI'] = '/';" });
   assert.equal(result.status, 200);

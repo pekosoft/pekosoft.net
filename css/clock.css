@@ -92,17 +92,10 @@
   50% { background-color: transparent; }
 }
 
-.countdown-fields {
+.countdown-fields.controls-values {
   width: min(100%, 480px);
-  justify-content: center;
-}
-
-.countdown-fields .pair {
-  min-width: 120px;
-}
-
-.countdown-fields input {
-  width: 100%;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  border: var(--value-grid-divider) solid var(--grey1);
 }
 
 .clock-card,

@@ -82,7 +82,7 @@
 
       <section id="countdown-mode-view" class="time-mode-view" aria-label="Countdown" hidden>
         <div id="countdown-display" class="time-display" role="timer" aria-label="Remaining time">00:01:00.000</div>
-        <div class="countdown-fields wrapper">
+        <div class="countdown-fields controls-values wrapper">
           <div class="pair">
             <label for="countdown-hours">Hours:</label>
             <input id="countdown-hours" type="number" min="0" max="99" step="1" value="0" inputmode="numeric" data-help-entry="Countdown" data-help-kind="display">

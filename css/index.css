@@ -2714,6 +2714,7 @@ a:has(> svg.icons) {
 @media (min-width: 769px) {
   .controls-sliders {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: calc(3 * var(--controls-slider-gap));
   }
 
   .controls-sliders > .controls-slider-block:nth-child(odd):not(:last-child) {
@@ -2724,7 +2725,7 @@ a:has(> svg.icons) {
     content: "";
     position: absolute;
     inset-block: 0;
-    inset-inline-start: 100%;
+    inset-inline-start: calc(100% + var(--controls-slider-gap));
     inline-size: var(--controls-slider-gap);
     background: var(--grey1);
     pointer-events: none;

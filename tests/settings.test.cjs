@@ -174,3 +174,24 @@ test('the saved interface color applies before rendering and changes only grey1'
   assert.equal(style.get('--color1'), '#0080ff');
   assert.equal(style.get('--color2'), '#ff00ff');
 });
+
+test('Screen saver uses Pekosoft floppy on general pages and keeps tool icons', () => {
+  const start = source.indexOf('  function getScreenSaverIconName()');
+  const end = source.indexOf('  function activateScreenSaver(', start);
+  assert.ok(start >= 0 && end > start);
+  const location = { pathname: '/', search: '' };
+  const context = vm.createContext({ window: { location }, URLSearchParams, screenSaverToolIcons: ['piano'] });
+  vm.runInContext(source.slice(start, end), context);
+  for (const [pathname, search, icon] of [
+    ['/', '', 'index'],
+    ['/updates', '', 'index'],
+    ['/help', '', 'index'],
+    ['/help', '?t=piano', 'piano'],
+    ['/piano', '', 'piano'],
+    ['/audio_player', '', 'player'],
+    ['/about', '?t=video_player', 'film']
+  ]) {
+    Object.assign(location, { pathname, search });
+    assert.equal(context.getScreenSaverIconName(), icon, pathname + search);
+  }
+});

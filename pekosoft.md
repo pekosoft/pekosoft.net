@@ -356,7 +356,8 @@ More menus use the same control layout and spacing as the regular module view. T
 
 Screen saver starts from its Settings option or after 10 minutes without
 pointer, touch, keyboard or wheel activity. Tool pages and their Help, History
-and About pages show the current tool icon; other pages show the floppy icon.
+and About pages show the current tool icon. Other pages use the Pekosoft floppy
+icon (`icons.svg#index`).
 Starting Screen saver from Settings enters browser fullscreen when available;
 automatic activation remains viewport-filling because browsers require a
 current user gesture for fullscreen requests. Click or tap dismisses Screen

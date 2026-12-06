@@ -1328,8 +1328,8 @@ function updateActionButtonStates() {
     progressSlider.disabled = !canSeek;
     setButtonGrey(fadeInButton, !hasTimelineDuration || isRecording);
     setButtonGrey(fadeOutButton, !hasTimelineDuration || isRecording);
-    const normalizeUnavailable = !hasTimelineDuration || isRecording || (videoSession && !currentPlaylistItem?.videoHasAudio);
-    if (videoSession && normalizeButton) normalizeButton.disabled = Boolean(normalizeUnavailable);
+    const normalizeUnavailable = !hasTimelineDuration || isRecording || Boolean(videoSession && !currentPlaylistItem?.videoHasAudio);
+    if (videoSession && normalizeButton) normalizeButton.disabled = normalizeUnavailable;
     setButtonGrey(normalizeButton, normalizeUnavailable);
     setButtonGrey(reverseButton, !hasTimelineDuration || isRecording);
     setButtonGrey(copyAudioButton, !hasTimelineDuration || isRecording);

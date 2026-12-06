@@ -5,7 +5,7 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'js', 'player.js'), 'utf8');
-const stateSource = source.slice(source.indexOf('function updateActionButtonStates()'), source.indexOf('    setButtonGrey(fadeInButton,'));
+const stateSource = source.slice(source.indexOf('function updateActionButtonStates()'), source.indexOf('    setButtonGrey(reverseButton,'));
 const inputSource = source.slice(source.indexOf("progressSlider.addEventListener('input'"), source.indexOf('// Volume controls'));
 const buttonGreySource = source.slice(source.indexOf('function setButtonGrey('), source.indexOf('\nfunction hasLoadedAudioSource('));
 const soundSource = source.slice(source.indexOf('function updatePlayerMasterGain()'), source.indexOf('\nlet bassFilter'));
@@ -60,7 +60,8 @@ function setup(duration) {
         hasActiveSelection: () => false, audioClipboardBuffer: null,
         progressSlider: { value: '5', addEventListener(type, handler) { this[type] = handler; } },
         updateTimeFieldBars() {},
-        setButtonGrey(button, grey) { buttons[button] = grey; }
+        normalizeButton: {}, fadeInButton: 'fadeIn', fadeOutButton: 'fadeOut',
+        setButtonGrey(button, grey) { buttons[button === context.normalizeButton ? 'normalize' : button] = grey; }
     };
     for (const name of ['playButton', 'prevButton', 'nextButton', 'stopButton', 'downloadButton', 'toggleLoop', 'seekBackward', 'seekForward']) {
         context[name] = name === 'downloadButton' ? { dataset: {} } : name;
@@ -79,6 +80,37 @@ test('unseekable audio disables the Progress playhead together with both seek bu
         assert.equal(app.buttons.seekForward, true);
         app.context.progressSlider.input();
         assert.equal(app.context.audioPlayer.currentTime, 0);
+    }
+});
+
+test('Normalize uses a stable grey state during Audio Player playback', () => {
+    const app = setup(5);
+    app.context.videoSession = undefined; // Audio Player has no video transport.
+    app.context.audioPlayer.paused = false;
+    app.context.hasLoadedAudioSource = () => true;
+    app.context.loadedAudioBuffer = { duration: 5 };
+    for (let i = 0; i < 4; i++) {
+        app.update();
+        assert.equal(app.buttons.normalize, false);
+    }
+    app.context.mediaRecorder = { state: 'recording' };
+    app.update();
+    assert.equal(app.buttons.normalize, true);
+    app.context.mediaRecorder = null;
+    app.context.loadedAudioBuffer = null;
+    app.update();
+    assert.equal(app.buttons.normalize, true);
+});
+
+test('Video Player still disables Normalize for a silent clip', () => {
+    const app = setup(5);
+    app.context.videoSession = {};
+    app.context.loadedAudioBuffer = { duration: 5 };
+    for (const videoHasAudio of [false, true]) {
+        app.context.currentPlaylistItem = { videoHasAudio };
+        app.update();
+        assert.equal(app.buttons.normalize, !videoHasAudio);
+        assert.equal(app.context.normalizeButton.disabled, !videoHasAudio);
     }
 });
 

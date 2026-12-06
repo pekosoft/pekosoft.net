@@ -21,7 +21,7 @@
   <div id="tool-container" class="container">
     <div class="module-body border">
       <div id="target-grid" class="controls-buttons wrapper">
-        <button id="target-play-button" type="button" class="square" title="Toggle reference tone playback" aria-pressed="false">
+        <button id="target-play-button" type="button" class="square" title="Toggle automatic note changes every 10 seconds" aria-pressed="false">
           <svg class="icons"><use href="/icons.svg#play" /></svg>
           <span class="button-text">Play</span>
         </button>

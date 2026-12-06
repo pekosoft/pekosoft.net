@@ -44,7 +44,7 @@ function createTuner(initialStorage = {}) {
       removeItem: key => storage.delete(key)
     },
     clamp: (value, min, max) => Math.max(min, Math.min(max, value)),
-    stopTargetTone() {}, stopListening() {}, renderTargetButtons() {}, syncReadout() {},
+    stopTargetTone() {}, stopTargetSequence() {}, stopListening() {}, renderTargetButtons() {}, syncReadout() {},
     updateFollowButton() {}, updateGuidesButton() {}, updateHoldButton() {},
     updateListenButton() {}, updateSoundToggleButton() {}, redrawTimeline() {}, setStatus() {}
   });
@@ -143,7 +143,6 @@ test('Tuner replaces target voices with shared fades without resetting Meters', 
     audioContext: context,
     targetToneVoice: null,
     targetToneRunning: false,
-    targetToneStarting: false,
     targetToneFrequency: 0,
     targetToneRequest: 0,
     TARGET_TONE_FADE_SEC: 0.02,
@@ -152,7 +151,6 @@ test('Tuner replaces target voices with shared fades without resetting Meters', 
     ensureAudioContext: () => audioReady,
     ensureToneMetersAnalyserNode: () => destination,
     updateToneVolume() {},
-    updateTargetPlayButton() {},
     updateMetersSourceBridge() { meterUpdates++; },
     console,
     window: {
@@ -217,31 +215,43 @@ for (const supportsHold of [true, false]) {
   });
 }
 
-test('Play and Next start at the first note, retain selection on pause and wrap in profile order', () => {
+test('Play advances every 10 seconds, wraps, and stops advancing without stopping sound', () => {
   let index = -1;
-  const actions = [];
+  let timerId = 0;
+  const timers = new Map();
+  const cancelled = [];
+  const selections = [];
+  const playButton = {
+    classList: { toggle() {} },
+    setAttribute(name, value) { this[name] = value; }
+  };
   const tuner = vm.runInNewContext(`
-    ${source.slice(source.indexOf('function toggleTargetPlayback('), source.indexOf('function clamp('))}
-    ({ toggleTargetPlayback, selectNextTarget })
+    ${source.slice(source.indexOf('function updateTargetPlayButton('), source.indexOf('function clamp('))}
+    ({ toggleTargetSequence, selectNextTarget, scheduleNextTarget })
   `, {
     state: { profile: 'guitar' },
-    isTargetToneActive: () => actions.at(-1)?.[1] === true,
+    targetSequenceRunning: false,
+    targetSequenceTimer: null,
+    targetPlayButton: playButton,
+    TARGET_NOTE_DURATION_MS: Number(source.match(/const TARGET_NOTE_DURATION_MS = (\d+)/)[1]),
+    setTimeout(callback, ms) { assert.equal(ms, 10000); timers.set(++timerId, callback); return timerId; },
+    clearTimeout(id) { if (id !== null) cancelled.push(id); timers.delete(id); },
     getCurrentSelectedIndex: () => index,
-    getProfileTargets: () => Array(6),
-    selectTarget(next, play) { index = next; actions.push([next, play]); },
-    stopTargetTone() { actions.push([null, false]); }
+    getProfileTargets: () => Array(2),
+    selectTarget(next) { index = next; selections.push(next); tuner.scheduleNextTarget(); }
   });
+
+  tuner.toggleTargetSequence();
+  assert.equal(playButton['aria-pressed'], 'true');
+  timers.get(timerId)();
+  timers.get(timerId)();
   tuner.selectNextTarget();
-  tuner.toggleTargetPlayback();
-  for (let i = 0; i < 6; i++) tuner.selectNextTarget();
-  tuner.toggleTargetPlayback();
-  tuner.selectNextTarget();
-  tuner.toggleTargetPlayback();
-  assert.deepEqual(actions, [
-    [0, false], [0, true], [1, true], [2, true], [3, true], [4, true], [5, true],
-    [0, true], [null, false], [1, false], [1, true]
-  ]);
-  assert.match(template, /id="target-grid"[^>]*>\s*<button id="target-play-button"[\s\S]*?<button id="target-next-button"/);
-  assert.match(help, /<h1>Play <span class="object">button/);
-  assert.match(help, /<h1>Next <span class="object">button/);
+  assert.deepEqual(selections, [0, 1, 0, 1]);
+  assert.equal(timers.size, 1);
+  tuner.toggleTargetSequence();
+  assert.equal(playButton['aria-pressed'], 'false');
+  assert.equal(timers.size, 0);
+  assert.deepEqual(cancelled, [1, 2, 3, 4]);
+  assert.equal(index, 1);
+  assert.match(help, /Advances through the current profile every 10 seconds/);
 });

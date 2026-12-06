@@ -24,7 +24,7 @@
   </svg>
   <div class="justify">
     <h1>Play <span class="object">button</span></h1>
-    Plays or pauses the selected reference tone without clearing the target. If no note is selected, starts with the first note in the current profile.
+    Advances through the current profile every 10 seconds. Press again to stop advancing and keep the current note. Sound controls whether the reference tone is audible.
   </div>
 </div>
 
@@ -34,7 +34,7 @@
   </svg>
   <div class="justify">
     <h1>Next <span class="object">button</span></h1>
-    Selects the next target note and wraps back to the first after the last. If a reference tone is playing, switches to the next tone without pausing.
+    Selects the next target note and wraps back to the first after the last. While Play is on, resets the 10-second timer for the new note.
   </div>
 </div>
 

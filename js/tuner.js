@@ -112,11 +112,13 @@ let toneOutputGainNode = null;
 let timeDomainBuffer = null;
 let targetToneVoice = null;
 let targetToneRunning = false;
-let targetToneStarting = false;
+let targetSequenceRunning = false;
+let targetSequenceTimer = null;
 let targetToneFrequency = 0;
 let targetToneRequest = 0;
 
 const TARGET_TONE_FADE_SEC = 0.02;
+const TARGET_NOTE_DURATION_MS = 10000;
 
 const TUNER_TIMELINE_WIDTH = 4096;
 const TUNER_TIMELINE_MIN_HEIGHT = 256;
@@ -245,7 +247,7 @@ function renderTargetButtons() {
 
     button.innerHTML = `<svg class="icons"><use href="/icons.svg#letter_${target.noteName[0].toLowerCase()}" /></svg><span class="button-text">${target.noteName}</span>`;
     button.addEventListener('click', () => {
-      selectTarget(index === getCurrentSelectedIndex() ? -1 : index, true);
+      selectTarget(!targetSequenceRunning && index === getCurrentSelectedIndex() ? -1 : index);
     });
 
     targetGrid.insertBefore(button, targetPlayButton);
@@ -264,37 +266,52 @@ function updateTargetSelection() {
   });
 }
 
-function selectTarget(index, play) {
+function selectTarget(index) {
   setCurrentSelectedIndex(index);
   state.followTarget = false;
   updateFollowButton();
   updateCurrentTarget();
   if (index === -1) stopTargetTone();
-  else if (play) startTargetTone();
+  else startTargetTone();
 
   saveSettings();
   updateTargetSelection();
   syncReadout();
-}
-
-function isTargetToneActive() {
-  return targetToneStarting || targetToneRunning;
+  scheduleNextTarget();
 }
 
 function updateTargetPlayButton() {
-  const active = isTargetToneActive();
-  targetPlayButton.classList.toggle('button-on', active);
-  targetPlayButton.setAttribute('aria-pressed', String(active));
+  targetPlayButton.classList.toggle('button-on', targetSequenceRunning);
+  targetPlayButton.setAttribute('aria-pressed', String(targetSequenceRunning));
 }
 
-function toggleTargetPlayback() {
-  if (isTargetToneActive()) stopTargetTone();
-  else selectTarget(Math.max(0, getCurrentSelectedIndex()), true);
+function scheduleNextTarget() {
+  clearTimeout(targetSequenceTimer);
+  targetSequenceTimer = targetSequenceRunning
+    ? setTimeout(selectNextTarget, TARGET_NOTE_DURATION_MS)
+    : null;
+}
+
+function stopTargetSequence() {
+  targetSequenceRunning = false;
+  scheduleNextTarget();
+  updateTargetPlayButton();
+}
+
+function toggleTargetSequence() {
+  if (targetSequenceRunning) {
+    stopTargetSequence();
+    return;
+  }
+
+  targetSequenceRunning = true;
+  updateTargetPlayButton();
+  selectTarget(Math.max(0, getCurrentSelectedIndex()));
 }
 
 function selectNextTarget() {
   const count = getProfileTargets(state.profile).length;
-  if (count) selectTarget((getCurrentSelectedIndex() + 1) % count, isTargetToneActive());
+  if (count) selectTarget((getCurrentSelectedIndex() + 1) % count);
 }
 
 function clamp(value, min, max) {
@@ -839,8 +856,6 @@ function releaseToneVoice(voice) {
 
 async function startTargetTone() {
   const request = ++targetToneRequest;
-  targetToneStarting = true;
-  updateTargetPlayButton();
   try {
     await ensureAudioContext();
     const target = getCurrentTarget();
@@ -854,11 +869,6 @@ async function startTargetTone() {
     }
   } catch (error) {
     console.error('Unable to start tuner target tone:', error);
-  } finally {
-    if (request === targetToneRequest) {
-      targetToneStarting = false;
-      updateTargetPlayButton();
-    }
   }
 }
 
@@ -867,8 +877,6 @@ function stopTargetTone() {
   releaseToneVoice(targetToneVoice);
   targetToneVoice = null;
   targetToneRunning = false;
-  targetToneStarting = false;
-  updateTargetPlayButton();
   updateMetersSourceBridge();
 }
 
@@ -885,10 +893,13 @@ function setProfile(profileName) {
     chromaticOctaveInput.disabled = false;
   }
 
-  updateCurrentTarget();
+  if (targetSequenceRunning) selectTarget(Math.max(0, getCurrentSelectedIndex()));
+  else {
+    updateCurrentTarget();
+    syncReadout();
+    saveSettings();
+  }
   renderTargetButtons();
-  syncReadout();
-  saveSettings();
 }
 
 function saveSettings() {
@@ -993,6 +1004,7 @@ function clearPanel() {
 }
 
 function resetAll() {
+  stopTargetSequence();
   stopTargetTone();
   stopListening();
 
@@ -1042,7 +1054,7 @@ function resetAll() {
   saveSettings();
 }
 
-targetPlayButton.addEventListener('click', toggleTargetPlayback);
+targetPlayButton.addEventListener('click', toggleTargetSequence);
 targetNextButton.addEventListener('click', selectNextTarget);
 
 listenButton.addEventListener('click', () => {
@@ -1067,6 +1079,7 @@ if (profileSelect) {
 
 followButton.addEventListener('click', () => {
   state.followTarget = !state.followTarget;
+  if (state.followTarget) stopTargetSequence();
   updateFollowButton();
   saveSettings();
 });
@@ -1076,6 +1089,11 @@ chromaticOctaveInput.addEventListener('input', () => {
   if (!Number.isFinite(value)) return;
   state.chromaticOctave = clamp(value, 0, 8);
   chromaticOctaveInput.value = String(state.chromaticOctave);
+  if (targetSequenceRunning) {
+    selectTarget(Math.max(0, getCurrentSelectedIndex()));
+    renderTargetButtons();
+    return;
+  }
   stopTargetTone();
   updateCurrentTarget();
   renderTargetButtons();
@@ -1176,6 +1194,7 @@ clearPanelButton.addEventListener('click', clearPanel);
 resetButton.addEventListener('click', resetAll);
 
 window.addEventListener('beforeunload', () => {
+  stopTargetSequence();
   stopTargetTone();
   stopListening();
   if (state.rafId) {

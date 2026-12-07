@@ -74,3 +74,31 @@ test('A staged take survives a blocked lock and compaction never applies it twic
   assert.deepEqual(plain(create().read().recordings), [take]);
   await Promise.resolve();
 });
+
+test('Playlist metadata patches preserve other fields and do not revive deleted entries', () => {
+  const audio = { id: 'a', name: 'Track A', duration: null, waveformPeaks: null };
+  const { create } = harness({ 'piano.playlist': JSON.stringify([audio]) });
+  const a = create(), b = create();
+  a.stage([{ id: 'a', patch: { duration: 6 } }]);
+  b.stage([{ id: 'a', patch: { waveformPeaks: [0.1, 0.5] } }]);
+  assert.deepEqual(plain(create().read().recordings), [
+    { ...audio, duration: 6, waveformPeaks: [0.1, 0.5] }
+  ]);
+  a.stage([{ id: 'a', value: null }]);
+  b.stage([{ id: 'a', patch: { waveformPeaks: [0.2] } }]);
+  assert.deepEqual(plain(create().read().recordings), []);
+});
+
+test('A stale reorder preserves entries not in the original ordering', () => {
+  const { create } = harness();
+  const a = create(), b = create();
+  const add = id => ({ id, value: JSON.stringify({ id, name: id }) });
+  a.stage([add('a'), add('b')]);
+  b.stage([add('c')]);
+  a.stage([add('d')]);
+  b.stage([{ order: ['d', 'a', 'b'] }]);
+  assert.deepEqual(plain(create().read().recordings).map(item => item.id), ['d', 'a', 'c', 'b']);
+  a.stage([{ id: 'a', value: null }]);
+  b.stage([{ order: ['b', 'a', 'd'] }]);
+  assert.deepEqual(plain(create().read().recordings).map(item => item.id), ['b', 'c', 'd']);
+});

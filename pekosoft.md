@@ -968,3 +968,8 @@ Selection is stored separately from recordings. Save only the changed takes
 by ID. Stage each change durably before compacting under a browser lock so
 another tab or a closing page cannot discard it. If two tabs edit the same
 take, keep the earlier conflicting edit as a separate copy.
+
+Audio Player and Video Player use separate saved lists with the same storage
+helper. A preview updates only its own entry and cannot restore a removed
+track. Reordering does not remove entries added by another tab. Live file
+attachments and playback stay local to the tab.

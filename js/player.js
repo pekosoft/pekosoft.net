@@ -3167,6 +3167,7 @@ if (!isVideoPlayer) recordButton.addEventListener('click', async () => {
                     lastModified: timestamp
                 });
                 const item = {
+                    id: window.RecordingPlaylistStore.newId(),
                     name: file.name,
                     size: file.size,
                     type: file.type,
@@ -3184,7 +3185,7 @@ if (!isVideoPlayer) recordButton.addEventListener('click', async () => {
                 currentPlaylistItem = item;
                 currentPlaylistIndex = playlist.indexOf(item);
                 renderPlaylist();
-                savePlaylistToStorage();
+                savePlaylistChanges([createPlaylistAddition(item)]);
                 const audioUrl = URL.createObjectURL(audioBlob);
                 revokeGeneratedAudioUrl();
                 generatedAudioObjectUrl = audioUrl;
@@ -3202,7 +3203,7 @@ if (!isVideoPlayer) recordButton.addEventListener('click', async () => {
                         displayFileInfo(file, buffer);
                     }
                     renderPlaylist();
-                    savePlaylistToStorage();
+                    savePlaylistMetadata(item, ['duration', 'channels', 'waveformPeaks']);
                     updateActionButtonStates();
                 };
                 if (recorder.audioBuffer) {
@@ -4317,6 +4318,10 @@ let currentPlaylistItem = null;
 let currentPlaylistIndex = -1;
 
 const STORAGE_PLAYLIST = isVideoPlayer ? 'video_player.playlist' : 'player.playlist';
+const playlistStore = new window.RecordingPlaylistStore(STORAGE_PLAYLIST, normalizePlaylistMetadata, error => {
+    console.error('Unable to save playlist:', error);
+    alert('Playlist changes could not be saved in this browser. Use Save in Playlist to export your list.');
+});
 const STORAGE_PLAYLIST_VIEW = isVideoPlayer ? 'video_player.playlist_view' : 'player.playlist_view';
 const STORAGE_PLAYLIST_AUTO_CLEAN = isVideoPlayer ? 'video_player.playlist_auto_clean' : 'player.playlist_auto_clean';
 const PLAYLIST_WAVEFORM_SAMPLE_COUNT = 96;
@@ -4493,14 +4498,17 @@ function updatePlaylistItemWaveform(item) {
             item.waveformLoadingProgress = 90;
             renderWaveformProgress();
             item.waveformPeaks = createPlaylistWaveformPeaks(decoded);
+            const fields = ['waveformPeaks'];
             if (!Number.isFinite(item.duration) || item.duration <= 0) {
                 item.duration = decoded.duration;
+                fields.push('duration');
             }
             if (!Number.isFinite(item.channels) || item.channels <= 0) {
                 item.channels = decoded.numberOfChannels;
+                fields.push('channels');
             }
             renderPlaylist();
-            savePlaylistToStorage();
+            savePlaylistMetadata(item, fields);
         } catch (error) {
             item.waveformLoadingProgress = null;
             renderWaveformProgress();
@@ -4537,7 +4545,7 @@ function updatePlaylistItemDuration(item) {
         if (Number.isFinite(tempAudio.duration) && tempAudio.duration > 0) {
             item.duration = tempAudio.duration;
             renderPlaylist();
-            savePlaylistToStorage();
+            savePlaylistMetadata(item, ['duration']);
         }
         finalize();
     }, { once: true });
@@ -4600,7 +4608,7 @@ function syncPlaylistDeadFileButtons() {
 function cleanDeadPlaylistItems() {
     if (!playlist.length) return 0;
 
-    const previousLength = playlist.length;
+    const removed = playlist.filter(isDeadPlaylistItem);
     const currentItem = currentPlaylistIndex >= 0 ? playlist[currentPlaylistIndex] : null;
 
     playlist = playlist.filter((item) => !isDeadPlaylistItem(item));
@@ -4615,10 +4623,10 @@ function cleanDeadPlaylistItems() {
         currentPlaylistIndex = -1;
     }
 
-    const removedCount = previousLength - playlist.length;
+    const removedCount = removed.length;
     if (removedCount > 0) {
         renderPlaylist();
-        savePlaylistToStorage();
+        savePlaylistChanges(removed.map(createPlaylistRemoval));
         updateActionButtonStates();
     }
 
@@ -4637,10 +4645,12 @@ function setAutoCleanDeadFilesEnabled(enabled) {
 function addToPlaylist(files) {
     if (!files || files.length === 0) return;
     setPlaylistView('custom');
+    const added = [];
 
-    for (let file of files) {
+    for (const file of files) {
         if (isMediaFile(file)) {
             const item = {
+                id: window.RecordingPlaylistStore.newId(),
                 name: file.name,
                 size: file.size,
                 type: file.type,
@@ -4654,6 +4664,7 @@ function addToPlaylist(files) {
                 waveformLoadingProgress: null
             };
             playlist.push(item);
+            added.push(item);
             if (!isVideoPlayer) {
                 updatePlaylistItemDuration(item);
                 updatePlaylistItemWaveform(item);
@@ -4662,7 +4673,7 @@ function addToPlaylist(files) {
     }
 
     renderPlaylist();
-    savePlaylistToStorage();
+    savePlaylistChanges(added.map(createPlaylistAddition));
 }
 
 function renderPlaylist() {
@@ -4915,7 +4926,11 @@ async function playVideoItem(item) {
         videoSession.replace([{ start: 0, end: waveform.duration }], 0);
         item.duration = waveform.duration;
         item.channels = decoded?.numberOfChannels || (data?.hasAudio ? null : 0);
-        item.waveformPeaks = decoded ? createPlaylistWaveformPeaks(waveform) : null;
+        if (decoded) item.waveformPeaks = createPlaylistWaveformPeaks(waveform);
+        else if (data?.hasAudio === false) item.waveformPeaks = null;
+        const fields = ['duration'];
+        if (decoded || data?.hasAudio === false) fields.push('channels', 'waveformPeaks');
+        savePlaylistMetadata(item, fields);
         item.videoHasAudio = Boolean(decoded);
         drawStaticWaveform(waveform, item.markers || []);
         displayFileInfo(item.file, waveform);
@@ -4930,7 +4945,6 @@ async function playVideoItem(item) {
         }
         await refreshAudioSourceFromBuffer();
         renderPlaylist();
-        savePlaylistToStorage();
         audioPlayer.play().catch(() => {
             if (isCurrent()) playButton.classList.remove('button-on');
         });
@@ -5073,7 +5087,7 @@ function playPlaylistItem(index) {
             drawStaticWaveform(buffer, item.markers || parsedMarkers.markers);
             displayFileInfo(item.file, buffer);
             renderPlaylist();
-            savePlaylistToStorage();
+            savePlaylistMetadata(item, ['duration', 'channels', 'waveformPeaks']);
             updateActionButtonStates();
         }).catch((error) => {
             console.error('Error decoding playlist item:', error);
@@ -5140,9 +5154,9 @@ function removeFromPlaylist(index) {
         currentPlaylistIndex--;
     }
 
-    playlist.splice(index, 1);
+    const [removed] = playlist.splice(index, 1);
     renderPlaylist();
-    savePlaylistToStorage();
+    savePlaylistChanges([createPlaylistRemoval(removed)]);
 }
 
 function randomizePlaylist() {
@@ -5152,7 +5166,7 @@ function randomizePlaylist() {
     }
     currentPlaylistIndex = playlist.indexOf(currentPlaylistItem);
     renderPlaylist();
-    savePlaylistToStorage();
+    if (playlistView === 'custom') savePlaylistChanges([{ order: playlist.map(item => item.id) }]);
 }
 
 function clearPlaylist() {
@@ -5164,11 +5178,12 @@ function clearPlaylist() {
     if (!confirm('Clear entire playlist? This cannot be undone.')) return;
 
     const keepPresetPlayback = Boolean(currentPlaylistItem?.preset);
+    const removed = playlist.map(createPlaylistRemoval);
     playlist = [];
     currentPlaylistIndex = -1;
     if (!keepPresetPlayback) clearLoadedTimelineAudio();
     renderPlaylist();
-    savePlaylistToStorage();
+    savePlaylistChanges(removed);
 }
 
 function formatFileSize(bytes) {
@@ -5179,46 +5194,70 @@ function formatFileSize(bytes) {
     return Math.round((bytes / Math.pow(k, i)) * 10) / 10 + ' ' + sizes[i];
 }
 
-function savePlaylistToStorage() {
-    const playlistData = getCustomPlaylist().map(item => ({
+function normalizePlaylistMetadata(item, index = 0) {
+    if (!item || typeof item.name !== 'string') return null;
+    return {
+        id: typeof item.id === 'string' && item.id ? item.id : `legacy_${index}`,
         name: item.name,
-        size: item.size,
-        type: item.type,
-        lastModified: item.lastModified,
-        addedAt: item.addedAt,
-        duration: item.duration,
-        channels: item.channels,
+        size: Number.isFinite(item.size) ? item.size : 0,
+        type: item.type || 'audio',
+        lastModified: Number.isFinite(item.lastModified) ? item.lastModified : 0,
+        addedAt: Number.isFinite(item.addedAt) ? item.addedAt : 0,
+        duration: Number.isFinite(item.duration) ? item.duration : null,
+        channels: Number.isFinite(item.channels) ? item.channels : null,
         waveformPeaks: Array.isArray(item.waveformPeaks) ? item.waveformPeaks : null
-    }));
-    localStorage.setItem(STORAGE_PLAYLIST, JSON.stringify(playlistData));
+    };
+}
+
+function createUnloadedPlaylistItem(metadata) {
+    return { ...metadata, waveformPreviewPending: false, file: null };
+}
+
+function createPlaylistAddition(item) {
+    return { id: item.id, value: JSON.stringify(normalizePlaylistMetadata(item)) };
+}
+
+function createPlaylistRemoval(item) {
+    return { id: item.id, value: null };
+}
+
+function savePlaylistChanges(changes) {
+    playlistStore.remember(getCustomPlaylist().map(normalizePlaylistMetadata));
+    playlistStore.stage(changes);
+}
+
+function savePlaylistMetadata(item, fields) {
+    if (!getCustomPlaylist().includes(item)) return;
+    const metadata = normalizePlaylistMetadata(item);
+    const patch = Object.fromEntries(fields.map(field => [field, metadata[field]]));
+    savePlaylistChanges([{ id: item.id, patch }]);
+}
+
+function refreshSharedPlaylist(records) {
+    const localItems = new Map(getCustomPlaylist().map(item => [item.id, item]));
+    customPlaylist = records.map(metadata => {
+        const local = localItems.get(metadata.id);
+        // Keep file handles, preview jobs, and the currently playing object in
+        // this tab. Shared entries from other tabs contain only metadata.
+        return local ? Object.assign(local, metadata) : createUnloadedPlaylistItem(metadata);
+    });
+    if (playlistView === 'custom') {
+        playlist = customPlaylist;
+        currentPlaylistIndex = playlist.indexOf(currentPlaylistItem);
+        renderPlaylist();
+        updateActionButtonStates();
+    }
 }
 
 function loadPlaylistFromStorage() {
-    const raw = localStorage.getItem(STORAGE_PLAYLIST);
-    if (!raw) return;
-
     try {
-        const data = JSON.parse(raw);
-        if (!Array.isArray(data)) return;
-
-        customPlaylist = data
-            .filter(item => item && typeof item.name === 'string')
-            .map(item => ({
-                name: item.name,
-                size: Number.isFinite(item.size) ? item.size : 0,
-                type: item.type || 'audio',
-                lastModified: Number.isFinite(item.lastModified) ? item.lastModified : 0,
-                addedAt: Number.isFinite(item.addedAt) ? item.addedAt : Date.now(),
-                duration: Number.isFinite(item.duration) ? item.duration : null,
-                channels: Number.isFinite(item.channels) ? item.channels : null,
-                waveformPeaks: Array.isArray(item.waveformPeaks) ? item.waveformPeaks : null,
-                waveformPreviewPending: false,
-                file: null
-            }));
-
+        const { recordings } = playlistStore.read();
+        customPlaylist = recordings.map(createUnloadedPlaylistItem);
+        playlistStore.remember(recordings);
         if (isAutoCleanDeadFilesEnabled()) {
+            const removed = customPlaylist.filter(isDeadPlaylistItem).map(createPlaylistRemoval);
             customPlaylist = customPlaylist.filter(item => !isDeadPlaylistItem(item));
-            savePlaylistToStorage();
+            savePlaylistChanges(removed);
         }
     } catch (error) {
         console.error('Error loading playlist from localStorage:', error);
@@ -5291,27 +5330,16 @@ if (playlistLoadButton) {
                     const data = JSON.parse(event.target.result);
                     if (Array.isArray(data)) {
                         setPlaylistView('custom');
-                        playlist = data
-                            .filter(item => item && typeof item.name === 'string')
-                            .map(item => ({
-                                name: item.name,
-                                size: Number.isFinite(item.size) ? item.size : 0,
-                                type: item.type || 'audio',
-                                lastModified: Number.isFinite(item.lastModified) ? item.lastModified : 0,
-                                addedAt: Number.isFinite(item.addedAt) ? item.addedAt : Date.now(),
-                                duration: Number.isFinite(item.duration) ? item.duration : null,
-                                channels: Number.isFinite(item.channels) ? item.channels : null,
-                                waveformPeaks: Array.isArray(item.waveformPeaks) ? item.waveformPeaks : null,
-                                waveformPreviewPending: false,
-                                file: null
-                            }));
+                        const removed = playlist.map(createPlaylistRemoval);
+                        playlist = data.map(normalizePlaylistMetadata).filter(Boolean).map(metadata =>
+                            createUnloadedPlaylistItem({ ...metadata, id: window.RecordingPlaylistStore.newId() }));
+                        if (isAutoCleanDeadFilesEnabled()) {
+                            playlist = playlist.filter(item => !isDeadPlaylistItem(item));
+                        }
                         currentPlaylistIndex = -1;
                         currentPlaylistItem = null;
                         renderPlaylist();
-                        if (isAutoCleanDeadFilesEnabled()) {
-                            cleanDeadPlaylistItems();
-                        }
-                        savePlaylistToStorage();
+                        savePlaylistChanges([...removed, ...playlist.map(createPlaylistAddition)]);
                     }
                 } catch (error) {
                     console.error('Error loading playlist:', error);
@@ -5411,6 +5439,7 @@ document.addEventListener('dragend', clearPlaylistDropTarget);
 window.addEventListener('blur', clearPlaylistDropTarget);
 
 loadPlaylistFromStorage();
+playlistStore.watch(() => false, refreshSharedPlaylist);
 presetPlaylist = isVideoPlayer ? [] : window.PekoTestTones.createPresets().map(item => ({
     ...item, file: null, size: 0, type: 'audio/generated', lastModified: 0, addedAt: 0,
     duration: 5, channels: item.preset.frequencies.length, waveformPeaks: null

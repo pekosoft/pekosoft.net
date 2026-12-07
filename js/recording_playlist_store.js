@@ -49,8 +49,27 @@
         for (const key of journalKeys) {
           if (applied.has(key)) continue;
           const changes = JSON.parse(localStorage.getItem(key) || '[]');
-          for (const { id, old, value, copyId } of changes) {
+          for (const { id, old, value, copyId, patch, order } of changes) {
+            if (order) {
+              // Reorder only the slots occupied by these entries. Retain the
+              // positions of tracks added by other tabs.
+              const ordered = [...new Set(order)].filter(id => current.has(id));
+              const ids = new Set(ordered);
+              let next = 0;
+              const entries = [...current.keys()].map(id => {
+                const target = ids.has(id) ? ordered[next++] : id;
+                return [target, current.get(target)];
+              });
+              current.clear();
+              for (const [id, item] of entries) current.set(id, item);
+              continue;
+            }
             const latest = current.get(id);
+            if (patch) {
+              // A late preview must never recreate an entry removed elsewhere.
+              if (latest !== undefined) current.set(id, JSON.stringify({ ...JSON.parse(latest), ...patch }));
+              continue;
+            }
             if (value === null) current.delete(id);
             else if (latest === value || (old === undefined && latest !== undefined)) continue;
             else if (old !== undefined && old !== latest) {
@@ -92,7 +111,6 @@
     }
 
     save(recordings) {
-      if (globalThis.sessionStorage?.getItem('pekosoft.reset-storage-lock') === '1') return false;
       const next = this.snapshot(recordings);
       const changes = [];
       for (const id of this.baseline.keys()) {
@@ -103,6 +121,11 @@
         if (old !== value) changes.push({ id, old, value, copyId: RecordingPlaylistStore.newId() });
       }
       this.baseline = next;
+      return this.stage(changes);
+    }
+
+    stage(changes) {
+      if (globalThis.sessionStorage?.getItem('pekosoft.reset-storage-lock') === '1') return false;
       if (!changes.length && !this.unsaved.length) return false;
       try {
         // A unique key makes the intent durable synchronously, even on pagehide
@@ -164,8 +187,9 @@
           try {
             const { recordings } = this.read();
             const next = this.snapshot(recordings);
-            if (next.size === this.baseline.size &&
-                [...next].every(([id, value]) => this.baseline.get(id) === value)) return;
+            const previousIds = [...this.baseline.keys()];
+            if (next.size === previousIds.length &&
+                [...next].every(([id, value], index) => id === previousIds[index] && this.baseline.get(id) === value)) return;
             refresh(recordings);
             this.baseline = next;
           } catch (error) {

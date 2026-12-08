@@ -48,6 +48,19 @@ test('Text mode styles footers without overriding their shared visibility', () =
   assert.match(styles, /body\.hide-module-footers \.module-footer\s*\{\s*display:\s*none\s*;/);
 });
 
+test('every Piano Instrument footer button supports the shared Text setting', () => {
+  const piano = fs.readFileSync(path.join(__dirname, '..', 'tools', 'piano.php'), 'utf8');
+  const footer = piano.match(/<div class="module-footer wrapper colored piano-instrument-footer">([\s\S]*?)<\/div>/);
+  assert.ok(footer);
+  const buttons = Array.from(footer[1].matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g));
+  assert.equal(buttons.length, 7);
+  for (const [, attributes, content] of buttons) {
+    assert.doesNotMatch(attributes, /\bicon-only\b/);
+    assert.match(content, /<svg class="icons"/);
+    assert.match(content, /<span class="button-text">[^<]+<\/span>/);
+  }
+});
+
 function extractSource(startMarker, endMarker) {
   const start = source.indexOf(startMarker);
   const end = source.indexOf(endMarker, start);

@@ -43,7 +43,7 @@
     <use href="/icons.svg#drag"></use>
   </svg>
   <div class="justify">
-    <h1>Toggle glide mode <span class="object">button</span></h1>
+    <h1>Glide <span class="object">button</span></h1>
     Toggles glissando playback when dragging across keys. <span class="default">Default: on.</span>
   </div>
 </div>

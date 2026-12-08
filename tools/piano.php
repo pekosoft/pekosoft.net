@@ -19,16 +19,18 @@
     <div class="module-body piano-view border">
       <div id="piano"></div>
     </div>
-    <div class="module-footer wrapper colored">
-      <button id="piano-range-one-button" class="square icon-only" title="One key row" aria-label="One key row"><svg class="icons" role="img"><use href="/icons.svg#one" /></svg></button>
-      <button id="piano-range-two-button" class="square icon-only" title="Two key rows" aria-label="Two key rows"><svg class="icons" role="img"><use href="/icons.svg#two" /></svg></button>
-      <button id="piano-scroll-left-button" class="square icon-only" title="Previous octave" aria-label="Previous octave">
+    <div class="module-footer wrapper colored piano-instrument-footer">
+      <button id="piano-range-one-button" class="square" title="One key row" aria-label="One key row" data-help-entry="One key row" data-status-label="One key row."><svg class="icons" role="img"><use href="/icons.svg#one" /></svg><span class="button-text">1 Row</span></button>
+      <button id="piano-range-two-button" class="square" title="Two key rows" aria-label="Two key rows" data-help-entry="Two key rows" data-status-label="Two key rows."><svg class="icons" role="img"><use href="/icons.svg#two" /></svg><span class="button-text">2 Rows</span></button>
+      <button id="piano-scroll-left-button" class="square" title="Previous octave" aria-label="Previous octave" data-help-entry="Previous octave" data-status-label="Previous octave.">
         <svg class="icons" role="img"><use href="/icons.svg#decrease" /></svg>
+        <span class="button-text">Prev</span>
       </button>
-      <button id="piano-scroll-right-button" class="square icon-only" title="Next octave" aria-label="Next octave">
+      <button id="piano-scroll-right-button" class="square" title="Next octave" aria-label="Next octave" data-help-entry="Next octave" data-status-label="Next octave.">
         <svg class="icons" role="img"><use href="/icons.svg#increase" /></svg>
+        <span class="button-text">Next</span>
       </button>
-      <button id="glide-button" class="square icon-only" title="Toggle glide mode" aria-label="Toggle glide mode"><svg class="icons" role="img"><use href="/icons.svg#drag" /></svg></button>
+      <button id="glide-button" class="square" title="Toggle glide mode" aria-label="Glide"><svg class="icons" role="img"><use href="/icons.svg#drag" /></svg><span class="button-text">Glide</span></button>
       <button id="toggle-octaves-button" title="Toggle octave labels"><svg class="icons" role="img"><use href="/icons.svg#1_8" /></svg><span class="button-text">Octaves</span></button>
       <button id="toggle-notes-button" title="Toggle note display"><svg class="icons" role="img"><use href="/icons.svg#letter_c" /></svg><span class="button-text">Notes</span></button>
     </div>

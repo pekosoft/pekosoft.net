@@ -1,6 +1,33 @@
 /* Pekosoft Piano */
 /* pekosoft.net/css/piano.css */
 
+#tool-container {
+  container: piano-instrument / inline-size;
+}
+
+@container piano-instrument (width < 37em) {
+  .show-button-text:not(.hide-module-footers) #tool-container:not(.module-minimized) > .piano-instrument-footer {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .show-button-text .piano-instrument-footer::after {
+    content: "";
+    align-self: stretch;
+    background: var(--grey1);
+  }
+}
+
+@container piano-instrument (width < 18em) {
+  .show-button-text:not(.hide-module-footers) #tool-container:not(.module-minimized) > .piano-instrument-footer {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.show-button-text #tool-container > .piano-instrument-footer > button {
+  padding-inline: 4px;
+}
+
 #tool-container .piano-view {
   display: flex;
   flex-direction: column;

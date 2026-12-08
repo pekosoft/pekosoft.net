@@ -3,6 +3,7 @@
 
 #tool-container {
   container: piano-instrument / inline-size;
+  font-size: var(--font-size);
 }
 
 @container piano-instrument (width < 37em) {
@@ -18,7 +19,7 @@
   }
 }
 
-@container piano-instrument (width < 18em) {
+@container piano-instrument (width < 20em) {
   .show-button-text:not(.hide-module-footers) #tool-container:not(.module-minimized) > .piano-instrument-footer {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

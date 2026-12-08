@@ -1413,7 +1413,7 @@ centeredPreSplitter.connect(centeredPreRight, 1);
 
 // Master gain node - controls speaker output without interrupting analyser feed
 let masterGain = mainAudioContext.createGain();
-masterGain.connect(mainAudioContext.destination);
+masterGain.connect(window.getOutputDestination?.(mainAudioContext) ?? mainAudioContext.destination);
 let playerSoundMuted = false;
 
 function updatePlayerMasterGain() {

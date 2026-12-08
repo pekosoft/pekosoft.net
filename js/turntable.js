@@ -86,7 +86,7 @@ function ensureMasterMuteGainNode() {
   if (!masterMuteGainNode) {
     masterMuteGainNode = audioContext.createGain();
     masterMuteGainNode.gain.value = isTonePlaying && localStorage.getItem('global.sound') !== 'false' ? 1 : 0;
-    masterMuteGainNode.connect(audioContext.destination);
+    masterMuteGainNode.connect(window.getOutputDestination?.(audioContext) ?? audioContext.destination);
   }
   return masterMuteGainNode;
 }

@@ -85,7 +85,7 @@ let tapPlaybackNextBeatTime = 0;
 let tapPlaybackEvents = [];
 let isSoundOn = readBoolFromStorage("tap_pad.sound_on", true);
 let soundVolume = clampVolume(parseInt(localStorage.getItem("tap_pad.volume"), 10));
-let beatSound = normalizeTone(localStorage.getItem("tap_pad.beat_sound") || "click");
+let beatSound = normalizeBeatSoundOverride(localStorage.getItem("tap_pad.beat_sound"));
 
 let showCurrentLine = readBoolFromStorage("tap_pad.show_current_line", CURRENT_LINE_DEFAULT_ENABLED);
 let showAverageLine = readBoolFromStorage("tap_pad.show_average_line", AVERAGE_LINE_DEFAULT_ENABLED);
@@ -273,9 +273,9 @@ if (toggleSoundButton) {
 
 if (beatSoundSelect) {
   beatSoundSelect.addEventListener("change", () => {
-    beatSound = normalizeTone(beatSoundSelect.value);
-    beatSoundSelect.value = beatSound;
-    localStorage.setItem("tap_pad.beat_sound", beatSound);
+    beatSound = normalizeBeatSoundOverride(beatSoundSelect.value);
+    if (beatSound) localStorage.setItem("tap_pad.beat_sound", beatSound);
+    else localStorage.removeItem("tap_pad.beat_sound");
   });
 }
 
@@ -368,7 +368,7 @@ document.getElementById("reset-button").addEventListener("click", () => {
   hapticMode = false;
   blinkMode = false;
   isSoundOn = true;
-  beatSound = "click";
+  beatSound = "";
   soundVolume = 100;
 
   if (tapAudioContext) {
@@ -686,9 +686,9 @@ function schedulePadBlink(whenSec) {
   window.setTimeout(blinkPad, delayMs);
 }
 
-function normalizeTone(tone) {
+function normalizeBeatSoundOverride(tone) {
   const allowed = ["click", "kick", "hat", "sine", "square", "sawtooth", "triangle", "piano"];
-  return allowed.includes(tone) ? tone : "click";
+  return allowed.includes(tone) ? tone : "";
 }
 
 function clampVolume(value) {
@@ -715,7 +715,7 @@ function playTapTransient(context, when, durationSec = TAP_CLICK_DURATION_SEC) {
   const event = window.playTransientSound({
     audioContext: context,
     destinationNode: ensureTapMetersAnalyser(context),
-    tone: beatSound,
+    tone: beatSound || window.getDefaultBeatSound?.() || "click",
     when: startTime,
     preDestinationNode: tapPreMetersAnalyser,
     volume: soundVolume / 100,
@@ -739,7 +739,7 @@ function ensureTapMasterMuteGainNode(context) {
   if (!tapMasterMuteGainNode) {
     tapMasterMuteGainNode = context.createGain();
     tapMasterMuteGainNode.gain.value = isSoundOn && localStorage.getItem('global.sound') !== 'false' ? 1 : 0;
-    tapMasterMuteGainNode.connect(context.destination);
+    tapMasterMuteGainNode.connect(window.getOutputDestination?.(context) ?? context.destination);
   }
   return tapMasterMuteGainNode;
 }

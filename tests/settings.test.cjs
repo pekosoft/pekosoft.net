@@ -195,3 +195,46 @@ test('Screen saver uses Pekosoft floppy on general pages and keeps tool icons', 
     assert.equal(context.getScreenSaverIconName(), icon, pathname + search);
   }
 });
+
+test('Settings Volume and Beat controls target General Help and reuse the knob interactions', () => {
+  const toc = fs.readFileSync(path.join(__dirname, '..', 'elements', 'toc.php'), 'utf8');
+  for (const [id, name, kind] of [['output-volume', 'Volume', 'field'], ['default-beat', 'Beat', 'menu']]) {
+    for (const selector of [id, `${id}-knob`]) {
+      const attrs = toc.match(new RegExp(`<[^>]+id="${selector}"[^>]*>`))?.[0];
+      assert.ok(attrs, selector);
+      assert.ok(attrs.includes(`data-help-entry="${name}"`), selector);
+      assert.ok(attrs.includes(`data-help-kind="${kind}"`), selector);
+      assert.ok(attrs.includes('data-help-release="index"'), selector);
+    }
+  }
+
+  const defaults = new Map();
+  const context = vm.createContext({
+    window: {},
+    localStorage: { getItem: key => defaults.get(key) },
+  });
+  vm.runInContext(source.slice(0, source.indexOf('const backgroundImageDatabaseName')), context);
+  assert.equal(context.window.getDefaultBeatSound(), 'click');
+  defaults.set('global.default_beat', 'hat');
+  assert.equal(context.window.getDefaultBeatSound(), 'hat');
+  defaults.set('global.default_beat', 'invalid');
+  assert.equal(context.window.getDefaultBeatSound(), 'click');
+});
+
+test('a numeric Settings knob starts dragging at zero, not at its default', () => {
+  let handlers;
+  const knob = {};
+  const input = { value: '0', addEventListener() {} };
+  const context = vm.createContext({
+    getInputDecimals: () => 0,
+    getStepValue: () => 1,
+    syncNumericKnobAngle: () => {},
+    attachKnobBehavior: (_, behavior) => { handlers = behavior; },
+  });
+  const start = source.indexOf('  function initNumericKnob(');
+  vm.runInContext(source.slice(start, source.indexOf('  function initDiscreteKnob(', start)), context);
+  context.initNumericKnob(knob, input, { defaultValue: 100, dragPixelsPerStep: 2 });
+  assert.equal(handlers.onDragStart(), 0);
+  input.value = '';
+  assert.equal(handlers.onDragStart(), 100);
+});

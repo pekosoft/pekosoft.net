@@ -694,7 +694,7 @@
           this.volumeGain.connect(this.compressor);
           this.compressor.connect(this.postAnalyser);
           this.postAnalyser.connect(this.masterGain);
-          this.masterGain.connect(this.audioContext.destination);
+          this.masterGain.connect(window.getOutputDestination?.(this.audioContext) ?? this.audioContext.destination);
           this.updateMasterGain();
           window.addEventListener('pekosoft:global-sound-change', () => this.updateMasterGain());
           this.updateMetersSource();

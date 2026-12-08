@@ -181,7 +181,7 @@ class BPMVisualizer {
     if (!this.masterMuteGainNode) {
       this.masterMuteGainNode = this.audioContext.createGain();
       this.masterMuteGainNode.gain.value = this.isSoundMasterEnabled && localStorage.getItem('global.sound') !== 'false' ? 1 : 0;
-      this.masterMuteGainNode.connect(this.audioContext.destination);
+      this.masterMuteGainNode.connect(window.getOutputDestination?.(this.audioContext) ?? this.audioContext.destination);
     }
     return this.masterMuteGainNode;
   }
@@ -516,7 +516,7 @@ class BPMVisualizer {
     if (!this.audioContext) return;
     if (typeof window.playTransientSound !== 'function') return;
 
-    const tone = this.beatSoundSelect ? this.beatSoundSelect.value : this.DEFAULT_BEAT_SOUND;
+    const tone = this.beatSoundSelect?.value || window.getDefaultBeatSound?.() || this.DEFAULT_BEAT_SOUND;
     const base = typeof window.getTransientBaseFrequencyHz === 'function'
       ? window.getTransientBaseFrequencyHz()
       : 880;
@@ -631,7 +631,7 @@ class BPMVisualizer {
 
     // Reset beat sound and volume
     if (this.beatSoundSelect) {
-      this.beatSoundSelect.value = this.DEFAULT_BEAT_SOUND;
+      this.beatSoundSelect.value = '';
       localStorage.removeItem('bpm_circle.beat_sound');
     }
     this.masterVolume = this.DEFAULT_VOLUME / 100;
@@ -1031,8 +1031,9 @@ class BPMVisualizer {
     }
 
     const savedBeatSound = localStorage.getItem('bpm_circle.beat_sound');
-    if (this.beatSoundSelect && savedBeatSound) {
-      this.beatSoundSelect.value = savedBeatSound;
+    if (this.beatSoundSelect) {
+      this.beatSoundSelect.value = savedBeatSound ?? '';
+      if (this.beatSoundSelect.selectedIndex === -1) this.beatSoundSelect.value = '';
     }
 
     const savedVolume = parseInt(localStorage.getItem('bpm_circle.volume') || '', 10);
@@ -1044,11 +1045,10 @@ class BPMVisualizer {
 
   initBeatSoundSelector() {
     if (!this.beatSoundSelect) return;
-    if (!this.beatSoundSelect.value) {
-      this.beatSoundSelect.value = this.DEFAULT_BEAT_SOUND;
-    }
     this.beatSoundSelect.addEventListener('change', () => {
-      localStorage.setItem('bpm_circle.beat_sound', this.beatSoundSelect.value);
+      const tone = this.beatSoundSelect.value;
+      if (tone) localStorage.setItem('bpm_circle.beat_sound', tone);
+      else localStorage.removeItem('bpm_circle.beat_sound');
     });
   }
 

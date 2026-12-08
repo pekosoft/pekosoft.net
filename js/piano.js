@@ -36,7 +36,7 @@ class Piano {
     this.analyzer.connect(this.volumeGain);
     this.volumeGain.connect(this.postAnalyser);
     this.postAnalyser.connect(this.masterGain);
-    this.masterGain.connect(this.audioContext.destination);
+    this.masterGain.connect(window.getOutputDestination?.(this.audioContext) ?? this.audioContext.destination);
     // As in Drum Machine, the guide follows Volume and Sound but is not recorded or metered.
     this.guideGain = this.audioContext.createGain();
     this.guideGain.connect(this.masterGain);

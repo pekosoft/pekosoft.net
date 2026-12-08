@@ -453,7 +453,7 @@
         masterGain = audioContext.createGain();
         masterGain.gain.value = sound ? 1 : 0;
         analyser.connect(masterGain);
-        masterGain.connect(audioContext.destination);
+        masterGain.connect(window.getOutputDestination?.(audioContext) ?? audioContext.destination);
         audioContext.addEventListener('statechange', updateControls);
       }
       const resumed = audioContext.resume();

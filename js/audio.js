@@ -99,9 +99,9 @@
     if (panner) {
       panner.pan.setValueAtTime(clampDrumValue(pan, -1, 1, 0), when);
       outputGain.connect(panner);
-      panner.connect(destinationNode || audioContext.destination);
+      panner.connect(destinationNode || (window.getOutputDestination?.(audioContext) ?? audioContext.destination));
     } else {
-      outputGain.connect(destinationNode || audioContext.destination);
+      outputGain.connect(destinationNode || (window.getOutputDestination?.(audioContext) ?? audioContext.destination));
     }
 
     const nodes = panner ? [outputGain, panner] : [outputGain];
@@ -312,7 +312,7 @@
     const selectedTone = normalizeTone(tone);
     const now = audioContext.currentTime;
     const startTime = Math.max(when ?? now, now + 0.001);
-    let outputNode = destinationNode || audioContext.destination;
+    let outputNode = destinationNode || (window.getOutputDestination?.(audioContext) ?? audioContext.destination);
     let volumeNode = null;
     let disconnectMeterVolume = () => {};
     if (preDestinationNode) {
@@ -565,7 +565,7 @@
     if (!voiceState.gainNode) {
       voiceState.gainNode = audioContext.createGain();
       voiceState.gainNode.gain.setValueAtTime(0, audioContext.currentTime);
-      voiceState.gainNode.connect(destinationNode || audioContext.destination);
+      voiceState.gainNode.connect(destinationNode || (window.getOutputDestination?.(audioContext) ?? audioContext.destination));
     }
 
     const now = audioContext.currentTime;
@@ -613,7 +613,7 @@
     const selectedTone = normalizeSustainedTone(tone);
     const oscillator = audioContext.createOscillator();
     const gainNode = audioContext.createGain();
-    const output = destinationNode || audioContext.destination;
+    const output = destinationNode || (window.getOutputDestination?.(audioContext) ?? audioContext.destination);
     const now = audioContext.currentTime;
     const hz = Math.max(20, Number(frequency) || 440);
     const sustainedHz = hz;

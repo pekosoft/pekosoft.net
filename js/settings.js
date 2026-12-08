@@ -23,10 +23,19 @@ window.FactoryDefaults = {
   inputBackgroundsEnabled: true,
   theme: "dark",
   footer: true,
+  outputVolume: 100,
+  defaultBeat: "click",
   defaultBPM: 120,
   defaultRPM: 33.333,
   a4Hz: 440,
   speedOfSound: 343
+};
+
+const defaultBeatOptions = ["click", "kick", "hat", "sine", "square", "sawtooth", "triangle", "piano"];
+
+window.getDefaultBeatSound = function () {
+  const saved = localStorage.getItem("global.default_beat");
+  return defaultBeatOptions.includes(saved) ? saved : window.FactoryDefaults.defaultBeat;
 };
 
 const backgroundImageDatabaseName = "pekosoft-settings";
@@ -62,6 +71,10 @@ document.addEventListener("DOMContentLoaded", () => {
     toggleWrap: document.getElementById("toggle-wrap"),
     screenSaver: document.getElementById("screen-saver"),
     resetButton: document.getElementById("reset-settings-button"),
+    outputVolume: document.getElementById("output-volume"),
+    outputVolumeKnob: document.getElementById("output-volume-knob"),
+    defaultBeat: document.getElementById("default-beat"),
+    defaultBeatKnob: document.getElementById("default-beat-knob"),
     defaultBPM: document.getElementById("default_bpm"),
     defaultBPMKnob: document.getElementById("default-bpm-knob"),
     defaultRPM: document.getElementById("default_rpm"),
@@ -84,6 +97,14 @@ document.addEventListener("DOMContentLoaded", () => {
     defaultBPM: { min: 30, max: 320 },
     a4Hz: { min: 400, max: 480 },
     speedOfSound: { min: 300, max: 380 }
+  };
+  const outputVolumeConfig = {
+    defaultValue: defaults.outputVolume,
+    min: 0,
+    max: 100,
+    step: 1,
+    dragPixelsPerStep: knobDragPixelsSensitive,
+    decimals: 0,
   };
   const phoneSettingsQuery = window.matchMedia("(max-width: 799px)");
   let suppressPhoneFieldClick = false;
@@ -154,6 +175,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  let updateDefaultBeatAngle;
+
   // Load settings into the UI
   loadSettings();
   applyGridSetting();
@@ -166,6 +189,8 @@ document.addEventListener("DOMContentLoaded", () => {
   initGridSizeKnob();
   initFontSizeKnob();
   initInterfaceColorKnob();
+  initOutputVolume();
+  initDefaultBeatKnob();
   initNumericKnob(settings.defaultBPMKnob, settings.defaultBPM, {
     defaultValue: defaults.defaultBPM,
     min: numericRanges.defaultBPM.min,
@@ -359,6 +384,18 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   scheduleScreenSaver();
+
+  window.addEventListener("storage", (event) => {
+    if (event.storageArea !== localStorage) return;
+    if (event.key === null || event.key === "global.output_volume") {
+      syncOutputVolume();
+      dispatchGlobalDefaultsChange("volume");
+    }
+    if (event.key === null || event.key === "global.default_beat") {
+      syncDefaultBeat();
+      dispatchGlobalDefaultsChange("beat");
+    }
+  });
 
   if (settings.defaultBPM) {
     settings.defaultBPM.addEventListener("input", () => {
@@ -673,6 +710,8 @@ document.addEventListener("DOMContentLoaded", () => {
     window.dispatchEvent(new CustomEvent("pekosoft:global-defaults-change", {
       detail: {
         changed,
+        volume: getOutputVolume(),
+        beat: window.getDefaultBeatSound(),
         bpm: clampSettingNumber(localStorage.getItem("global.default_bpm"), numericRanges.defaultBPM.min, numericRanges.defaultBPM.max, defaults.defaultBPM),
         rpm: normalizeRPMPreset(parseFloat(localStorage.getItem("global.default_rpm"))),
         a4Hz: clampSettingNumber(localStorage.getItem("global.a4_hz"), numericRanges.a4Hz.min, numericRanges.a4Hz.max, defaults.a4Hz),
@@ -921,6 +960,70 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  function getOutputVolume(value = localStorage.getItem("global.output_volume")) {
+    const { min, max, defaultValue } = outputVolumeConfig;
+    return Math.round(clampSettingNumber(value, min, max, defaultValue));
+  }
+
+  function syncOutputVolume() {
+    const { outputVolume, outputVolumeKnob } = settings;
+    if (!outputVolume || !outputVolumeKnob) return;
+    const value = getOutputVolume();
+    outputVolume.value = String(value);
+    outputVolumeKnob.setAttribute("aria-valuenow", String(value));
+    outputVolumeKnob.setAttribute("aria-valuetext", `${value}%`);
+    syncNumericKnobAngle(outputVolumeKnob, outputVolume, outputVolumeConfig);
+  }
+
+  function initOutputVolume() {
+    const { outputVolume, outputVolumeKnob } = settings;
+    if (!outputVolume || !outputVolumeKnob) return;
+    syncOutputVolume();
+    outputVolume.addEventListener("input", () => {
+      if (outputVolume.value === "") return;
+      localStorage.setItem("global.output_volume", getOutputVolume(outputVolume.value));
+      syncOutputVolume();
+      dispatchGlobalDefaultsChange("volume");
+    });
+    outputVolume.addEventListener("blur", syncOutputVolume);
+    initNumericKnob(outputVolumeKnob, outputVolume, outputVolumeConfig);
+  }
+
+  function syncDefaultBeat() {
+    const { defaultBeat, defaultBeatKnob } = settings;
+    if (!defaultBeat || !defaultBeatKnob) return;
+    defaultBeat.value = window.getDefaultBeatSound();
+    const index = defaultBeat.selectedIndex;
+    defaultBeatKnob.setAttribute("aria-valuenow", String(index));
+    defaultBeatKnob.setAttribute("aria-valuetext", defaultBeat.options[index]?.textContent ?? "");
+    updateDefaultBeatAngle?.();
+  }
+
+  function initDefaultBeatKnob() {
+    const { defaultBeat, defaultBeatKnob } = settings;
+    if (!defaultBeat || !defaultBeatKnob) return;
+    const values = Array.from(defaultBeat.options, (option) => option.value);
+    const setBeat = (value) => {
+      if (value !== window.getDefaultBeatSound()) {
+        localStorage.setItem("global.default_beat", value);
+        syncDefaultBeat();
+        dispatchGlobalDefaultsChange("beat");
+      } else {
+        syncDefaultBeat();
+      }
+    };
+    defaultBeatKnob.setAttribute("aria-valuemin", "0");
+    defaultBeatKnob.setAttribute("aria-valuemax", String(values.length - 1));
+    syncDefaultBeat();
+    updateDefaultBeatAngle = initDiscreteKnob(defaultBeatKnob, {
+      values,
+      getValue: () => defaultBeat.value,
+      setValue: setBeat,
+      defaultValue: defaults.defaultBeat,
+    });
+    defaultBeat.addEventListener("change", () => setBeat(defaultBeat.value));
+  }
+
   function initInterfaceColorKnob() {
     const select = settings.interfaceColorSelector;
     const knob = settings.interfaceColorKnob;
@@ -1021,7 +1124,10 @@ document.addEventListener("DOMContentLoaded", () => {
         setNumericInputValue(input, defaultValue, decimals, config);
         syncNumericKnobAngle(knob, input, config);
       },
-      onDragStart: () => parseFloat(input.value || `${defaultValue}`) || defaultValue,
+      onDragStart: () => {
+        const value = parseFloat(input.value);
+        return Number.isFinite(value) ? value : defaultValue;
+      },
       onDragMove: ({ startValue, deltaY }) => {
         const nextValue = startValue + Math.round(deltaY / dragPixelsPerStep) * dragStep;
         setNumericInputValue(input, nextValue, decimals, config);

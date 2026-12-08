@@ -711,7 +711,7 @@ function ensureToneMetersAnalyserNode() {
     toneVolumeGain.connect(toneAnalyserNode);
     toneOutputGainNode = audioContext.createGain();
     toneAnalyserNode.connect(toneOutputGainNode);
-    toneOutputGainNode.connect(audioContext.destination);
+    toneOutputGainNode.connect(window.getOutputDestination?.(audioContext) ?? audioContext.destination);
     updateToneOutputGain();
   }
   return tonePreAnalyser;

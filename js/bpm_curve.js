@@ -99,7 +99,6 @@ class BPMCurve {
     this.maxBpm = 280;
     this.defaultDuration = 10;
     this.defaultHz = 440;
-    this.defaultBeatTone = 'click';
     this.defaultTone = 'sine';
     this.defaultCurve = 'sinusoid';
     this.defaultBeatVolume = 100;
@@ -535,9 +534,9 @@ class BPMCurve {
     return this.clamp(this.getHz() * (bpm / 120), 20, 20000);
   }
 
-  normalizeBeatTone(tone) {
+  normalizeBeatSoundOverride(tone) {
     const allowed = ['click', 'kick', 'hat', 'sine', 'square', 'sawtooth', 'triangle', 'piano'];
-    return allowed.includes(tone) ? tone : this.defaultBeatTone;
+    return allowed.includes(tone) ? tone : '';
   }
 
   normalizeToneChoice(tone) {
@@ -959,8 +958,9 @@ class BPMCurve {
         this.referenceHz = this.clamp(state.hz, 20, 20000);
         this.hzInput.value = this.getCurrentCurveHz().toFixed(2).replace(/\.00$/, '');
       }
-      if (typeof state.beat === 'string' && this.beatSelect) {
-        this.beatSelect.value = this.normalizeBeatTone(state.beat);
+      if (this.beatSelect) {
+        this.beatSelect.value = this.normalizeBeatSoundOverride(state.beatSoundOverride
+          ?? (state.beat === 'click' ? '' : state.beat));
       }
       if (typeof state.tone === 'string') {
         this.toneSelect.value = this.normalizeToneChoice(state.tone);
@@ -1031,7 +1031,7 @@ class BPMCurve {
       duration: this.getDuration(),
       position: this.playPosition,
       hz: this.getHz(),
-      beat: this.normalizeBeatTone(this.beatSelect ? this.beatSelect.value : this.defaultBeatTone),
+      beatSoundOverride: this.beatSelect?.value || '',
       tone: this.normalizeToneChoice(this.toneSelect.value),
       curve: this.curveSelect.value,
       loop: this.isLoopEnabled,
@@ -1058,7 +1058,7 @@ class BPMCurve {
     this.referenceHz = this.defaultHz;
     this.hzInput.value = String(this.defaultHz);
     if (this.beatSelect) {
-      this.beatSelect.value = this.defaultBeatTone;
+      this.beatSelect.value = '';
     }
     this.toneSelect.value = this.defaultTone;
     this.curveSelect.value = this.defaultCurve;
@@ -1914,7 +1914,7 @@ class BPMCurve {
       if (!this.masterMuteGainNode) {
         this.masterMuteGainNode = this.audioContext.createGain();
         this.masterMuteGainNode.gain.value = this.isSoundEnabled && localStorage.getItem('global.sound') !== 'false' ? 1 : 0;
-        this.masterMuteGainNode.connect(this.audioContext.destination);
+        this.masterMuteGainNode.connect(window.getOutputDestination?.(this.audioContext) ?? this.audioContext.destination);
       }
       this.metersAnalyser.connect(this.masterMuteGainNode);
       this.toneMeterInput = this.audioContext.createGain();
@@ -1969,7 +1969,7 @@ class BPMCurve {
       ? window.getTransientBaseFrequencyHz()
       : 880;
     const frequencyRatio = this.getHz() / baseFrequency;
-    const beatTone = this.normalizeBeatTone(this.beatSelect ? this.beatSelect.value : this.defaultBeatTone);
+    const beatTone = this.beatSelect?.value || window.getDefaultBeatSound?.() || 'click';
 
     window.playTransientSound({
       audioContext,

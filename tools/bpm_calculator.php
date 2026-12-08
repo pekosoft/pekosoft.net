@@ -314,7 +314,12 @@
         <div class="pair">
           <label for="beat-sound-type" title="Beat sound">Beat:</label>
           <select id="beat-sound-type">
-            <?php include $_SERVER['DOCUMENT_ROOT'] . '/elements/beat.php'; ?>
+            <option value="" selected>Default</option>
+            <?php
+            $selectedBeatSound = '';
+            include $_SERVER['DOCUMENT_ROOT'] . '/elements/beat.php';
+            unset($selectedBeatSound);
+            ?>
           </select>
         </div>
 

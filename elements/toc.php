@@ -95,6 +95,26 @@
           </div>
         </div>
         <div class="setting-row">
+          <label for="output-volume" title="Set output volume" class="settings-control-label" data-help-entry="Volume" data-help-kind="field" data-help-release="index">Volume:</label>
+          <div class="knob-wrap">
+            <input type="number" id="output-volume" value="100" min="0" max="100" step="1" title="Set output volume" data-help-entry="Volume" data-help-kind="field" data-help-release="index">
+            <button id="output-volume-knob" class="knob-control" type="button" role="slider" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" title="Adjust output volume" data-help-entry="Volume" data-help-kind="field" data-help-release="index"></button>
+          </div>
+        </div>
+        <div class="setting-row settings-native-menu">
+          <label for="default-beat" title="Set the default beat sound" class="settings-control-label" data-help-entry="Beat" data-help-kind="menu" data-help-release="index">Beat:</label>
+          <div class="knob-wrap">
+            <select id="default-beat" title="Set the default beat sound" data-help-entry="Beat" data-help-kind="menu" data-help-release="index">
+              <?php
+              (static function () {
+                require $_SERVER['DOCUMENT_ROOT'] . '/elements/beat.php';
+              })();
+              ?>
+            </select>
+            <button id="default-beat-knob" class="knob-control" type="button" role="slider" aria-label="Beat" title="Choose the default beat sound" data-help-entry="Beat" data-help-kind="menu" data-help-release="index"></button>
+          </div>
+        </div>
+        <div class="setting-row">
           <label for="default_bpm" title="Default Beats Per Minute" class="settings-control-label">BPM:</label>
           <div class="knob-wrap"><input type="number" id="default_bpm" name="default_bpm" value="120" min="30" max="320" step="1"><button id="default-bpm-knob" class="knob-control" type="button" title="Default Beats Per Minute" aria-label="BPM"></button></div>
         </div>

@@ -402,6 +402,17 @@ To recover from an incomplete deployment, run Deploy site manually on `main` wit
 - Failed reads of existing About metadata are logged and return the HTTP 500 page before normal page output.
 - Run the PHP compatibility regression tests with `node --test tests/php_compatibility.test.cjs` using PHP on `PATH`.
 
+## Global audio settings
+
+Settings Volume is a speaker-only level from 0 to 100 percent. Route final
+realtime audio through the shared output gain after Meters and Sound. Keep
+recording, export and offline rendering independent of Settings Volume.
+
+Settings Beat is the shared default for tools with a Beat menu. A tool's
+Default choice follows the shared sound. Picking a sound in the tool sets a
+local override without changing Settings. Use the existing beat options in
+both places.
+
 ## Controls footers
 
 - Keep Controls footers empty when they have no footer controls. Keep recording announcements outside the footer, as on Piano and Drum Machine.

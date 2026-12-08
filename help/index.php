@@ -736,6 +736,16 @@
 
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#field"></use></svg>
+  <div class="justify"><h1>Volume <span class="object">field</span></h1>Adjusts what you hear across Pekosoft from 0 to 100 percent. Volume does not change Meters, recordings or exports. The Sound option can still mute playback without changing Volume. <span class="default">Default: 100%.</span></div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#menu"></use></svg>
+  <div class="justify"><h1>Beat <span class="object">menu</span></h1>Sets the beat sound for tools with their Beat menu set to Default. Choose a sound in a tool's Beat menu to override this setting for that tool. <span class="default">Default: Click.</span></div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#field"></use></svg>
   <div class="justify"><h1>BPM <span class="object">field</span></h1>Sets the default beats per minute and updates supported open tools.</div>
 </div>
 

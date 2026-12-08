@@ -866,7 +866,7 @@
       this.compressor.connect(this.volumeGain);
       this.volumeGain.connect(this.postAnalyser);
       this.postAnalyser.connect(this.masterGain);
-      this.masterGain.connect(this.audioContext.destination);
+      this.masterGain.connect(window.getOutputDestination?.(this.audioContext) ?? this.audioContext.destination);
       this.guideGain = this.audioContext.createGain();
       this.guideGain.gain.value = 0.4;
       this.guideVolumeGain = this.audioContext.createGain();

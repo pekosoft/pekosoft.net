@@ -111,7 +111,7 @@ function getReferenceAudioContext() {
   if (!referenceAudioContext) {
     referenceAudioContext = new AudioContextClass();
     referenceOutputGainNode = referenceAudioContext.createGain();
-    referenceOutputGainNode.connect(referenceAudioContext.destination);
+    referenceOutputGainNode.connect(window.getOutputDestination?.(referenceAudioContext) ?? referenceAudioContext.destination);
     window.addEventListener('pekosoft:global-sound-change', updateReferenceOutputGain);
   }
 

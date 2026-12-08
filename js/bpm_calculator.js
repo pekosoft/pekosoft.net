@@ -222,7 +222,7 @@ function createDefaultState() {
     showGuides: globalGuidesDefault,
     followTimeline: !reducedMotionDefault,
     soundVolume: 100,
-    beatSound: 'click',
+    beatSoundOverride: '',
     toneType: 'sine',
     sort: 'desc'
   };
@@ -280,7 +280,8 @@ function loadState() {
     state.showGuides = parsed.showGuides ?? state.showGuides;
     state.followTimeline = parsed.followTimeline ?? state.followTimeline;
     state.soundVolume = parsed.soundVolume ?? 100;
-    state.beatSound = parsed.beatSound ?? 'click';
+    state.beatSoundOverride = normalizeBeatSoundOverride(parsed.beatSoundOverride
+      ?? (parsed.beatSound === 'click' ? '' : parsed.beatSound));
     state.toneType = parsed.toneType ?? 'sine';
     state.sort = parsed.sort === 'asc' ? 'asc' : 'desc';
   }
@@ -303,7 +304,7 @@ function saveState() {
     showGuides: state.showGuides,
     followTimeline: state.followTimeline,
     soundVolume: state.soundVolume,
-    beatSound: state.beatSound,
+    beatSoundOverride: state.beatSoundOverride,
     toneType: state.toneType,
     sort: state.sort
   };
@@ -314,9 +315,13 @@ function getSoundGain() {
   return Math.max(0, Math.min(state.soundVolume, 100)) / 100;
 }
 
-function normalizeTone(tone) {
+function normalizeBeatSoundOverride(tone) {
   const allowed = ['click', 'kick', 'hat', 'sine', 'square', 'sawtooth', 'triangle', 'piano'];
-  return allowed.includes(tone) ? tone : 'click';
+  return allowed.includes(tone) ? tone : '';
+}
+
+function getBeatSound() {
+  return state.beatSoundOverride || window.getDefaultBeatSound?.() || 'click';
 }
 
 function normalizeToneType(tone) {
@@ -1309,7 +1314,7 @@ resetButton.addEventListener('click', () => {
     volumeSlider.value = String(state.soundVolume);
   }
   if (beatSoundSelect) {
-    beatSoundSelect.value = state.beatSound;
+    beatSoundSelect.value = state.beatSoundOverride;
   }
   if (toneTypeSelect) {
     toneTypeSelect.value = state.toneType;
@@ -1461,7 +1466,7 @@ function ensureMasterOutputGainNode() {
   if (!audioContext) return null;
   if (!masterOutputGainNode) {
     masterOutputGainNode = audioContext.createGain();
-    masterOutputGainNode.connect(audioContext.destination);
+    masterOutputGainNode.connect(window.getOutputDestination?.(audioContext) ?? audioContext.destination);
   }
   updateMasterOutputMute();
   updateMetersSourceBridge();
@@ -1488,7 +1493,7 @@ function playClick(when, durationSec) {
   const event = window.playTransientSound?.({
     audioContext,
     destinationNode,
-    tone: normalizeTone(state.beatSound),
+    tone: getBeatSound(),
     when: startTime,
     preDestinationNode: preMetersAnalyser,
     volume: getSoundGain(),
@@ -1512,7 +1517,7 @@ function playDelayClick(when, durationSec) {
   const event = window.playTransientSound?.({
     audioContext,
     destinationNode,
-    tone: normalizeTone(state.beatSound),
+    tone: getBeatSound(),
     when: startTime,
     preDestinationNode: preMetersAnalyser,
     gain: DELAY_GAIN_RATIO,
@@ -1539,7 +1544,7 @@ function playNote(durationMs) {
   const event = window.playTransientSound?.({
     audioContext,
     destinationNode,
-    tone: normalizeTone(state.beatSound),
+    tone: getBeatSound(),
     when: startTime,
     preDestinationNode: preMetersAnalyser,
     volume: getSoundGain(),
@@ -2113,7 +2118,6 @@ if (followButton) {
 
 loadState();
 document.addEventListener('DOMContentLoaded', initNoteControls);
-state.beatSound = normalizeTone(state.beatSound);
 state.toneType = normalizeToneType(state.toneType);
 setupTimelineFollow();
 calculateValues();
@@ -2136,9 +2140,9 @@ if (volumeSlider) {
 }
 
 if (beatSoundSelect) {
-  beatSoundSelect.value = state.beatSound;
+  beatSoundSelect.value = state.beatSoundOverride;
   beatSoundSelect.addEventListener('change', () => {
-    state.beatSound = normalizeTone(beatSoundSelect.value);
+    state.beatSoundOverride = normalizeBeatSoundOverride(beatSoundSelect.value);
     saveState();
   });
 }

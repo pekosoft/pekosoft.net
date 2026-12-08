@@ -117,7 +117,7 @@ function ensureMasterMuteGainNode() {
   if (!masterMuteGainNode) {
     masterMuteGainNode = audioContext.createGain();
     masterMuteGainNode.gain.value = isOutputSoundOn() ? 1 : 0;
-    masterMuteGainNode.connect(audioContext.destination);
+    masterMuteGainNode.connect(window.getOutputDestination?.(audioContext) ?? audioContext.destination);
   }
   return masterMuteGainNode;
 }
@@ -585,7 +585,7 @@ function getVolumeGain() {
 function playClick(when, accented = false) {
   if (!audioContext || typeof window.playTransientSound !== 'function') return;
 
-  const tone = beatSoundSelect.value;
+  const tone = beatSoundSelect.value || window.getDefaultBeatSound?.() || 'click';
   const accentStrongTone = tone === 'click' || tone === 'kick';
   const gainMultiplier = accented
     ? (accentStrongTone ? 1.35 : 1)
@@ -970,7 +970,6 @@ function updateTimelineControlButtons() {
 
 function saveSettings() {
   localStorage.setItem('metronome.bpm', tempoBend.getOriginal() ?? bpmInput.value);
-  localStorage.setItem('metronome.beat_sound', beatSoundSelect.value);
   localStorage.setItem('metronome.sound_on', JSON.stringify(isSoundOn));
   localStorage.setItem('metronome.blink_on', JSON.stringify(isBlinkOn));
   localStorage.setItem('metronome.volume', String(soundVolume));
@@ -983,7 +982,9 @@ function saveSettings() {
 
 function loadSettings() {
   const savedBPM = localStorage.getItem('metronome.bpm');
-  const savedBeatSound = localStorage.getItem('metronome.beat_sound');
+  const legacyBeatSound = localStorage.getItem('metronome.beat_sound');
+  const savedBeatSound = localStorage.getItem('metronome.beat_sound_override')
+    ?? (legacyBeatSound === 'click' ? '' : legacyBeatSound);
   const savedSound = localStorage.getItem('metronome.sound_on');
   const savedBlink = localStorage.getItem('metronome.blink_on');
   const savedBend = localStorage.getItem('metronome.bend_on');
@@ -1011,7 +1012,8 @@ function loadSettings() {
   } else if (savedBPM !== null) {
     updateBPM(savedBPM, false);
   }
-  if (savedBeatSound !== null) beatSoundSelect.value = savedBeatSound;
+  beatSoundSelect.value = savedBeatSound ?? '';
+  if (beatSoundSelect.selectedIndex === -1) beatSoundSelect.value = '';
   if (savedSound !== null) isSoundOn = JSON.parse(savedSound);
   if (savedBlink !== null) isBlinkOn = JSON.parse(savedBlink);
   if (savedBend !== null) bendOn = JSON.parse(savedBend);
@@ -1218,6 +1220,7 @@ resetButton.addEventListener('click', () => {
   finishTempoBend();
   localStorage.removeItem('metronome.bpm');
   localStorage.removeItem('metronome.beat_sound');
+  localStorage.removeItem('metronome.beat_sound_override');
   localStorage.removeItem('metronome.sound_on');
   localStorage.removeItem('metronome.blink_on');
   localStorage.removeItem('metronome.bend_on');
@@ -1258,7 +1261,7 @@ resetButton.addEventListener('click', () => {
   followTimeline = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   mutedBeatIndexes = new Set();
   soundVolume = 100;
-  beatSoundSelect.value = "click";
+  beatSoundSelect.value = '';
   if (signatureSelect) signatureSelect.value = '4/4';
   pendulumDirection = -30;
   updateBPM(120);
@@ -1318,7 +1321,9 @@ if (followButton) {
     updateTimelineControlButtons();
   });
 }
-beatSoundSelect.addEventListener('change', saveSettings);
+beatSoundSelect.addEventListener('change', () => {
+  localStorage.setItem('metronome.beat_sound_override', beatSoundSelect.value);
+});
 bpmInput.addEventListener('input', () => updateBPM(parseFloat(bpmInput.value)));
 
 function finishTempoBend() {

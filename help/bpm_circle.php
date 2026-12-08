@@ -174,7 +174,7 @@
   </svg>
   <div class="justify">
     <h1>1/1 to 1/128 <span class="object">sound buttons</span></h1>
-    Each note value has its own sound toggle. Enabled values are included in active-note output and playback audio. <span class="default">Default: all off.</span>
+    Each note value has its own sound toggle. Enabled values are included in active-note output and playback audio. <span class="default">Default: quarter notes (1/4) on, all other note values off.</span>
   </div>
 </div>
 

@@ -18,8 +18,8 @@ function createPiano(saved = {}) {
     getComputedStyle: () => ({ getPropertyValue: () => '' }),
     document: { documentElement: {}, addEventListener() {}, getElementById: () => ({ classList: { remove() {} } }) },
     window: {
-      playTransientSound({ when, pitchRatio }) {
-        guide.push({ when, pitchRatio });
+      playTransientSound({ when, pitchRatio, tone }) {
+        guide.push({ when, pitchRatio, tone });
         return { stopNode: { stop() {}, addEventListener() {} } };
       }
     },
@@ -54,7 +54,7 @@ function createPiano(saved = {}) {
     updateRecordingText() {},
     renderPlaylist() {}
   });
-  return { piano, storage, guide };
+  return { piano, storage, guide, context };
 }
 
 test('Count-in uses four accented beats at selected BPM without capturing lead-in clicks', () => {
@@ -71,11 +71,25 @@ test('Count-in uses four accented beats at selected BPM without capturing lead-i
   assert.equal(piano.isRecording, true);
   assert.equal(piano.recordStartTime, 12.03);
   assert.deepEqual(guide, [
-    { when: 10.03, pitchRatio: 1.5 }, { when: 10.53, pitchRatio: 1 },
-    { when: 11.03, pitchRatio: 1 }, { when: 11.53, pitchRatio: 1 }
+    { when: 10.03, pitchRatio: 1.5, tone: 'click' }, { when: 10.53, pitchRatio: 1, tone: 'click' },
+    { when: 11.03, pitchRatio: 1, tone: 'click' }, { when: 11.53, pitchRatio: 1, tone: 'click' }
   ]);
   assert.equal(piano.recordedNotes.length, 0);
   assert.equal(piano.guideTimer, null);
+});
+
+test('Piano guide follows Settings Beat without restarting Count-in', () => {
+  const { piano, guide, context } = createPiano();
+  context.window.getDefaultBeatSound = () => 'kick';
+  piano.startRecording();
+  context.window.getDefaultBeatSound = () => 'triangle';
+  piano.audioContext.currentTime = 10.5;
+  piano.scheduleGuide();
+  assert.deepEqual(guide, [
+    { when: 10.03, pitchRatio: 1.5, tone: 'kick' },
+    { when: 10.53, pitchRatio: 1, tone: 'triangle' }
+  ]);
+  assert.equal(piano.recordedNotes.length, 0);
 });
 
 test('A new take appends, closes held notes, and survives reload without overwriting earlier takes', () => {

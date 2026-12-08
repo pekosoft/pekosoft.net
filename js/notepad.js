@@ -250,6 +250,7 @@ document.addEventListener('DOMContentLoaded', function () {
     window.speechSynthesis.cancel();
 
     const utterance = new SpeechSynthesisUtterance(textInput);
+    utterance.volume = window.getOutputVolumeLevel?.() ?? 1;
     currentUtterance = utterance;
 
     utterance.onend = function () {

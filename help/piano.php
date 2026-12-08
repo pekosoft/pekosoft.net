@@ -128,7 +128,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#metronome"></use></svg>
   <div class="justify">
     <h1>Metronome <span class="object">button</span></h1>
-    Plays a click on each beat during recording and playback, with an accent every four beats. Count-in plays even when Metronome is off. <span class="default">Default: off.</span>
+    Plays a sound on each beat during recording and playback, with an accent every four beats. Metronome and Count-in use Beat in Settings. Count-in plays even when Metronome is off. <span class="default">Default: off.</span>
   </div>
 </div>
 

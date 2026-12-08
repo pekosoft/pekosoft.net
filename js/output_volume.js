@@ -8,6 +8,8 @@
     return Number.isFinite(saved) ? Math.max(0, Math.min(100, saved)) / 100 : 1;
   }
 
+  window.getOutputVolumeLevel = readOutputLevel;
+
   window.getOutputDestination = function getOutputDestination(context) {
     // Offline renders go directly to their own destination.
     if (typeof context.startRendering === 'function') return context.destination;

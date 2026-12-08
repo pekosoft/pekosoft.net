@@ -407,11 +407,14 @@ To recover from an incomplete deployment, run Deploy site manually on `main` wit
 Settings Volume is a speaker-only level from 0 to 100 percent. Route final
 realtime audio through the shared output gain after Meters and Sound. Keep
 recording, export and offline rendering independent of Settings Volume.
+Native speech does not use Web Audio. Set its level when reading starts
+and do not interrupt an utterance when Volume changes.
 
 Settings Beat is the shared default for tools with a Beat menu. A tool's
 Default choice follows the shared sound. Picking a sound in the tool sets a
 local override without changing Settings. Use the existing beat options in
-both places.
+both places. The Count-in and Metronome guides in Piano and Drum Machine
+also follow Settings Beat. Drum voices and recorded notes are unaffected.
 
 ## Controls footers
 

@@ -179,6 +179,22 @@ function createTransport() {
   return { ...result, clicks, timers, handlers, advance };
 }
 
+test('Drum Machine guide follows Settings Beat on subsequent beats', () => {
+  const { machine, context, clicks, advance } = createTransport();
+  machine.state.bpm = 120;
+  machine.state.metronome = true;
+  machine.isPlaying = true;
+  context.window.getDefaultBeatSound = () => 'kick';
+  machine.startGuide();
+  context.window.getDefaultBeatSound = () => 'triangle';
+  advance(0.53);
+  assert.deepEqual(clicks.map(({ tone, pitchRatio }) => [tone, pitchRatio]), [
+    ['kick', 1.5], ['triangle', 1]
+  ]);
+  assert.ok(Math.abs(clicks[1].when - clicks[0].when - 0.5) < 1e-9);
+  assert.equal(machine.recordingEvents.length, 0);
+});
+
 test('Drum Machine matches Metronome beat timing and count at 120 BPM and other tempos', () => {
   const metronomeSource = fs.readFileSync(path.join(__dirname, '..', 'js', 'metronome.js'), 'utf8');
   const schedulerSource = metronomeSource.slice(

@@ -146,7 +146,7 @@
     <use href="/icons.svg#download"></use>
   </svg>
   <div class="justify">
-    <h1>Save <span class="object">button</span></h1>Exports the displayed pattern or recording as a WAV file. Recordings use their exact stored duration, hit timing and voice settings, retaining silence and cutting tails beyond the end. Sequencer patterns include hits between steps, use the selected Length and retain sound tails. Volume applies to either export. Metronome and Count-in clicks are excluded.
+    <h1>Save <span class="object">button</span></h1>Exports the displayed pattern or recording as a WAV file. Recordings use their exact stored duration, hit timing and voice settings, retaining silence and cutting tails beyond the end. Sequencer patterns include hits between steps, use the selected Length and retain sound tails. Volume applies to either export. Metronome and Count-in sounds are excluded.
   </div>
 </div>
 
@@ -156,7 +156,7 @@
   </svg>
   <div class="justify">
     <h1>Metronome <span class="object">button</span></h1>
-    Toggles a timing click during sequencer playback, performance recording and Playlist playback. Each bar has four beats at the current BPM, with an accent on the first beat. Swing and Length do not change the click. The click continues across Playlist loops and stops when playback stops. The click follows Sound and Volume but never adds hits to Timeline, recordings or WAV exports. <span class="default">Default: off.</span>
+    Toggles a timing sound during sequencer playback, performance recording and Playlist playback. The sound follows Beat in Settings. Each bar has four beats at the current BPM, with an accent on the first beat. Swing and Length do not change the beat. The beat continues across Playlist loops and stops when playback stops. It follows Sound and Volume but never adds hits to Timeline, recordings or WAV exports. <span class="default">Default: off.</span>
   </div>
 </div>
 
@@ -166,7 +166,7 @@
   </svg>
   <div class="justify">
     <h1>Count-in <span class="object">menu</span></h1>
-    Selects Off, One bar, Two bars or Four bars before recording. Each bar contains four beats at the selected BPM. Count-in clicks sound even when Metronome is off and follow Sound and Volume. The menu is unavailable until Count-in or recording ends. Stop, Reset or starting Playlist playback cancels Count-in without creating a take. Applying pattern data or importing Playlist recordings also stops the active take or Count-in. <span class="default">Default: One bar.</span>
+    Selects Off, One bar, Two bars or Four bars before recording. Each bar contains four beats at the selected BPM. Count-in uses Beat in Settings and follows Sound and Volume even when Metronome is off. The menu is unavailable until Count-in or recording ends. Stop, Reset or starting Playlist playback cancels Count-in without creating a take. Applying pattern data or importing Playlist recordings also stops the active take or Count-in. <span class="default">Default: One bar.</span>
   </div>
 </div>
 

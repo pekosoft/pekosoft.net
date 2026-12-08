@@ -955,10 +955,13 @@ function setupPanelWrapToggle() {
     }
 
     const chunks = splitSpeechText(text);
+    // Keep the volume stable for all chunks in the same reading.
+    const volume = window.getOutputVolumeLevel?.() ?? 1;
     let chunkIndex = 0;
 
     const speakNextChunk = () => {
       const utterance = new SpeechSynthesisUtterance(chunks[chunkIndex]);
+      utterance.volume = volume;
       currentUtterance = utterance;
 
       utterance.onend = () => {

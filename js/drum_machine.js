@@ -1877,7 +1877,7 @@
         const result = window.playTransientSound({
           audioContext: this.audioContext,
           destinationNode: this.guideGain,
-          tone: "click",
+          tone: window.getDefaultBeatSound?.() || 'click',
           when: this.nextGuideTime,
           pitchRatio: this.guideBeat % 4 === 0 ? 1.5 : 1,
           gain: 1

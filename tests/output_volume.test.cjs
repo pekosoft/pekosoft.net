@@ -95,3 +95,51 @@ test('suspended contexts pick up the latest level, while offline renders bypass 
   assert.equal(window.getOutputDestination(offline), offline.destination);
   assert.deepEqual(offline.outputs, []);
 });
+
+test('Notepad and Panel start speech at the same saved level as the speakers', () => {
+  const { window, storage, outputKey, event } = createEnvironment('0');
+  const speeches = [];
+  let cancellations = 0;
+  class SpeechSynthesisUtterance {
+    constructor(text) {
+      this.text = text;
+      this.volume = 1;
+      this.rate = 1;
+      this.pitch = 1;
+    }
+  }
+  window.speechSynthesis = {
+    cancel() { cancellations++; },
+    speak(utterance) { speeches.push(utterance); }
+  };
+
+  const notepad = fs.readFileSync(path.join(__dirname, '..', 'js', 'notepad.js'), 'utf8');
+  const notepadStart = notepad.slice(notepad.indexOf('  function startSpeech()'), notepad.indexOf('  if (clearButton)', notepad.indexOf('  function startSpeech()')));
+  const panel = fs.readFileSync(path.join(__dirname, '..', 'js', 'modules.js'), 'utf8');
+  const panelStart = panel.slice(panel.indexOf('  const startSpeech = () =>'), panel.indexOf('  footers.forEach((footer, index)', panel.indexOf('  const startSpeech = () =>')));
+  const makeContext = extra => vm.createContext({
+    window, SpeechSynthesisUtterance, currentUtterance: null, setSpeechState() {}, ...extra
+  });
+  const notepadContext = makeContext({ textarea: { value: 'Read the note.' } });
+  vm.runInContext(notepadStart + '\nstartSpeech();', notepadContext);
+  assert.equal(speeches[0].volume, 0);
+  assert.equal(speeches[0].rate, 1);
+  assert.equal(speeches[0].pitch, 1);
+
+  storage.set(outputKey, '25');
+  const panelContext = makeContext({
+    textareas: [{ value: 'Read a long panel.' }],
+    splitSpeechText: () => ['First part.', 'Second part.']
+  });
+  vm.runInContext(panelStart + '\nstartSpeech();', panelContext);
+  assert.equal(speeches[1].volume, 0.25);
+  storage.set(outputKey, '75');
+  event('pekosoft:global-defaults-change', { detail: { changed: 'volume' } });
+  assert.equal(speeches[1].volume, 0.25);
+  assert.equal(cancellations, 1);
+  speeches[1].onend();
+  assert.equal(speeches[2].volume, 0.25);
+  speeches[2].onend();
+  vm.runInContext('startSpeech();', panelContext);
+  assert.equal(speeches[3].volume, 0.75);
+});

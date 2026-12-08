@@ -115,7 +115,7 @@ test('Incremental plans recover failed commits, handle spaces and renames, and f
     const script = deploy.batch(result, '/home/account/site.example');
     assert.ok(script.indexOf('put "data/artists.json"') < script.indexOf('put "content.php"'));
     assert.ok(script.indexOf('put "content.php"') < script.indexOf('put "functions.php"'));
-    assert.ok(script.indexOf('put "new name.php"') < script.indexOf('rm "obsolete.php"'));
+    assert.ok(script.indexOf('put "new name.php"') < script.indexOf('rm -- "obsolete.php"'));
   } finally {
     fs.rmSync(fixture, { recursive: true, force: true });
   }
@@ -161,13 +161,30 @@ test('Transfer commands quote paths, create nested directories once and verify d
   for (const file of ['../bad', '/bad', 'a/../bad', 'a\nbad']) assert.throws(() => deploy.safePath(file));
   const deletionOnly = deploy.batch({ uploads: [], deletes: ['old.php'] }, '/home/site.example');
   assert.doesNotMatch(deletionOnly, /^put /m);
-  assert.match(deletionOnly, /^rm "old.php"$/m);
+  assert.match(deletionOnly, /^rm -- "old.php"$/m);
   const full = deploy.batch({ uploads: [], deletes: [] }, '/home/site.example',
     ['disco_photos'], ['*.bak']);
   assert.match(full, /mirror --reverse --delete/);
   assert.match(full, /--exclude-glob "\*\.bak"/);
   assert.ok(full.trim().split('\n').some(line => line.endsWith('"disco_photos/" "disco_photos"')));
   assert.throws(() => deploy.batch({ uploads: [], deletes: [] }, '/home/site.example', ['../other']));
+});
+
+test('Retrying deletions attempts all planned paths and accepts only known missing-file errors', () => {
+  const deletes = ['old.php', '-option.php', 'space name.php'];
+  const script = deploy.batch({ uploads: [], deletes }, '/home/site.example');
+  assert.deepEqual(script.split('\n').filter(line => line.startsWith('rm ')),
+    ['rm -- "old.php" "-option.php" "space name.php"']);
+  const missing = 'rm: Access failed: No such file (old.php)';
+  const space = 'rm: Access failed: No such file (space name.php)';
+  assert.ok(deploy.alreadyAbsent({ status: 1, stderr: `${missing}\n${space}\n` }, deletes));
+  for (const stderr of ['', 'cd: Access failed: No such file (/home/site.example)',
+    'rm: Access failed: No such file (unplanned.php)',
+    `${missing}\nrm: Access failed: Permission denied (space name.php)`,
+    `${missing}\nConnection closed`]) {
+    assert.equal(deploy.alreadyAbsent({ status: 1, stderr }, deletes), false, stderr);
+  }
+  assert.equal(deploy.alreadyAbsent({ status: 2, stderr: missing }, deletes), false);
 });
 
 test('Successful connection checks and dry runs never become upload baselines', async () => {

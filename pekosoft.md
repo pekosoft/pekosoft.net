@@ -500,6 +500,7 @@ The standardized `.github/workflows/deploy.yml` workflow uses lftp over SFTP.
 It reads `.ftpignore`, generates `data/updates.json` from Git history and
 uploads changes since the last successful upload on the same branch.
 Failed commits are recovered by the next successful upload.
+Incremental deployments retry all planned deletions and accept missing files only when those paths were already scheduled for deletion.
 Baseline discovery retries transient GitHub API errors and checks the full run
 history so a rerun of an older workflow can still be the latest upload.
 For manual runs, it stops fetching job pages once a successful upload is found.

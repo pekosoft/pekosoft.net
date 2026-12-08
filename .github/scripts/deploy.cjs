@@ -5,7 +5,12 @@ const { spawnSync } = require('node:child_process');
 function run(command, args, options = {}) {
   const result = spawnSync(command, args, { encoding: 'utf8', ...options });
   if (result.error) throw result.error;
-  if (result.status !== 0) throw new Error(`${command} failed with exit code ${result.status}: ${result.stderr || ''}`);
+  if (result.status !== 0) {
+    const error = new Error(`${command} failed with exit code ${result.status}: ${result.stderr || ''}`);
+    error.status = result.status;
+    error.stderr = result.stderr;
+    throw error;
+  }
   return result.stdout;
 }
 
@@ -154,7 +159,9 @@ function batch(deployment, remote, prune = [], patterns = []) {
     }
     commands.push(`put ${quote(file)} -o ${quote(file)}`);
   }
-  for (const file of deployment.deletes) commands.push(`rm ${quote(safePath(file))}`);
+  if (deployment.deletes.length) {
+    commands.push(`rm -- ${deployment.deletes.map(file => quote(safePath(file))).join(' ')}`);
+  }
   const filters = patterns.filter(pattern => pattern && !pattern.startsWith('#'))
     .map(pattern => `--exclude-glob ${quote(pattern.endsWith('/') ? `${pattern}**` : pattern)}`).join(' ');
   for (const directory of prune) {
@@ -165,6 +172,13 @@ function batch(deployment, remote, prune = [], patterns = []) {
   }
   commands.push('bye');
   return `${commands.join('\n')}\n`;
+}
+
+function alreadyAbsent(error, files) {
+  if (error.status !== 1 || typeof error.stderr !== 'string') return false;
+  const lines = error.stderr.trim().split(/\r?\n/);
+  const expected = new Set(files.map(file => `rm: Access failed: No such file (${file})`));
+  return lines.every(line => expected.has(line));
 }
 
 function main(env = process.env, execute = run) {
@@ -182,16 +196,29 @@ function main(env = process.env, execute = run) {
   const script = path.join(env.RUNNER_TEMP, 'deploy.lftp');
   const prune = mode === 'full' ? (env.DEPLOY_FULL_PRUNE || '').split(' ').filter(Boolean) : [];
   const patterns = fs.readFileSync(path.join(root, '.ftpignore'), 'utf8').split(/\r?\n/).map(line => line.trim());
-  fs.writeFileSync(script, batch(deployment, remote, prune, patterns), { mode: 0o600 });
-  try {
-    execute('lftp', ['--env-password', '-u', env.SFTP_USERNAME, '-p', String(port),
-      '-e', `source ${quote(script)}`, `sftp://${env.SFTP_HOST}`], {
-      cwd: root,
-      env: { ...env, LFTP_PASSWORD: env.SFTP_PASSWORD },
-      stdio: 'inherit'
-    });
-  } finally {
-    fs.unlinkSync(script);
+  const transfer = (files, directories, stdio) => {
+    fs.writeFileSync(script, batch(files, remote, directories, patterns), { mode: 0o600 });
+    try {
+      execute('lftp', ['--env-password', '-u', env.SFTP_USERNAME, '-p', String(port),
+        '-e', `source ${quote(script)}`, `sftp://${env.SFTP_HOST}`], {
+        cwd: root,
+        env: { ...env, LFTP_PASSWORD: env.SFTP_PASSWORD, LC_ALL: 'C' },
+        stdio
+      });
+    } finally {
+      fs.unlinkSync(script);
+    }
+  };
+  transfer({ uploads: deployment.uploads, deletes: [] }, prune, 'inherit');
+  if (deployment.deletes.length) {
+    // One rm attempts every planned path, even when a previous deployment already removed some.
+    // Only accept the exact missing-file errors from these paths, never a permission or connection error.
+    try {
+      transfer({ uploads: [], deletes: deployment.deletes }, [], ['inherit', 'inherit', 'pipe']);
+    } catch (error) {
+      if (!alreadyAbsent(error, deployment.deletes)) throw error;
+      console.log('Some planned deletions were already absent.');
+    }
   }
   console.log(mode === 'check' ? 'SFTP connection and destination verified. No files changed.' : 'SFTP deployment completed.');
 }
@@ -205,4 +232,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { run, globRegex, exclusions, quote, safePath, settings, plan, batch, main };
+module.exports = { run, globRegex, exclusions, quote, safePath, settings, plan, batch, alreadyAbsent, main };

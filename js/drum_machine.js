@@ -2623,6 +2623,7 @@
     setVolume(value) {
       this.state.volume = Math.round(clamp(value, 0, 100, this.state.volume));
       this.elements.volumeSlider.value = String(this.state.volume);
+      globalThis.syncLinkedRangeField?.(this.elements.volumeSlider);
       this.applyMasterGain();
       this.saveState();
       this.updatePanel();
@@ -3095,6 +3096,7 @@
       this.elements.swingInput.value = String(source.swing);
       this.elements.swingSlider.value = String(source.swing);
       this.elements.volumeSlider.value = String(this.state.volume);
+      globalThis.syncLinkedRangeField?.(this.elements.volumeSlider);
       this.elements.patternSelect.value = source.patternName || "custom";
       this.elements.kitSelect.value = source.kitName || "custom";
       const length = this.getGridLength();

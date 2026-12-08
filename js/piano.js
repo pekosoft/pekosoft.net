@@ -263,6 +263,7 @@ class Piano {
     document.getElementById('play-button').classList.remove('button-on');
     document.getElementById('loop-button').classList.remove('button-on');
     document.getElementById('volume-slider').value = '100';
+    globalThis.syncLinkedRangeField?.(document.getElementById('volume-slider'));
     this.applyRangeMode(false);
     document.getElementById('recordingText').classList.remove('error');
     document.getElementById('copy-button').classList.remove('copied');
@@ -1028,11 +1029,13 @@ class Piano {
     const updateVolume = (newVolume) => {
       this.volume = clampVolume(newVolume);
       volumeSlider.value = String(this.volume);
+      globalThis.syncLinkedRangeField?.(volumeSlider);
       this.updateMasterGain();
       this.saveSettings();
     };
 
     volumeSlider.value = String(this.volume);
+    globalThis.syncLinkedRangeField?.(volumeSlider);
     this.updateMasterGain();
 
     volumeSlider.addEventListener('input', (event) => {

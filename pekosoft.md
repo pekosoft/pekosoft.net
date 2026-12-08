@@ -410,11 +410,15 @@ recording, export and offline rendering independent of Settings Volume.
 Native speech does not use Web Audio. Set its level when reading starts
 and do not interrupt an utterance when Volume changes.
 
-Settings Beat is the shared default for tools with a Beat menu. A tool's
-Default choice follows the shared sound. Picking a sound in the tool sets a
-local override without changing Settings. Use the existing beat options in
-both places. The Count-in and Metronome guides in Piano and Drum Machine
-also follow Settings Beat. Drum voices and recorded notes are unaffected.
+Tools with a Beat menu show and use the actual Settings Beat sound when
+opened, reset or when Settings Beat changes. The menu contains sound choices
+only. A choice made in a tool affects that session without changing Settings.
+The Count-in and Metronome guides in Piano and Drum Machine also use Settings
+Beat. Drum voices and recorded notes are unaffected.
+
+Tools with a Volume slider also expose its value as a field in Controls.
+Both adjust the same local level. Settings Volume still applies to final
+speaker output and does not move the tool sliders or change Meters.
 
 ## Controls footers
 

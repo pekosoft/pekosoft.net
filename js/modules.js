@@ -5,6 +5,41 @@ const moduleIds = ["tool", "controls", "timeline", "markers", "playlist", "histo
 const legacyModuleIds = ["tool", "meters", "controls", "timeline", "playlist", "panel"];
 const moduleOrderStorageKey = "global.module_order";
 
+const linkedRangeFields = new WeakMap();
+const activeRangeFieldEdits = new WeakSet();
+
+function syncLinkedRangeField(range) {
+  if (!range || activeRangeFieldEdits.has(range)) return;
+  const field = linkedRangeFields.get(range);
+  if (field) field.value = range.value;
+}
+
+window.syncLinkedRangeField = syncLinkedRangeField;
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("input[type=number][data-range-value]").forEach((field) => {
+    const range = document.getElementById(field.dataset.rangeValue);
+    if (range?.type !== "range") return;
+
+    linkedRangeFields.set(range, field);
+    syncLinkedRangeField(range);
+    range.addEventListener("input", () => syncLinkedRangeField(range));
+    field.addEventListener("input", () => {
+      if (!Number.isFinite(field.valueAsNumber)) return;
+      activeRangeFieldEdits.add(range);
+      try {
+        // The existing slider owns range limits, audio state and persistence.
+        range.value = field.value;
+        range.dispatchEvent(new Event("input", { bubbles: true }));
+      } finally {
+        activeRangeFieldEdits.delete(range);
+      }
+    });
+    field.addEventListener("change", () => syncLinkedRangeField(range));
+    field.addEventListener("blur", () => syncLinkedRangeField(range));
+  });
+});
+
 const moduleConfig = {
   tool:     { icon: "tool",     title: "Instrument" },
   meters:   { icon: "meter",    title: "Meters" },

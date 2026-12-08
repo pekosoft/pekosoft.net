@@ -222,7 +222,6 @@ function createDefaultState() {
     showGuides: globalGuidesDefault,
     followTimeline: !reducedMotionDefault,
     soundVolume: 100,
-    beatSoundOverride: '',
     toneType: 'sine',
     sort: 'desc'
   };
@@ -280,8 +279,6 @@ function loadState() {
     state.showGuides = parsed.showGuides ?? state.showGuides;
     state.followTimeline = parsed.followTimeline ?? state.followTimeline;
     state.soundVolume = parsed.soundVolume ?? 100;
-    state.beatSoundOverride = normalizeBeatSoundOverride(parsed.beatSoundOverride
-      ?? (parsed.beatSound === 'click' ? '' : parsed.beatSound));
     state.toneType = parsed.toneType ?? 'sine';
     state.sort = parsed.sort === 'asc' ? 'asc' : 'desc';
   }
@@ -304,7 +301,6 @@ function saveState() {
     showGuides: state.showGuides,
     followTimeline: state.followTimeline,
     soundVolume: state.soundVolume,
-    beatSoundOverride: state.beatSoundOverride,
     toneType: state.toneType,
     sort: state.sort
   };
@@ -315,13 +311,8 @@ function getSoundGain() {
   return Math.max(0, Math.min(state.soundVolume, 100)) / 100;
 }
 
-function normalizeBeatSoundOverride(tone) {
-  const allowed = ['click', 'kick', 'hat', 'sine', 'square', 'sawtooth', 'triangle', 'piano'];
-  return allowed.includes(tone) ? tone : '';
-}
-
 function getBeatSound() {
-  return state.beatSoundOverride || window.getDefaultBeatSound?.() || 'click';
+  return beatSoundSelect?.value || window.getDefaultBeatSound?.() || 'click';
 }
 
 function normalizeToneType(tone) {
@@ -1312,9 +1303,10 @@ resetButton.addEventListener('click', () => {
 
   if (volumeSlider) {
     volumeSlider.value = String(state.soundVolume);
+    globalThis.syncLinkedRangeField?.(volumeSlider);
   }
   if (beatSoundSelect) {
-    beatSoundSelect.value = state.beatSoundOverride;
+    beatSoundSelect.value = window.getDefaultBeatSound?.() || 'click';
   }
   if (toneTypeSelect) {
     toneTypeSelect.value = state.toneType;
@@ -1402,6 +1394,7 @@ function adjustVolume(delta) {
   state.soundVolume = Math.min(Math.max(state.soundVolume + delta, 0), 100);
   if (volumeSlider) {
     volumeSlider.value = String(state.soundVolume);
+    globalThis.syncLinkedRangeField?.(volumeSlider);
   }
   updateActiveRowPreviewVolume();
   saveState();
@@ -2132,17 +2125,10 @@ drawCanvas();
 
 if (volumeSlider) {
   volumeSlider.value = String(state.soundVolume);
+  globalThis.syncLinkedRangeField?.(volumeSlider);
   volumeSlider.addEventListener('input', () => {
     state.soundVolume = Math.min(Math.max(parseInt(volumeSlider.value, 10) || 0, 0), 100);
     updateActiveRowPreviewVolume();
-    saveState();
-  });
-}
-
-if (beatSoundSelect) {
-  beatSoundSelect.value = state.beatSoundOverride;
-  beatSoundSelect.addEventListener('change', () => {
-    state.beatSoundOverride = normalizeBeatSoundOverride(beatSoundSelect.value);
     saveState();
   });
 }

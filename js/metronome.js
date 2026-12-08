@@ -574,6 +574,7 @@ function updateVolume(value) {
   soundVolume = Math.min(Math.max(parseInt(value, 10) || 0, 0), 100);
   if (volumeSlider) {
     volumeSlider.value = String(soundVolume);
+    globalThis.syncLinkedRangeField?.(volumeSlider);
   }
   saveSettings();
 }
@@ -982,9 +983,6 @@ function saveSettings() {
 
 function loadSettings() {
   const savedBPM = localStorage.getItem('metronome.bpm');
-  const legacyBeatSound = localStorage.getItem('metronome.beat_sound');
-  const savedBeatSound = localStorage.getItem('metronome.beat_sound_override')
-    ?? (legacyBeatSound === 'click' ? '' : legacyBeatSound);
   const savedSound = localStorage.getItem('metronome.sound_on');
   const savedBlink = localStorage.getItem('metronome.blink_on');
   const savedBend = localStorage.getItem('metronome.bend_on');
@@ -1012,8 +1010,6 @@ function loadSettings() {
   } else if (savedBPM !== null) {
     updateBPM(savedBPM, false);
   }
-  beatSoundSelect.value = savedBeatSound ?? '';
-  if (beatSoundSelect.selectedIndex === -1) beatSoundSelect.value = '';
   if (savedSound !== null) isSoundOn = JSON.parse(savedSound);
   if (savedBlink !== null) isBlinkOn = JSON.parse(savedBlink);
   if (savedBend !== null) bendOn = JSON.parse(savedBend);
@@ -1087,6 +1083,7 @@ function loadSettings() {
   updateTimelineControlButtons();
   if (volumeSlider) {
     volumeSlider.value = String(soundVolume);
+    globalThis.syncLinkedRangeField?.(volumeSlider);
   }
   btnGuides.classList.toggle('button-on', show_guides);
   btnHaptic.classList.toggle('button-on', hapticMode);
@@ -1219,8 +1216,6 @@ resetButton.addEventListener('click', () => {
   stopMetronome();
   finishTempoBend();
   localStorage.removeItem('metronome.bpm');
-  localStorage.removeItem('metronome.beat_sound');
-  localStorage.removeItem('metronome.beat_sound_override');
   localStorage.removeItem('metronome.sound_on');
   localStorage.removeItem('metronome.blink_on');
   localStorage.removeItem('metronome.bend_on');
@@ -1261,7 +1256,7 @@ resetButton.addEventListener('click', () => {
   followTimeline = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   mutedBeatIndexes = new Set();
   soundVolume = 100;
-  beatSoundSelect.value = '';
+  beatSoundSelect.value = window.getDefaultBeatSound?.() || 'click';
   if (signatureSelect) signatureSelect.value = '4/4';
   pendulumDirection = -30;
   updateBPM(120);
@@ -1272,6 +1267,7 @@ resetButton.addEventListener('click', () => {
   updateTimelineControlButtons();
   if (volumeSlider) {
     volumeSlider.value = String(soundVolume);
+    globalThis.syncLinkedRangeField?.(volumeSlider);
   }
   btnGuides.classList.remove('button-on');
   btnHaptic.classList.remove('button-on');
@@ -1321,9 +1317,6 @@ if (followButton) {
     updateTimelineControlButtons();
   });
 }
-beatSoundSelect.addEventListener('change', () => {
-  localStorage.setItem('metronome.beat_sound_override', beatSoundSelect.value);
-});
 bpmInput.addEventListener('input', () => updateBPM(parseFloat(bpmInput.value)));
 
 function finishTempoBend() {

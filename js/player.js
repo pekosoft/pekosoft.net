@@ -2032,6 +2032,7 @@ function clampVolumePercent(value) {
 function setPlayerVolumePercent(value, persist = true) {
     const percent = clampVolumePercent(value);
     volumeSlider.value = String(percent);
+    globalThis.syncLinkedRangeField?.(volumeSlider);
     playbackGain.gain.value = percent / 100;
     inputGain.gain.value = percent / 100;
     if (cameraMonitorGain) cameraMonitorGain.gain.value = percent / 100;

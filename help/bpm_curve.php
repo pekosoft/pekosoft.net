@@ -354,7 +354,7 @@
   </svg>
   <div class="justify">
     <h1>Beat <span class="object">menu</span></h1>
-    Chooses the beat sound: Click, Kick, Hi-hat, Sine, Square, Sawtooth, Triangle or Piano. <span class="default">Default: Beat in Settings.</span>
+    Chooses the beat sound: Click, Kick, Hi-hat, Sine, Square, Sawtooth, Triangle or Piano. <span class="default">Default: Beat in Global.</span>
   </div>
 </div>
 

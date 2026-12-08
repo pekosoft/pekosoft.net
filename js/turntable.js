@@ -291,6 +291,7 @@ updateButtonHighlight();
 torqueButton.classList.add('button-on');
 if (volumeSlider) {
   volumeSlider.value = String(soundVolume);
+  globalThis.syncLinkedRangeField?.(volumeSlider);
 }
 
 // Helpers
@@ -305,6 +306,7 @@ function updateVolume(value) {
   soundVolume = Math.min(Math.max(parseInt(value, 10) || 0, 0), 100);
   if (volumeSlider) {
     volumeSlider.value = String(soundVolume);
+    globalThis.syncLinkedRangeField?.(volumeSlider);
   }
   if (meterVolumeGain && audioContext) {
     const now = audioContext.currentTime;
@@ -851,6 +853,7 @@ resetButton.addEventListener('click', () => {
   soundVolume = 20;
   if (volumeSlider) {
     volumeSlider.value = String(soundVolume);
+    globalThis.syncLinkedRangeField?.(volumeSlider);
   }
   targetSpeed = 33.333;
   updateStateFromRPM(targetSpeed);
@@ -1363,6 +1366,7 @@ function loadSettings() {
   }
   if (volumeSlider) {
     volumeSlider.value = String(soundVolume);
+    globalThis.syncLinkedRangeField?.(volumeSlider);
   }
 
   toneType = normalizeToneType(savedToneType || toneTypeSelect?.value || 'sine');

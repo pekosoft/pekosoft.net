@@ -155,7 +155,6 @@ class BPMVisualizer {
 
     this.initTempoControls();
     this.initVolumeControls();
-    this.initBeatSoundSelector();
     this.initCopyButton();
   }
 
@@ -631,12 +630,12 @@ class BPMVisualizer {
 
     // Reset beat sound and volume
     if (this.beatSoundSelect) {
-      this.beatSoundSelect.value = '';
-      localStorage.removeItem('bpm_circle.beat_sound');
+      this.beatSoundSelect.value = window.getDefaultBeatSound?.() || this.DEFAULT_BEAT_SOUND;
     }
     this.masterVolume = this.DEFAULT_VOLUME / 100;
     if (this.volumeSlider) {
       this.volumeSlider.value = this.DEFAULT_VOLUME;
+      globalThis.syncLinkedRangeField?.(this.volumeSlider);
     }
     localStorage.removeItem('bpm_circle.volume');
 
@@ -1030,26 +1029,12 @@ class BPMVisualizer {
       this.updateInfoDisplay();
     }
 
-    const savedBeatSound = localStorage.getItem('bpm_circle.beat_sound');
-    if (this.beatSoundSelect) {
-      this.beatSoundSelect.value = savedBeatSound ?? '';
-      if (this.beatSoundSelect.selectedIndex === -1) this.beatSoundSelect.value = '';
-    }
-
     const savedVolume = parseInt(localStorage.getItem('bpm_circle.volume') || '', 10);
     if (this.volumeSlider && Number.isFinite(savedVolume)) {
       this.volumeSlider.value = Math.min(100, Math.max(0, savedVolume));
+      globalThis.syncLinkedRangeField?.(this.volumeSlider);
     }
-    this.masterVolume = ((this.volumeSlider ? parseInt(this.volumeSlider.value, 10) : this.DEFAULT_VOLUME) || this.DEFAULT_VOLUME) / 100;
-  }
-
-  initBeatSoundSelector() {
-    if (!this.beatSoundSelect) return;
-    this.beatSoundSelect.addEventListener('change', () => {
-      const tone = this.beatSoundSelect.value;
-      if (tone) localStorage.setItem('bpm_circle.beat_sound', tone);
-      else localStorage.removeItem('bpm_circle.beat_sound');
-    });
+    this.masterVolume = Number(this.volumeSlider?.value ?? this.DEFAULT_VOLUME) / 100;
   }
 
   initVolumeControls() {
@@ -1058,6 +1043,7 @@ class BPMVisualizer {
     const applyVolume = (value) => {
       const clamped = Math.max(0, Math.min(100, value));
       this.volumeSlider.value = clamped;
+      globalThis.syncLinkedRangeField?.(this.volumeSlider);
       this.masterVolume = clamped / 100;
       localStorage.setItem('bpm_circle.volume', String(clamped));
     };

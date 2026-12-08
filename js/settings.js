@@ -107,7 +107,7 @@ document.addEventListener("DOMContentLoaded", () => {
     decimals: 0,
   };
   const phoneSettingsQuery = window.matchMedia("(max-width: 799px)");
-  let suppressPhoneFieldClick = false;
+  let phoneFieldClickTarget = null;
   const screenSaverDelay = 10 * 60 * 1000;
   const screenSaverToolIcons = [
     "audio_calculator",
@@ -144,18 +144,16 @@ document.addEventListener("DOMContentLoaded", () => {
   screenSaverOverlay.append(screenSaverIcon);
   document.body.append(screenSaverOverlay);
 
-  document.querySelectorAll(":is(.settings-panel, .dev-controls) .setting-row:not(.background-image-row, .settings-native-menu) :is(label, input, select)").forEach((field) => {
-    field.addEventListener("pointerdown", (event) => {
-      if (!phoneSettingsQuery.matches) return;
-
-      suppressPhoneFieldClick = true;
-      event.preventDefault();
-    });
-  });
+  const knobOnlyFieldSelector = ":is(.settings-panel, .dev-controls) .setting-row:not(.background-image-row, .settings-native-menu, .settings-native-field) :is(label, input, select)";
+  document.addEventListener("pointerdown", (event) => {
+    phoneFieldClickTarget = phoneSettingsQuery.matches ? event.target.closest(knobOnlyFieldSelector) : null;
+    if (phoneFieldClickTarget) event.preventDefault();
+  }, true);
   document.addEventListener("click", (event) => {
-    if (!suppressPhoneFieldClick) return;
+    const suppress = phoneFieldClickTarget?.contains(event.target);
+    phoneFieldClickTarget = null;
+    if (!suppress) return;
 
-    suppressPhoneFieldClick = false;
     event.preventDefault();
     event.stopImmediatePropagation();
   }, true);
@@ -990,9 +988,13 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function syncDefaultBeat() {
+    const tone = window.getDefaultBeatSound();
+    const toolBeat = document.getElementById("beat-sound-type");
+    if (toolBeat) toolBeat.value = tone;
+
     const { defaultBeat, defaultBeatKnob } = settings;
     if (!defaultBeat || !defaultBeatKnob) return;
-    defaultBeat.value = window.getDefaultBeatSound();
+    defaultBeat.value = tone;
     const index = defaultBeat.selectedIndex;
     defaultBeatKnob.setAttribute("aria-valuenow", String(index));
     defaultBeatKnob.setAttribute("aria-valuetext", defaultBeat.options[index]?.textContent ?? "");

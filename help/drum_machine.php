@@ -156,7 +156,7 @@
   </svg>
   <div class="justify">
     <h1>Metronome <span class="object">button</span></h1>
-    Toggles a timing sound during sequencer playback, performance recording and Playlist playback. The sound follows Beat in Settings. Each bar has four beats at the current BPM, with an accent on the first beat. Swing and Length do not change the beat. The beat continues across Playlist loops and stops when playback stops. It follows Sound and Volume but never adds hits to Timeline, recordings or WAV exports. <span class="default">Default: off.</span>
+    Toggles a timing sound during sequencer playback, performance recording and Playlist playback. The sound follows Beat in Global. Each bar has four beats at the current BPM, with an accent on the first beat. Swing and Length do not change the beat. The beat continues across Playlist loops and stops when playback stops. It follows Sound and Volume but never adds hits to Timeline, recordings or WAV exports. <span class="default">Default: off.</span>
   </div>
 </div>
 
@@ -166,7 +166,7 @@
   </svg>
   <div class="justify">
     <h1>Count-in <span class="object">menu</span></h1>
-    Selects Off, One bar, Two bars or Four bars before recording. Each bar contains four beats at the selected BPM. Count-in uses Beat in Settings and follows Sound and Volume even when Metronome is off. The menu is unavailable until Count-in or recording ends. Stop, Reset or starting Playlist playback cancels Count-in without creating a take. Applying pattern data or importing Playlist recordings also stops the active take or Count-in. <span class="default">Default: One bar.</span>
+    Selects Off, One bar, Two bars or Four bars before recording. Each bar contains four beats at the selected BPM. Count-in uses Beat in Global and follows Sound and Volume even when Metronome is off. The menu is unavailable until Count-in or recording ends. Stop, Reset or starting Playlist playback cancels Count-in without creating a take. Applying pattern data or importing Playlist recordings also stops the active take or Count-in. <span class="default">Default: One bar.</span>
   </div>
 </div>
 

@@ -980,6 +980,7 @@ function loadSettings() {
   }
   toneTypeSelect.value = state.toneType;
   volumeSlider.value = String(state.volume);
+  globalThis.syncLinkedRangeField?.(volumeSlider);
 
   updateFollowButton();
   updateProfileSelect();
@@ -1037,6 +1038,7 @@ function resetAll() {
   chromaticOctaveInput.disabled = true;
   toneTypeSelect.value = 'sine';
   volumeSlider.value = '30';
+  globalThis.syncLinkedRangeField?.(volumeSlider);
 
   setStatus('Mic off');
 
@@ -1117,6 +1119,7 @@ toneTypeSelect.addEventListener('change', () => {
 volumeSlider.addEventListener('input', () => {
   state.volume = clamp(parseInt(volumeSlider.value, 10) || 0, 0, 100);
   volumeSlider.value = String(state.volume);
+  globalThis.syncLinkedRangeField?.(volumeSlider);
   updateToneVolume();
   saveSettings();
 });
@@ -1166,6 +1169,7 @@ function bindHoldAction(button, action) {
 bindHoldAction(volumeIncreaseButton, () => {
   state.volume = clamp(state.volume + 1, 0, 100);
   volumeSlider.value = String(state.volume);
+  globalThis.syncLinkedRangeField?.(volumeSlider);
   updateToneVolume();
   saveSettings();
 });
@@ -1173,6 +1177,7 @@ bindHoldAction(volumeIncreaseButton, () => {
 bindHoldAction(volumeDecreaseButton, () => {
   state.volume = clamp(state.volume - 1, 0, 100);
   volumeSlider.value = String(state.volume);
+  globalThis.syncLinkedRangeField?.(volumeSlider);
   updateToneVolume();
   saveSettings();
 });

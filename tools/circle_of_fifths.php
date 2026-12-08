@@ -107,6 +107,12 @@
           <label for="speed-display" title="Playback speed">Speed:</label>
           <input id="speed-display" type="text" value="100%" readonly>
         </div>
+
+        <div class="pair">
+          <label for="volume-value" title="Set volume" data-help-kind="slider">Volume:</label>
+          <input type="number" id="volume-value" data-range-value="volume-slider" value="70" min="0" max="100" step="1" data-help-kind="slider">
+        </div>
+
       </div>
 
       <div class="controls-sliders">

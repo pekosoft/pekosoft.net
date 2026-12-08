@@ -741,7 +741,7 @@
 
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#menu"></use></svg>
-  <div class="justify"><h1>Beat <span class="object">menu</span></h1>Sets the beat sound for tools with their Beat menu set to Default. Choose a sound in a tool's Beat menu to override this setting for that tool. Count-in and Metronome in Piano and Drum Machine also follow this setting. <span class="default">Default: Click.</span></div>
+  <div class="justify"><h1>Beat <span class="object">menu</span></h1>Sets the beat sound used by tools on opening and when this setting changes. Choose a sound in a tool's Beat menu to change it for that session without changing Settings. Count-in and Metronome in Piano and Drum Machine also use this setting. <span class="default">Default: Click.</span></div>
 </div>
 
 <div class="feature-row border">

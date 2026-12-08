@@ -191,6 +191,12 @@
           <label for="pan-input" title="Voice pan">Pan:</label>
           <input type="number" id="pan-input" min="-100" max="100" step="1">
         </div>
+
+        <div class="pair">
+          <label for="volume-value" title="Set volume" data-help-kind="slider">Volume:</label>
+          <input type="number" id="volume-value" data-range-value="volume-slider" value="80" min="0" max="100" step="1" data-help-kind="slider">
+        </div>
+
       </div>
 
       <div class="controls-sliders">

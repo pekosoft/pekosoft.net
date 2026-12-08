@@ -173,12 +173,7 @@
         <div class="pair">
           <label for="beat-sound-type" title="Beat sound">Beat:</label>
           <select id="beat-sound-type">
-            <option value="" selected>Default</option>
-            <?php
-            $selectedBeatSound = '';
-            include $_SERVER['DOCUMENT_ROOT'] . '/elements/beat.php';
-            unset($selectedBeatSound);
-            ?>
+            <?php include $_SERVER['DOCUMENT_ROOT'] . '/elements/beat.php'; ?>
           </select>
         </div>
 
@@ -197,6 +192,15 @@
             <option value="logarithmic">Logarithmic</option>
             <option value="sinusoid" selected>Sinusoid</option>
           </select>
+        </div>
+
+        <div class="pair">
+          <label for="beat-volume-value" title="Set beat volume">Beat volume:</label>
+          <input type="number" id="beat-volume-value" data-range-value="beat-volume-slider" value="100" min="0" max="100" step="1">
+        </div>
+        <div class="pair">
+          <label for="tone-volume-value" title="Set tone volume">Tone volume:</label>
+          <input type="number" id="tone-volume-value" data-range-value="tone-volume-slider" value="100" min="0" max="100" step="1">
         </div>
 
       </div>

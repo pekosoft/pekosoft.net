@@ -232,6 +232,11 @@
           </select>
         </div>
 
+        <div class="pair">
+          <label for="volume-value" title="Set volume" data-help-kind="slider" data-help-release="audio_player">Volume:</label>
+          <input type="number" id="volume-value" data-range-value="volume-slider" value="100" min="0" max="100" step="1" data-help-kind="slider" data-help-release="audio_player">
+        </div>
+
         <?php if ($isVideoPlayer): ?>
         <div class="pair">
           <label for="video-camera" title="Recording camera">Camera:</label>

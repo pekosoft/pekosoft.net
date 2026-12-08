@@ -205,6 +205,7 @@
       if (this.speedSlider) this.speedSlider.value = String(this.playbackSpeed);
       this.updateSpeedDisplay();
       if (this.volumeSlider) this.volumeSlider.value = String(this.volume);
+      globalThis.syncLinkedRangeField?.(this.volumeSlider);
     }
 
     saveSettings() {
@@ -385,6 +386,7 @@
       if (this.speedSlider) this.speedSlider.value = String(this.playbackSpeed);
       this.updateSpeedDisplay();
       if (this.volumeSlider) this.volumeSlider.value = String(this.volume);
+      globalThis.syncLinkedRangeField?.(this.volumeSlider);
       if (this.toneSelect?.querySelector('option[value="piano"]')) this.toneSelect.value = "piano";
       this.updateMasterGain();
       this.renderWheel();
@@ -1208,6 +1210,7 @@
     bumpVolume(delta) {
       this.volume = this.clamp(this.volume + delta, 0, 100);
       if (this.volumeSlider) this.volumeSlider.value = String(this.volume);
+      globalThis.syncLinkedRangeField?.(this.volumeSlider);
       this.updateMasterGain();
       this.saveSettings();
     }

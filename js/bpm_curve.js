@@ -313,10 +313,6 @@ class BPMCurve {
       this.saveState();
     });
 
-    this.beatSelect?.addEventListener('change', () => {
-      this.saveState();
-    });
-
     this.toneSelect.addEventListener('change', () => {
       this.renderSummary();
       this.updateContinuousTone();
@@ -532,11 +528,6 @@ class BPMCurve {
   getCurrentCurveHz(atTime = this.playPosition) {
     const bpm = Math.max(0, this.sampleBpmAt(atTime));
     return this.clamp(this.getHz() * (bpm / 120), 20, 20000);
-  }
-
-  normalizeBeatSoundOverride(tone) {
-    const allowed = ['click', 'kick', 'hat', 'sine', 'square', 'sawtooth', 'triangle', 'piano'];
-    return allowed.includes(tone) ? tone : '';
   }
 
   normalizeToneChoice(tone) {
@@ -958,10 +949,6 @@ class BPMCurve {
         this.referenceHz = this.clamp(state.hz, 20, 20000);
         this.hzInput.value = this.getCurrentCurveHz().toFixed(2).replace(/\.00$/, '');
       }
-      if (this.beatSelect) {
-        this.beatSelect.value = this.normalizeBeatSoundOverride(state.beatSoundOverride
-          ?? (state.beat === 'click' ? '' : state.beat));
-      }
       if (typeof state.tone === 'string') {
         this.toneSelect.value = this.normalizeToneChoice(state.tone);
       }
@@ -1031,7 +1018,6 @@ class BPMCurve {
       duration: this.getDuration(),
       position: this.playPosition,
       hz: this.getHz(),
-      beatSoundOverride: this.beatSelect?.value || '',
       tone: this.normalizeToneChoice(this.toneSelect.value),
       curve: this.curveSelect.value,
       loop: this.isLoopEnabled,
@@ -1058,7 +1044,7 @@ class BPMCurve {
     this.referenceHz = this.defaultHz;
     this.hzInput.value = String(this.defaultHz);
     if (this.beatSelect) {
-      this.beatSelect.value = '';
+      this.beatSelect.value = window.getDefaultBeatSound?.() || 'click';
     }
     this.toneSelect.value = this.defaultTone;
     this.curveSelect.value = this.defaultCurve;
@@ -1115,9 +1101,11 @@ class BPMCurve {
   syncVolumeControls() {
     if (this.beatVolumeSlider) {
       this.beatVolumeSlider.value = String(this.beatVolume);
+      globalThis.syncLinkedRangeField?.(this.beatVolumeSlider);
     }
     if (this.toneVolumeSlider) {
       this.toneVolumeSlider.value = String(this.toneVolume);
+      globalThis.syncLinkedRangeField?.(this.toneVolumeSlider);
     }
   }
 

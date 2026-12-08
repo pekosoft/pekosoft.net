@@ -85,7 +85,6 @@ let tapPlaybackNextBeatTime = 0;
 let tapPlaybackEvents = [];
 let isSoundOn = readBoolFromStorage("tap_pad.sound_on", true);
 let soundVolume = clampVolume(parseInt(localStorage.getItem("tap_pad.volume"), 10));
-let beatSound = normalizeBeatSoundOverride(localStorage.getItem("tap_pad.beat_sound"));
 
 let showCurrentLine = readBoolFromStorage("tap_pad.show_current_line", CURRENT_LINE_DEFAULT_ENABLED);
 let showAverageLine = readBoolFromStorage("tap_pad.show_average_line", AVERAGE_LINE_DEFAULT_ENABLED);
@@ -107,8 +106,8 @@ applyBrightButtonUI();
 applyTapPlaybackButtonUI();
 applySetDefaultBpmButtonUI();
 if (btnGuides) btnGuides.classList.toggle('button-on', showGuides);
-if (beatSoundSelect) beatSoundSelect.value = beatSound;
 if (volumeSlider) volumeSlider.value = String(soundVolume);
+globalThis.syncLinkedRangeField?.(volumeSlider);
 
 // Load haptic state
 const savedHapticRaw = localStorage.getItem('tap_pad.haptic');
@@ -271,18 +270,11 @@ if (toggleSoundButton) {
   makeKeyboardActivatable(toggleSoundButton, () => toggleSoundButton.click());
 }
 
-if (beatSoundSelect) {
-  beatSoundSelect.addEventListener("change", () => {
-    beatSound = normalizeBeatSoundOverride(beatSoundSelect.value);
-    if (beatSound) localStorage.setItem("tap_pad.beat_sound", beatSound);
-    else localStorage.removeItem("tap_pad.beat_sound");
-  });
-}
-
 if (volumeSlider) {
   volumeSlider.addEventListener("input", () => {
     soundVolume = clampVolume(parseInt(volumeSlider.value, 10));
     volumeSlider.value = String(soundVolume);
+    globalThis.syncLinkedRangeField?.(volumeSlider);
     localStorage.setItem("tap_pad.volume", String(soundVolume));
   });
 }
@@ -353,7 +345,6 @@ document.getElementById("reset-button").addEventListener("click", () => {
   localStorage.removeItem("tap_pad.blink");
   localStorage.removeItem(instrumentBrightKey);
   localStorage.removeItem("tap_pad.sound_on");
-  localStorage.removeItem("tap_pad.beat_sound");
   localStorage.removeItem("tap_pad.volume");
 
   setTargetValue(getDefaultTargetValue(), false);
@@ -368,7 +359,7 @@ document.getElementById("reset-button").addEventListener("click", () => {
   hapticMode = false;
   blinkMode = false;
   isSoundOn = true;
-  beatSound = "";
+  if (beatSoundSelect) beatSoundSelect.value = window.getDefaultBeatSound?.() || "click";
   soundVolume = 100;
 
   if (tapAudioContext) {
@@ -391,8 +382,8 @@ document.getElementById("reset-button").addEventListener("click", () => {
   btnGuides.classList.remove('button-on');
   btnHaptic.classList.remove('button-on');
   applySoundButtonUI();
-  if (beatSoundSelect) beatSoundSelect.value = beatSound;
   if (volumeSlider) volumeSlider.value = String(soundVolume);
+  globalThis.syncLinkedRangeField?.(volumeSlider);
 
   redrawTimeline();
 
@@ -686,11 +677,6 @@ function schedulePadBlink(whenSec) {
   window.setTimeout(blinkPad, delayMs);
 }
 
-function normalizeBeatSoundOverride(tone) {
-  const allowed = ["click", "kick", "hat", "sine", "square", "sawtooth", "triangle", "piano"];
-  return allowed.includes(tone) ? tone : "";
-}
-
 function clampVolume(value) {
   if (!Number.isFinite(value)) return 100;
   return Math.max(0, Math.min(100, value));
@@ -715,7 +701,7 @@ function playTapTransient(context, when, durationSec = TAP_CLICK_DURATION_SEC) {
   const event = window.playTransientSound({
     audioContext: context,
     destinationNode: ensureTapMetersAnalyser(context),
-    tone: beatSound || window.getDefaultBeatSound?.() || "click",
+    tone: beatSoundSelect?.value || window.getDefaultBeatSound?.() || "click",
     when: startTime,
     preDestinationNode: tapPreMetersAnalyser,
     volume: soundVolume / 100,
@@ -1179,12 +1165,14 @@ function setTargetValue(value, persist = true) {
 function increaseVolume() {
   soundVolume = clampVolume(soundVolume + 1);
   if (volumeSlider) volumeSlider.value = String(soundVolume);
+  globalThis.syncLinkedRangeField?.(volumeSlider);
   localStorage.setItem("tap_pad.volume", String(soundVolume));
 }
 
 function decreaseVolume() {
   soundVolume = clampVolume(soundVolume - 1);
   if (volumeSlider) volumeSlider.value = String(soundVolume);
+  globalThis.syncLinkedRangeField?.(volumeSlider);
   localStorage.setItem("tap_pad.volume", String(soundVolume));
 }
 

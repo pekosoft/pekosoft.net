@@ -87,6 +87,12 @@
           <label for="midiDisplay" title="Last played MIDI note number">MIDI:</label>
           <input id="midiDisplay" type="number" readonly>
         </div>
+
+        <div class="pair">
+          <label for="volume-value" title="Set volume" data-help-kind="slider">Volume:</label>
+          <input type="number" id="volume-value" data-range-value="volume-slider" value="100" min="0" max="100" step="1" data-help-kind="slider">
+        </div>
+
       </div>
 
       <div class="controls-sliders">

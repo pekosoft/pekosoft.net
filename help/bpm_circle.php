@@ -44,7 +44,7 @@
   </svg>
   <div class="justify">
     <h1>BPM <span class="object">field</span></h1>
-    Sets the tempo from 1 to 300 BPM. BPM Circle opens at its last saved tempo when available. Changing BPM in Settings also updates the open tool. <span class="default">Default: 120 BPM.</span>
+    Sets the tempo from 1 to 320 BPM. Changing BPM in Settings also updates the open tool. <span class="default">Default: BPM in Settings.</span>
   </div>
 </div>
 

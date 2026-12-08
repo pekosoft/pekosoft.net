@@ -53,17 +53,14 @@ class BPMVisualizer {
       128: 0
     };
     
-    // Prefer FactoryDefaults, then localStorage, then fallback
-    let defaultBPM = 120;
-    if (window.FactoryDefaults && typeof window.FactoryDefaults.defaultBPM === 'number') {
-      defaultBPM = window.FactoryDefaults.defaultBPM;
-    } else {
-      const globalDefaultBPM = parseFloat(localStorage.getItem('global.default_bpm'));
-      if (Number.isFinite(globalDefaultBPM)) {
-        defaultBPM = Math.max(1, Math.min(300, globalDefaultBPM));
-      }
-    }
-    this.DEFAULT_BPM = defaultBPM;
+    this.maxBPM = Number(this.bpmInput.max);
+    const globalBPM = Number.parseFloat(localStorage.getItem('global.default_bpm'));
+    const hasGlobalBPM = Number.isFinite(globalBPM);
+    this.DEFAULT_BPM = hasGlobalBPM
+      ? Math.min(this.maxBPM, Math.max(1, Math.round(globalBPM)))
+      : (window.FactoryDefaults?.defaultBPM ?? 120);
+    const savedBPM = localStorage.getItem('bpm_circle.bpm');
+    this.bpmInput.value = hasGlobalBPM ? this.DEFAULT_BPM : (savedBPM ?? this.DEFAULT_BPM);
     this.DEFAULT_BEAT_SOUND = 'click';
     this.DEFAULT_VOLUME = 100;
     this.interval = null;
@@ -554,21 +551,14 @@ class BPMVisualizer {
     this.stopButton.addEventListener('click', () => this.stopPlayback());
     this.resetButton.addEventListener('click', () => this.reset());
     
-    const savedBPM = localStorage.getItem('bpm_circle.bpm');
-    if (savedBPM !== null) {
-      this.bpmInput.value = savedBPM;
-      this.updateBPM(false);
-    } else {
-      this.bpmInput.value = this.DEFAULT_BPM;
-      this.updateBPM(false);
-    }
+    this.updateBPM(false);
 
     window.addEventListener('pekosoft:global-defaults-change', (event) => {
       const defaults = event.detail;
       if (!defaults || !['bpm', 'all'].includes(defaults.changed)) return;
       const bpm = defaults.bpm;
       if (!Number.isFinite(bpm)) return;
-      this.DEFAULT_BPM = Math.min(300, Math.max(1, Math.round(bpm)));
+      this.DEFAULT_BPM = Math.min(this.maxBPM, Math.max(1, Math.round(bpm)));
       this.bpmInput.value = String(this.DEFAULT_BPM);
       this.updateBPM(this.isPlaying);
     });
@@ -764,7 +754,7 @@ class BPMVisualizer {
       return;
     }
 
-    const bpm = Math.min(300, Math.max(1, parseInt(inputValue) || this.DEFAULT_BPM));
+    const bpm = Math.min(this.maxBPM, Math.max(1, parseInt(inputValue) || this.DEFAULT_BPM));
     this.bpmInput.value = bpm;
     
     this.updateInfoDisplay();

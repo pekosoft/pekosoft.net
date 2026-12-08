@@ -103,7 +103,7 @@
       <div class="controls-values wrapper">
         <div class="pair">
           <label for="bpmInput" title="BPM">BPM:</label>
-          <input type="number" id="bpmInput" value="30" min="1" max="300">
+          <input type="number" id="bpmInput" value="120" min="1" max="320">
         </div>
 
         <div class="pair">
@@ -122,7 +122,7 @@
                 <use href="/icons.svg#chevron_left" />
               </svg>
             </button>
-            <input type="range" id="tempo-slider" min="1" max="300" value="30">
+            <input type="range" id="tempo-slider" min="1" max="320" value="120">
             <button id="increase-button" class="tempo-button square icon-only colored" title="Increase BPM" aria-label="Increase BPM">
               <svg class="icons" role="img">
                 <use href="/icons.svg#chevron_right" />

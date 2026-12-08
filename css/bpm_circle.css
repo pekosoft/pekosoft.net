@@ -1,6 +1,22 @@
 /* Pekosoft BPM Circle */
 /* pekosoft.net/css/bpm_circle.css */
 
+#tool-container {
+  container: note-divisions / inline-size;
+  font-size: var(--font-size);
+}
+
+@container note-divisions (width < 30em) {
+  .show-button-text:not(.hide-module-footers) #tool-container:not(.module-minimized) > #note-value-footer {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.show-button-text #note-value-footer > button {
+  padding-inline: 4px;
+}
+
 #tool-container .module-header + .module-icon-panel + .circle-view {
   margin-top: 0;
 }

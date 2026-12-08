@@ -405,6 +405,7 @@ To recover from an incomplete deployment, run Deploy site manually on `main` wit
 ## Controls footers
 
 - Keep Controls footers empty when they have no footer controls. Keep recording announcements outside the footer, as on Piano and Drum Machine.
+- Instrument footer actions follow the shared Text setting. Give dynamically generated buttons the same icon and text markup as static buttons. Deliberately icon-only affordances such as slider arrows remain icon-only.
 
 ## Circular instrument layout
 

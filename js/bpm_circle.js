@@ -411,12 +411,19 @@ class BPMVisualizer {
     if (!footer) return;
     const createSoundButton = (division) => {
       const button = document.createElement('button');
-      button.className = `sound-button note-${division} square icon-only`;
-      button.title = `Toggle 1/${division} note`;
+      const noteValue = `1/${division}`;
+      button.type = 'button';
+      button.className = `sound-button note-${division}`;
+      button.classList.toggle('square', !document.body.classList.contains('show-button-text'));
+      button.title = `Toggle ${noteValue} note`;
+      button.setAttribute('aria-label', `${noteValue} note`);
+      button.setAttribute('aria-pressed', 'false');
+      button.dataset.helpEntry = '1/1 to 1/128';
       button.innerHTML = `
-        <svg class="icons" role="img">
+        <svg class="icons" aria-hidden="true">
           <use href="/icons.svg#1_${division}" />
         </svg>
+        <span class="button-text">${noteValue}</span>
       `;
       button.addEventListener('click', () => this.toggleSound(division));
       return button;
@@ -461,6 +468,7 @@ class BPMVisualizer {
     const button = document.querySelector(`.sound-button.note-${division}`);
     if (button) {
       button.classList.toggle('button-on', this.soundStates[division]);
+      button.setAttribute('aria-pressed', String(this.soundStates[division]));
     }
     const noteGroup = document.querySelector(`.note-${division}`);
     const linearNoteGroup = document.querySelector(`.linear-note-${division}`);
@@ -481,6 +489,7 @@ class BPMVisualizer {
     const button = document.querySelector(`.sound-button.note-${division}`);
     if (button) {
       button.classList.toggle('button-on', this.soundStates[division]);
+      button.setAttribute('aria-pressed', String(this.soundStates[division]));
     }
 
     const noteGroup = document.querySelector(`.note-${division}`);
@@ -501,6 +510,7 @@ class BPMVisualizer {
       const button = document.querySelector(`.sound-button.note-${division}`);
       if (button) {
         button.classList.toggle('button-on', !!this.soundStates[division]);
+        button.setAttribute('aria-pressed', String(!!this.soundStates[division]));
       }
     });
   }

@@ -61,6 +61,36 @@ test('every Piano Instrument footer button supports the shared Text setting', ()
   }
 });
 
+test('generated BPM Circle note buttons support the shared Text setting', () => {
+  const circle = fs.readFileSync(path.join(__dirname, '..', 'js', 'bpm_circle.js'), 'utf8');
+  for (const isText of [false, true]) {
+    const buttons = [];
+    const context = vm.createContext({
+      window: { addEventListener() {} },
+      document: {
+        body: { classList: { contains: name => name === 'show-button-text' && isText } },
+        getElementById: id => id === 'note-value-footer' ? { appendChild: button => buttons.push(button) } : null,
+        createElement: () => ({
+          dataset: {},
+          classList: { toggle(name, value) { this[name] = value; } },
+          setAttribute() {},
+          addEventListener() {}
+        })
+      }
+    });
+    vm.runInContext(circle + '\nBPMVisualizer.prototype.initSoundButtons.call({});', context);
+    const divisions = [1, 2, 4, 8, 16, 32, 64, 128];
+    assert.equal(buttons.length, divisions.length);
+    buttons.forEach((button, index) => {
+      const division = divisions[index];
+      assert.equal(button.classList.square, !isText);
+      assert.doesNotMatch(button.className, /\bicon-only\b/);
+      assert.ok(button.innerHTML.includes(`href="/icons.svg#1_${division}"`));
+      assert.ok(button.innerHTML.includes(`class="button-text">1/${division}</span>`));
+    });
+  }
+});
+
 function extractSource(startMarker, endMarker) {
   const start = source.indexOf(startMarker);
   const end = source.indexOf(endMarker, start);

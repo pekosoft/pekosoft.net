@@ -135,6 +135,23 @@ test('Video Player offers Audio Player only for an edited clip with decoded audi
     assert.equal(app.context.openInAudioPlayerButton.disabled, true);
 });
 
+test('same-tab audio handoff protects edits and camera takes, but not untouched imports', () => {
+    const app = setup(5);
+    const imported = {};
+    const cameraFile = {};
+    app.context.undoBufferStack = [];
+    app.context.redoBufferStack = [];
+    app.context.cameraTakeFiles = new WeakSet([cameraFile]);
+    let items = [{ file: imported }];
+    app.context.getCustomPlaylist = () => items;
+    assert.equal(app.context.hasWorkingVideo(), false);
+    items.push({ file: cameraFile });
+    assert.equal(app.context.hasWorkingVideo(), true);
+    items.pop();
+    app.context.undoBufferStack.push({});
+    assert.equal(app.context.hasWorkingVideo(), true);
+});
+
 function setupPlayClick() {
     const classes = new Set();
     const button = {

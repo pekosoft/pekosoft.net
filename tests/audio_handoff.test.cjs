@@ -1,74 +1,113 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { webcrypto } = require('node:crypto');
-const { File } = require('node:buffer');
+const { Blob, File } = require('node:buffer');
 const test = require('node:test');
 const vm = require('node:vm');
 const script = fs.readFileSync(require.resolve('../js/audio_handoff.js'), 'utf8');
-const origin = 'https://pekosoft.net';
 
-function makeWindow(extra = {}) {
-  const listeners = new Map();
-  const window = {
-    location: { origin, hash: '', pathname: '/audio_player', search: '' },
-    history: { replaceState() {} },
-    crypto: webcrypto,
-    setTimeout: () => 1,
-    clearTimeout() {},
-    addEventListener: (type, listener) => listeners.set(type, listener),
-    removeEventListener: (type, listener) => {
-      if (listeners.get(type) === listener) listeners.delete(type);
-    },
-    emit: (type, event) => listeners.get(type)?.(event),
-    ...extra
+function memoryDatabase(entries) {
+  return {
+    open() {
+      const request = {};
+      queueMicrotask(() => {
+        request.result = {
+          close() {},
+          transaction() {
+            const tx = {};
+            let pending = 0;
+            const schedule = (work) => {
+              pending++;
+              queueMicrotask(() => {
+                work();
+                if (--pending === 0) tx.oncomplete();
+              });
+            };
+            tx.objectStore = () => ({
+              put(value, key) { schedule(() => entries.set(key, value)); },
+              get(key) {
+                const result = {};
+                schedule(() => { result.result = entries.get(key); result.onsuccess(); });
+                return result;
+              },
+              delete(key) { schedule(() => entries.delete(key)); },
+              openCursor() {
+                const result = {};
+                const rows = [...entries];
+                function advance() {
+                  schedule(() => {
+                    const row = rows.shift();
+                    result.result = row ? { value: row[1], delete: () => entries.delete(row[0]), continue: advance } : null;
+                    result.onsuccess();
+                  });
+                }
+                advance();
+                return result;
+              }
+            });
+            return tx;
+          }
+        };
+        request.onsuccess();
+      });
+      return request;
+    }
   };
-  vm.runInNewContext(script, { window, File, console });
-  return window;
 }
 
-test('handoff sender waits for its own same-origin tab before sending audio once', async () => {
-  const posted = [];
-  const target = { closed: false, postMessage: (...message) => posted.push(message) };
-  let url;
-  const window = makeWindow({ open: path => { url = path; return target; } });
-  const file = new File(['audio'], 'Piano.wav', { type: 'audio/wav' });
-  window.AudioHandoff.open(() => file);
-  assert.match(url, /^\/audio_player#open-recording=[a-f0-9]{32}$/);
-  const token = url.split('=')[1];
-  const ready = { scope: 'audio-player-handoff', token, kind: 'ready' };
-  await new Promise(resolve => setImmediate(resolve));
-  window.emit('message', { origin: 'https://other.example', source: target, data: ready });
-  window.emit('message', { origin, source: {}, data: ready });
-  window.emit('message', { origin, source: target, data: { ...ready, token: 'wrong' } });
-  assert.equal(posted.length, 0);
-  window.emit('message', { origin, source: target, data: ready });
-  window.emit('message', { origin, source: target, data: ready });
-  assert.equal(posted.length, 1);
-  assert.equal(posted[0][0].file, file);
-  assert.equal(posted[0][1], origin);
-});
+function setup(hash = '', entries = new Map()) {
+  const urls = [];
+  const replaced = [];
+  const alerts = [];
+  const window = {
+    location: { hash, pathname: '/audio_player', search: '', assign: url => urls.push(url) },
+    history: { replaceState: (_state, _title, path) => replaced.push(path) },
+    indexedDB: memoryDatabase(entries),
+    crypto: webcrypto,
+    alert: message => alerts.push(message),
+    addEventListener() {},
+    removeEventListener() {}
+  };
+  vm.runInNewContext(script, { window, Blob, File, console: { error() {} } });
+  return { window, urls, replaced, alerts, entries, handoff: window.AudioHandoff };
+}
 
-test('Audio Player accepts a single file from the originating tab and strips the token', () => {
-  const token = 'a'.repeat(32);
-  const messages = [];
-  const opener = { postMessage: (...message) => messages.push(message) };
-  const paths = [];
-  const window = makeWindow({
-    opener,
-    location: { origin, hash: '#open-recording=' + token, pathname: '/audio_player', search: '' },
-    history: { replaceState: (_state, _title, path) => paths.push(path) }
-  });
+test('handoff saves local audio before same-tab navigation and consumes it only once', async () => {
+  const file = new File(['audio'], 'Piano.wav', { type: 'audio/wav' });
+  const source = setup();
+  source.entries.set('old', { expiresAt: Date.now() - 1 });
+  await source.handoff.open(() => file);
+  assert.match(source.urls[0], /^\/audio_player#open-recording=[a-f0-9]{32}$/);
+  assert.equal(source.entries.size, 1);
+  const hash = '#' + source.urls[0].split('#')[1];
+  const receiver = setup(hash, source.entries);
   const received = [];
   const status = [];
-  window.AudioHandoff.receive(file => received.push(file), message => status.push(message));
-  assert.deepEqual(paths, ['/audio_player']);
-  assert.equal(messages[0][0].kind, 'ready');
-  const file = new File(['audio'], 'Drum Machine.wav', { type: 'audio/wav' });
-  const data = { scope: 'audio-player-handoff', token, kind: 'file', file };
-  window.emit('message', { source: {}, origin, data });
-  assert.equal(received.length, 0);
-  window.emit('message', { source: opener, origin, data });
-  window.emit('message', { source: opener, origin, data });
+  await receiver.handoff.receive(file => received.push(file), message => status.push(message));
+  assert.deepEqual(receiver.replaced, ['/audio_player']);
   assert.deepEqual(received, [file]);
+  assert.equal(receiver.entries.size, 0);
   assert.equal(status.at(-1), '');
+  await receiver.handoff.receive(file => received.push(file), message => status.push(message));
+  assert.equal(received.length, 1);
+  assert.match(status.at(-1), /expired/);
+});
+
+test('a canceled handoff cleans up the file and stays in the source tool', async () => {
+  const source = setup();
+  const file = new File(['edited audio'], 'Edited video.wav', { type: 'audio/wav' });
+  await source.handoff.open(() => file, { canLeave: () => false });
+  assert.equal(source.entries.size, 0);
+  assert.deepEqual(source.urls, []);
+  assert.deepEqual(source.alerts, []);
+});
+
+test('handoff storage failure leaves the source tool open', async () => {
+  const source = setup();
+  source.window.indexedDB.open = () => { throw new Error('Storage unavailable'); };
+  const file = new File(['audio'], 'Drum Machine.wav', { type: 'audio/wav' });
+  await source.handoff.open(() => file);
+  assert.equal(source.entries.size, 0);
+  assert.deepEqual(source.urls, []);
+  assert.match(source.alerts[0], /original is unchanged/);
 });

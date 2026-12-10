@@ -16,6 +16,7 @@ let videoInstrument = null;
 let cameraMonitor = null;
 let cameraMonitorGain = null;
 let videoLoadGeneration = 0;
+const cameraTakeFiles = new WeakSet();
 
 const ejectButton = document.getElementById('eject-button');
 const playButton = document.getElementById('play-button');
@@ -3330,16 +3331,25 @@ function connectAudioElement(element) {
 
 function canOpenVideoAudio() {
     return Boolean(videoSession && currentPlaylistItem?.file && currentPlaylistItem.videoHasAudio
-        && loadedAudioBuffer && !videoInstrument?.isPreviewing() && !videoInstrument?.isRecording());
+        && loadedAudioBuffer && !videoExportRunning && !videoInstrument?.isPreviewing() && !videoInstrument?.isRecording());
+}
+
+function hasWorkingVideo() {
+    return Boolean(undoBufferStack.length || redoBufferStack.length || markerChangesPending
+        || getCustomPlaylist().some(item => cameraTakeFiles.has(item.file)));
 }
 
 openInAudioPlayerButton?.addEventListener('click', () => {
     if (!canOpenVideoAudio()) return;
     const buffer = loadedAudioBuffer;
     const markers = timelineMarkers.slice();
-    const stem = currentPlaylistItem.name.replace(/\.[^.]+$/, '');
+    const item = currentPlaylistItem;
+    const stem = item.name.replace(/\.[^.]+$/, '');
     window.AudioHandoff.open(() => new File([encodeAudioBufferToWavBlob(buffer, markers)],
-        stem + ' audio.wav', { type: 'audio/wav' }));
+        stem + ' audio.wav', { type: 'audio/wav' }), { canLeave: () => {
+        if (item !== currentPlaylistItem || !canOpenVideoAudio()) return false;
+        return !hasWorkingVideo() || window.confirm('Opening the audio in this tab closes the working video. Export first if you need to keep a recording or its edits. Continue?');
+    } });
 });
 
 // Download audio
@@ -5498,7 +5508,10 @@ if (isVideoPlayer) {
     });
     window.addEventListener('DOMContentLoaded', () => {
         videoInstrument = window.PekoVideoInstrument?.setup({
-            video: mediaElement, recordButton, onRecording: (file) => importPlaylistFiles([file]),
+            video: mediaElement, recordButton, onRecording: (file) => {
+                cameraTakeFiles.add(file);
+                importPlaylistFiles([file]);
+            },
             report: reportVideoStatus, prepareMonitor: prepareCameraMonitor, monitor: setCameraMonitor,
             getSourceFile: () => currentPlaylistItem?.file,
             inspectPreviewFile: (file) => getVideoMedia().then(engine => engine.inspectVideoPreview(file))

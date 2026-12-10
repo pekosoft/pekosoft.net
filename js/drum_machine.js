@@ -1432,7 +1432,7 @@
         const recording = this.getGridRecording();
         const name = recording?.name || "Drum Machine pattern";
         window.AudioHandoff.open(async () => new File([await this.renderPatternWav(recording)],
-          name + ".wav", { type: "audio/wav" }));
+          name + ".wav", { type: "audio/wav" }), { canLeave: () => !this.isRecording && !this.isCountingIn });
       });
       this.elements.addToPlaylist.addEventListener("click", () => this.addPatternToPlaylist());
       this.elements.tap.addEventListener("click", () => this.tapTempo());

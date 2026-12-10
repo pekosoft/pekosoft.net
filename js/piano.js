@@ -1880,7 +1880,7 @@ class Piano {
       const tone = this.toneType;
       const name = this.recordings[this.selectedRecordingIndex]?.name || 'Piano recording';
       window.AudioHandoff.open(async () => new File([await this.renderRecordingWav(notes, tone)],
-        name + '.wav', { type: 'audio/wav' }));
+        name + '.wav', { type: 'audio/wav' }), { canLeave: () => !this.recordingArmed });
     });
   }
 

@@ -6,7 +6,7 @@
   $release = "speech";
   $releaseName = "Speech";
   $releasePage = "";
-  $availableModules = ["tool", "controls", "playlist", "meters"];
+  $availableModules = ["tool", "controls", "playlist"];
   $speechButton = static function ($id, $label, $icon, $title, $extra = '') {
     $stateClass = str_contains(' ' . $extra . ' ', ' disabled ') ? ' grey' : '';
     echo '<button type="button" id="speech-' . $id . '" class="square' . $stateClass . '" title="' . $title . '" ' . $extra . '>'
@@ -120,8 +120,6 @@
       ?>
     </div>
   </div>
-
-  <?php require $_SERVER['DOCUMENT_ROOT'] . '/meters.php'; ?>
 
   <script src="/js/modules.js?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/modules.js') ?>"></script>
   <script src="/js/drag.js?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/drag.js') ?>"></script>

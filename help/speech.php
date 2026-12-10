@@ -22,7 +22,6 @@ $features = [
   ['download', 'Save', 'button', 'Updates the opened entry with the whole editor and the current voice settings.'],
   ['arrow_up', 'Move up', 'button', 'Moves the selected entry up in the saved order.'],
   ['arrow_down', 'Move down', 'button', 'Moves the selected entry down in the saved order.'],
-  ['meter', 'Meters', 'module', 'Browser voices play directly without exposing their audio to the page, so their signal cannot be metered.'],
 ];
 foreach ($features as [$icon, $label, $kind, $description]):
 ?>

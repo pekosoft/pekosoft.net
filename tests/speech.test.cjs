@@ -46,3 +46,25 @@ test('playlist timestamps match the local date and time format used by other too
   assert.equal(formatAddedTimestamp(new Date(2026, 11, 10, 12, 4, 9).valueOf()), '10-12-2026 12:04:09');
   for (const date of [null, undefined, 0, -1, Infinity, '10-12-2026']) assert.equal(formatAddedTimestamp(date), '');
 });
+
+test('Speech does not surface Meters in the tool, menu, or Help', () => {
+  const path = require('node:path');
+  const {execFileSync} = require('node:child_process');
+  const root = path.join(__dirname, '..');
+  const render = (script, uri) => execFileSync('php', ['-r', `
+    $_SERVER['DOCUMENT_ROOT'] = $argv[1];
+    $_SERVER['SCRIPT_NAME'] = '/' . $argv[2];
+    $_SERVER['REQUEST_URI'] = $argv[3];
+    $_SERVER['REQUEST_METHOD'] = 'GET';
+    parse_str(parse_url($argv[3], PHP_URL_QUERY) ?? '', $_GET);
+    require $_SERVER['DOCUMENT_ROOT'] . '/' . $argv[2];`, root, script, uri], {encoding: 'utf8'});
+
+  const speech = render('tools/speech.php', '/speech');
+  assert.doesNotMatch(speech, /id="(?:meters-container|meters-toggle-toc-button)"/);
+  for (const module of ['tool', 'controls', 'playlist']) {
+    assert.ok(speech.includes(`id="${module}-container"`));
+  }
+  const help = render('help.php', '/help?t=speech');
+  assert.doesNotMatch(help, /<h1>Meters\s*<span class="object">module<\/span>/);
+  assert.match(help, /<h1>Playlist\s*<span class="object">module<\/span>/);
+});

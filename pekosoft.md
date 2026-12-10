@@ -595,6 +595,7 @@ See the shared [deployment procedure](../SITES.md#deployment).
 
 - Before changing UI or Help, read the relevant project guidance: this file and any applicable specialist document, such as [Timeline Rulers](rulers.md).
 - When user feedback establishes or changes a reusable convention, update the existing guidance as part of the same change. Fixing one occurrence without recording the rule is incomplete.
+- Check that a proposed module or control has the inputs and browser capabilities it needs. Flag known limitations to the owner before committing. Leave unsupported modules and controls out instead of shipping empty or permanently disabled UI.
 - Preserve agreed conventions during later changes. Do not make the user repeatedly correct the same wording or layout decisions.
 - Apply rules throughout the feature being edited. Keep broader sitewide migrations separately scoped rather than silently changing unrelated tools.
 
@@ -1011,7 +1012,7 @@ attachments and playback stay local to the tab.
 
 ## Speech
 
-Speech uses the browser's available English voices, with regional variants and local versus online labels. The editor and playlist do not transmit text to Pekosoft. An online browser voice can send the spoken text to its provider. The playlist uses the shared local playlist store. Native Web Speech output does not expose an audio buffer or stream to page code; do not treat the speaker output as a Web Audio source, enable export on codec support alone, or substitute a different voice. Keep download, format selection and Audio Player handoff controls out of Speech while browser voice audio is unavailable.
+Speech uses the browser's available English voices, with regional variants and local versus online labels. The editor and playlist do not transmit text to Pekosoft. An online browser voice can send the spoken text to its provider. The playlist uses the shared local playlist store. Native Web Speech output does not expose an audio buffer or stream to page code; do not treat the speaker output as a Web Audio source, enable export on codec support alone, or substitute a different voice. Keep Meters, download, format selection and Audio Player handoff out of Speech while browser voice audio is unavailable.
 
 Speech Instrument’s Multicolor uses actual voice boundaries, with completed chunks as a fallback. Keep the editor’s text and selection unchanged. Loop repeats the current playback passage but not voice previews. Volume uses the shared slider and linked value field. Use the shared Controls body. Voice and Name each take a full row. Speed, Pitch and Volume share a row where there is enough room.
 

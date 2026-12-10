@@ -566,6 +566,8 @@ See the shared [deployment procedure](../SITES.md#deployment).
 
 ### Canonical control names
 
+- Name the button that advances to another tab in the same module **Next**, not **Skip**. Keep tab selection distinct from transport and page navigation.
+
 - Use the authored associated label for fields and menus, or the authored `.button-text` for buttons, as the control name. Remove a trailing colon, but retain meaningful abbreviations and units.
 - CSS uppercase rendering is presentation, not the spelling to use in Help prose. A button authored as `Reset` remains "the Reset button" even when displayed as `RESET`.
 - Keep intentionally shortened button text separate from the full control name used elsewhere. Use the existing status label override and explicit Help entry where needed. The `LOUDNESS` button keeps the name Loudness meter in those surfaces.

@@ -263,8 +263,8 @@
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#skip_right"></use></svg>
   <div class="justify">
-    <h1>Skip <span class="object">button</span></h1>
-    Selects the next tab in the same section, returning to the first after the last. This works like selecting the tab directly. Other tab sections and playback are unchanged. In Meters, use Next for the same behavior.
+    <h1 data-help-entry="Tab Next">Next <span class="object">button</span></h1>
+    Selects the next available tab in the same section, returning to the first after the last. This works like selecting the tab directly. Other tab sections and playback are unchanged.
   </div>
 </div>
 

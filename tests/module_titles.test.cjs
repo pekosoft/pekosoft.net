@@ -6,8 +6,8 @@ const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'js', 'modules.js'), 'utf8');
 const configSource = source.slice(source.indexOf('const moduleConfig ='), source.indexOf('function syncModuleMoreButtonState('));
-const panelSource = source.slice(source.indexOf('function createModuleIconPanel('), source.indexOf('function setupModuleTabSkipButtons('));
-const skipSource = source.slice(source.indexOf('function setupModuleTabSkipButtons('), source.indexOf('function setupModuleTabTitle('));
+const panelSource = source.slice(source.indexOf('function createModuleIconPanel('), source.indexOf('function setupModuleTabNextButtons('));
+const skipSource = source.slice(source.indexOf('function setupModuleTabNextButtons('), source.indexOf('function setupModuleTabTitle('));
 const titleSource = source.slice(source.indexOf('function setupModuleTabTitle('), source.indexOf('function setupModuleHeader('));
 
 const tabGroups = [
@@ -227,6 +227,9 @@ test('separate modules maintain independent active-tab titles', () => {
 
 const tabSections = [
   ...tabGroups,
+  { file: 'tools\\circle_of_fifths.php', module: 'panel', tabs: [
+    ['info-display-selected-button'], ['info-display-all-button']
+  ] },
   { file: 'tools\\audio_player.php', module: 'playlist', tabs: [
     ['playlist-presets-button'], ['playlist-custom-button']
   ] }
@@ -275,9 +278,11 @@ function setupSkipSections(groups) {
       };
     }
   };
-  const context = vm.createContext({ document });
+  const context = vm.createContext({
+    document, getComputedStyle: tab => ({ display: tab.cssHidden ? 'none' : 'grid' })
+  });
   vm.runInContext(skipSource, context);
-  context.setupModuleTabSkipButtons();
+  context.setupModuleTabNextButtons();
   return context;
 }
 
@@ -321,18 +326,20 @@ test('Metronome Panel tabs precede its content and are not in its footer', () =>
   assert.ok(panel.slice(footerIndex).includes('id="copy-button"'));
 });
 
-test('Skip is an accessible native button with shared Help and no duplicate initialization', () => {
+test('Next is an accessible native button with shared Help and no duplicate initialization', () => {
   const fixture = createSkipSection(3, 1);
   const context = setupSkipSections([fixture]);
   const button = fixture.skip();
   assert.equal(button.type, 'button');
-  assert.equal(button.title, 'Next tab');
-  assert.equal(button.attributes['aria-label'], 'Skip to next tab');
+  assert.equal(button.title, 'Select next tab');
+  assert.equal(button.attributes['aria-label'], 'Next tab');
   assert.equal(button.dataset.helpRelease, 'index');
-  assert.equal(button.dataset.helpEntry, 'Skip');
+  assert.equal(button.dataset.helpEntry, 'Tab Next');
+  const help = fs.readFileSync(path.join(__dirname, '..', 'help', 'index.php'), 'utf8');
+  assert.match(help, /<h1 data-help-entry="Tab Next">Next <span class="object">button<[/]span><[/]h1>/);
   assert.match(button.innerHTML, /icons\.svg#skip_right/);
-  assert.match(button.innerHTML, />Skip<\/span>/);
-  context.setupModuleTabSkipButtons();
+  assert.match(button.innerHTML, />Next<\/span>/);
+  context.setupModuleTabNextButtons();
   assert.equal(fixture.skip(), button);
   button.click();
   assert.deepEqual(fixture.clicks, [2]);
@@ -347,21 +354,22 @@ test('Meters keeps its existing Next meter button and handler instead of adding 
   assert.match(template, /id="meters-next-button" class="square module-tab-skip-button"/);
 });
 
-test('Skip follows the current selection and ignores unavailable tabs', () => {
-  const fixture = createSkipSection(4, 0);
+test('Next follows the current selection and ignores unavailable tabs', () => {
+  const fixture = createSkipSection(5, 0);
   setupSkipSections([fixture]);
   fixture.tabs[1].disabled = true;
   fixture.tabs[2].hidden = true;
+  fixture.tabs[3].cssHidden = true;
   fixture.skip().click();
-  assert.deepEqual(fixture.clicks, [3]);
+  assert.deepEqual(fixture.clicks, [4]);
   fixture.skip().click();
-  assert.deepEqual(fixture.clicks, [3, 0]);
+  assert.deepEqual(fixture.clicks, [4, 0]);
   fixture.tabs.forEach(tab => { tab.disabled = true; });
   fixture.skip().click();
-  assert.deepEqual(fixture.clicks, [3, 0]);
+  assert.deepEqual(fixture.clicks, [4, 0]);
 });
 
-test('Skip without a selected tab chooses the first and does not affect another section', () => {
+test('Next without a selected tab chooses the first and does not affect another section', () => {
   const first = createSkipSection(2, -1);
   const second = createSkipSection(3, 1);
   setupSkipSections([first, second]);

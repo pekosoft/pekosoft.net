@@ -328,7 +328,7 @@
   </svg>
   <div class="justify">
     <h1>Panel <span class="object">module</span></h1>
-    Select Beats or Tempi in the Panel tabs to switch between beat history and the Italian tempi list. Beat history includes timestamp, beat number, BPM and interval in ms. Skip selects the next tab.
+    Select Beats or Tempi in the Panel tabs to switch between beat history and the Italian tempi list. Beat history includes timestamp, beat number, BPM and interval in ms. Next selects the next tab.
   </div>
 </div>
 

@@ -386,23 +386,24 @@ function createModuleIconPanel(id) {
   return panel;
 }
 
-function setupModuleTabSkipButtons() {
+function setupModuleTabNextButtons() {
   document.querySelectorAll(".module-tabs").forEach((section) => {
     if (section.querySelector(".module-tab-skip-button")) return;
 
     const button = document.createElement("button");
     button.type = "button";
     button.className = "square module-tab-skip-button";
-    button.title = "Next tab";
-    button.setAttribute("aria-label", "Skip to next tab");
+    button.title = "Select next tab";
+    button.setAttribute("aria-label", "Next tab");
     button.dataset.helpRelease = "index";
-    button.dataset.helpEntry = "Skip";
+    button.dataset.helpEntry = "Tab Next";
     button.innerHTML = `
       <svg class="icons" aria-hidden="true"><use href="/icons.svg#skip_right" /></svg>
-      <span class="button-text">Skip</span>`;
+      <span class="button-text">Next</span>`;
     button.addEventListener("click", () => {
       const tabs = [...section.querySelectorAll(":scope > button:not(.module-tab-skip-button)")]
-        .filter((tab) => !tab.disabled && !tab.hidden && !tab.classList.contains("hidden"));
+        .filter((tab) => !tab.disabled && !tab.hidden && !tab.classList.contains("hidden")
+          && getComputedStyle(tab).display !== "none");
       const activeIndex = tabs.findIndex((tab) => tab.classList.contains("button-on"));
       tabs[(activeIndex + 1) % tabs.length]?.click();
     });
@@ -1210,7 +1211,7 @@ function setupTimelineCopyButton() {
 document.addEventListener("DOMContentLoaded", () => {
   syncModuleViewportHeight();
   moduleIds.forEach(id => setupModuleHeader(id));
-  setupModuleTabSkipButtons();
+  setupModuleTabNextButtons();
   applyModuleOrder(loadModuleOrder());
   if (typeof setupTocModuleDrag === "function") setupTocModuleDrag(document.getElementById("toc-module-items"));
   restoreModuleStates();

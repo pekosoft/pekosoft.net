@@ -36,7 +36,7 @@
   </div>
 
   <div id="controls-container" class="container">
-    <div class="module-body standard border">
+    <div class="module-body controls border">
       <div class="controls-buttons wrapper">
         <?php
         $speechButton('play', 'Play', 'play', 'Play text', 'disabled');
@@ -49,7 +49,7 @@
       <div class="controls-values wrapper speech-wide-field">
         <div class="pair"><label for="speech-voice">Voice:</label><select id="speech-voice" disabled><option>Loading voices…</option></select></div>
       </div>
-      <div class="controls-values wrapper">
+      <div class="controls-values wrapper speech-number-fields">
         <?php foreach ([
           ['speed', 'Speed', 0.5, 2, 0.05, 1],
           ['pitch', 'Pitch', 0, 2, 0.05, 1],
@@ -57,6 +57,8 @@
         ] as [$id, $label, $min, $max, $step, $default]): ?>
           <div class="pair"><label for="speech-<?= $id ?>"><?= $label ?>:</label><input type="number" id="speech-<?= $id ?>" min="<?= $min ?>" max="<?= $max ?>" step="<?= $step ?>" value="<?= $default ?>"<?= $id === 'volume' ? ' data-range-value="volume-slider" data-help-kind="slider"' : '' ?>></div>
         <?php endforeach; ?>
+      </div>
+      <div class="controls-values wrapper speech-wide-field">
         <div class="pair"><label for="speech-name">Name:</label><input id="speech-name" type="text" maxlength="120"></div>
       </div>
       <div class="controls-sliders">

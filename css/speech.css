@@ -54,6 +54,12 @@
 .speech-playlist-data [aria-selected="true"] > .recording-col-name {
   color: var(--color1);
 }
+@container controls (min-width: 36em) {
+  .speech-page .speech-number-fields.wrapper {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 .speech-page .speech-wide-field.wrapper {
   grid-template-columns: minmax(0, 1fr);
 }

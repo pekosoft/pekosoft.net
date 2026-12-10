@@ -46,11 +46,11 @@ const tabGroups = [
   ] }
 ];
 
-function createTitleUpdater(id, labels, selected = 0, titles = []) {
+function createTitleUpdater(id, labels, selected = 0) {
   const observers = [];
   const buttons = labels.map((label, index) => ({
     active: index === selected,
-    dataset: { moduleTab: label, moduleTabTitle: titles[index] },
+    dataset: { moduleTab: label },
     classList: { contains: name => name === 'button-on' && buttons[index].active }
   }));
   let title = '';
@@ -160,17 +160,17 @@ test('saved selections are reflected when headers are created, not only after cl
 
 test('Audio Player playlist tabs provide exact header titles without renaming Video Player Playlist', () => {
   const template = fs.readFileSync(path.join(__dirname, '..', 'tools', 'audio_player.php'), 'utf8');
-  const titles = ['presets', 'custom'].map(mode => {
+  const labels = ['presets', 'custom'].map(mode => {
     const button = template.split(`id="playlist-${mode}-button"`)[1].split('</button>')[0];
-    return button.match(/<\?php if \(!\$isVideoPlayer\): \?> data-module-tab-title="([^"]+)"<\?php endif; \?>/)?.[1];
+    return button.match(/<\?php if \(!\$isVideoPlayer\): \?> data-module-tab="([^"]+)"<\?php endif; \?>/)?.[1];
   });
-  assert.deepEqual(titles, ['Playlists: Presets', 'Playlist: Custom']);
-  const updater = createTitleUpdater('playlist', [undefined, undefined], 0, titles);
-  assert.equal(updater.titleElement.textContent, 'Playlists: Presets');
+  assert.deepEqual(labels, ['Presets', 'Custom']);
+  const updater = createTitleUpdater('playlist', labels);
+  assert.equal(updater.titleElement.textContent, 'Playlist: Presets');
   updater.select(1);
   assert.equal(updater.titleElement.textContent, 'Playlist: Custom');
   updater.select(0);
-  assert.equal(updater.titleElement.textContent, 'Playlists: Presets');
+  assert.equal(updater.titleElement.textContent, 'Playlist: Presets');
 });
 
 test('Meters header shows All while individual meter toggles are active', () => {

@@ -411,7 +411,7 @@ function setupModuleTabSkipButtons() {
 }
 
 function setupModuleTabTitle(container) {
-  const tabButtons = [...container.querySelectorAll("button[data-module-tab], button[data-module-tab-title]")];
+  const tabButtons = [...container.querySelectorAll("button[data-module-tab]")];
   if (!tabButtons.length) return;
 
   const id = container.id.replace(/-container$/, "");
@@ -421,7 +421,7 @@ function setupModuleTabTitle(container) {
     const activeTab = tabButtons.find((button) => button.classList.contains("button-on"));
     const title = id === "meters" && container.classList.contains("meters-all-mode")
       ? `${baseTitle}: All`
-      : activeTab ? (activeTab.dataset.moduleTabTitle || `${baseTitle}: ${activeTab.dataset.moduleTab}`) : baseTitle;
+      : activeTab ? `${baseTitle}: ${activeTab.dataset.moduleTab}` : baseTitle;
     if (titleElement.textContent !== title) titleElement.textContent = title;
   };
 

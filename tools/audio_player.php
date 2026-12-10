@@ -535,7 +535,7 @@
               <th class="col-waveform" title="Waveform preview" data-column-icon="waves">Waveform</th>
               <th class="col-duration" title="Track duration" data-column-icon="timer">Duration</th>
               <th class="col-channels" title="Audio channels" data-column-icon="two" data-column-name="Channels">Ch</th>
-              <th class="col-size" title="File size" data-column-icon="resize">Size</th>
+              <th class="col-size" title="File size" data-column-icon="weight">Size</th>
               <th class="col-type" title="File type" data-column-icon="notepad">Type</th>
               <th class="col-modified" title="Last modified" data-column-icon="clock">Modified</th>
               <th class="col-added" title="Added to playlist" data-column-icon="calendar">Added</th>

@@ -31,22 +31,22 @@
 }
 .speech-playlist-data:not(.table-cards) {
   width: 100%;
-  min-width: 600px;
+  min-width: 680px;
 }
 .speech-playlist-data:not(.table-cards) .recording-col-index {
   width: 44px;
 }
 .speech-playlist-data:not(.table-cards) .recording-col-name {
-  width: auto;
+  width: 152px;
 }
 .speech-playlist-data:not(.table-cards) .speech-col-voice {
-  width: 34%;
+  width: 160px;
 }
 .speech-playlist-data:not(.table-cards) td.speech-col-voice {
   text-align: start;
 }
 .speech-playlist-data:not(.table-cards) .speech-col-words {
-  width: 76px;
+  width: 70px;
 }
 .speech-playlist-data:not(.table-cards) .recording-col-added {
   width: 112px;

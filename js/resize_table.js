@@ -187,7 +187,8 @@ function setupResizableTables() {
       if (!headers.length) return;
 
       const fillHeader = compactHeaders.length
-        ? headers.find(header => !isCompactTableColumn(header))
+        ? headers.find(header => header.hasAttribute('data-column-fill') && !isCompactTableColumn(header))
+          || headers.find(header => !isCompactTableColumn(header))
         : null;
       table.classList.toggle('compact-columns-only', compactHeaders.length > 0 && !fillHeader);
       const savedWidths = readSavedTableColumnWidths(table);

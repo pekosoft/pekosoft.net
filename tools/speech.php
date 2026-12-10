@@ -92,7 +92,7 @@
         <table class="recording-playlist-data speech-playlist-data" data-cards-key="speech.playlist_table_view" data-cards-button="speech-view" data-cards-heading="Name" data-column-menu="speech.playlist">
           <thead><tr>
             <th class="recording-col-index" title="Playlist index" data-column-icon="hash" data-column-name="Index">#</th>
-            <th class="recording-col-name" title="Entry name" data-column-icon="text">Name</th>
+            <th class="recording-col-name" title="Entry name" data-column-icon="text" data-column-fill>Name</th>
             <th class="speech-col-voice" data-column-icon="speech">Voice</th>
             <th class="speech-col-words" title="Word count" data-column-icon="text">Words</th>
             <th class="recording-col-added" title="Date added to playlist" data-column-icon="calendar">Added</th>

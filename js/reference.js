@@ -990,7 +990,7 @@ function renderTable() {
     th.textContent = columnLabel;
     th.dataset.columnLabel = columnLabel;
     th.title = getReferenceHeaderTooltip(state.activeMode, columnLabel);
-    if (columnLabel === 'Play') {
+    if (columnLabel === 'Play' || (state.activeMode === 'cables' && index === 0)) {
       th.dataset.compactColumn = '';
       const label = document.createElement('span');
       label.className = 'compact-column-label';

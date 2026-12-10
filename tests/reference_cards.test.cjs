@@ -28,6 +28,7 @@ function createRenderer(mode, savedSettings = {}, href = 'https://pekosoft.net/r
       setAttribute(name, value) { this.attributes[name] = value; this.attributeWrites.push(name); },
       getAttribute(name) { return this.attributes[name] ?? null; },
       appendChild(node) { this.children.push(node); },
+      replaceChildren(...nodes) { this.text = undefined; this.html = ''; this.children = nodes; },
       closest() { return table; },
       get cells() { return this.children; },
       set textContent(value) { this.text = value; this.html = ''; this.children = []; },

@@ -52,5 +52,5 @@ test('compact headings retain names and cover row buttons, symbols and selection
       match => match[1]);
     assert.deepEqual(marked, labels, file);
   }
-  assert.match(read('js/reference.js'), /columnLabel === 'Play'[\s\S]*?th\.dataset\.compactColumn[\s\S]*?label\.textContent = columnLabel/);
+  assert.match(read('js/reference.js'), /columnLabel === 'Play' \|\| \(state\.activeMode === 'cables' && index === 0\)[\s\S]*?th\.dataset\.compactColumn[\s\S]*?label\.textContent = columnLabel/);
 });

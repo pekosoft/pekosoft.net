@@ -726,16 +726,16 @@ test('Pekosoft supplies a versioned static dust tile instead of the accent gradi
   assert.match(css, /body > \.site-background\.background-photo::after \{\s*content: none;/);
 });
 
-test('Speech registers its modules and omits unsupported audio file controls', () => {
+test('Speech registers supported modules and omits unavailable audio controls', () => {
   const speech = renderPhp('tools/speech.php');
   assert.equal(speech.status, 200);
   assert.equal(speech.diagnostics, '');
   assert.match(speech.body, /<title>Pekosoft - Speech<\/title>/);
-  for (const id of ['tool', 'controls', 'playlist', 'meters']) {
+  for (const id of ['tool', 'controls', 'playlist']) {
     assert.match(speech.body, new RegExp('id="' + id + '-container"'));
   }
   assert.match(speech.body, /data-href="\/speech"/);
-  assert.doesNotMatch(speech.body, /id="(?:speech-download|speech-format|open-in-audio-player-button)"/);
+  assert.doesNotMatch(speech.body, /id="(?:meters-container|meters-toggle-toc-button|speech-download|speech-format|open-in-audio-player-button)"/);
   assert.doesNotMatch(speech.body, /\/js\/audio_formats\.js/);
   assert.match(speech.body, /id="speech-multicolor"/);
   assert.match(speech.body, /id="speech-loop"/);
@@ -745,7 +745,6 @@ test('Speech registers its modules and omits unsupported audio file controls', (
   const help = renderPhp('help.php', 't=speech');
   assert.equal(help.status, 200);
   assert.match(help.body, /<title>Pekosoft - Help - Speech<\/title>/);
-  assert.doesNotMatch(help.body, /<h1>(?:Download|Format|Open in Audio Player)\s*<span/);
-  assert.match(help.body, /cannot be metered/);
+  assert.doesNotMatch(help.body, /<h1>(?:Meters|Download|Format|Open in Audio Player)\s*<span/);
   assert.match(renderPhp('beta.php').body, /For turning text into speech\./);
 });

@@ -517,11 +517,11 @@
   <div id="playlist-container" class="container">
     <div class="module-body standard border">
       <div class="controls-buttons wrapper module-tabs">
-        <button id="playlist-presets-button" class="square" title="Preset test tones" aria-pressed="true" data-help-entry="Presets">
+        <button id="playlist-presets-button" class="square" title="Preset test tones" aria-pressed="true" data-help-entry="Presets"<?php if (!$isVideoPlayer): ?> data-module-tab-title="Playlists: Presets"<?php endif; ?>>
           <svg class="icons"><use href="/icons.svg#wavelength" /></svg>
           <span class="button-text">Presets</span>
         </button>
-        <button id="playlist-custom-button" class="square" title="Custom playlist" aria-pressed="false" data-help-entry="Custom">
+        <button id="playlist-custom-button" class="square" title="Custom playlist" aria-pressed="false" data-help-entry="Custom"<?php if (!$isVideoPlayer): ?> data-module-tab-title="Playlist: Custom"<?php endif; ?>>
           <svg class="icons"><use href="/icons.svg#view_list" /></svg>
           <span class="button-text">Custom</span>
         </button>

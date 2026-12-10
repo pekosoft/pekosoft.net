@@ -46,11 +46,11 @@ const tabGroups = [
   ] }
 ];
 
-function createTitleUpdater(id, labels, selected = 0) {
+function createTitleUpdater(id, labels, selected = 0, titles = []) {
   const observers = [];
   const buttons = labels.map((label, index) => ({
     active: index === selected,
-    dataset: { moduleTab: label },
+    dataset: { moduleTab: label, moduleTabTitle: titles[index] },
     classList: { contains: name => name === 'button-on' && buttons[index].active }
   }));
   let title = '';
@@ -156,6 +156,21 @@ test('every module More menu keeps its container without a decorative background
 test('saved selections are reflected when headers are created, not only after clicks', () => {
   const updater = createTitleUpdater('meters', ['Spectroscope', 'Level meter', 'Oscilloscope'], 2);
   assert.equal(updater.titleElement.textContent, 'Meters: Oscilloscope');
+});
+
+test('Audio Player playlist tabs provide exact header titles without renaming Video Player Playlist', () => {
+  const template = fs.readFileSync(path.join(__dirname, '..', 'tools', 'audio_player.php'), 'utf8');
+  const titles = ['presets', 'custom'].map(mode => {
+    const button = template.split(`id="playlist-${mode}-button"`)[1].split('</button>')[0];
+    return button.match(/<\?php if \(!\$isVideoPlayer\): \?> data-module-tab-title="([^"]+)"<\?php endif; \?>/)?.[1];
+  });
+  assert.deepEqual(titles, ['Playlists: Presets', 'Playlist: Custom']);
+  const updater = createTitleUpdater('playlist', [undefined, undefined], 0, titles);
+  assert.equal(updater.titleElement.textContent, 'Playlists: Presets');
+  updater.select(1);
+  assert.equal(updater.titleElement.textContent, 'Playlist: Custom');
+  updater.select(0);
+  assert.equal(updater.titleElement.textContent, 'Playlists: Presets');
 });
 
 test('Meters header shows All while individual meter toggles are active', () => {

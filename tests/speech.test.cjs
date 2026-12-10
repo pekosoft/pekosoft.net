@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { englishVoice, voiceKey, speechChunks, normalizeSettings, countWords, formatAddedDate } = require('../js/speech.js');
+const { englishVoice, voiceKey, speechChunks, normalizeSettings, countWords, formatAddedTimestamp } = require('../js/speech.js');
 
 test('lists English locales without falling back to other voices', () => {
   for (const lang of ['en', 'EN-us', 'en-GB', 'en-AU', 'en_US']) assert.ok(englishVoice({lang}));
@@ -42,7 +42,7 @@ test('playlist word counts ignore punctuation and keep contractions together', (
   assert.equal(countWords('Let’s test élan, 12 and more.'), 6);
 });
 
-test('playlist dates use local calendar dates and do not invent a date for older entries', () => {
-  assert.equal(formatAddedDate(new Date(2026, 11, 10, 12).valueOf()), '10-12-2026');
-  for (const date of [null, undefined, 0, -1, Infinity, '10-12-2026']) assert.equal(formatAddedDate(date), '');
+test('playlist timestamps match the local date and time format used by other tools', () => {
+  assert.equal(formatAddedTimestamp(new Date(2026, 11, 10, 12, 4, 9).valueOf()), '10-12-2026 12:04:09');
+  for (const date of [null, undefined, 0, -1, Infinity, '10-12-2026']) assert.equal(formatAddedTimestamp(date), '');
 });

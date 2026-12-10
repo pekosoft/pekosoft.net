@@ -42,16 +42,16 @@
         $speechButton('play', 'Play', 'play', 'Play text', 'disabled');
         $speechButton('stop', 'Stop', 'stop', 'Stop speech', 'disabled');
         $speechButton('loop', 'Loop', 'loop', 'Repeat spoken text', 'aria-pressed="false"');
-        $speechButton('preview', 'Preview voice', 'speech', 'Preview voice', 'disabled');
+        $speechButton('preview', 'Preview', 'speech', 'Preview voice', 'disabled aria-label="Preview voice" data-status-label="Preview voice" data-help-entry="Preview voice"');
         $speechButton('add-controls', 'Add', 'plus', 'Add speech to playlist', 'disabled');
-        $speechButton('download', 'Download', 'download', 'Download speech audio', 'disabled aria-describedby="speech-audio-limit"');
+        $speechButton('download', 'Download', 'download', 'Download speech audio', 'disabled');
         ?>
       </div>
       <div class="controls-values wrapper speech-wide-field">
         <div class="pair"><label for="speech-voice">Voice:</label><select id="speech-voice" disabled><option>Loading voices…</option></select></div>
       </div>
       <div class="controls-values wrapper">
-        <div class="pair"><label for="speech-format">Format:</label><select id="speech-format" aria-describedby="speech-audio-limit" disabled></select></div>
+        <div class="pair"><label for="speech-format">Format:</label><select id="speech-format" disabled></select></div>
         <?php foreach ([
           ['speed', 'Speed', 0.5, 2, 0.05, 1],
           ['pitch', 'Pitch', 0, 2, 0.05, 1],
@@ -80,7 +80,6 @@
         <?php endforeach; ?>
       </div>
       <p id="speech-online" class="speech-note" hidden>Text you play may be sent to the voice provider. Pekosoft doesn’t receive it.</p>
-      <p id="speech-audio-limit" class="speech-note">Browser voices play directly. The browser doesn’t give Speech their audio for download or metering.</p>
       <p id="speech-status" class="speech-note" role="status" aria-live="polite" hidden></p>
     </div>
     <div class="module-footer wrapper colored"></div>
@@ -95,7 +94,7 @@
             <th class="recording-col-name" title="Entry name" data-column-icon="text" data-column-fill>Name</th>
             <th class="speech-col-voice" data-column-icon="speech">Voice</th>
             <th class="speech-col-words" title="Word count" data-column-icon="text">Words</th>
-            <th class="recording-col-added" title="Date added to playlist" data-column-icon="calendar">Added</th>
+            <th class="recording-col-added" title="Date and time added to playlist" data-column-icon="calendar">Added</th>
             <?php foreach (['Play' => 'play', 'Open' => 'open', 'Remove' => 'delete'] as $label => $icon): ?>
               <th data-column-icon="<?= $icon ?>" data-compact-column><span class="compact-column-label"><?= $label ?></span></th>
             <?php endforeach; ?>

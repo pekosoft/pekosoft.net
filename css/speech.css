@@ -31,7 +31,7 @@
 }
 .speech-playlist-data:not(.table-cards) {
   width: 100%;
-  min-width: 680px;
+  min-width: 748px;
 }
 .speech-playlist-data:not(.table-cards) .recording-col-index {
   width: 44px;
@@ -49,7 +49,7 @@
   width: 70px;
 }
 .speech-playlist-data:not(.table-cards) .recording-col-added {
-  width: 112px;
+  width: max(160px, 11em);
 }
 .speech-playlist-data [aria-selected="true"] > .recording-col-name {
   color: var(--color1);

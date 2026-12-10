@@ -48,15 +48,19 @@
     return Number.isSafeInteger(timestamp) && timestamp > 0 && timestamp <= 8640000000000000 ? timestamp : null;
   }
 
-  function formatAddedDate(timestamp) {
+  function formatAddedTimestamp(timestamp) {
     if (normalizeAddedDate(timestamp) === null) return '';
     const date = new Date(timestamp);
-    return [date.getDate(), date.getMonth() + 1, date.getFullYear()]
-      .map((value, index) => String(value).padStart(index === 2 ? 4 : 2, '0')).join('-');
+    const pad = value => String(value).padStart(2, '0');
+    const day = pad(date.getDate());
+    const month = pad(date.getMonth() + 1);
+    const year = String(date.getFullYear()).padStart(4, '0');
+    const time = [date.getHours(), date.getMinutes(), date.getSeconds()].map(pad).join(':');
+    return `${day}-${month}-${year} ${time}`;
   }
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { englishVoice, voiceKey, speechChunks, normalizeSettings, countWords, formatAddedDate };
+    module.exports = { englishVoice, voiceKey, speechChunks, normalizeSettings, countWords, formatAddedTimestamp };
   }
   if (typeof document === 'undefined') return;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initialize);
@@ -540,14 +544,14 @@
         row.setAttribute('aria-selected', String(entry.id === selected));
         const words = countWords(entry.text);
         totalWords += words;
-        const date = formatAddedDate(entry.createdAt);
+        const added = formatAddedTimestamp(entry.createdAt);
         const nameCell = playlistCell('recording-col-name', entry.name, entry.name);
         row.append(
           playlistCell('recording-col-index', index + 1),
           nameCell,
           playlistCell('speech-col-voice', entry.voiceLabel || '—', entry.voiceLabel),
           playlistCell('speech-col-words', words),
-          playlistCell('recording-col-added', date || '—', date ? '' : 'Added date not recorded')
+          playlistCell('recording-col-added', added || '—', added ? '' : 'Date and time not recorded')
         );
         nameCell.tabIndex = 0;
         nameCell.setAttribute('aria-label', 'Select ' + entry.name);

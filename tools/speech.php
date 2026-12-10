@@ -20,6 +20,7 @@
 
   <div id="tool-container" class="container">
     <div class="module-body standard border speech-editor">
+      <div id="speech-highlight" aria-hidden="true" hidden></div>
       <textarea id="speech-text" aria-label="Text to speak" placeholder="Type or paste text to speak." spellcheck="true"></textarea>
     </div>
     <div class="module-footer wrapper colored">
@@ -27,6 +28,7 @@
       $speechButton('paste', 'Paste', 'paste', 'Paste text');
       $speechButton('copy', 'Copy', 'copy', 'Copy text');
       $speechButton('clear', 'Clear', 'delete', 'Clear text');
+      $speechButton('multicolor', 'Multicolor', 'alpha', 'Toggle spoken text highlighting', 'aria-pressed="false"');
       ?>
     </div>
   </div>
@@ -37,7 +39,9 @@
         <?php
         $speechButton('play', 'Play', 'play', 'Play text', 'disabled');
         $speechButton('stop', 'Stop', 'stop', 'Stop speech', 'disabled');
+        $speechButton('loop', 'Loop', 'loop', 'Repeat spoken text', 'aria-pressed="false"');
         $speechButton('preview', 'Preview voice', 'speech', 'Preview voice', 'disabled');
+        $speechButton('add-controls', 'Add', 'plus', 'Add speech to playlist', 'disabled');
         $speechButton('download', 'Download', 'download', 'Download speech audio', 'disabled aria-describedby="speech-audio-limit"');
         ?>
       </div>
@@ -51,11 +55,24 @@
           ['pitch', 'Pitch', 0, 2, 0.05, 1],
           ['volume', 'Volume', 0, 100, 1, 100],
         ] as [$id, $label, $min, $max, $step, $default]): ?>
-          <div class="pair"><label for="speech-<?= $id ?>"><?= $label ?>:</label><input type="number" id="speech-<?= $id ?>" min="<?= $min ?>" max="<?= $max ?>" step="<?= $step ?>" value="<?= $default ?>"></div>
+          <div class="pair"><label for="speech-<?= $id ?>"><?= $label ?>:</label><input type="number" id="speech-<?= $id ?>" min="<?= $min ?>" max="<?= $max ?>" step="<?= $step ?>" value="<?= $default ?>"<?= $id === 'volume' ? ' data-range-value="volume-slider" data-help-kind="slider"' : '' ?>></div>
         <?php endforeach; ?>
       </div>
+      <div class="controls-sliders">
+        <div class="controls-slider-block">
+          <div class="range-input-wrapper">
+            <button id="speech-volume-decrease" class="square icon-only colored" type="button" title="Decrease volume" aria-label="Decrease volume" data-help-entry="Volume">
+              <svg class="icons" aria-hidden="true"><use href="/icons.svg#chevron_left"></use></svg>
+            </button>
+            <input type="range" id="volume-slider" min="0" max="100" step="1" value="100" aria-label="Volume">
+            <button id="speech-volume-increase" class="square icon-only colored" type="button" title="Increase volume" aria-label="Increase volume" data-help-entry="Volume">
+              <svg class="icons" aria-hidden="true"><use href="/icons.svg#chevron_right"></use></svg>
+            </button>
+          </div>
+        </div>
+      </div>
       <div class="controls-knobs wrapper">
-        <?php foreach (['speed' => 'Speed', 'pitch' => 'Pitch', 'volume' => 'Volume'] as $id => $label): ?>
+        <?php foreach (['speed' => 'Speed', 'pitch' => 'Pitch'] as $id => $label): ?>
           <div class="controls-knob"><button class="knob-control" type="button" id="speech-<?= $id ?>-knob" title="<?= $label ?>" aria-label="<?= $label ?>"></button><span><?= $label ?></span></div>
         <?php endforeach; ?>
       </div>

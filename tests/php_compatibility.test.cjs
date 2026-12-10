@@ -737,6 +737,11 @@ test('Speech registers its modules, menu link, Help and shared audio formats', (
   assert.match(speech.body, /data-href="\/speech"/);
   assert.match(speech.body, /id="speech-download"[^>]*disabled/);
   assert.match(speech.body, /\/js\/audio_formats\.js/);
+  assert.match(speech.body, /id="speech-multicolor"/);
+  assert.match(speech.body, /id="speech-loop"/);
+  assert.match(speech.body, /id="speech-add-controls"/);
+  assert.match(speech.body, /type="range" id="volume-slider"/);
+  assert.doesNotMatch(speech.body, /id="speech-volume-knob"/);
   const help = renderPhp('help.php', 't=speech');
   assert.equal(help.status, 200);
   assert.match(help.body, /<title>Pekosoft - Help - Speech<\/title>/);

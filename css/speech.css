@@ -1,12 +1,23 @@
 .speech-page .speech-editor {
   display: flex;
+  position: relative;
   min-height: 12rem;
 }
+.speech-editor :is(textarea, #speech-highlight) {
+  box-sizing: border-box;
+  padding: .5em;
+  font-family: Consolas, monospace;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: start;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
 .speech-editor textarea {
+  position: relative;
   flex: 1;
   min-width: 0;
   margin: 0;
-  padding: .5em;
   border: 0;
   resize: none;
 }
@@ -48,4 +59,26 @@
 }
 .speech-page :is(#controls-container, #playlist-container, #tool-container) button[id^="speech-"]:disabled {
   opacity: .45;
+}
+
+#speech-highlight {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  color: var(--white);
+}
+.speech-editor.speech-highlight-active textarea {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  caret-color: var(--white);
+}
+.speech-editor.speech-highlight-active textarea::selection {
+  color: var(--white);
+  -webkit-text-fill-color: var(--white);
+}
+#speech-highlight .speech-spoken {
+  color: var(--color1);
 }

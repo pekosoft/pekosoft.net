@@ -52,6 +52,15 @@
     const editor = get('text');
     if (!editor) return;
     const voiceSelect = get('voice');
+    const mirror = get('highlight');
+    const volumeSlider = document.getElementById('volume-slider');
+    let progress = null;
+    let multicolor = true;
+    let loop = false;
+    try {
+      multicolor = (localStorage.getItem('speech.multicolor') ?? localStorage.getItem('global.multicolor')) !== 'false';
+      loop = localStorage.getItem('speech.loop') === 'true';
+    } catch { /* Use defaults when storage is blocked. */ }
     const nameField = get('name');
     const entryBody = get('entries');
     const synth = window.speechSynthesis;
@@ -154,6 +163,43 @@
       updateButtons();
     }
 
+    function resizeHighlight() {
+      if (mirror.hidden) return;
+      mirror.style.left = editor.offsetLeft + 'px';
+      mirror.style.top = editor.offsetTop + 'px';
+      mirror.style.width = editor.clientWidth + 'px';
+      mirror.style.height = editor.clientHeight + 'px';
+      mirror.scrollTop = editor.scrollTop;
+      mirror.scrollLeft = editor.scrollLeft;
+    }
+
+    function renderHighlight() {
+      const show = multicolor && progress && progress.end > progress.start && editor.value === progress.text;
+      mirror.hidden = !show;
+      editor.parentElement.classList.toggle('speech-highlight-active', Boolean(show));
+      if (!show) {
+        mirror.replaceChildren();
+        return;
+      }
+      const spoken = document.createElement('span');
+      spoken.className = 'speech-spoken';
+      spoken.textContent = progress.text.slice(progress.start, progress.end);
+      const rest = progress.text.slice(progress.end) + (progress.text.endsWith('\n') ? '\u200b' : '');
+      mirror.replaceChildren(progress.text.slice(0, progress.start), spoken, rest);
+      resizeHighlight();
+    }
+
+    function setToggle(name, value) {
+      const button = get(name);
+      button.classList.toggle('button-on', value);
+      button.setAttribute('aria-pressed', String(value));
+    }
+
+    function saveToggle(name, value) {
+      try { localStorage.setItem('speech.' + name, String(value)); }
+      catch { say('Speech settings could not be saved on this device.'); }
+    }
+
     function updateButtons() {
       const voice = voices.get(settings.voice);
       const hasText = Boolean(chosenText().trim());
@@ -169,7 +215,9 @@
       get('preview').disabled = !voice;
       get('clear').disabled = !editor.value;
       get('copy').disabled = !editor.value;
-      get('add').disabled = playlistFailed || !hasText || !voice;
+      get('add').disabled = get('add-controls').disabled = playlistFailed || !hasText || !voice;
+      setToggle('multicolor', multicolor);
+      setToggle('loop', loop);
       get('save').disabled = playlistFailed || !opened || !editor.value.trim() || !voice;
       get('online').hidden = ![voice, current?.voice].some(v => v && !v.localService);
       const index = entries.findIndex(entry => entry.id === selected);
@@ -182,18 +230,28 @@
       const [min, max] = limits[key];
       const next = bounded(key, value);
       settings[key] = next;
+      if (key === 'volume') {
+        volumeSlider.value = next;
+        window.syncLinkedRangeField?.(volumeSlider);
+        if (persist) {
+          if (current) current.volume = next;
+          saveSettings();
+        }
+        return;
+      }
       input.value = next;
       const label = key[0].toUpperCase() + key.slice(1);
       knob.style.setProperty('--knob-angle', (-135 + (next - min) / (max - min) * 270) + 'deg');
-      knob.setAttribute('aria-label', label + ': ' + next + (key === 'volume' ? '%' : '×'));
+      knob.setAttribute('aria-label', label + ': ' + next + '×');
       if (persist) saveSettings();
     }
 
     for (const [key, [min, max, fallback]] of Object.entries(limits)) {
       const input = get(key);
       applyControl(key, settings[key], false);
+      if (key === 'volume') continue;
       input.addEventListener('change', () => applyControl(key, input.value));
-      const step = key === 'volume' ? 1 : 0.05;
+      const step = 0.05;
       window.bindKnobControl?.(get(key + '-knob'), {
         get: () => settings[key],
         nudge: direction => applyControl(key, settings[key] + direction * step),
@@ -202,6 +260,10 @@
         reset: () => applyControl(key, fallback)
       });
     }
+    volumeSlider.addEventListener('input', () => applyControl('volume', volumeSlider.value));
+    for (const [name, delta] of [['decrease', -1], ['increase', 1]]) {
+      get('volume-' + name).addEventListener('click', () => applyControl('volume', settings.volume + delta));
+    }
     for (const format of window.getAudioRecordingFormats()) {
       get('format').add(new Option(format.label, format.value));
     }
@@ -209,7 +271,7 @@
     const getOutput = () => window.getOutputVolumeLevel?.() ?? 1;
     const soundOn = () => window.PekoSound?.getGlobal() ?? true;
 
-    function stop(message = '') {
+    function stop(message = '', keepHighlight = false) {
       const old = current;
       current = null;
       if (old) {
@@ -218,15 +280,35 @@
         // Some engines stay paused after cancel().
         if (synth.paused) synth.resume();
       }
+      if (!keepHighlight) {
+        progress = null;
+        renderHighlight();
+      }
       say(message);
       updateButtons();
+    }
+
+    function showProgress(run, offset) {
+      if (!run.source || progress !== run.source) return;
+      const end = Math.min(run.source.text.length, run.source.start + offset);
+      if (end === run.source.end) return;
+      run.source.end = end;
+      renderHighlight();
     }
 
     function speakChunk(run) {
       if (run !== current || run.paused || run.held || run.utterance) return;
       const text = run.chunks[run.index];
-      if (text === undefined) return stop('');
+      if (text === undefined) {
+        if (!loop || !run.repeatable) return stop('', true);
+        run.index = run.offset = 0;
+        showProgress(run, 0);
+        run.timer = setTimeout(() => speakChunk(run), 0);
+        return;
+      }
       if (!text.trim()) {
+        run.offset += text.length;
+        showProgress(run, run.offset);
         run.index++;
         return speakChunk(run);
       }
@@ -237,10 +319,18 @@
       utterance.rate = run.speed;
       utterance.pitch = run.pitch;
       utterance.volume = run.volume / 100 * getOutput();
+      utterance.onboundary = event => {
+        if (current !== run || run.utterance !== utterance || !Number.isFinite(event.charIndex)) return;
+        const next = run.offset + Math.max(0, Math.min(event.charIndex, text.length));
+        if (run.source && run.source.start + next > run.source.end) showProgress(run, next);
+      };
       utterance.onend = () => {
         if (current !== run || run.utterance !== utterance) return;
         clearTimeout(run.timer);
         run.utterance = null;
+        // Some voices omit word boundary events; completed chunks still have an exact end.
+        run.offset += text.length;
+        showProgress(run, run.offset);
         run.index++;
         speakChunk(run);
       };
@@ -282,15 +372,16 @@
       }
     }
 
-    function start(text, config) {
+    function start(text, config, { source = null, repeatable = true } = {}) {
       const voice = voices.get(config.voice);
       if (!voice) return say('That voice isn’t available. Select an English voice and try again.');
       if (!text.trim()) return;
       if (!soundOn() || getOutput() === 0) return say('Turn on Sound and raise global Volume to hear speech.');
       stop();
       if (synth.paused) synth.resume();
+      progress = source;
       current = {
-        voice, speed: config.speed, pitch: config.pitch, volume: config.volume,
+        source, repeatable, offset: 0, voice, speed: config.speed, pitch: config.pitch, volume: config.volume,
         chunks: speechChunks(text), index: 0, paused: false, held: false, utterance: null, timer: null
       };
       updateButtons();
@@ -349,6 +440,7 @@
       selected = opened = entry.id;
       nameField.value = entry.name;
       editor.value = entry.text;
+      discardStaleHighlight();
       editor.setSelectionRange(0, 0);
       settings.voice = entry.voice;
       applyControl('speed', entry.speed, false);
@@ -441,6 +533,7 @@
         const text = await navigator.clipboard.readText();
         if (editor.value !== original) return say('Text changed while opening the clipboard. Paste again.');
         if (text) editor.setRangeText(text, start, end, 'end');
+        discardStaleHighlight();
         editor.focus();
         updateButtons();
       } catch {
@@ -454,9 +547,17 @@
     });
     get('clear').addEventListener('click', () => {
       editor.value = '';
+      discardStaleHighlight();
       editor.focus();
       updateButtons();
     });
+    function discardStaleHighlight() {
+      if (progress && editor.value !== progress.text) progress = null;
+      renderHighlight();
+    }
+    editor.addEventListener('input', discardStaleHighlight);
+    editor.addEventListener('scroll', resizeHighlight, {passive: true});
+    new ResizeObserver(resizeHighlight).observe(editor);
     for (const event of ['input', 'select', 'keyup', 'pointerup']) editor.addEventListener(event, updateButtons);
     voiceSelect.addEventListener('change', () => {
       settings.voice = voiceSelect.value;
@@ -465,13 +566,28 @@
       updateButtons();
     });
     get('play').addEventListener('click', () => {
-      if (!current) return start(chosenText(), settings);
+      if (!current) {
+        const startIndex = editor.selectionStart === editor.selectionEnd ? 0 : editor.selectionStart;
+        return start(chosenText(), settings, {source: {text: editor.value, start: startIndex, end: startIndex}});
+      }
       current.paused = !current.paused;
       syncSound();
       updateButtons();
     });
     get('stop').addEventListener('click', () => stop());
-    get('preview').addEventListener('click', () => start(sample, settings));
+    get('preview').addEventListener('click', () => start(sample, settings, {repeatable: false}));
+    get('loop').addEventListener('click', () => {
+      loop = !loop;
+      saveToggle('loop', loop);
+      updateButtons();
+    });
+    get('multicolor').addEventListener('click', () => {
+      multicolor = !multicolor;
+      saveToggle('multicolor', multicolor);
+      updateButtons();
+      renderHighlight();
+    });
+    get('add-controls').addEventListener('click', addEntry);
     get('add').addEventListener('click', addEntry);
     get('save').addEventListener('click', saveEntry);
     get('up').addEventListener('click', () => moveEntry(-1));
@@ -480,7 +596,17 @@
     window.addEventListener('pekosoft:global-defaults-change', event => {
       if (event.detail?.changed === 'volume' || event.detail?.changed === 'all') syncSound();
     });
+    function syncMulticolor(value) {
+      multicolor = value;
+      updateButtons();
+      renderHighlight();
+    }
+    window.addEventListener('pekosoft:multicolor-global-change', event => syncMulticolor(Boolean(event.detail?.enabled)));
     window.addEventListener('storage', event => {
+      if (event.key === 'global.multicolor') syncMulticolor(event.newValue !== 'false');
+      if (event.key === 'speech.multicolor') {
+        syncMulticolor((event.newValue ?? localStorage.getItem('global.multicolor')) !== 'false');
+      }
       if (event.key === 'global.output_volume' || event.key === null) syncSound();
     });
     window.addEventListener('pagehide', () => stop());

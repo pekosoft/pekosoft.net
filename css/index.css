@@ -3657,3 +3657,18 @@ body > #panel-container.module-maximized > .module-body {
 }
 
 /* END OF FILE */
+
+/* Show which module owns focus for tool keyboard shortcuts. */
+.container[data-tool-shortcut-scope]:focus-visible {
+  outline: 1px solid var(--color1);
+  outline-offset: -1px;
+}
+
+.tool-shortcut-list {
+  margin-block: .5em;
+  padding-inline-start: 1.5em;
+}
+
+.tool-shortcut-list kbd {
+  font-family: Consolas, monospace;
+}

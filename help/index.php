@@ -718,6 +718,11 @@
 </div>
 
 <div class="feature-row border">
+  <svg class="standard-image-help" aria-hidden="true"><use href="/icons.svg#asterisk" /></svg>
+  <div class="justify"><h1>Shortcuts <span class="object">option</span></h1>Toggles tool keyboard shortcuts and Drum Machine performance keys. See each tool’s Help for its keys. Browser shortcuts and standard control navigation are unchanged. <span class="default">Default: on.</span></div>
+</div>
+
+<div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#alpha"></use></svg>
   <div class="justify"><h1>Multicolor <span class="object">option</span></h1>Toggles multicolor rendering across Meters. A module-local Color button overrides this setting for its own Meters module. <span class="default">Default: on.</span></div>
 </div>

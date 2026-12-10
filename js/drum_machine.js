@@ -1723,6 +1723,7 @@
     }
 
     handleGlobalKeyDown(event) {
+      if (window.ToolShortcuts?.disabled()) return;
       const target = event.target;
       const isEditing = target && (
         ["INPUT", "SELECT", "TEXTAREA"].includes(target.tagName) ||

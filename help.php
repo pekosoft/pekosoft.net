@@ -47,6 +47,7 @@ if ($requestedRelease !== '' && !is_file($_SERVER['DOCUMENT_ROOT'] . "/help/$req
       <?php
       if ($hasHelpFile) {
         include($filePath);
+        renderToolShortcutHelp($release);
       } else {
         echo "<div class='feature-row border'><div class='justify help-not-found'><h1>Help file not found</h1>This Help entry is not available.</div></div>";
       }

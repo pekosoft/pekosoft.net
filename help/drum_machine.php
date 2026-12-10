@@ -54,7 +54,7 @@
   </svg>
   <div class="justify">
     <h1>Voice <span class="object">buttons</span></h1>
-    Play and select kick, snare, hi-hat or percussion. Percussion produces a short maraca-like rattle. Use D or 1 for kick, F or 2 for snare, J or 3 for hi-hat, and K or 4 for percussion. Shortcuts work in Grid and Pad modes, including while a button has focus, but not while editing a field. Each key press plays one hit; holding a key does not repeat. Record captures keyboard hits in the same way as pad presses.
+    Play and select kick, snare, hi-hat or percussion. Percussion produces a short maraca-like rattle. Use <kbd>D</kbd> or <kbd>1</kbd> for kick, <kbd>F</kbd> or <kbd>2</kbd> for snare, <kbd>J</kbd> or <kbd>3</kbd> for hi-hat, and <kbd>K</kbd> or <kbd>4</kbd> for percussion. These keys work in Grid and Pad modes unless Shortcuts is turned off in Settings. They work while a button has focus, but not while editing a field. Each key press plays one hit; holding a key does not repeat. Record captures keyboard hits in the same way as pad presses.
   </div>
 </div>
 

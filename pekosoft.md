@@ -599,6 +599,10 @@ See the shared [deployment procedure](../SITES.md#deployment).
 - Preserve agreed conventions during later changes. Do not make the user repeatedly correct the same wording or layout decisions.
 - Apply rules throughout the feature being edited. Keep broader sitewide migrations separately scoped rather than silently changing unrelated tools.
 
+## Tool keyboard shortcuts
+
+Keep Tool shortcuts in `data/tool_shortcuts.json`. The same definitions drive the shared keyboard handler and the Keyboard shortcuts section in each tool’s Help. Use standard `<kbd>` there. Use the same key for equivalent actions and keep the set small. Route commands through existing visible controls and honor native or styled disabled states. Ignore fields, composition, repeated keydown and modifier combinations. Require focus within a tool module. Settings Shortcuts disables these bindings and Drum Machine performance keys without changing native controls, Piano playing, or the existing Icons editor chords. A tool with no matching control must not advertise or consume the key.
+
 ## Video Player preview
 
 Use the entire Instrument body as the picture area in normal and maximized

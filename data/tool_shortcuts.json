@@ -1,0 +1,196 @@
+{
+  "audio_calculator": {
+    "bindings": [
+      ["G", "#instrument-guides-button", "Toggle Guides"],
+      ["Q", "#instrument-rulers-button", "Toggle Rulers"],
+      ["H", "#instrument-bright-button", "Toggle Bright"]
+    ]
+  },
+  "audio_player": {
+    "bindings": [
+      ["P", "#play-button", "Play or pause"],
+      ["X", "#stop-button", "Stop playback or recording"],
+      ["R", "#record-button", "Start or stop recording"],
+      ["O", "#eject-button", "Open files"],
+      ["L", "#toggle-loop-button", "Toggle Loop"],
+      ["B", "#prev-button", "Previous track"],
+      ["N", "#next-button", "Next track"],
+      ["M", "#marker-drop-button", "Drop a marker"],
+      ["U", "#undo-button", "Undo waveform edit"],
+      ["Y", "#redo-button", "Redo waveform edit"],
+      ["C", "#copy-audio-button", "Copy audio"],
+      ["A", "#add-playlist-snapshot-button", "Add edited audio to Playlist"],
+      ["S", "#download-button", "Download audio"]
+    ]
+  },
+  "bpm_calculator": {
+    "bindings": [
+      ["P", "#toggle-play-button", "Play or pause"],
+      ["X", "#stop-button", "Stop playback"],
+      ["L", "#toggle-loop-button", "Toggle Loop"],
+      ["V", "#table-view-button", "Switch table view"],
+      ["C", "#tool-copy-button", "Copy calculator results"]
+    ]
+  },
+  "bpm_circle": {
+    "bindings": [
+      ["P", "#toggle-play-button", "Play or pause"],
+      ["X", "#stop-button", "Stop playback"],
+      ["L", "#loop-button", "Toggle Loop"],
+      ["B", "#prev-button", "Previous note value"],
+      ["N", "#next-button", "Next note value"]
+    ]
+  },
+  "bpm_curve": {
+    "bindings": [
+      ["P", "#play-button", "Play or pause"],
+      ["X", "#stop-button", "Stop playback"],
+      ["L", "#loop-button", "Toggle Loop"],
+      ["A", "#add-point-button", "Add a point"],
+      ["B", "#prev-point-button", "Previous point"],
+      ["N", "#next-point-button", "Next point"],
+      ["U", "#undo-button", "Undo"],
+      ["Y", "#redo-button", "Redo"]
+    ]
+  },
+  "circle_of_fifths": {
+    "bindings": [
+      ["P", "#play-scale-button", "Play selected scale"],
+      ["X", "#stop-button", "Stop playback"],
+      ["D", "#play-triad-button", "Play selected triad"]
+    ]
+  },
+  "clock": {
+    "bindings": [
+      ["1", "#clock-mode-button", "Show Clock"],
+      ["2", "#calendar-mode-button", "Show Calendar"],
+      ["3", "#timer-mode-button", "Show Timer"],
+      ["4", "#countdown-mode-button", "Show Countdown"],
+      ["P", "#time-start-button", "Start or pause Timer or Countdown"]
+    ]
+  },
+  "drum_machine": {
+    "bindings": [
+      ["P", "#play-button", "Play or pause"],
+      ["X", "#stop-button", "Stop playback"],
+      ["R", "#record-button", "Start or stop recording"],
+      ["L", "#loop-button", "Toggle Loop"],
+      ["V", "#mode-button", "Switch between Grid and Pad"],
+      ["T", "#tap-button", "Tap tempo"],
+      ["A", "#add-to-playlist-button", "Add to Playlist"],
+      ["S", "#save-wav-button", "Save WAV"]
+    ],
+    "legacy": [
+      [["Space"], "Play or pause when no button or field has focus"],
+      [["D", "1"], "Play the kick"],
+      [["F", "2"], "Play the snare"],
+      [["J", "3"], "Play the hi-hat"],
+      [["K", "4"], "Play percussion"]
+    ]
+  },
+  "icons": {
+    "bindings": [
+      ["P", "#play-button", "Start or pause preview cycling"],
+      ["B", "#prev-button", "Previous icon"],
+      ["N", "#next-button", "Next icon"],
+      ["G", "#grid-button", "Toggle preview grid"],
+      ["Q", "#rulers-button", "Toggle Rulers"],
+      ["O", "#open-button", "Open an icon"]
+    ],
+    "legacy": [
+      [["Ctrl+Z"], "Undo edit"],
+      [["Ctrl+Shift+Z"], "Redo edit"],
+      [["Ctrl+C"], "Copy selected shapes"],
+      [["Ctrl+X"], "Cut selected shapes"],
+      [["Ctrl+V"], "Paste shapes"],
+      [["Delete", "Backspace"], "Delete selected shapes"]
+    ]
+  },
+  "metronome": {
+    "bindings": [
+      ["P", "#toggle-play-button", "Play or pause"],
+      ["X", "#stop-button", "Stop playback"],
+      ["G", "#instrument-guides-button", "Toggle Guides"],
+      ["H", "#instrument-bright-button", "Toggle Bright"]
+    ]
+  },
+  "notepad": {
+    "bindings": [
+      ["P", "#notepad-speech-button", "Start or stop reading the text"],
+      ["S", "#notepad-download-button", "Download text"]
+    ]
+  },
+  "piano": {
+    "bindings": [
+      ["P", "#play-button", "Play or pause a recording"],
+      ["R", "#record-button", "Start or stop recording"],
+      ["L", "#loop-button", "Toggle Loop"],
+      ["S", "#save-controls-button", "Save WAV"]
+    ]
+  },
+  "reference": {
+    "bindings": [
+      ["N", "#tool-container .module-tabs .module-tab-skip-button", "Next Reference tab"],
+      ["V", "#toggle-view-button", "Switch table view"]
+    ]
+  },
+  "speech": {
+    "bindings": [
+      ["P", "#speech-play", "Play or pause speech"],
+      ["X", "#speech-stop", "Stop speech"],
+      ["L", "#speech-loop", "Toggle Loop"],
+      ["A", "#speech-add-controls", "Add to Playlist"]
+    ]
+  },
+  "system": {
+    "bindings": [
+      ["F", "#system-update-button", "Refresh system information"],
+      ["C", "#system-copy-button", "Copy system information"]
+    ]
+  },
+  "tap_pad": {
+    "bindings": [
+      ["T", "#tap-button", "Tap tempo"],
+      ["P", "#tap-play-button", "Play or pause the beat"],
+      ["C", "#tap-copy-button", "Copy the tempo"]
+    ]
+  },
+  "tuner": {
+    "bindings": [
+      ["P", "#target-play-button", "Toggle automatic note advance"],
+      ["N", "#target-next-button", "Next note"],
+      ["I", "#listen-button", "Toggle microphone input"]
+    ]
+  },
+  "turntable": {
+    "bindings": [
+      ["P", "#toggle-play-button", "Play or pause"],
+      ["X", "#stop-button", "Stop playback"],
+      ["Q", "#rulers-button", "Toggle Timeline Rulers"],
+      ["W", "#reverse-button", "Toggle reverse rotation"]
+    ]
+  },
+  "video_player": {
+    "bindings": [
+      ["P", "#play-button", "Play or pause"],
+      ["X", "#stop-button", "Stop playback or recording"],
+      ["R", "#record-button", "Start or stop recording"],
+      ["O", "#eject-button", "Open files"],
+      ["L", "#toggle-loop-button", "Toggle Loop"],
+      ["B", "#prev-button", "Previous track"],
+      ["N", "#next-button", "Next track"],
+      ["M", "#marker-drop-button", "Drop a marker"],
+      ["U", "#undo-button", "Undo waveform edit"],
+      ["Y", "#redo-button", "Redo waveform edit"],
+      ["C", "#copy-audio-button", "Copy audio"],
+      ["I", "#video-preview-camera", "Toggle camera preview"],
+      ["S", "#download-button", "Export video"]
+    ]
+  },
+  "visualizer": {
+    "bindings": [
+      ["P", "#toggle-play-button", "Play or pause the visualization"],
+      ["N", "#tool-single-next-button", "Next meter in One mode"]
+    ]
+  }
+}

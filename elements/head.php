@@ -194,3 +194,14 @@ try {
 <meta property="og:image:height" content="630">
 <meta property="og:description" content="<?php echo htmlspecialchars($previewDescription, ENT_QUOTES, 'UTF-8'); ?>">
 <?php require dirname(__DIR__) . '/site_ui.php'; ?>
+<?php
+require_once __DIR__ . '/tool_shortcuts.php';
+$shortcutRelease = in_array($requestPath, $toolSlugs, true)
+    ? $requestPath
+    : (in_array($currentScript, $toolPages, true) ? pathinfo($currentScript, PATHINFO_FILENAME) : '');
+$shortcutBindings = toolShortcutConfig($shortcutRelease)['bindings'] ?? [];
+if ($shortcutBindings):
+?>
+<script id="tool-shortcut-config" type="application/json"><?= json_encode($shortcutBindings, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
+<?php endif; ?>
+<script defer src="/js/tool_shortcuts.js?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/tool_shortcuts.js') ?>"></script>

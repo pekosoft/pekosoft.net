@@ -1088,6 +1088,14 @@ class BPMVisualizer {
       } catch (_) {}
     };
 
+    // Native keyboard activation and shortcut clicks have no pointer click count.
+    this.prevButton.addEventListener('click', (event) => {
+      if (event.detail === 0) this.selectPrevSegment();
+    });
+    this.nextButton.addEventListener('click', (event) => {
+      if (event.detail === 0) this.selectNextSegment();
+    });
+
     this.prevButton.addEventListener('pointerdown', (event) => {
       if (event.button !== 0) return;
       event.preventDefault();

@@ -269,6 +269,7 @@
         <?php else: ?>
         <audio id="audio-player"></audio>
         <p id="audio-handoff-status" class="video-player-status" role="status" hidden></p>
+        <p id="playlist-media-status" class="video-player-status" role="status" hidden></p>
         <?php endif; ?>
       </div>
 

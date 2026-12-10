@@ -9,6 +9,8 @@ const source = fs.readFileSync(path.join(__dirname, '..', 'js', 'settings.js'), 
 function createResetEnvironment() {
   class Storage {
     constructor(entries) { this.values = new Map(Object.entries(entries)); }
+    get length() { return this.values.size; }
+    key(index) { return [...this.values.keys()][index] ?? null; }
     getItem(key) { return this.values.get(key) ?? null; }
     setItem(key, value) { this.values.set(key, String(value)); }
     removeItem(key) { this.values.delete(key); }
@@ -63,6 +65,26 @@ test('Global Reset does not reload before a failed background removal can be rep
   context.clearBackgroundImageSetting = () => Promise.reject(new Error('Storage unavailable'));
   await assert.rejects(context.resetSettings(), /Storage unavailable/);
   assert.ok(!events.includes('reload'));
+});
+
+test('Global Reset confirms and then clears archived Audio Player files', async () => {
+  const { context, localStorage, events } = createResetEnvironment();
+  localStorage.setItem('player.playlist_records', 'saved audio');
+  let confirmed = false;
+  context.window = {
+    location: context.location,
+    confirm() { return confirmed; },
+    AudioPlaylistMedia: { async clear() { events.push('audio-cleared'); } }
+  };
+  await context.resetSettings();
+  assert.equal(localStorage.getItem('player.playlist_records'), 'saved audio');
+  assert.deepEqual(events, []);
+  confirmed = true;
+  const pending = context.resetSettings();
+  context.finishBackgroundRemoval();
+  await pending;
+  assert.equal(localStorage.getItem('player.playlist_records'), null);
+  assert.deepEqual(events.slice(-3), ['background-cleared', 'audio-cleared', 'reload']);
 });
 
 test('selected background photos gain an overlay and removal restores the supplied background', () => {

@@ -151,3 +151,43 @@ test('Controls Add appends an independent WAV using the whole working buffer and
     assert.equal(playlist.length, 3);
     assert.deepEqual(alerts, []);
 });
+
+test('Audio Player stages a playlist entry before saving its file and patches only live entries', async () => {
+    const persistence = source.slice(source.indexOf('function saveAddedPlaylistFiles('), source.indexOf('function restorePlaylistFiles('));
+    const file = { name: 'Edit.wav' };
+    const item = { id: 'edit', file, downloadable: true };
+    const current = [item];
+    const events = [];
+    const writes = [];
+    const context = {
+        playlistMedia: {
+            async save(id, media, stillListed) {
+                events.push(['file', id, media.file, media.downloadable]);
+                return stillListed(id) ? id : undefined;
+            }
+        },
+        playlistMediaError: '',
+        updatePlaylistMediaStatus() {},
+        savePlaylistChanges(changes) { events.push(['stage', ...changes]); return true; },
+        savePlaylistMetadata(item, fields) { events.push(['patch', item.mediaState, ...fields]); },
+        createPlaylistAddition: item => [item.id, item.mediaState],
+        sessionStorage: { getItem: () => null },
+        playlistStore: { read: () => ({ recordings: current }) },
+        getCustomPlaylist: () => current,
+        trackPlaylistMediaWrite: work => writes.push(work())
+    };
+    vm.runInNewContext(persistence, context);
+    context.saveAddedPlaylistFiles([item]);
+    assert.equal(events[0][0], 'stage');
+    assert.deepEqual(events[0][1], ['edit', 'pending']);
+    assert.equal(events[1][0], 'file');
+    assert.equal(events[1][2], file);
+    await Promise.all(writes);
+    assert.deepEqual(events[2], ['patch', 'stored', 'mediaState']);
+
+    events.length = 0;
+    current.length = 0; // An entry removed by another tab must not acquire a file.
+    context.saveAddedPlaylistFiles([item]);
+    await Promise.all(writes);
+    assert.equal(events.some(event => event[0] === 'patch'), false);
+});

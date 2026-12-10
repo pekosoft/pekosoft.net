@@ -837,6 +837,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Reset settings to defaults
   async function resetSettings() {
+    const playlistMedia = globalThis.window?.AudioPlaylistMedia;
+    const hasAudioPlaylist = playlistMedia && Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i))
+      .some(key => key?.startsWith("player.playlist"));
+    if (hasAudioPlaylist && !window.confirm("Reset Pekosoft and remove Audio Player’s local playlist copies? Download any edits you want to keep first.")) return;
+
     const stopButton = document.getElementById("stop-button");
 
     if (typeof sessionStorage.clear === "function") sessionStorage.clear();
@@ -846,6 +851,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (typeof localStorage.clear === "function") localStorage.clear();
     await clearBackgroundImageSetting();
+    if (hasAudioPlaylist) await playlistMedia.clear();
     if (typeof localStorage.clear === "function") localStorage.clear();
 
     const pageLocation = typeof window !== "undefined" ? window.location : location;

@@ -471,7 +471,7 @@ Pekosoft uses one consistent SOUND button rule across tools:
 
 Test-tone definitions, names and sample generation live in [js/test_tones.js](js/test_tones.js), exposed through `window.PekoTestTones`. Generate buffers on demand using the caller's AudioContext. Player owns playlist metadata, playback, looping and Timeline integration. The helper must not create its own AudioContext, start playback or encode audio files.
 
-Player records uncompressed WAV by default. [js/pcm_recorder.js](js/pcm_recorder.js) is an AudioWorklet processor that sends channel-separated PCM chunks to Player, which uses its existing 16-bit WAV encoder. Its output is silent and connected only to keep capture processing active. Capture uses the existing AudioContext and preserves its sample rate and the input channel count. The recording-format menu persists under `player.recording_format` and offers only browser-supported MediaRecorder alternatives. Recorded downloads retain their actual MIME type and extension. Timeline edits and generated tones remain WAV. Audio Player Controls Add uses the same WAV encoder to append the entire current waveform and its markers to Playlist: Custom as a separate playable file for the current session. It does not replace the source, switch the playing file or include listening controls in the copy.
+Player records uncompressed WAV by default. [js/pcm_recorder.js](js/pcm_recorder.js) is an AudioWorklet processor that sends channel-separated PCM chunks to Player, which uses its existing 16-bit WAV encoder. Its output is silent and connected only to keep capture processing active. Capture uses the existing AudioContext and preserves its sample rate and the input channel count. The recording-format menu persists under `player.recording_format` and offers only browser-supported MediaRecorder alternatives. Recorded downloads retain their actual MIME type and extension. Timeline edits and generated tones remain WAV. Audio Player Controls Add uses the same WAV encoder to append the entire current waveform and its markers to Playlist: Custom as a separate playable file. It does not replace the source, switch the playing file or include listening controls in the copy.
 
 Pekosoft audio tools should follow one simple signal path unless a tool has a clear reason to differ:
 
@@ -1022,6 +1022,10 @@ Speech applies active Voice, Volume, Speed and Pitch changes at the next reporte
 
 Speech uses the shared recording-playlist table styles and standard disabled-button colors. The Name column receives spare space so the index and action columns remain compact. Playlist rows show their current index, name, voice, word count and local date and time added, using the same format as Drum Machine. Preserve creation dates when editing or reordering. Leave old entries’ dates unknown rather than substituting the current date.
 
+
+## Audio Player playlist files
+
+Keep Audio Player imported files, finished recordings and explicit Add snapshots in origin-local IndexedDB by playlist entry ID. Keep metadata and ordering in the shared playlist journal. Never upload the audio or retain uncommitted waveform edits automatically. Warn if storage fails, and keep the file usable for the current tab. Removing or clearing playlist entries releases their browser copies. Older metadata-only rows cannot restore files. Video Player remains session-only.
 
 ## Opening audio in Audio Player
 

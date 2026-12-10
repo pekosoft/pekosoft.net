@@ -125,7 +125,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#plus"></use></svg>
   <div class="justify">
     <h1>Add <span class="object">button</span></h1>
-    Adds the entire current waveform and its markers as a separate WAV in Playlist: Custom. The original entry stays unchanged and playback continues. A selection does not limit the copy. Open the new entry and use Download to keep the file when you leave the page.
+    Adds the entire current waveform and its markers as a separate WAV in Playlist: Custom. The original entry stays unchanged and playback continues. A selection does not limit the copy. Open the new entry and use Download to keep a file outside the browser.
   </div>
 </div>
 
@@ -165,7 +165,7 @@
   </svg>
   <div class="justify">
     <h1>Reset <span class="object">button</span></h1>
-    Resets session data, tool-specific settings and Playlist column widths.
+    Resets session data, tool-specific settings and Playlist column widths. Confirm before removing local playlist copies. Original files are not deleted.
   </div>
 </div>
 
@@ -190,7 +190,7 @@
     Editing compressed recordings also requires browser decoding support.
     The format cannot be changed during capture. Changing it does not convert existing audio.
     Edited audio and test-tone downloads remain WAV. Recordings are kept in memory, with playlist metadata saved separately.
-    Download recordings before reloading to keep their audio. WAV avoids codec compression, but input processing and sample-rate conversion can still affect the signal.
+    Recordings stay in Custom in this browser when local file storage is available. Download recordings you want to keep outside the browser. WAV avoids codec compression, but input processing and sample-rate conversion can still affect the signal.
     <span class="default">Default: WAV (PCM).</span>
   </div>
 </div>
@@ -608,7 +608,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#view_list"></use></svg>
   <div class="justify">
     <h1>Custom <span class="object">button</span></h1>
-    Shows your own audio files and saved playlist metadata. Opening audio files or importing a playlist switches to Custom automatically. Audio opened from another tool loads in Custom in the same tab without starting playback. Clear, Remove, Auto clean and playlist export apply to Custom. Reset clears Custom and restores the default Presets view.
+    Shows your own audio. Imported files, recordings and edits added with Add stay playable across tool changes and reloads in the same browser profile when storage is available. Clearing site data removes those copies. A saved playlist list does not include the audio. Reopen older entries marked File not loaded to add their audio again. Opening audio files or importing a playlist switches to Custom automatically. Audio opened from another tool loads in Custom in the same tab without starting playback. Clear, Remove, Auto clean and playlist export apply to Custom. Reset clears Custom and restores the default Presets view.
   </div>
 </div>
 
@@ -628,7 +628,7 @@
   </svg>
   <div class="justify">
     <h1>Clear <span class="object">button</span></h1>
-    Clears all playlist items.
+    Clears all Custom playlist entries and their browser copies. Original files are not deleted.
   </div>
 </div>
 

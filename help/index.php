@@ -774,7 +774,7 @@
 
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#reset"></use></svg>
-  <div class="justify"><h1>Reset <span class="object">button</span></h1>Restores all site settings and tools to factory defaults. Clears saved tool settings, session data and the selected background image. Restores module order, visibility and layout, closes open module menus and reloads the page.</div>
+  <div class="justify"><h1>Reset <span class="object">button</span></h1>Restores all site settings and tools to factory defaults. Clears saved tool settings, session data and the selected background image. If Audio Player has local playlist copies, confirms before removing them. Restores module order, visibility and layout, closes open module menus and reloads the page.</div>
 </div>
 
 <div class="feature-row module">

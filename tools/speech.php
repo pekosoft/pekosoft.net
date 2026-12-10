@@ -8,11 +8,13 @@
   $releasePage = "";
   $availableModules = ["tool", "controls", "playlist", "meters"];
   $speechButton = static function ($id, $label, $icon, $title, $extra = '') {
-    echo '<button type="button" id="speech-' . $id . '" class="square" title="' . $title . '" ' . $extra . '>'
+    $stateClass = str_contains(' ' . $extra . ' ', ' disabled ') ? ' grey' : '';
+    echo '<button type="button" id="speech-' . $id . '" class="square' . $stateClass . '" title="' . $title . '" ' . $extra . '>'
       . '<svg class="icons" aria-hidden="true"><use href="/icons.svg#' . $icon . '"></use></svg>'
       . '<span class="button-text">' . $label . '</span></button>';
   };
   ?>
+  <link rel="stylesheet" href="/css/recording_playlist.css?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/css/recording_playlist.css') ?>">
   <link rel="stylesheet" href="/css/speech.css?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/css/speech.css') ?>">
 </head>
 <body class="speech-page">
@@ -57,6 +59,7 @@
         ] as [$id, $label, $min, $max, $step, $default]): ?>
           <div class="pair"><label for="speech-<?= $id ?>"><?= $label ?>:</label><input type="number" id="speech-<?= $id ?>" min="<?= $min ?>" max="<?= $max ?>" step="<?= $step ?>" value="<?= $default ?>"<?= $id === 'volume' ? ' data-range-value="volume-slider" data-help-kind="slider"' : '' ?>></div>
         <?php endforeach; ?>
+        <div class="pair"><label for="speech-name">Name:</label><input id="speech-name" type="text" maxlength="120"></div>
       </div>
       <div class="controls-sliders">
         <div class="controls-slider-block">
@@ -85,19 +88,25 @@
 
   <div id="playlist-container" class="container">
     <div class="module-body standard border">
-      <div class="controls-values wrapper speech-wide-field">
-        <div class="pair"><label for="speech-name">Name:</label><input id="speech-name" type="text" maxlength="120"></div>
-      </div>
-      <div class="speech-table scrollable table-uses-module-frame">
-        <table data-cards-key="speech.playlist_table_view" data-cards-button="speech-view" data-cards-heading="Name" data-column-menu="speech.playlist">
+      <div class="playlist-table scrollable table-uses-module-frame">
+        <table class="recording-playlist-data speech-playlist-data" data-cards-key="speech.playlist_table_view" data-cards-button="speech-view" data-cards-heading="Name" data-column-menu="speech.playlist">
           <thead><tr>
-            <th data-column-icon="text">Name</th>
-            <th data-column-icon="speech">Voice</th>
+            <th class="recording-col-index" title="Playlist index" data-column-icon="hash" data-column-name="Index">#</th>
+            <th class="recording-col-name" title="Entry name" data-column-icon="text">Name</th>
+            <th class="speech-col-voice" data-column-icon="speech">Voice</th>
+            <th class="speech-col-words" title="Word count" data-column-icon="text">Words</th>
+            <th class="recording-col-added" title="Date added to playlist" data-column-icon="calendar">Added</th>
             <?php foreach (['Play' => 'play', 'Open' => 'open', 'Remove' => 'delete'] as $label => $icon): ?>
               <th data-column-icon="<?= $icon ?>" data-compact-column><span class="compact-column-label"><?= $label ?></span></th>
             <?php endforeach; ?>
           </tr></thead>
           <tbody id="speech-entries"></tbody>
+          <tfoot>
+            <tr><td colspan="8">
+              <span class="recording-playlist-summary">Entries: <span id="speech-entry-count">0</span></span>
+              <span class="recording-playlist-summary">Total words: <span id="speech-word-count">0</span></span>
+            </td></tr>
+          </tfoot>
         </table>
         <p id="speech-playlist-empty" class="speech-note">No saved speech.</p>
       </div>

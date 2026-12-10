@@ -29,23 +29,29 @@
 .speech-note[hidden] {
   display: none;
 }
-.speech-table {
-  flex: 1;
-  max-width: 100%;
-}
-.speech-table table {
+.speech-playlist-data:not(.table-cards) {
   width: 100%;
+  min-width: 600px;
 }
-.speech-table button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.speech-playlist-data:not(.table-cards) .recording-col-index {
+  width: 44px;
 }
-.speech-table td {
-  overflow: hidden;
-  text-overflow: ellipsis;
+.speech-playlist-data:not(.table-cards) .recording-col-name {
+  width: auto;
 }
-.speech-table [aria-selected="true"] > td:first-child {
+.speech-playlist-data:not(.table-cards) .speech-col-voice {
+  width: 34%;
+}
+.speech-playlist-data:not(.table-cards) td.speech-col-voice {
+  text-align: start;
+}
+.speech-playlist-data:not(.table-cards) .speech-col-words {
+  width: 76px;
+}
+.speech-playlist-data:not(.table-cards) .recording-col-added {
+  width: 112px;
+}
+.speech-playlist-data [aria-selected="true"] > .recording-col-name {
   color: var(--color1);
 }
 .speech-page .speech-wide-field.wrapper {
@@ -56,9 +62,6 @@
 }
 .speech-page .speech-wide-field.wrapper > .pair::before {
   inset-inline-start: calc((100% - var(--value-grid-divider)) / 4);
-}
-.speech-page :is(#controls-container, #playlist-container, #tool-container) button[id^="speech-"]:disabled {
-  opacity: .45;
 }
 
 #speech-highlight {

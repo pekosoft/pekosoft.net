@@ -40,8 +40,23 @@
     };
   }
 
+  function countWords(text) {
+    return text.match(/[\p{L}\p{N}][\p{L}\p{N}\p{M}]*(?:['’][\p{L}\p{N}][\p{L}\p{N}\p{M}]*)*/gu)?.length ?? 0;
+  }
+
+  function normalizeAddedDate(timestamp) {
+    return Number.isSafeInteger(timestamp) && timestamp > 0 && timestamp <= 8640000000000000 ? timestamp : null;
+  }
+
+  function formatAddedDate(timestamp) {
+    if (normalizeAddedDate(timestamp) === null) return '';
+    const date = new Date(timestamp);
+    return [date.getDate(), date.getMonth() + 1, date.getFullYear()]
+      .map((value, index) => String(value).padStart(index === 2 ? 4 : 2, '0')).join('-');
+  }
+
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { englishVoice, voiceKey, speechChunks, normalizeSettings };
+    module.exports = { englishVoice, voiceKey, speechChunks, normalizeSettings, countWords, formatAddedDate };
   }
   if (typeof document === 'undefined') return;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initialize);
@@ -96,6 +111,7 @@
         name: typeof entry.name === 'string' ? entry.name.slice(0, 120) : 'Speech',
         text: entry.text,
         voiceLabel: typeof entry.voiceLabel === 'string' ? entry.voiceLabel : '',
+        createdAt: normalizeAddedDate(entry.createdAt),
         ...normalizeSettings(entry)
       };
     }
@@ -206,6 +222,12 @@
       get('online').hidden = ![selectedVoice, current?.voice, activeVoice].some(voice => voice && !voice.localService);
     }
 
+    function setDisabled(name, disabled) {
+      const button = get(name);
+      button.disabled = disabled;
+      button.classList.toggle('grey', disabled);
+    }
+
     function updateButtons() {
       const voice = voices.get(settings.voice);
       const hasText = Boolean(chosenText().trim());
@@ -216,19 +238,21 @@
       play.title = label === 'Pause' ? 'Pause speech' : (current ? 'Resume speech' : 'Play text');
       play.setAttribute('aria-label', label);
       play.classList.toggle('button-on', label === 'Pause');
-      play.disabled = !current && !(voice && hasText);
-      get('stop').disabled = !current;
-      get('preview').disabled = !voice;
-      get('clear').disabled = !editor.value;
-      get('copy').disabled = !editor.value;
-      get('add').disabled = get('add-controls').disabled = playlistFailed || !hasText || !voice;
+      setDisabled('play', !current && !(voice && hasText));
+      setDisabled('stop', !current);
+      setDisabled('preview', !voice);
+      setDisabled('clear', !editor.value);
+      setDisabled('copy', !editor.value);
+      const cannotAdd = playlistFailed || !hasText || !voice;
+      setDisabled('add', cannotAdd);
+      setDisabled('add-controls', cannotAdd);
       setToggle('multicolor', multicolor);
       setToggle('loop', loop);
-      get('save').disabled = playlistFailed || !opened || !editor.value.trim() || !voice;
+      setDisabled('save', playlistFailed || !opened || !editor.value.trim() || !voice);
       updateOnlineNotice();
       const index = entries.findIndex(entry => entry.id === selected);
-      get('up').disabled = index <= 0;
-      get('down').disabled = index < 0 || index >= entries.length - 1;
+      setDisabled('up', index <= 0);
+      setDisabled('down', index < 0 || index >= entries.length - 1);
     }
 
     function applyControl(key, value, persist = true, keepInput = false) {
@@ -436,7 +460,7 @@
       const voice = voices.get(settings.voice);
       if (!text.trim() || !voice || playlistFailed) return;
       const entry = { id: window.RecordingPlaylistStore.newId(), name: getEntryTextName(text), text,
-        voiceLabel: voiceWithLocation(voice), ...settings };
+        voiceLabel: voiceWithLocation(voice), createdAt: Date.now(), ...settings };
       selected = entry.id;
       if (text === editor.value) {
         opened = entry.id;
@@ -500,18 +524,31 @@
       return cell;
     }
 
+    function playlistCell(className, value, title = '') {
+      const cell = document.createElement('td');
+      cell.className = className;
+      cell.textContent = value;
+      if (title) cell.title = title;
+      return cell;
+    }
+
     function renderEntries() {
-      entryBody.replaceChildren(...entries.map(entry => {
+      let totalWords = 0;
+      entryBody.replaceChildren(...entries.map((entry, index) => {
         const row = document.createElement('tr');
         row.dataset.entry = entry.id;
         row.setAttribute('aria-selected', String(entry.id === selected));
-        for (const text of [entry.name, entry.voiceLabel]) {
-          const cell = document.createElement('td');
-          cell.textContent = text;
-          cell.title = text;
-          row.append(cell);
-        }
-        const nameCell = row.firstElementChild;
+        const words = countWords(entry.text);
+        totalWords += words;
+        const date = formatAddedDate(entry.createdAt);
+        const nameCell = playlistCell('recording-col-name', entry.name, entry.name);
+        row.append(
+          playlistCell('recording-col-index', index + 1),
+          nameCell,
+          playlistCell('speech-col-voice', entry.voiceLabel || '—', entry.voiceLabel),
+          playlistCell('speech-col-words', words),
+          playlistCell('recording-col-added', date || '—', date ? '' : 'Added date not recorded')
+        );
         nameCell.tabIndex = 0;
         nameCell.setAttribute('aria-label', 'Select ' + entry.name);
         nameCell.addEventListener('keydown', event => {
@@ -531,6 +568,8 @@
         row.addEventListener('click', () => selectEntry(entry.id));
         return row;
       }));
+      get('entry-count').textContent = entries.length;
+      get('word-count').textContent = totalWords;
       get('playlist-empty').hidden = entries.length > 0;
       updateButtons();
     }

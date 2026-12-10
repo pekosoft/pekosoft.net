@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { englishVoice, voiceKey, speechChunks, normalizeSettings } = require('../js/speech.js');
+const { englishVoice, voiceKey, speechChunks, normalizeSettings, countWords, formatAddedDate } = require('../js/speech.js');
 
 test('lists English locales without falling back to other voices', () => {
   for (const lang of ['en', 'EN-us', 'en-GB', 'en-AU', 'en_US']) assert.ok(englishVoice({lang}));
@@ -35,4 +35,14 @@ test('shares formats with Audio Player and filters by browser codec support', ()
   assert.deepEqual(formats(), ['wav']);
   assert.deepEqual(formats({isTypeSupported: () => true}), ['wav', 'webm', 'ogg', 'mp4']);
   assert.deepEqual(formats({isTypeSupported: mime => mime.includes('audio/ogg')}), ['wav', 'ogg']);
+});
+
+test('playlist word counts ignore punctuation and keep contractions together', () => {
+  assert.equal(countWords('   … ! '), 0);
+  assert.equal(countWords('Let’s test élan, 12 and more.'), 6);
+});
+
+test('playlist dates use local calendar dates and do not invent a date for older entries', () => {
+  assert.equal(formatAddedDate(new Date(2026, 11, 10, 12).valueOf()), '10-12-2026');
+  for (const date of [null, undefined, 0, -1, Infinity, '10-12-2026']) assert.equal(formatAddedDate(date), '');
 });

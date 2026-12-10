@@ -270,13 +270,13 @@
   <div id="history-container" class="container">
     <div class="module-body module-history-body border">
       <div id="pattern-history-table" class="playlist-table scrollable table-uses-module-frame" role="region" aria-label="Pattern edit history">
-        <table class="recording-playlist-data history-playlist-data" data-cards-heading="Change">
+        <table class="recording-playlist-data history-playlist-data" data-column-menu="drum_machine.history" data-cards-heading="Change">
           <thead>
             <tr>
-              <th class="recording-col-index" title="Change number">#</th>
-              <th class="history-col-icon" title="Change type">Type</th>
-              <th class="history-col-label" title="Applied change">Change</th>
-              <th class="history-col-time" title="Change time">Time</th>
+              <th class="recording-col-index" title="Change number" data-column-icon="hash" data-column-name="Number">#</th>
+              <th class="history-col-icon" title="Change type" data-column-icon="view_list">Type</th>
+              <th class="history-col-label" title="Applied change" data-column-icon="text">Change</th>
+              <th class="history-col-time" title="Change time" data-column-icon="clock">Time</th>
             </tr>
           </thead>
           <tbody id="pattern-history-list" role="listbox" aria-label="Pattern edit history"></tbody>

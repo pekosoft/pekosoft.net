@@ -453,6 +453,14 @@ th:last-child {
   border-right: none;
 }
 
+table[data-column-menu] :is(th, td)[hidden] {
+  display: none;
+}
+
+table[data-column-menu]:not(.table-cards) > :is(thead, tbody) > tr > :nth-child(1 of :not([hidden])) {
+  border-left: 0;
+}
+
 td:has(> input[type="number"]) {
   padding: 0;
 }
@@ -3232,6 +3240,12 @@ body.module-order-dragging .module-maximized .module-header {
   gap: 12px;
   width: 100%;
   min-width: 0;
+}
+
+.show-button-text .table-column-menu button {
+  width: max-content;
+  min-width: min(104px, 100%);
+  max-width: 100%;
 }
 
 .module-panel-menu select {

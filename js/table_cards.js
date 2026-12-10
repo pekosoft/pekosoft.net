@@ -68,7 +68,8 @@
       for (const row of this.rows()) {
         const cells = this.cells(row);
         const columns = cells.length === headers.length ? headers : visibleHeaders;
-        const message = cells.length === 1 && cells[0].colSpan > 1;
+        const message = cells.length === 1 && (cells[0].colSpan > 1 ||
+          (this.table.dataset.columnMenu && cells[0].hasAttribute('colspan')));
         row.classList.toggle('table-card-message', message);
         cells.forEach((cell, index) => {
           const label = message ? '' : (columns[index]?.textContent || '').trim();
@@ -84,7 +85,7 @@
     }
 
     getRowText(row) {
-      return this.cells(row).map(cell => {
+      return this.cells(row).filter(cell => !cell.hidden).map(cell => {
         const inputs = [...cell.querySelectorAll('input, select, textarea')]
           .filter(input => !['radio', 'checkbox'].includes(input.type) && !input.closest('[hidden], .hidden'));
         const value = cell.dataset.cardCopyValue ?? (inputs.length ? inputs.map(input => input.value).join(' ')

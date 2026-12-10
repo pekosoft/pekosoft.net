@@ -211,7 +211,7 @@ function setupResizableTables() {
     };
 
     const setResizingColumn = (header, isResizing) => {
-      const columnIndex = getVisibleHeaders().indexOf(header);
+      const columnIndex = [...header.parentElement.cells].indexOf(header);
       if (columnIndex < 0) return;
 
       if (isResizing) updateResizeGuide(header);
@@ -382,10 +382,12 @@ function setupResizableTables() {
       }
       finishResize();
     });
-    table.addEventListener('tableviewchange', () => {
+    const syncTableLayout = () => {
       finishResize();
       syncColumnWidths();
-    });
+    };
+    table.addEventListener('tableviewchange', syncTableLayout);
+    table.addEventListener('tablecolumnchange', syncTableLayout);
 
     // Sorttable listens on each header; resize gestures must not sort rows.
     table.addEventListener('click', (event) => {

@@ -1,18 +1,18 @@
   <div id="playlist-container" class="container">
     <div class="module-body standard border">
       <div class="playlist-table scrollable table-uses-module-frame">
-        <table class="recording-playlist-data" data-cards-key="<?php echo $release; ?>.playlist_table_view" data-cards-button="playlist-view-button" data-cards-heading="Recording">
+        <table class="recording-playlist-data" data-cards-key="<?php echo $release; ?>.playlist_table_view" data-cards-button="playlist-view-button" data-cards-heading="Recording" data-column-menu="<?php echo $release; ?>.playlist">
           <thead>
             <tr>
-              <th class="recording-col-index" title="Recording number">#</th>
-              <th class="recording-col-name" title="Recording name">Recording</th>
-              <th class="recording-col-preview" title="Recording preview">Preview</th>
-              <th class="recording-col-duration" title="Recording duration">Duration</th>
-              <th class="recording-col-hits" title="Number of <?php echo $playlistEventLabel; ?>"><?php echo ucfirst($playlistEventLabel); ?></th>
-              <th class="recording-col-bpm" title="Recording BPM">BPM</th>
-              <th class="recording-col-added" title="Added to playlist">Added</th>
-              <th class="recording-col-play" title="Play recording">Play</th>
-              <th class="recording-col-remove" title="Remove recording">Remove</th>
+              <th class="recording-col-index" title="Recording number" data-column-icon="hash" data-column-name="Number">#</th>
+              <th class="recording-col-name" title="Recording name" data-column-icon="text">Recording</th>
+              <th class="recording-col-preview" title="Recording preview" data-column-icon="waves">Preview</th>
+              <th class="recording-col-duration" title="Recording duration" data-column-icon="timer">Duration</th>
+              <th class="recording-col-hits" data-column-icon="<?php echo $playlistEventLabel === "notes" ? "1_4" : "drum_machine"; ?>" title="Number of <?php echo $playlistEventLabel; ?>"><?php echo ucfirst($playlistEventLabel); ?></th>
+              <th class="recording-col-bpm" title="Recording BPM" data-column-icon="bpm">BPM</th>
+              <th class="recording-col-added" title="Added to playlist" data-column-icon="calendar">Added</th>
+              <th class="recording-col-play" title="Play recording" data-column-icon="play">Play</th>
+              <th class="recording-col-remove" title="Remove recording" data-column-icon="delete">Remove</th>
             </tr>
           </thead>
           <tbody id="recording-playlist-items"></tbody>

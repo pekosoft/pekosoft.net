@@ -442,6 +442,7 @@ function setupModuleHeader(id) {
   setupModuleTabTitle(container);
   const iconPanel = createModuleIconPanel(id);
   header.insertAdjacentElement("afterend", iconPanel);
+  window.setupTableColumnMenu?.(container, iconPanel);
   new MutationObserver(() => syncModuleMoreButtonState(container))
     .observe(iconPanel, { childList: true });
 

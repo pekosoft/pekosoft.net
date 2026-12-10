@@ -5,6 +5,7 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'js', 'table_cards.js'), 'utf8');
+const columnsSource = fs.readFileSync(path.join(__dirname, '..', 'js', 'table_columns.js'), 'utf8');
 const historySource = fs.readFileSync(path.join(__dirname, '..', 'js', 'history.js'), 'utf8');
 
 class Element {
@@ -18,6 +19,7 @@ class Element {
     this.listeners = {};
     this.classes = new Set();
     this.colSpan = 1;
+    this.hidden = false;
     this.classList = {
       contains: name => this.classes.has(name),
       toggle: (name, active = !this.classes.has(name)) => active ? this.classes.add(name) : this.classes.delete(name),
@@ -40,6 +42,7 @@ class Element {
     }
   }
   setAttribute(name, value) { this.attributes[name] = value; }
+  hasAttribute(name) { return Object.hasOwn(this.attributes, name); }
   querySelectorAll(selector) {
     const matches = element => selector.split(',').some(part => {
       const value = part.trim();
@@ -75,6 +78,7 @@ function createEnvironment(saved = {}, clipboard = true) {
   const warnings = [];
   const document = {
     createElement: tag => new Element(tag),
+    createElementNS: (_, tag) => new Element(tag),
     getElementById: id => elements.get(id) || null,
     addEventListener() {},
     querySelectorAll: () => []
@@ -90,7 +94,7 @@ function createEnvironment(saved = {}, clipboard = true) {
     getComputedStyle: element => ({ display: element.style.display || 'table-cell' }),
     CustomEvent: class { constructor(type) { this.type = type; } },
     navigator: { clipboard: clipboard ? { writeText: async text => copied.push(text) } : null },
-    localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
+    localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value), removeItem: key => storage.delete(key) },
     console: { warn: (...values) => warnings.push(values) }
   });
   vm.runInContext(source, context);
@@ -383,4 +387,67 @@ test('History restores Cards and every previously supported saved format', () =>
     assert.equal(container.hidden, !['list', 'cards'].includes(mode));
     assert.equal(codeView.hidden, ['list', 'cards'].includes(mode));
   }
+});
+
+test('table column menu restores choices, hides new rows and keeps summaries aligned in Cards', async () => {
+  const key = 'site.table-column-visibility.v1:player.playlist';
+  const environment = createEnvironment({
+    [key]: '["Value","removed column"]',
+    'site.table-column-visibility.v1:video_player.playlist': '["Play"]'
+  });
+  vm.runInContext(columnsSource, environment.context);
+  const { table, body, headers } = createTable();
+  table.dataset.columnMenu = 'player.playlist';
+  const summary = new Element('td', 'Summary');
+  summary.colSpan = 3;
+  summary.setAttribute('colspan', '3');
+  const footer = new Element('tfoot');
+  const summaryRow = new Element('tr');
+  summaryRow.append(summary);
+  footer.append(summaryRow);
+  table.tFoot = footer;
+  const reset = new Element('button');
+  environment.elements.set('reset-button', reset);
+  const panel = new Element();
+  environment.window.setupTableColumnMenu({ querySelector: () => table }, panel);
+  const [name, value, play] = panel.querySelectorAll('button');
+
+  assert.equal(value.attributes['aria-pressed'], 'false');
+  assert.equal(headers[1].hidden, true);
+  assert.equal(body.rows[0].cells[1].hidden, true);
+  assert.equal(summary.colSpan, 2);
+  const next = new Element('tr');
+  next.append(new Element('td', 'New'), new Element('td', '42'), new Element('td'));
+  body.append(next);
+  environment.observers[0].callback([{ addedNodes: [next] }]);
+  assert.equal(next.cells[1].hidden, true);
+
+  const cards = new environment.window.TableCards(table);
+  cards.setCards(true);
+  assert.equal(cards.getRowText(next), 'Name: New');
+  assert.equal(next.cells[2].dataset.cardLabel, 'Play');
+  await play.click();
+  assert.equal(name.disabled, true);
+  assert.equal(summary.colSpan, 1);
+  await value.click();
+  assert.equal(name.disabled, false);
+  assert.equal(summary.colSpan, 2);
+  assert.equal(cards.getRowText(next), 'Name: New\nValue: 42');
+  assert.equal(environment.storage.get(key), '["Play"]');
+
+  await reset.click();
+  assert.equal(environment.storage.has(key), false);
+  assert.equal(next.cells[2].hidden, false);
+  assert.equal(summary.colSpan, 3);
+  assert.equal(environment.storage.get('site.table-column-visibility.v1:video_player.playlist'), '["Play"]');
+});
+
+test('one-column table messages stay full-width cards', () => {
+  const { window } = createEnvironment();
+  const { table, body } = createTable(['Name', 'Value'], [['Empty']]);
+  table.dataset.columnMenu = 'player.playlist';
+  body.rows[0].cells[0].setAttribute('colspan', '1');
+  new window.TableCards(table).setCards(true);
+  assert.ok(body.rows[0].classList.contains('table-card-message'));
+  assert.equal(body.rows[0].querySelectorAll('button').length, 0);
 });

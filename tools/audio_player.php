@@ -495,8 +495,16 @@
         <button id="marker-lock-button" class="square" type="button" title="Lock markers" aria-pressed="false"><svg class="icons"><use href="/icons.svg#lock" /></svg><span class="button-text">Lock</span></button>
       </div>
       <div class="marker-table scrollable table-uses-module-frame">
-        <table class="marker-data">
-          <thead><tr><th scope="col">#</th><th scope="col">Play</th><th scope="col">Name</th><th scope="col">Time</th><th scope="col">Delete</th></tr></thead>
+        <table class="marker-data" data-column-menu="<?php echo $toolStorage; ?>.markers">
+          <thead>
+            <tr>
+              <th scope="col" data-column-icon="hash" data-column-name="Number">#</th>
+              <th scope="col" data-column-icon="play">Play</th>
+              <th scope="col" data-column-icon="text">Name</th>
+              <th scope="col" data-column-icon="clock">Time</th>
+              <th scope="col" data-column-icon="delete">Delete</th>
+            </tr>
+          </thead>
           <tbody id="marker-items"></tbody>
         </table>
       </div>
@@ -519,20 +527,20 @@
         </button>
       </div>
       <div class="playlist-table scrollable table-uses-module-frame">
-        <table class="playlist-data" data-cards-key="<?php echo $toolStorage; ?>.playlist_table_view" data-cards-button="playlist-view-button" data-cards-heading="Name">
+        <table class="playlist-data" data-column-menu="<?php echo $toolStorage; ?>.playlist" data-cards-key="<?php echo $toolStorage; ?>.playlist_table_view" data-cards-button="playlist-view-button" data-cards-heading="Name">
           <thead>
             <tr>
-              <th class="col-index" title="Track number">#</th>
-              <th class="col-name" title="Track name">Name</th>
-              <th class="col-waveform" title="Waveform preview">Waveform</th>
-              <th class="col-duration" title="Track duration">Duration</th>
-              <th class="col-channels" title="Audio channels">Ch</th>
-              <th class="col-size" title="File size">Size</th>
-              <th class="col-type" title="File type">Type</th>
-              <th class="col-modified" title="Last modified">Modified</th>
-              <th class="col-added" title="Added to playlist">Added</th>
-              <th class="col-play" title="Play track">Play</th>
-              <th class="col-remove" title="Remove track">Remove</th>
+              <th class="col-index" title="Track number" data-column-icon="hash" data-column-name="Number">#</th>
+              <th class="col-name" title="Track name" data-column-icon="text">Name</th>
+              <th class="col-waveform" title="Waveform preview" data-column-icon="waves">Waveform</th>
+              <th class="col-duration" title="Track duration" data-column-icon="timer">Duration</th>
+              <th class="col-channels" title="Audio channels" data-column-icon="two" data-column-name="Channels">Ch</th>
+              <th class="col-size" title="File size" data-column-icon="resize">Size</th>
+              <th class="col-type" title="File type" data-column-icon="notepad">Type</th>
+              <th class="col-modified" title="Last modified" data-column-icon="clock">Modified</th>
+              <th class="col-added" title="Added to playlist" data-column-icon="calendar">Added</th>
+              <th class="col-play" title="Play track" data-column-icon="play">Play</th>
+              <th class="col-remove" title="Remove track" data-column-icon="delete">Remove</th>
             </tr>
           </thead>
           <tbody id="playlist-items">

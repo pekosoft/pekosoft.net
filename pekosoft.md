@@ -353,7 +353,7 @@ Pekosoft favors:
 - minimal distraction
 - real utility over feature bloat
 
-More menus use the same control layout and spacing as the regular module view. The More control indicates when its menu is open. More stays open until the user activates that module's More control again. Outside interactions and changes to module layout or visibility must preserve this mode. Global Reset is the exception and closes every module menu.
+More menus use the same control layout and spacing as the regular module view. The More control indicates when its menu is open. More stays open until the user activates that module's More control again. Outside interactions and changes to module layout or visibility must preserve this mode. Global Reset is the exception and closes every module menu. Modules with data tables offer column controls in More. Use the shared control styles and save visibility separately for each tool and table. Keep at least one column visible, preserve saved widths and apply the same column choices in Cards view where supported.
 
 Screen saver starts from its Settings option or after 10 minutes without
 pointer, touch, keyboard or wheel activity. Tool pages and their Help, History

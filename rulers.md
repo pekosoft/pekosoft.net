@@ -37,7 +37,7 @@ All ruler and guide lines must use the same explicit SVG contract:
 
 ## Player Timeline Crosshair
 
-Audio Player and Video Player share a passive Timeline overlay styled like Meters. Show unsnapped time using the current Timeline scale, and cursor level in dBFS using the waveform’s channel lanes. Clamp the readout to the visible plot in both Fit and Detail modes. Keep the last touch position in plot coordinates and preserve existing seek and selection gestures. Store the setting per tool, independently of Meters; default off. Do not include the overlay in bitmap exports.
+Audio Player and Video Player share a passive Timeline overlay styled like Meters. Show unsnapped time using the current Timeline scale, and cursor level in dBFS using the waveform’s channel lanes. Signal peak reads the highest absolute sample in the same time bucket and channel drawn by the waveform cache. Rebuild peaks with the waveform on edits or resize. Show no peak when audio is unavailable. Clamp the readout to the visible plot in both Fit and Detail modes. Keep the last touch position in plot coordinates and preserve existing seek and selection gestures. Store the setting per tool, independently of Meters; default off. Do not include the overlay in bitmap exports.
 
 ## Meters Canvas Ownership
 

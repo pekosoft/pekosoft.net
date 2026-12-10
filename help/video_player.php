@@ -154,7 +154,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#crosshair" /></svg>
   <div class="justify">
     <h1 data-help-entry="Timeline Crosshair">Crosshair <span class="object">button</span></h1>
-    Shows the time and cursor level on the waveform. Move the pointer over the waveform, or touch it to position the crosshair. Does not change how you seek or select. <span class="default">Default: off.</span>
+    Shows the time and cursor level on the waveform. Signal peak shows the loudest sample in the portion under the crosshair for that channel. Both levels use dBFS (decibels relative to full scale). Move the pointer over the waveform, or touch it to position the crosshair. Does not change how you seek or select. <span class="default">Default: off.</span>
   </div>
 </div>
 

@@ -357,3 +357,38 @@ test('Player Pre preserves separate stereo channels and shows panned mono center
     assert.equal(tap.channelCount, 1);
     assert.equal(tap.pre.channelCount, 1);
 });
+
+test('Timeline Signal peak uses the samples drawn in each channel and time bucket', () => {
+    const draw = source.slice(source.indexOf('function drawWaveformToContext('), source.indexOf('function rebuildWaveformCache('));
+    const read = source.slice(source.indexOf('function formatTimelineCrosshairLevel('), source.indexOf('function updateTimelineCrosshair('));
+    const ctx = { beginPath() {}, moveTo() {}, lineTo() {}, stroke() {} };
+    const channels = [
+        Float32Array.of(0, -0.5, 0.125, -0.25, 0, 0, -0.75),
+        Float32Array.of(0, 0, 0, 0.5, 0, 0.125, 0)
+    ];
+    const buffer = { numberOfChannels: channels.length, getChannelData: channel => channels[channel] };
+    const sandbox = {
+        colorPrimary: '', colorSecondary: '', parseCssColorToRgb: (_, fallback) => fallback,
+        getWaveformBandMixRatio: () => 0, getWaveformBandColor: () => 0, rgbToCss: () => '',
+        videoSession: null, currentPlaylistItem: null, loadedAudioBuffer: buffer
+    };
+    vm.runInNewContext(draw + read, sandbox);
+    for (const multicolor of [false, true]) {
+        sandbox.showWaveformMultiColor = multicolor;
+        sandbox.waveformPeakCache = sandbox.drawWaveformToContext(ctx, { width: 3, height: 20 }, buffer);
+        assert.equal(sandbox.getTimelineSignalPeak(0, 0.1), 0.5);
+        assert.equal(sandbox.getTimelineSignalPeak(1, 0.55), 0.5);
+        assert.equal(sandbox.getTimelineSignalPeak(0, 0.99), 0.75);
+        assert.equal(sandbox.getTimelineSignalPeak(1, 0.99), 0.125);
+        assert.equal(sandbox.formatTimelineCrosshairLevel(sandbox.getTimelineSignalPeak(1, 0.1)), '−∞ dBFS');
+        assert.equal(sandbox.formatTimelineCrosshairLevel(0.5), '-6.021 dBFS');
+        sandbox.waveformPeakCache = sandbox.drawWaveformToContext(ctx, { width: 12, height: 20 }, buffer);
+        assert.equal(sandbox.getTimelineSignalPeak(0, 0.99), 0.75);
+    }
+    sandbox.videoSession = {};
+    sandbox.currentPlaylistItem = { videoHasAudio: false };
+    assert.equal(sandbox.formatTimelineCrosshairLevel(sandbox.getTimelineSignalPeak(0, 0.99)), '—');
+    sandbox.videoSession = null;
+    sandbox.loadedAudioBuffer = null;
+    assert.equal(sandbox.getTimelineSignalPeak(0, 0.99), undefined);
+});

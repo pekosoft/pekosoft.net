@@ -219,6 +219,7 @@ let audioClipboardBuffer = null;
 let audioClipboardMarkers = [];
 let waveformCacheCanvas = null;
 let waveformCacheCtx = null;
+let waveformPeakCache = null;
 let waveformCacheDirty = true;
 let generatedAudioObjectUrl = null;
 let selectionStartTime = null;
@@ -2334,6 +2335,18 @@ function bindKeyboardAction(element, actionFn) {
     });
 }
 
+function formatTimelineCrosshairLevel(amplitude) {
+    if (!Number.isFinite(amplitude)) return '—';
+    return `${amplitude > 0 ? (20 * Math.log10(amplitude)).toFixed(3) : '−∞'} dBFS`;
+}
+
+function getTimelineSignalPeak(channel, ratio) {
+    if (!loadedAudioBuffer || (videoSession && !currentPlaylistItem?.videoHasAudio)) return undefined;
+    const peaks = waveformPeakCache?.[channel];
+    if (!peaks?.length) return undefined;
+    return peaks[Math.min(peaks.length - 1, Math.floor(ratio * peaks.length))];
+}
+
 function updateTimelineCrosshair() {
     if (!timelineCrosshair) return;
     const pointer = timelineCrosshairPointer;
@@ -2358,10 +2371,12 @@ function updateTimelineCrosshair() {
     const lane = y / rect.height * channels;
     const channel = Math.floor(lane);
     const amplitude = Math.abs(1 - 2 * (lane - channel));
-    const level = amplitude > 0 ? (20 * Math.log10(amplitude)).toFixed(3) : '−∞';
+    const level = formatTimelineCrosshairLevel(amplitude);
+    const ratio = x / rect.width;
+    const peak = formatTimelineCrosshairLevel(getTimelineSignalPeak(channel, ratio));
     const name = channels === 2 ? (channel === 0 ? 'L' : 'R') : channel + 1;
-    const time = formatTime(Math.floor(x / rect.width * duration * 1000));
-    const readout = `Time: ${time}\n${channels > 1 ? `Channel: ${name}\n` : ''}Cursor: ${level} dBFS`;
+    const time = formatTime(Math.floor(ratio * duration * 1000));
+    const readout = `Time: ${time}\n${channels > 1 ? `Channel: ${name}\n` : ''}Cursor: ${level}\nSignal peak: ${peak}`;
     if (timelineCrosshairReadout.textContent !== readout) timelineCrosshairReadout.textContent = readout;
 
     timelineCrosshair.style.setProperty('--crosshair-x', `${Math.floor(x)}px`);
@@ -4030,22 +4045,22 @@ function drawWaveformToContext(targetCtx, targetCanvas, buffer) {
     const lowFreqRgb = parseCssColorToRgb(colorSecondary, { r: 255, g: 0, b: 255 });
     const highFreqRgb = parseCssColorToRgb(colorPrimary, { r: 0, g: 128, b: 255 });
     targetCtx.lineWidth = 1.5;
+    const columns = targetCanvas.width;
+    const peaksByChannel = [];
 
     for (let channel = 0; channel < numChannels; channel++) {
         const channelData = buffer.getChannelData(channel);
-        const step = Math.max(1, Math.floor(channelData.length / targetCanvas.width));
         const amp = channelHeight / 2;
-        const columns = Math.min(targetCanvas.width, channelData.length);
+        const peaks = new Float32Array(columns);
+        peaksByChannel.push(peaks);
         let lowBandState = 0;
 
         if (!showWaveformMultiColor) {
             targetCtx.strokeStyle = colorPrimary;
             targetCtx.beginPath();
             for (let i = 0; i < columns; i++) {
-                const start = i * step;
-                if (start >= channelData.length) break;
-
-                const end = Math.min(start + step, channelData.length);
+                const start = Math.floor(i * channelData.length / columns);
+                const end = Math.max(start + 1, Math.floor((i + 1) * channelData.length / columns));
                 let min = 1;
                 let max = -1;
 
@@ -4055,6 +4070,7 @@ function drawWaveformToContext(targetCtx, targetCanvas, buffer) {
                     if (sample > max) max = sample;
                 }
 
+                peaks[i] = Math.max(Math.abs(min), Math.abs(max));
                 const y1 = channel * channelHeight + (1 + min) * amp;
                 const y2 = channel * channelHeight + (1 + max) * amp;
                 targetCtx.moveTo(i, y1);
@@ -4065,10 +4081,8 @@ function drawWaveformToContext(targetCtx, targetCanvas, buffer) {
         }
 
         for (let i = 0; i < columns; i++) {
-            const start = i * step;
-            if (start >= channelData.length) break;
-
-            const end = Math.min(start + step, channelData.length);
+            const start = Math.floor(i * channelData.length / columns);
+            const end = Math.max(start + 1, Math.floor((i + 1) * channelData.length / columns));
             let min = 1;
             let max = -1;
             let lowEnergy = 0;
@@ -4093,6 +4107,7 @@ function drawWaveformToContext(targetCtx, targetCanvas, buffer) {
             const ratio = getWaveformBandMixRatio(lowLevel, highLevel);
             targetCtx.strokeStyle = rgbToCss(getWaveformBandColor(lowFreqRgb, highFreqRgb, ratio));
 
+            peaks[i] = Math.max(Math.abs(min), Math.abs(max));
             const y1 = channel * channelHeight + (1 + min) * amp;
             const y2 = channel * channelHeight + (1 + max) * amp;
             targetCtx.beginPath();
@@ -4101,14 +4116,10 @@ function drawWaveformToContext(targetCtx, targetCanvas, buffer) {
             targetCtx.stroke();
         }
     }
+    return peaksByChannel;
 }
 
 function rebuildWaveformCache() {
-    if (!loadedAudioBuffer) {
-        waveformCacheDirty = false;
-        return;
-    }
-
     if (!waveformCacheCanvas) {
         waveformCacheCanvas = document.createElement('canvas');
         waveformCacheCtx = waveformCacheCanvas.getContext('2d');
@@ -4120,7 +4131,7 @@ function rebuildWaveformCache() {
     }
 
     waveformCacheCtx.clearRect(0, 0, waveformCacheCanvas.width, waveformCacheCanvas.height);
-    drawWaveformToContext(waveformCacheCtx, waveformCacheCanvas, loadedAudioBuffer);
+    waveformPeakCache = drawWaveformToContext(waveformCacheCtx, waveformCacheCanvas, loadedAudioBuffer);
     waveformCacheDirty = false;
 }
 
@@ -4188,6 +4199,8 @@ function redrawTimelineCanvas() {
         if (waveformCacheCanvas) {
             staticCanvasCtx.drawImage(waveformCacheCanvas, 0, 0);
         }
+    } else {
+        waveformPeakCache = null;
     }
 
     drawPanLine();

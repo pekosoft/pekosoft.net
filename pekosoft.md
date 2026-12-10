@@ -202,7 +202,8 @@ and column resizing for long values. Cards may wrap text.
 
 Always center table header text, independently of the table or column's body-cell
 alignment. Scope column-specific alignment rules to `td` so they never override
-headers.
+headers. Center standalone icon buttons, such as Play and Remove, on both axes
+in their table cells. Keep card action placement independent.
 
 All tables use 4px `--grey1` borders, `--black` body and header backgrounds and
 `--grey1` hovered-row backgrounds. Table-view icons are 16px square; landscape

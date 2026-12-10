@@ -419,6 +419,17 @@ th.justify {
   user-select: none;
 }
 
+table:not(.table-cards) td:has(> button.icon-only:only-child) {
+  padding-inline: 0;
+  vertical-align: middle;
+}
+
+table:not(.table-cards) td > button.icon-only:only-child {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  margin-inline: auto;
+}
+
 td:first-child,
 th:first-child {
   border-left: none;

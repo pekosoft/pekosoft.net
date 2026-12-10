@@ -511,6 +511,32 @@ table.resizable-columns th {
   touch-action: pan-y pinch-zoom;
 }
 
+table.resizable-columns th:not(.column-resize-target, .column-resizing) {
+  cursor: grab;
+}
+
+table.column-reordering th,
+table.column-reordering th.column-moving {
+  cursor: grabbing;
+}
+
+table.column-reordering th.column-moving {
+  color: var(--color1);
+}
+
+table.column-reordering th.column-drop-before {
+  box-shadow: inset 4px 0 var(--color1);
+}
+
+table.column-reordering th.column-drop-after {
+  box-shadow: inset -4px 0 var(--color1);
+}
+
+table.resizable-columns th:focus-visible {
+  outline: 2px solid var(--color1);
+  outline-offset: -2px;
+}
+
 tbody tr:hover {
   background: var(--grey1);
 }

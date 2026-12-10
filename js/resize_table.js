@@ -3,14 +3,14 @@
 const TABLE_COLUMN_WIDTHS_STORAGE_PREFIX = 'site.table-column-widths.v1:';
 const TABLE_COLUMN_MIN_WIDTH = 24;
 
-function getTableColumnWidthsStorageKey(table) {
+function getTableColumnWidthsStorageKey(table, prefix = TABLE_COLUMN_WIDTHS_STORAGE_PREFIX, includeMode = true) {
   const explicitKey = table.dataset.columnWidthsKey || table.id;
   const pageKey = (window.location?.pathname || '/').replace(/\/$/, '') || '/';
-  const modeKey = table.dataset.referenceMode ? `:${table.dataset.referenceMode}` : '';
-  if (explicitKey) return `${TABLE_COLUMN_WIDTHS_STORAGE_PREFIX}${pageKey}:${explicitKey}${modeKey}`;
+  const modeKey = includeMode && table.dataset.referenceMode ? `:${table.dataset.referenceMode}` : '';
+  if (explicitKey) return `${prefix}${pageKey}:${explicitKey}${modeKey}`;
 
   const tables = [...document.querySelectorAll('table')];
-  return `${TABLE_COLUMN_WIDTHS_STORAGE_PREFIX}${pageKey}:table-${tables.indexOf(table)}${modeKey}`;
+  return `${prefix}${pageKey}:table-${tables.indexOf(table)}${modeKey}`;
 }
 
 function getTableColumnKey(header, index) {
@@ -95,7 +95,10 @@ function setupResizableTables() {
     let resizeFillHeader = null;
     let resizeFillStartWidth = 0;
 
-    const getResizeEdgeWidth = (event) => event.pointerType === 'touch' ? 24 : 8;
+    const getResizeEdgeWidth = (event, header) => Math.min(
+      event.pointerType === 'touch' ? 24 : 8,
+      header.getBoundingClientRect().width / 3
+    );
     const isUpdatesTable = () => Boolean(
       table.closest?.('.updates-scroll')
       || table.id === 'updates-table'
@@ -211,15 +214,18 @@ function setupResizableTables() {
     };
 
     const setResizingColumn = (header, isResizing) => {
-      const columnIndex = [...header.parentElement.cells].indexOf(header);
+      const headers = [...header.parentElement.cells];
+      const columnIndex = headers.indexOf(header);
+      const visibleIndex = getVisibleHeaders().indexOf(header);
       if (columnIndex < 0) return;
 
       if (isResizing) updateResizeGuide(header);
       else table.style.removeProperty('--column-resize-guide-left');
 
       [...table.rows].forEach((row) => {
-        if (row.parentElement?.tagName === 'TFOOT') return;
-        row.cells[columnIndex]?.classList.toggle('column-resizing', isResizing);
+        if (row.parentElement?.tagName === 'TFOOT' || row.cells[0]?.colSpan > 1) return;
+        row.cells[row.cells.length === headers.length ? columnIndex : visibleIndex]
+          ?.classList.toggle('column-resizing', isResizing);
       });
     };
 
@@ -285,7 +291,7 @@ function setupResizableTables() {
       if (!header || !table.tHead?.contains(header)) return;
 
       const bounds = header.getBoundingClientRect();
-      if (event.clientX >= bounds.right - getResizeEdgeWidth(event)) {
+      if (event.clientX >= bounds.right - getResizeEdgeWidth(event, header)) {
         header.classList.add('column-resize-target');
       }
     });
@@ -304,7 +310,7 @@ function setupResizableTables() {
       if (!header || !table.tHead?.contains(header)) return;
 
       let bounds = header.getBoundingClientRect();
-      if (event.clientX < bounds.right - getResizeEdgeWidth(event)) return;
+      if (event.clientX < bounds.right - getResizeEdgeWidth(event, header)) return;
 
       const headers = getVisibleHeaders();
       const storedWidth = headers.reduce((width, visibleHeader) => {
@@ -388,12 +394,13 @@ function setupResizableTables() {
     };
     table.addEventListener('tableviewchange', syncTableLayout);
     table.addEventListener('tablecolumnchange', syncTableLayout);
+    table.addEventListener('tablecolumnreorder', syncTableLayout);
 
     // Sorttable listens on each header; resize gestures must not sort rows.
     table.addEventListener('click', (event) => {
       const header = event.target.closest('th');
       if (!header || !table.tHead?.contains(header)) return;
-      if (suppressSortClick || (event.detail > 0 && event.clientX >= header.getBoundingClientRect().right - getResizeEdgeWidth(event))) {
+      if (suppressSortClick || (event.detail > 0 && event.clientX >= header.getBoundingClientRect().right - getResizeEdgeWidth(event, header))) {
         event.stopImmediatePropagation();
       }
     }, true);
@@ -403,13 +410,19 @@ function setupResizableTables() {
       if (!header || !table.tHead?.contains(header)) return;
 
       const bounds = header.getBoundingClientRect();
-      if (event.clientX < bounds.right - getResizeEdgeWidth(event)) return;
+      if (event.clientX < bounds.right - getResizeEdgeWidth(event, header)) return;
 
       event.preventDefault();
       resetColumnWidth(header);
     });
 
     table.dataset.resizableColumns = 'true';
+    window.TableColumnOrder?.setup(table, {
+      keyOf: getTableColumnKey,
+      widthKey: (includeMode) => getTableColumnWidthsStorageKey(table, '', includeMode),
+      resizeEdge: getResizeEdgeWidth
+    });
+    document.getElementById('reset-button')?.addEventListener('click', () => window.TableColumnOrder?.reset(table));
     syncColumnWidths();
     table.classList.add('resizable-columns');
     resizableTableControllers.set(table, { reset });

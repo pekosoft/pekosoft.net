@@ -108,6 +108,7 @@
             const playCell = document.createElement('td');
             playCell.appendChild(actionButton('play', `Play from marker ${index + 1}`, () => seekMarker(marker, true), !canPlay));
             const nameCell = document.createElement('td');
+            nameCell.className = 'marker-col-name';
             const name = document.createElement('input');
             name.type = 'text';
             name.value = marker.name || '';

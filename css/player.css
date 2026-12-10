@@ -509,20 +509,20 @@ td.col-name {
   min-width: 0;
 }
 
-.marker-data th:nth-child(1),
-.marker-data th:nth-child(2) {
+.marker-data th.marker-col-number,
+.marker-data th.marker-col-play {
   width: 56px;
 }
 
-.marker-data th:nth-child(4) {
+.marker-data th.marker-col-time {
   width: 100px;
 }
 
-.marker-data th:nth-child(5) {
+.marker-data th.marker-col-delete {
   width: 72px;
 }
 
-.marker-data td:nth-child(3) {
+.marker-data td.marker-col-name {
   text-align: left;
 }
 

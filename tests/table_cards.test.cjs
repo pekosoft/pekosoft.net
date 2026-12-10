@@ -5,6 +5,7 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'js', 'table_cards.js'), 'utf8');
+const orderSource = fs.readFileSync(path.join(__dirname, '..', 'js', 'table_column_order.js'), 'utf8');
 const columnsSource = fs.readFileSync(path.join(__dirname, '..', 'js', 'table_columns.js'), 'utf8');
 const historySource = fs.readFileSync(path.join(__dirname, '..', 'js', 'history.js'), 'utf8');
 
@@ -41,6 +42,15 @@ class Element {
       this.parentElement = null;
     }
   }
+  insertBefore(child, next) {
+    child.remove();
+    child.parentElement = this;
+    this.children.splice(this.children.indexOf(next), 0, child);
+  }
+  contains(child) {
+    return this === child || this.children.some(element => element.contains(child));
+  }
+  scrollIntoView() {}
   setAttribute(name, value) { this.attributes[name] = value; }
   hasAttribute(name) { return Object.hasOwn(this.attributes, name); }
   querySelectorAll(selector) {
@@ -88,13 +98,20 @@ function createEnvironment(saved = {}, clipboard = true) {
     observe(target, options) { this.target = target; this.options = options; this.connected = true; }
     disconnect() { this.connected = false; }
   }
-  const window = { prompt: (...values) => prompts.push(values) };
+  const window = { prompt: (...values) => prompts.push(values), addEventListener() {} };
   const context = vm.createContext({
     document, window, MutationObserver, requestAnimationFrame: callback => frames.push(callback),
-    getComputedStyle: element => ({ display: element.style.display || 'table-cell' }),
+    getComputedStyle: element => ({ display: element.hidden ? 'none' : element.style.display || 'table-cell' }),
+    Event: class { constructor(type) { this.type = type; } },
     CustomEvent: class { constructor(type) { this.type = type; } },
     navigator: { clipboard: clipboard ? { writeText: async text => copied.push(text) } : null },
-    localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value), removeItem: key => storage.delete(key) },
+    localStorage: {
+      getItem: key => storage.get(key) ?? null,
+      setItem: (key, value) => storage.set(key, value),
+      removeItem: key => storage.delete(key),
+      key: index => [...storage.keys()][index],
+      get length() { return storage.size; }
+    },
     console: { warn: (...values) => warnings.push(values) }
   });
   vm.runInContext(source, context);
@@ -450,4 +467,72 @@ test('one-column table messages stay full-width cards', () => {
   new window.TableCards(table).setCards(true);
   assert.ok(body.rows[0].classList.contains('table-card-message'));
   assert.equal(body.rows[0].querySelectorAll('button').length, 0);
+});
+
+
+test('column order preserves source cell identity, width, hidden choices and newly rendered rows', async () => {
+  const key = 'site.table-column-order.v1:/audio_player:table-1';
+  const visibilityKey = 'site.table-column-visibility.v1:player.playlist';
+  const environment = createEnvironment({ [key]: '["Value","Name","Play"]' });
+  vm.runInContext(columnsSource, environment.context);
+  vm.runInContext(orderSource, environment.context);
+  const { table, body, headers } = createTable();
+  table.dataset.columnMenu = 'player.playlist';
+  Object.defineProperty(table, 'rows', { get: () => [...table.tHead.rows, ...body.rows] });
+  const panel = new Element();
+  const sourceRow = [...body.rows[0].cells];
+  headers[1].dataset.columnWidth = '177';
+  environment.window.setupTableColumnMenu({ querySelector: () => table }, panel);
+  environment.window.TableColumnOrder.setup(table, {
+    keyOf: header => header.textContent,
+    widthKey: () => '/audio_player:table-1',
+    resizeEdge: () => 8
+  });
+
+  assert.deepEqual(table.tHead.rows[0].cells, [headers[1], headers[0], headers[2]]);
+  assert.deepEqual(body.rows[0].cells, [sourceRow[1], sourceRow[0], sourceRow[2]]);
+  assert.equal(headers[1].dataset.columnWidth, '177');
+  const [name] = panel.querySelectorAll('button');
+  await name.click();
+  assert.equal(sourceRow[0].hidden, true);
+  assert.equal(sourceRow[1].hidden, false);
+  assert.equal(environment.storage.get(visibilityKey), '["Name"]');
+
+  const nextRow = new Element('tr');
+  const original = ['New', '42', ''].map(text => new Element('td', text));
+  nextRow.append(...original);
+  body.append(nextRow);
+  const mutation = [{ type: 'childList', target: body, addedNodes: [nextRow] }];
+  for (const observer of environment.observers) observer.callback(mutation);
+  assert.deepEqual(nextRow.cells, [original[1], original[0], original[2]]);
+  assert.equal(original[0].hidden, true);
+  await name.click();
+  table.dispatchEvent({ type: 'keydown', target: headers[1], key: 'ArrowRight', altKey: true, preventDefault() {} });
+  assert.deepEqual(table.tHead.rows[0].cells, headers);
+  assert.deepEqual(body.rows[0].cells, sourceRow);
+  assert.equal(environment.storage.get(key), '["Name","Value","Play"]');
+});
+
+test('column order leaves spanning rows alone and resets a Reference table without affecting other tools', () => {
+  const prefix = 'site.table-column-order.v1:/reference:table-0';
+  const playerKey = 'site.table-column-order.v1:/audio_player:table-1';
+  const environment = createEnvironment({
+    [prefix + ':bpm']: '["Value","Name","Play"]',
+    [prefix + ':notes']: '["Play","Name","Value"]',
+    [playerKey]: '["Play","Name","Value"]'
+  });
+  vm.runInContext(orderSource, environment.context);
+  const { table, body } = createTable(['Name', 'Value', 'Play'], [['Loading']]);
+  Object.defineProperty(table, 'rows', { get: () => [...table.tHead.rows, ...body.rows] });
+  const message = body.rows[0].cells[0];
+  message.colSpan = 3;
+  const order = environment.window.TableColumnOrder;
+  order.setup(table, { keyOf: h => h.textContent, widthKey: (includeMode = true) => '/reference:table-0' + (includeMode ? ':bpm' : '') });
+  assert.deepEqual(body.rows[0].cells, [message]);
+  assert.equal(message.colSpan, 3);
+  order.reset(table);
+  assert.equal(table.tHead.rows[0].cells[0].textContent, 'Name');
+  assert.equal(environment.storage.has(prefix + ':bpm'), false);
+  assert.equal(environment.storage.has(prefix + ':notes'), false);
+  assert.equal(environment.storage.has(playerKey), true);
 });

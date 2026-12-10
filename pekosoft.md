@@ -211,7 +211,10 @@ All tables use 4px `--grey1` borders, `--black` body and header backgrounds and
 wordmarks retain their proportions at 16px high. Cards, photos and cover artwork
 keep their existing sizes. Every column supports header-edge resizing with a 4px
 `--color1` guide drawn continuously above horizontal borders and double-click or
-double-tap to restore its default width.
+double-tap to restore its default width. Drag the body of a header, or
+focus it and use Alt+Left or Alt+Right, to move its column. Save order per
+table and per Reference table selection. Keep the resize gesture, widths
+and the original cell controls attached to the same column.
 
 The scroller owns a standalone table's left and right edges so they stay
 visible during horizontal scrolling. A table scroller that sits flush

@@ -77,7 +77,8 @@
         row.cells[0].colSpan = headers.length - hidden.size;
         return;
       }
-      [...row.cells].slice(0, headers.length).forEach((cell, index) => {
+      const cells = window.TableColumnOrder?.sourceCells(row) || [...row.cells];
+      cells.slice(0, headers.length).forEach((cell, index) => {
         const shouldHide = hidden.has(keys[index]);
         if (cell.hidden !== shouldHide) cell.hidden = shouldHide;
       });

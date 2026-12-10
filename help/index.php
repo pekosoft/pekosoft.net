@@ -253,6 +253,14 @@
 </div>
 
 <div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#view_list"></use></svg>
+  <div class="justify">
+    <h1>Table columns</h1>
+    Drag the middle of a column header to move its column. With the header focused, Alt+Left and Alt+Right move it one position. Drag the header edge to resize the column. Column order and widths are saved for each table.
+  </div>
+</div>
+
+<div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#skip_right"></use></svg>
   <div class="justify">
     <h1>Skip <span class="object">button</span></h1>

@@ -498,11 +498,11 @@
         <table class="marker-data" data-column-menu="<?php echo $toolStorage; ?>.markers">
           <thead>
             <tr>
-              <th scope="col" data-column-icon="hash" data-column-name="Number">#</th>
-              <th scope="col" data-column-icon="play">Play</th>
-              <th scope="col" data-column-icon="text">Name</th>
-              <th scope="col" data-column-icon="clock">Time</th>
-              <th scope="col" data-column-icon="delete">Delete</th>
+              <th class="marker-col-number" scope="col" data-column-icon="hash" data-column-name="Number">#</th>
+              <th class="marker-col-play" scope="col" data-column-icon="play">Play</th>
+              <th class="marker-col-name" scope="col" data-column-icon="text">Name</th>
+              <th class="marker-col-time" scope="col" data-column-icon="clock">Time</th>
+              <th class="marker-col-delete" scope="col" data-column-icon="delete">Delete</th>
             </tr>
           </thead>
           <tbody id="marker-items"></tbody>

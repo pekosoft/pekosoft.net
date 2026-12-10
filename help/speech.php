@@ -1,0 +1,35 @@
+<?php
+$features = [
+  ['speech', 'General', '', 'Speech reads text aloud using English voices available in the browser.'],
+  ['tool', 'Instrument', 'module', 'Type or paste text. Play reads the selection or the whole editor when no text is selected.'],
+  ['paste', 'Paste', 'button', 'Inserts clipboard text at the cursor or replaces the selection. If clipboard access is blocked, paste directly into Instrument.'],
+  ['copy', 'Copy', 'button', 'Copies the selection or the whole editor when no text is selected.'],
+  ['delete', 'Clear', 'button', 'Clears the editor without removing saved playlist entries.'],
+  ['controls', 'Controls', 'module', 'Choose a voice and adjust how the text is read.'],
+  ['speech', 'Voice', 'menu', 'Lists English voices available to the browser. On-device voices process text locally. Online voices may send text to their voice provider. Pekosoft doesn’t receive it.'],
+  ['play', 'Play', 'button', 'Starts or resumes speech. While speaking, the button pauses playback.'],
+  ['pause', 'Pause', 'button', 'Pauses speech. Press Play to resume.'],
+  ['stop', 'Stop', 'button', 'Stops speaking. Play starts again from the selected text or the beginning of the editor.'],
+  ['speech', 'Preview voice', 'button', 'Plays a sample using the chosen voice without changing the editor.'],
+  ['controls', 'Speed', 'field', 'Sets speech speed. A value of 1 is normal. Changes apply the next time you play or preview.'],
+  ['controls', 'Pitch', 'field', 'Sets speech pitch. A value of 1 is normal. Changes apply the next time you play or preview.'],
+  ['sound', 'Volume', 'field', 'Sets listening volume for new playback. Global Sound and Volume also apply.'],
+  ['download', 'Download', 'button', 'Requires audio from the selected voice. Browser voices play directly without exposing their audio to the page, so they cannot be downloaded.'],
+  ['download', 'Format', 'menu', 'Lists the audio formats available to Pekosoft in the browser. A supported format does not make a browser voice downloadable.'],
+  ['view_list', 'Playlist', 'module', 'Stores named text and voice settings in this browser. Use the row buttons to play, reopen or remove an entry. Select an entry to move it.'],
+  ['plus', 'Add', 'button', 'Adds the selected text, or the whole editor, with the current voice settings. Enter a name or leave it blank to use the first words.'],
+  ['download', 'Save', 'button', 'Updates the opened entry with the whole editor and the current voice settings.'],
+  ['arrow_up', 'Move up', 'button', 'Moves the selected entry up in the saved order.'],
+  ['arrow_down', 'Move down', 'button', 'Moves the selected entry down in the saved order.'],
+  ['meter', 'Meters', 'module', 'Browser voices play directly without exposing their audio to the page, so their signal cannot be metered.'],
+];
+foreach ($features as [$icon, $label, $kind, $description]):
+?>
+<div class="feature-row <?= $kind === 'module' ? 'module' : 'border' ?>">
+  <svg class="standard-image-help" aria-hidden="true"><use href="/icons.svg#<?= $icon ?>"></use></svg>
+  <div class="justify">
+    <h1><?= $label ?><?php if ($kind !== ''): ?> <span class="object"><?= $kind ?></span><?php endif; ?></h1>
+    <?= $description ?>
+  </div>
+</div>
+<?php endforeach; ?>

@@ -657,6 +657,7 @@
   <script src="/js/video_player_adapter.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/video_player_adapter.js'); ?>"></script>
   <?php endif; ?>
   <script src="/js/recording_playlist_store.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/recording_playlist_store.js'); ?>"></script>
+  <script src="/js/audio_formats.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/audio_formats.js'); ?>"></script>
   <script src="/js/player.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/player.js'); ?>"></script>
   <script src="/js/player_markers.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/player_markers.js'); ?>"></script>
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/elements/beta_footer.php"); ?>

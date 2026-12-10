@@ -11,6 +11,7 @@ function isBetaRelease($release)
     'drum_machine',
     'icons',
     'notepad',
+    'speech',
     'piano',
     'audio_player',
     'reference',

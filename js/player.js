@@ -2965,13 +2965,7 @@ resetButton.addEventListener('click', () => {
 });
 
 // Recording
-const recordingFormats = [
-    { value: 'wav', label: 'WAV (PCM)', mimeType: 'audio/wav', extension: 'wav' },
-    { value: 'webm', label: 'WebM (Opus)', mimeType: 'audio/webm;codecs=opus', extension: 'webm' },
-    { value: 'ogg', label: 'Ogg (Opus)', mimeType: 'audio/ogg;codecs=opus', extension: 'ogg' },
-    { value: 'mp4', label: 'MP4 (AAC)', mimeType: 'audio/mp4;codecs=mp4a.40.2', extension: 'm4a' }
-].filter(format => format.value === 'wav'
-    || (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(format.mimeType)));
+const recordingFormats = window.getAudioRecordingFormats();
 
 if (!isVideoPlayer && recordingFormatSelect) {
 for (const format of recordingFormats.slice(1)) {

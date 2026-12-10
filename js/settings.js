@@ -120,6 +120,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "icons",
     "metronome",
     "notepad",
+    "speech",
     "piano",
     "reference",
     "system",

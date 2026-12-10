@@ -1,0 +1,494 @@
+(() => {
+  const englishVoice = voice => /^en(?:[-_]|$)/i.test(voice.lang || '');
+  const voiceKey = voice => JSON.stringify([voice.voiceURI, voice.name, voice.lang, voice.localService]);
+  const limits = { speed: [0.5, 2, 1], pitch: [0, 2, 1], volume: [0, 100, 100] };
+  const sample = 'This is a preview of the selected voice.';
+  const defaults = { voice: '', speed: 1, pitch: 1, volume: 100 };
+  const settingsKey = 'speech.settings';
+
+  function speechChunks(text, limit = 240) {
+    const chunks = [];
+    while (text.length > limit) {
+      const head = text.slice(0, limit);
+      const breaks = [...head.matchAll(/[.!?](?:\s+)|\n+|\s+/gu)];
+      const sentence = breaks.filter(match => /^[.!?\n]/u.test(match[0]) && match.index >= limit / 3).at(-1);
+      const space = breaks.at(-1);
+      const choice = sentence ?? space;
+      let end = choice && choice.index >= limit / 3 ? choice.index + choice[0].length : limit;
+      // Do not split UTF-16 surrogate pairs at the hard limit.
+      if (/^[\uDC00-\uDFFF]$/u.test(text.charAt(end))) end--;
+      chunks.push(text.slice(0, end));
+      text = text.slice(end);
+    }
+    if (text) chunks.push(text);
+    return chunks;
+  }
+
+  function bounded(key, value) {
+    const [min, max, fallback] = limits[key];
+    return value !== '' && value != null && Number.isFinite(Number(value))
+      ? +Math.max(min, Math.min(max, Number(value))).toFixed(key === 'volume' ? 0 : 2)
+      : fallback;
+  }
+
+  function normalizeSettings(value) {
+    return {
+      voice: typeof value?.voice === 'string' ? value.voice : '',
+      speed: bounded('speed', value?.speed),
+      pitch: bounded('pitch', value?.pitch),
+      volume: bounded('volume', value?.volume)
+    };
+  }
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { englishVoice, voiceKey, speechChunks, normalizeSettings };
+  }
+  if (typeof document === 'undefined') return;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initialize);
+  else initialize();
+
+  function initialize() {
+    const get = name => document.getElementById('speech-' + name);
+    const editor = get('text');
+    if (!editor) return;
+    const voiceSelect = get('voice');
+    const nameField = get('name');
+    const entryBody = get('entries');
+    const synth = window.speechSynthesis;
+    const supported = Boolean(synth && typeof window.SpeechSynthesisUtterance === 'function');
+    let settings = { ...defaults };
+    let voices = new Map();
+    let entries = [];
+    let current = null;
+    let selected = null;
+    let opened = null;
+    let baseline = '';
+    let voiceWaitExpired = !supported;
+    let playlistFailed = false;
+
+    function say(message) {
+      const status = get('status');
+      status.textContent = message;
+      status.hidden = !message;
+    }
+
+    function saveSettings() {
+      try { localStorage.setItem(settingsKey, JSON.stringify(settings)); }
+      catch { say('Speech settings could not be saved on this device.'); }
+    }
+
+    try { settings = normalizeSettings(JSON.parse(localStorage.getItem(settingsKey) || 'null')); }
+    catch { /* Use defaults if saved settings are invalid. */ }
+
+    function normalizeEntry(entry) {
+      if (typeof entry?.id !== 'string' || typeof entry?.text !== 'string' || !entry.text.trim()) return null;
+      return {
+        id: entry.id,
+        name: typeof entry.name === 'string' ? entry.name.slice(0, 120) : 'Speech',
+        text: entry.text,
+        voiceLabel: typeof entry.voiceLabel === 'string' ? entry.voiceLabel : '',
+        ...normalizeSettings(entry)
+      };
+    }
+
+    const store = new window.RecordingPlaylistStore('speech.playlist', normalizeEntry,
+      () => say('The playlist could not be saved or read on this device.'));
+    try {
+      entries = store.read().recordings;
+      store.remember(entries);
+    } catch {
+      playlistFailed = true;
+      say('The saved playlist could not be read. It has not been changed.');
+    }
+    if (!playlistFailed) store.watch(() => false, recordings => {
+      entries = recordings;
+      if (!entries.some(entry => entry.id === selected)) selected = null;
+      if (!entries.some(entry => entry.id === opened)) opened = null;
+      renderEntries();
+    });
+
+    function chosenText() {
+      const start = editor.selectionStart, end = editor.selectionEnd;
+      return start !== end ? editor.value.slice(start, end) : editor.value;
+    }
+
+    function voiceLabel(voice) {
+      return voice.name + ' (' + voice.lang + ')';
+    }
+
+    function voiceWithLocation(voice) {
+      return voiceLabel(voice) + (voice.localService ? ' · On device' : ' · Online');
+    }
+
+    function refreshVoices() {
+      if (!supported) {
+        voiceSelect.replaceChildren(new Option('Speech is not supported', ''));
+        updateButtons();
+        return;
+      }
+      const available = synth.getVoices().filter(englishVoice).sort((a, b) =>
+        a.lang.localeCompare(b.lang) || a.name.localeCompare(b.name));
+      voices = new Map(available.map(voice => [voiceKey(voice), voice]));
+      const options = [];
+      if (!available.length) {
+        options.push(new Option(voiceWaitExpired ? 'No English voices available' : 'Loading voices…', ''));
+      } else {
+        if (!settings.voice) {
+          // Prefer a local voice unless the user explicitly chooses an online one.
+          const first = available.find(voice => voice.default && voice.localService)
+            ?? available.find(voice => voice.localService);
+          if (first) settings.voice = voiceKey(first);
+        }
+        if (!settings.voice || !voices.has(settings.voice)) {
+          const placeholder = new Option(settings.voice ? 'Saved voice unavailable' : 'Choose an English voice', '');
+          placeholder.disabled = true;
+          options.push(placeholder);
+        }
+        for (const [id, voice] of voices) {
+          options.push(new Option(voiceWithLocation(voice), id));
+        }
+      }
+      voiceSelect.replaceChildren(...options);
+      voiceSelect.value = voices.has(settings.voice) ? settings.voice : '';
+      voiceSelect.disabled = !available.length;
+      updateButtons();
+    }
+
+    function updateButtons() {
+      const voice = voices.get(settings.voice);
+      const hasText = Boolean(chosenText().trim());
+      const play = get('play');
+      const label = current && !current.paused ? 'Pause' : 'Play';
+      play.querySelector('.button-text').textContent = label;
+      play.querySelector('use').setAttribute('href', '/icons.svg#' + label.toLowerCase());
+      play.title = label === 'Pause' ? 'Pause speech' : (current ? 'Resume speech' : 'Play text');
+      play.setAttribute('aria-label', label);
+      play.classList.toggle('button-on', label === 'Pause');
+      play.disabled = !current && !(voice && hasText);
+      get('stop').disabled = !current;
+      get('preview').disabled = !voice;
+      get('clear').disabled = !editor.value;
+      get('copy').disabled = !editor.value;
+      get('add').disabled = playlistFailed || !hasText || !voice;
+      get('save').disabled = playlistFailed || !opened || !editor.value.trim() || !voice;
+      get('online').hidden = ![voice, current?.voice].some(v => v && !v.localService);
+      const index = entries.findIndex(entry => entry.id === selected);
+      get('up').disabled = index <= 0;
+      get('down').disabled = index < 0 || index >= entries.length - 1;
+    }
+
+    function applyControl(key, value, persist = true) {
+      const input = get(key), knob = get(key + '-knob');
+      const [min, max] = limits[key];
+      const next = bounded(key, value);
+      settings[key] = next;
+      input.value = next;
+      const label = key[0].toUpperCase() + key.slice(1);
+      knob.style.setProperty('--knob-angle', (-135 + (next - min) / (max - min) * 270) + 'deg');
+      knob.setAttribute('aria-label', label + ': ' + next + (key === 'volume' ? '%' : '×'));
+      if (persist) saveSettings();
+    }
+
+    for (const [key, [min, max, fallback]] of Object.entries(limits)) {
+      const input = get(key);
+      applyControl(key, settings[key], false);
+      input.addEventListener('change', () => applyControl(key, input.value));
+      const step = key === 'volume' ? 1 : 0.05;
+      window.bindKnobControl?.(get(key + '-knob'), {
+        get: () => settings[key],
+        nudge: direction => applyControl(key, settings[key] + direction * step),
+        drag: (value, distance) => applyControl(key, value + Math.round(distance / 4) * step),
+        home: () => applyControl(key, min), end: () => applyControl(key, max),
+        reset: () => applyControl(key, fallback)
+      });
+    }
+    for (const format of window.getAudioRecordingFormats()) {
+      get('format').add(new Option(format.label, format.value));
+    }
+
+    const getOutput = () => window.getOutputVolumeLevel?.() ?? 1;
+    const soundOn = () => window.PekoSound?.getGlobal() ?? true;
+
+    function stop(message = '') {
+      const old = current;
+      current = null;
+      if (old) {
+        clearTimeout(old.timer);
+        synth.cancel();
+        // Some engines stay paused after cancel().
+        if (synth.paused) synth.resume();
+      }
+      say(message);
+      updateButtons();
+    }
+
+    function speakChunk(run) {
+      if (run !== current || run.paused || run.held || run.utterance) return;
+      const text = run.chunks[run.index];
+      if (text === undefined) return stop('');
+      if (!text.trim()) {
+        run.index++;
+        return speakChunk(run);
+      }
+      const utterance = new SpeechSynthesisUtterance(text);
+      run.utterance = utterance;
+      utterance.voice = run.voice;
+      utterance.lang = run.voice.lang;
+      utterance.rate = run.speed;
+      utterance.pitch = run.pitch;
+      utterance.volume = run.volume / 100 * getOutput();
+      utterance.onend = () => {
+        if (current !== run || run.utterance !== utterance) return;
+        clearTimeout(run.timer);
+        run.utterance = null;
+        run.index++;
+        speakChunk(run);
+      };
+      utterance.onerror = event => {
+        if (current !== run || run.utterance !== utterance) return;
+        const errors = {
+          'network': 'The online voice couldn’t connect.',
+          'voice-unavailable': 'The selected voice is no longer available.',
+          'language-unavailable': 'The selected English voice isn’t available.',
+          'not-allowed': 'The browser blocked speech playback. Press Play to try again.',
+          'audio-hardware': 'The browser couldn’t access the audio output.',
+          'audio-busy': 'The audio output is busy.'
+        };
+        stop(errors[event.error] ?? 'The browser could not finish speaking this text.');
+      };
+      // Surface a broken voice rather than leaving the controls stuck indefinitely.
+      run.timer = setTimeout(() => stop('The voice stopped responding. Choose another voice or try again.'), 120000);
+      try { synth.speak(utterance); }
+      catch { stop('The browser couldn’t start the selected voice.'); }
+    }
+
+    function syncSound() {
+      if (!current) return;
+      const run = current;
+      const held = !soundOn() || getOutput() === 0;
+      run.held = held;
+      if (run.paused || held) {
+        if (run.utterance && !synth.paused) synth.pause();
+        clearTimeout(run.timer);
+        say(held ? 'Speech is paused while sound is muted.' : '');
+      } else if (run.utterance) {
+        if (synth.paused) synth.resume();
+        clearTimeout(run.timer);
+        run.timer = setTimeout(() => stop('The voice stopped responding. Choose another voice or try again.'), 120000);
+        say('');
+      } else {
+        say('');
+        speakChunk(run);
+      }
+    }
+
+    function start(text, config) {
+      const voice = voices.get(config.voice);
+      if (!voice) return say('That voice isn’t available. Select an English voice and try again.');
+      if (!text.trim()) return;
+      if (!soundOn() || getOutput() === 0) return say('Turn on Sound and raise global Volume to hear speech.');
+      stop();
+      if (synth.paused) synth.resume();
+      current = {
+        voice, speed: config.speed, pitch: config.pitch, volume: config.volume,
+        chunks: speechChunks(text), index: 0, paused: false, held: false, utterance: null, timer: null
+      };
+      updateButtons();
+      speakChunk(current);
+    }
+
+    function fingerprint() {
+      return JSON.stringify([editor.value, nameField.value, settings.voice, settings.speed, settings.pitch, settings.volume]);
+    }
+
+    function getEntryTextName(text) {
+      return nameField.value.trim() || text.trim().split(/\s+/u).slice(0, 8).join(' ').slice(0, 120);
+    }
+
+    function rememberEntries(next) {
+      const success = store.save(next);
+      entries = next;
+      renderEntries();
+      return success;
+    }
+
+    function addEntry() {
+      const text = chosenText();
+      const voice = voices.get(settings.voice);
+      if (!text.trim() || !voice || playlistFailed) return;
+      const entry = { id: window.RecordingPlaylistStore.newId(), name: getEntryTextName(text), text,
+        voiceLabel: voiceWithLocation(voice), ...settings };
+      selected = entry.id;
+      if (text === editor.value) {
+        opened = entry.id;
+        nameField.value = entry.name;
+        baseline = fingerprint();
+      }
+      if (rememberEntries([...entries, entry])) say('Added to Playlist.');
+    }
+
+    function saveEntry() {
+      const entry = entries.find(item => item.id === opened);
+      const voice = voices.get(settings.voice);
+      if (!entry || !voice || !editor.value.trim()) return;
+      const next = { ...entry, ...settings, name: getEntryTextName(editor.value),
+        text: editor.value, voiceLabel: voiceWithLocation(voice) };
+      if (rememberEntries(entries.map(item => item.id === opened ? next : item))) {
+        nameField.value = next.name;
+        baseline = fingerprint();
+        say('Changes saved.');
+      }
+    }
+
+    function openEntry(entry) {
+      if (entry.id === opened && baseline !== fingerprint()) {
+        if (!window.confirm('Discard unsaved changes and reopen this entry?')) return;
+      } else if (entry.id !== opened && editor.value.trim() && baseline !== fingerprint()) {
+        if (!window.confirm('Replace the unsaved text in Instrument?')) return;
+      }
+      selected = opened = entry.id;
+      nameField.value = entry.name;
+      editor.value = entry.text;
+      editor.setSelectionRange(0, 0);
+      settings.voice = entry.voice;
+      applyControl('speed', entry.speed, false);
+      applyControl('pitch', entry.pitch, false);
+      applyControl('volume', entry.volume, false);
+      saveSettings();
+      baseline = fingerprint();
+      refreshVoices();
+      renderEntries();
+      say('Opened in Instrument.');
+    }
+
+    function action(label, icon, handler) {
+      const cell = document.createElement('td');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'square icon-only';
+      button.title = label;
+      button.setAttribute('aria-label', label);
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('class', 'icons');
+      svg.setAttribute('aria-hidden', 'true');
+      const use = document.createElementNS(svg.namespaceURI, 'use');
+      use.setAttribute('href', '/icons.svg#' + icon);
+      svg.append(use);
+      button.append(svg);
+      button.addEventListener('click', event => { event.stopPropagation(); handler(); });
+      cell.append(button);
+      return cell;
+    }
+
+    function renderEntries() {
+      entryBody.replaceChildren(...entries.map(entry => {
+        const row = document.createElement('tr');
+        row.dataset.entry = entry.id;
+        row.setAttribute('aria-selected', String(entry.id === selected));
+        for (const text of [entry.name, entry.voiceLabel]) {
+          const cell = document.createElement('td');
+          cell.textContent = text;
+          cell.title = text;
+          row.append(cell);
+        }
+        const nameCell = row.firstElementChild;
+        nameCell.tabIndex = 0;
+        nameCell.setAttribute('aria-label', 'Select ' + entry.name);
+        nameCell.addEventListener('keydown', event => {
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          event.preventDefault();
+          selectEntry(entry.id);
+        });
+        row.append(
+          action('Play ' + entry.name, 'play', () => { selectEntry(entry.id); start(entry.text, entry); }),
+          action('Open ' + entry.name, 'open', () => openEntry(entry)),
+          action('Remove ' + entry.name, 'delete', () => {
+            if (selected === entry.id) selected = null;
+            if (opened === entry.id) { opened = null; baseline = ''; }
+            if (rememberEntries(entries.filter(item => item.id !== entry.id))) say('Removed from Playlist.');
+          })
+        );
+        row.addEventListener('click', () => selectEntry(entry.id));
+        return row;
+      }));
+      get('playlist-empty').hidden = entries.length > 0;
+      updateButtons();
+    }
+
+    function selectEntry(id) {
+      selected = id;
+      for (const row of entryBody.rows) row.setAttribute('aria-selected', String(row.dataset.entry === id));
+      updateButtons();
+    }
+
+    function moveEntry(direction) {
+      const index = entries.findIndex(entry => entry.id === selected);
+      const other = index + direction;
+      if (index < 0 || other < 0 || other >= entries.length) return;
+      const next = [...entries];
+      [next[index], next[other]] = [next[other], next[index]];
+      if (store.stage([{ order: next.map(entry => entry.id) }])) {
+        entries = next;
+        store.remember(entries);
+        renderEntries();
+        say(direction < 0 ? 'Moved entry up.' : 'Moved entry down.');
+      }
+    }
+
+    get('paste').addEventListener('click', async () => {
+      const start = editor.selectionStart, end = editor.selectionEnd, original = editor.value;
+      try {
+        const text = await navigator.clipboard.readText();
+        if (editor.value !== original) return say('Text changed while opening the clipboard. Paste again.');
+        if (text) editor.setRangeText(text, start, end, 'end');
+        editor.focus();
+        updateButtons();
+      } catch {
+        editor.focus();
+        say('Use your keyboard or the text editor’s Paste command.');
+      }
+    });
+    get('copy').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(chosenText()); say('Text copied.'); }
+      catch { say('Use your keyboard or the text editor’s Copy command.'); }
+    });
+    get('clear').addEventListener('click', () => {
+      editor.value = '';
+      editor.focus();
+      updateButtons();
+    });
+    for (const event of ['input', 'select', 'keyup', 'pointerup']) editor.addEventListener(event, updateButtons);
+    voiceSelect.addEventListener('change', () => {
+      settings.voice = voiceSelect.value;
+      saveSettings();
+      say('');
+      updateButtons();
+    });
+    get('play').addEventListener('click', () => {
+      if (!current) return start(chosenText(), settings);
+      current.paused = !current.paused;
+      syncSound();
+      updateButtons();
+    });
+    get('stop').addEventListener('click', () => stop());
+    get('preview').addEventListener('click', () => start(sample, settings));
+    get('add').addEventListener('click', addEntry);
+    get('save').addEventListener('click', saveEntry);
+    get('up').addEventListener('click', () => moveEntry(-1));
+    get('down').addEventListener('click', () => moveEntry(1));
+    window.addEventListener('pekosoft:global-sound-change', syncSound);
+    window.addEventListener('pekosoft:global-defaults-change', event => {
+      if (event.detail?.changed === 'volume' || event.detail?.changed === 'all') syncSound();
+    });
+    window.addEventListener('storage', event => {
+      if (event.key === 'global.output_volume' || event.key === null) syncSound();
+    });
+    window.addEventListener('pagehide', () => stop());
+    if (supported) {
+      synth.addEventListener('voiceschanged', refreshVoices);
+      setTimeout(() => { voiceWaitExpired = true; if (!voices.size) refreshVoices(); }, 1500);
+    }
+    refreshVoices();
+    renderEntries();
+  }
+})();

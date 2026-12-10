@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <?php
+  require $_SERVER['DOCUMENT_ROOT'] . '/elements/head.php';
+  $release = "speech";
+  $releaseName = "Speech";
+  $releasePage = "";
+  $availableModules = ["tool", "controls", "playlist", "meters"];
+  $speechButton = static function ($id, $label, $icon, $title, $extra = '') {
+    echo '<button type="button" id="speech-' . $id . '" class="square" title="' . $title . '" ' . $extra . '>'
+      . '<svg class="icons" aria-hidden="true"><use href="/icons.svg#' . $icon . '"></use></svg>'
+      . '<span class="button-text">' . $label . '</span></button>';
+  };
+  ?>
+  <link rel="stylesheet" href="/css/speech.css?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/css/speech.css') ?>">
+</head>
+<body class="speech-page">
+  <?php require $_SERVER['DOCUMENT_ROOT'] . '/elements/toc.php'; ?>
+
+  <div id="tool-container" class="container">
+    <div class="module-body standard border speech-editor">
+      <textarea id="speech-text" aria-label="Text to speak" placeholder="Type or paste text to speak." spellcheck="true"></textarea>
+    </div>
+    <div class="module-footer wrapper colored">
+      <?php
+      $speechButton('paste', 'Paste', 'paste', 'Paste text');
+      $speechButton('copy', 'Copy', 'copy', 'Copy text');
+      $speechButton('clear', 'Clear', 'delete', 'Clear text');
+      ?>
+    </div>
+  </div>
+
+  <div id="controls-container" class="container">
+    <div class="module-body standard border">
+      <div class="controls-buttons wrapper">
+        <?php
+        $speechButton('play', 'Play', 'play', 'Play text', 'disabled');
+        $speechButton('stop', 'Stop', 'stop', 'Stop speech', 'disabled');
+        $speechButton('preview', 'Preview voice', 'speech', 'Preview voice', 'disabled');
+        $speechButton('download', 'Download', 'download', 'Download speech audio', 'disabled aria-describedby="speech-audio-limit"');
+        ?>
+      </div>
+      <div class="controls-values wrapper speech-wide-field">
+        <div class="pair"><label for="speech-voice">Voice:</label><select id="speech-voice" disabled><option>Loading voices…</option></select></div>
+      </div>
+      <div class="controls-values wrapper">
+        <div class="pair"><label for="speech-format">Format:</label><select id="speech-format" aria-describedby="speech-audio-limit" disabled></select></div>
+        <?php foreach ([
+          ['speed', 'Speed', 0.5, 2, 0.05, 1],
+          ['pitch', 'Pitch', 0, 2, 0.05, 1],
+          ['volume', 'Volume', 0, 100, 1, 100],
+        ] as [$id, $label, $min, $max, $step, $default]): ?>
+          <div class="pair"><label for="speech-<?= $id ?>"><?= $label ?>:</label><input type="number" id="speech-<?= $id ?>" min="<?= $min ?>" max="<?= $max ?>" step="<?= $step ?>" value="<?= $default ?>"></div>
+        <?php endforeach; ?>
+      </div>
+      <div class="controls-knobs wrapper">
+        <?php foreach (['speed' => 'Speed', 'pitch' => 'Pitch', 'volume' => 'Volume'] as $id => $label): ?>
+          <div class="controls-knob"><button class="knob-control" type="button" id="speech-<?= $id ?>-knob" title="<?= $label ?>" aria-label="<?= $label ?>"></button><span><?= $label ?></span></div>
+        <?php endforeach; ?>
+      </div>
+      <p id="speech-online" class="speech-note" hidden>Text you play may be sent to the voice provider. Pekosoft doesn’t receive it.</p>
+      <p id="speech-audio-limit" class="speech-note">Browser voices play directly. The browser doesn’t give Speech their audio for download or metering.</p>
+      <p id="speech-status" class="speech-note" role="status" aria-live="polite" hidden></p>
+    </div>
+    <div class="module-footer wrapper colored"></div>
+  </div>
+
+  <div id="playlist-container" class="container">
+    <div class="module-body standard border">
+      <div class="controls-values wrapper speech-wide-field">
+        <div class="pair"><label for="speech-name">Name:</label><input id="speech-name" type="text" maxlength="120"></div>
+      </div>
+      <div class="speech-table scrollable table-uses-module-frame">
+        <table data-cards-key="speech.playlist_table_view" data-cards-button="speech-view" data-cards-heading="Name" data-column-menu="speech.playlist">
+          <thead><tr>
+            <th data-column-icon="text">Name</th>
+            <th data-column-icon="speech">Voice</th>
+            <?php foreach (['Play' => 'play', 'Open' => 'open', 'Remove' => 'delete'] as $label => $icon): ?>
+              <th data-column-icon="<?= $icon ?>" data-compact-column><span class="compact-column-label"><?= $label ?></span></th>
+            <?php endforeach; ?>
+          </tr></thead>
+          <tbody id="speech-entries"></tbody>
+        </table>
+        <p id="speech-playlist-empty" class="speech-note">No saved speech.</p>
+      </div>
+    </div>
+    <div class="module-footer wrapper colored">
+      <?php
+      $speechButton('view', 'View', 'view_list', 'Switch to cards', 'aria-pressed="false" data-help-release="index" data-help-entry="Table view"');
+      $speechButton('add', 'Add', 'plus', 'Add speech to playlist', 'disabled');
+      $speechButton('save', 'Save', 'download', 'Save changes to entry', 'disabled');
+      $speechButton('up', 'Move up', 'arrow_up', 'Move selected entry up', 'disabled');
+      $speechButton('down', 'Move down', 'arrow_down', 'Move selected entry down', 'disabled');
+      ?>
+    </div>
+  </div>
+
+  <?php require $_SERVER['DOCUMENT_ROOT'] . '/meters.php'; ?>
+
+  <script src="/js/modules.js?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/modules.js') ?>"></script>
+  <script src="/js/drag.js?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/drag.js') ?>"></script>
+  <script src="/js/recording_playlist_store.js?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/recording_playlist_store.js') ?>"></script>
+  <script src="/js/audio_formats.js?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/audio_formats.js') ?>"></script>
+  <script src="/js/speech.js?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/speech.js') ?>"></script>
+  <?php require $_SERVER['DOCUMENT_ROOT'] . '/elements/beta_footer.php'; ?>
+</body>
+</html>

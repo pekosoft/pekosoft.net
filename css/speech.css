@@ -1,0 +1,51 @@
+.speech-page .speech-editor {
+  display: flex;
+  min-height: 12rem;
+}
+.speech-editor textarea {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: .5em;
+  border: 0;
+  resize: none;
+}
+.speech-note {
+  margin: 0;
+  padding: .35em .5em;
+  white-space: normal;
+}
+.speech-note[hidden] {
+  display: none;
+}
+.speech-table {
+  flex: 1;
+  max-width: 100%;
+}
+.speech-table table {
+  width: 100%;
+}
+.speech-table button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.speech-table td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.speech-table [aria-selected="true"] > td:first-child {
+  color: var(--color1);
+}
+.speech-page .speech-wide-field.wrapper {
+  grid-template-columns: minmax(0, 1fr);
+}
+.speech-page .speech-wide-field.wrapper > .pair {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+}
+.speech-page .speech-wide-field.wrapper > .pair::before {
+  inset-inline-start: calc((100% - var(--value-grid-divider)) / 4);
+}
+.speech-page :is(#controls-container, #playlist-container, #tool-container) button[id^="speech-"]:disabled {
+  opacity: .45;
+}

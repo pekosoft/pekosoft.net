@@ -30,6 +30,7 @@ The following tools are listed on `beta.php` as tests, experiments, and works in
 - **System**
 - **Tuner**
 - **Notepad**
+- **Speech**
 - **Audio Calculator**
 - **Piano**
 - **Icons**
@@ -1006,3 +1007,8 @@ Audio Player and Video Player use separate saved lists with the same storage
 helper. A preview updates only its own entry and cannot restore a removed
 track. Reordering does not remove entries added by another tab. Live file
 attachments and playback stay local to the tab.
+
+
+## Speech
+
+Speech uses the browser's available English voices, with regional variants and local versus online labels. The editor and playlist do not transmit text to Pekosoft. An online browser voice can send the spoken text to its provider. The playlist uses the shared local playlist store. Native Web Speech output does not expose an audio buffer or stream to page code; do not treat the speaker output as a Web Audio source, enable export on codec support alone, or substitute a different voice. Keep the export format list shared with Audio Player.

@@ -100,6 +100,13 @@
       <p>For writing notes.</p>
     </div>
     <div class="item">
+      <a href="/speech" title="Speech">
+        <svg class="large-icon" aria-hidden="true"><use href="/icons.svg#speech" /></svg>
+        <h1>Speech</h1>
+      </a>
+      <p>For turning text into speech.</p>
+    </div>
+    <div class="item">
       <a href="/audio_calculator" title="Audio Calculator">
         <svg class="large-icon" aria-hidden="true"><use href="/icons.svg#audio_calculator" /></svg>
         <h1>Audio Calculator</h1>

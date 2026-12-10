@@ -1,0 +1,38 @@
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const { englishVoice, voiceKey, speechChunks, normalizeSettings } = require('../js/speech.js');
+
+test('lists English locales without falling back to other voices', () => {
+  for (const lang of ['en', 'EN-us', 'en-GB', 'en-AU', 'en_US']) assert.ok(englishVoice({lang}));
+  for (const lang of ['nb-NO', 'no', 'de', 'eng', '', null]) assert.ok(!englishVoice({lang}));
+  assert.notEqual(voiceKey({name: 'Alex', lang: 'en-US', localService: true}),
+    voiceKey({name: 'Alex', lang: 'en-US', localService: false}));
+});
+
+test('splits long text without losing or repeating selections or splitting surrogate pairs', () => {
+  const text = ('One sentence. Another sentence!\nA long paragraph follows. '.repeat(8)
+    + 'x'.repeat(239) + '🎧' + 'y'.repeat(700) + '\nlast line ').repeat(3);
+  const chunks = speechChunks(text);
+  assert.equal(chunks.join(''), text);
+  assert.ok(chunks.length > 1);
+  assert.ok(chunks.every(chunk => chunk.length <= 240 && !/^[\uDC00-\uDFFF]|[\uD800-\uDBFF]$/u.test(chunk)));
+  assert.deepEqual(speechChunks(''), []);
+  assert.deepEqual(speechChunks(' Two words. '), [' Two words. ']);
+});
+
+test('restores valid settings, preserving stored zeros', () => {
+  assert.deepEqual(normalizeSettings(null), {voice: '', speed: 1, pitch: 1, volume: 100});
+  assert.deepEqual(normalizeSettings({voice: 'id', speed: 4, pitch: 0, volume: '0'}),
+    {voice: 'id', speed: 2, pitch: 0, volume: 0});
+});
+
+test('shares formats with Audio Player and filters by browser codec support', () => {
+  const vm = require('node:vm');
+  const fs = require('node:fs');
+  const window = {};
+  vm.runInNewContext(fs.readFileSync(require.resolve('../js/audio_formats.js'), 'utf8'), {window});
+  const formats = Recorder => Array.from(window.getAudioRecordingFormats(Recorder), format => format.value);
+  assert.deepEqual(formats(), ['wav']);
+  assert.deepEqual(formats({isTypeSupported: () => true}), ['wav', 'webm', 'ogg', 'mp4']);
+  assert.deepEqual(formats({isTypeSupported: mime => mime.includes('audio/ogg')}), ['wav', 'ogg']);
+});

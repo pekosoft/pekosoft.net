@@ -7,7 +7,7 @@ $features = [
   ['delete', 'Clear', 'button', 'Clears the editor without removing saved playlist entries.'],
   ['alpha', 'Multicolor', 'button', 'Highlights the text already spoken in Instrument. Updates by word when the voice reports word positions, or after each completed passage otherwise.'],
   ['controls', 'Controls', 'module', 'Choose a voice and adjust how the text is read.'],
-  ['speech', 'Voice', 'menu', 'Lists English voices available to the browser. On-device voices process text locally. Online voices may send text to their voice provider. Pekosoft doesn’t receive it.'],
+  ['speech', 'Voice', 'menu', 'Lists English voices available to the browser. Changing Voice during playback takes effect at the next word boundary or after the current passage. On-device voices process text locally. Online voices may send text to their voice provider. Pekosoft doesn’t receive it.'],
   ['play', 'Play', 'button', 'Starts or resumes speech. While speaking, the button pauses playback.'],
   ['pause', 'Pause', 'button', 'Pauses speech. Press Play to resume.'],
   ['loop', 'Loop', 'button', 'Repeats the current selection, whole text or playlist entry until stopped. Voice previews do not repeat.'],

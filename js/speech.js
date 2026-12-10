@@ -200,6 +200,12 @@
       catch { say('Speech settings could not be saved on this device.'); }
     }
 
+    function updateOnlineNotice() {
+      const selectedVoice = voices.get(settings.voice);
+      const activeVoice = current?.utterance?.voice;
+      get('online').hidden = ![selectedVoice, current?.voice, activeVoice].some(voice => voice && !voice.localService);
+    }
+
     function updateButtons() {
       const voice = voices.get(settings.voice);
       const hasText = Boolean(chosenText().trim());
@@ -219,7 +225,7 @@
       setToggle('multicolor', multicolor);
       setToggle('loop', loop);
       get('save').disabled = playlistFailed || !opened || !editor.value.trim() || !voice;
-      get('online').hidden = ![voice, current?.voice].some(v => v && !v.localService);
+      updateOnlineNotice();
       const index = entries.findIndex(entry => entry.id === selected);
       get('up').disabled = index <= 0;
       get('down').disabled = index < 0 || index >= entries.length - 1;
@@ -318,13 +324,14 @@
       }
       const utterance = new SpeechSynthesisUtterance(text);
       run.utterance = utterance;
-      utterance.voice = run.voice;
-      utterance.lang = run.voice.lang;
       // Compare the numbers we supplied, not Web IDL float getters, which may round them.
-      const applied = { speed: run.speed, pitch: run.pitch, volume: run.volume / 100 * getOutput() };
+      const applied = { voice: run.voice, speed: run.speed, pitch: run.pitch, volume: run.volume / 100 * getOutput() };
+      utterance.voice = applied.voice;
+      utterance.lang = applied.voice.lang;
       utterance.rate = applied.speed;
       utterance.pitch = applied.pitch;
       utterance.volume = applied.volume;
+      updateOnlineNotice();
       utterance.onboundary = event => {
         if (current !== run || run.utterance !== utterance || !Number.isFinite(event.charIndex)) return;
         const boundary = Math.max(0, Math.min(Math.trunc(event.charIndex), text.length));
@@ -332,7 +339,8 @@
         if (run.source && run.source.start + next > run.source.end) showProgress(run, next);
         if (boundary === 0 || boundary === text.length || run.paused || run.held) return;
         const volume = run.volume / 100 * getOutput();
-        if (applied.speed === run.speed && applied.pitch === run.pitch && applied.volume === volume) return;
+        if (applied.voice === run.voice && applied.speed === run.speed
+          && applied.pitch === run.pitch && applied.volume === volume) return;
 
         // Active utterance options cannot reliably be changed in place. Continue
         // from the next reported boundary with the current controls.
@@ -580,7 +588,10 @@
     new ResizeObserver(resizeHighlight).observe(editor);
     for (const event of ['input', 'select', 'keyup', 'pointerup']) editor.addEventListener(event, updateButtons);
     voiceSelect.addEventListener('change', () => {
+      const voice = voices.get(voiceSelect.value);
+      if (!voice) return;
       settings.voice = voiceSelect.value;
+      if (current) current.voice = voice;
       saveSettings();
       say('');
       updateButtons();

@@ -6,6 +6,7 @@ const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'js', 'player.js'), 'utf8');
 const stateSource = source.slice(source.indexOf('function updateActionButtonStates()'), source.indexOf('    setButtonGrey(reverseButton,'));
+const handoffSource = source.slice(source.indexOf('function canOpenVideoAudio()'), source.indexOf("\nopenInAudioPlayerButton?.addEventListener"));
 const inputSource = source.slice(source.indexOf("progressSlider.addEventListener('input'"), source.indexOf('// Volume controls'));
 const buttonGreySource = source.slice(source.indexOf('function setButtonGrey('), source.indexOf('\nfunction hasLoadedAudioSource('));
 const soundSource = source.slice(source.indexOf('function updatePlayerMasterGain()'), source.indexOf('\nlet bassFilter'));
@@ -55,6 +56,7 @@ function setup(duration) {
     const buttons = {};
     const context = {
         mediaRecorder: null, recordingPending: false, recordingStream: null, videoSession: null, videoInstrument: null,
+        currentPlaylistItem: null, openInAudioPlayerButton: null, videoExportFormat: null, videoExportRunning: false,
         recordingFormatSelect: {}, audioPlayer: { duration, paused: true, currentTime: 0 },
         hasLoadedAudioSource: () => false, playlist: [], loadedAudioBuffer: null, markerChangesPending: false,
         hasActiveSelection: () => false, audioClipboardBuffer: null,
@@ -67,7 +69,7 @@ function setup(duration) {
         context[name] = name === 'downloadButton' ? { dataset: {} } : name;
     }
     vm.createContext(context);
-    vm.runInContext(`${stateSource}}\n${inputSource}`, context);
+    vm.runInContext(`${handoffSource}\n${stateSource}}\n${inputSource}`, context);
     return { context, buttons, update: () => context.updateActionButtonStates() };
 }
 
@@ -112,6 +114,25 @@ test('Video Player still disables Normalize for a silent clip', () => {
         assert.equal(app.buttons.normalize, !videoHasAudio);
         assert.equal(app.context.normalizeButton.disabled, !videoHasAudio);
     }
+});
+
+test('Video Player offers Audio Player only for an edited clip with decoded audio, not a live feed', () => {
+    const app = setup(5);
+    app.context.videoSession = {};
+    app.context.openInAudioPlayerButton = {};
+    app.context.loadedAudioBuffer = { duration: 5 };
+    app.context.currentPlaylistItem = { file: {}, videoHasAudio: true };
+    let preview = false;
+    app.context.videoInstrument = { isRecording: () => false, isPreviewing: () => preview };
+    app.update();
+    assert.equal(app.context.openInAudioPlayerButton.disabled, false);
+    preview = true;
+    app.update();
+    assert.equal(app.context.openInAudioPlayerButton.disabled, true);
+    preview = false;
+    app.context.currentPlaylistItem.videoHasAudio = false;
+    app.update();
+    assert.equal(app.context.openInAudioPlayerButton.disabled, true);
 });
 
 function setupPlayClick() {

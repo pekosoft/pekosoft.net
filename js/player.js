@@ -24,6 +24,7 @@ const nextButton = document.getElementById('next-button');
 const stopButton = document.getElementById('stop-button');
 const recordButton = document.getElementById('record-button');
 const downloadButton = document.getElementById('download-button');
+const openInAudioPlayerButton = document.getElementById('open-in-audio-player-button');
 const toggleLoop = document.getElementById('toggle-loop-button');
 const toggleSound = document.getElementById('toggle-sound-button');
 const resetButton = document.getElementById('reset-button');
@@ -1322,6 +1323,10 @@ function updateActionButtonStates() {
     setButtonGrey(nextButton, !hasPlayablePlaylist || isRecording);
     setButtonGrey(stopButton, !(isRecording || isPlaying || (audioPlayer.currentTime || 0) > 0));
     setButtonGrey(downloadButton, !hasDownloadableRecording);
+    if (openInAudioPlayerButton) {
+        openInAudioPlayerButton.disabled = !canOpenVideoAudio();
+        setButtonGrey(openInAudioPlayerButton, openInAudioPlayerButton.disabled);
+    }
     setButtonGrey(toggleLoop, false);
     setButtonGrey(seekBackward, !canSeek);
     setButtonGrey(seekForward, !canSeek);
@@ -3323,6 +3328,20 @@ function connectAudioElement(element) {
     }
 }
 
+function canOpenVideoAudio() {
+    return Boolean(videoSession && currentPlaylistItem?.file && currentPlaylistItem.videoHasAudio
+        && loadedAudioBuffer && !videoInstrument?.isPreviewing() && !videoInstrument?.isRecording());
+}
+
+openInAudioPlayerButton?.addEventListener('click', () => {
+    if (!canOpenVideoAudio()) return;
+    const buffer = loadedAudioBuffer;
+    const markers = timelineMarkers.slice();
+    const stem = currentPlaylistItem.name.replace(/\.[^.]+$/, '');
+    window.AudioHandoff.open(() => new File([encodeAudioBufferToWavBlob(buffer, markers)],
+        stem + ' audio.wav', { type: 'audio/wav' }));
+});
+
 // Download audio
 downloadButton.addEventListener('click', () => {
     if (isVideoPlayer) { void exportEditedVideo(); return; }
@@ -5008,7 +5027,7 @@ async function exportEditedVideo() {
     }
 }
 
-function playPlaylistItem(index) {
+function playPlaylistItem(index, { autoplay = true } = {}) {
     if (index < 0 || index >= playlist.length) return;
 
     const item = playlist[index];
@@ -5060,7 +5079,14 @@ function playPlaylistItem(index) {
             console.error('Error playing playlist item:', error);
         }
     };
-    playLoadedFile();
+    if (autoplay) {
+        playLoadedFile();
+    } else {
+        audioPlayer.pause();
+        playButton.classList.remove('button-on');
+        syncVisualFreeze();
+        updateActionButtonStates();
+    }
 
     clearMetaInfo();
     clearStaticWaveform();
@@ -5358,7 +5384,7 @@ function isMediaFile(file) {
         : isAudioFile(file);
 }
 
-function importPlaylistFiles(files) {
+function importPlaylistFiles(files, { autoplay = true } = {}) {
     const audioFiles = Array.from(files).filter(isMediaFile);
     const rejectedFiles = Array.from(files).filter(file => !isMediaFile(file));
     if (rejectedFiles.length) {
@@ -5372,7 +5398,7 @@ function importPlaylistFiles(files) {
     addToPlaylist(audioFiles);
     const firstNewPlayableIndex = playlist.findIndex((item, index) => index >= firstNewIndex && item?.file);
     if (firstNewPlayableIndex !== -1) {
-        playPlaylistItem(firstNewPlayableIndex);
+        playPlaylistItem(firstNewPlayableIndex, { autoplay });
     }
 }
 
@@ -5443,6 +5469,16 @@ playlist = presetPlaylist;
 setPlaylistView(isVideoPlayer || localStorage.getItem(STORAGE_PLAYLIST_VIEW) === 'custom' ? 'custom' : 'presets', false);
 playlistPresetsButton.addEventListener('click', () => setPlaylistView('presets'));
 playlistCustomButton.addEventListener('click', () => setPlaylistView('custom'));
+
+if (!isVideoPlayer) {
+    window.AudioHandoff?.receive(file => importPlaylistFiles([file], { autoplay: false }), message => {
+        const status = document.getElementById('audio-handoff-status');
+        if (status) {
+            status.textContent = message;
+            status.hidden = !message;
+        }
+    });
+}
 
 if (isVideoPlayer) {
     const refreshTransport = () => {

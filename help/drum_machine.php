@@ -151,6 +151,14 @@
 </div>
 
 <div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#player"></use></svg>
+  <div class="justify">
+    <h1>Open in Audio Player <span class="object">button</span></h1>
+    Opens a WAV copy of the displayed pattern or recording in Audio Player, using the same audio as Save.
+  </div>
+</div>
+
+<div class="feature-row border">
   <svg class="standard-image-help">
     <use href="/icons.svg#metronome"></use>
   </svg>

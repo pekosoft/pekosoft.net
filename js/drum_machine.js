@@ -456,6 +456,7 @@
         loop: document.getElementById("loop-button"),
         stop: document.getElementById("stop-button"),
         saveWav: document.getElementById("save-wav-button"),
+        openInAudioPlayer: document.getElementById("open-in-audio-player-button"),
         half: document.getElementById("half-button"),
         double: document.getElementById("double-button"),
         addToPlaylist: document.getElementById("add-to-playlist-button"),
@@ -1423,7 +1424,16 @@
       });
       this.elements.loop.addEventListener("click", () => this.toggleRecordingLoop());
       this.elements.stop.addEventListener("click", () => this.stopAll(true));
-      this.elements.saveWav.addEventListener("click", () => this.savePatternAsWav());
+      this.elements.saveWav.addEventListener("click", () => {
+        this.savePatternAsWav().catch(error => console.warn("Drum Machine could not render WAV:", error));
+      });
+      this.elements.openInAudioPlayer?.addEventListener("click", () => {
+        if (this.isRecording || this.isCountingIn) return;
+        const recording = this.getGridRecording();
+        const name = recording?.name || "Drum Machine pattern";
+        window.AudioHandoff.open(async () => new File([await this.renderPatternWav(recording)],
+          name + ".wav", { type: "audio/wav" }));
+      });
       this.elements.addToPlaylist.addEventListener("click", () => this.addPatternToPlaylist());
       this.elements.tap.addEventListener("click", () => this.tapTempo());
       this.elements.half.addEventListener("click", () => this.setBpm(this.getSourceSettings().bpm / 2));
@@ -2943,14 +2953,9 @@
       this.showPanelSuccess(this.elements.save);
     }
 
-    async savePatternAsWav() {
-      if (typeof window.OfflineAudioContext !== "function") {
-        console.warn("Drum Machine WAV export is not supported in this browser.");
-        return;
-      }
-
+    async renderPatternWav(recording) {
+      if (typeof window.OfflineAudioContext !== "function") throw new Error("WAV rendering is unavailable.");
       const sampleRate = 44100;
-      const recording = this.getGridRecording();
       const totalDuration = timeAtStep(this.state.length, this.state.bpm, this.state.swing);
 
       const longestDecay = VOICES.reduce((max, { id }) => {
@@ -2984,8 +2989,12 @@
         });
       });
 
-      const audioBuffer = await offlineContext.startRendering();
-      const blob = encodeAudioBufferToWavBlob(audioBuffer);
+      return encodeAudioBufferToWavBlob(await offlineContext.startRendering());
+    }
+
+    async savePatternAsWav() {
+      const recording = this.getGridRecording();
+      const blob = await this.renderPatternWav(recording);
       const objectUrl = URL.createObjectURL(blob);
       const link = document.createElement("a");
       const filename = `drum_machine_${recording ? "recording" : "pattern"}_${formatPekosoftTimestamp()}.wav`;
@@ -3179,6 +3188,11 @@
       this.elements.record.setAttribute("aria-pressed", armed ? "true" : "false");
       this.elements.record.title = this.isCountingIn ? "Cancel count-in" : this.isRecording ? "Stop recording" : "Start recording";
       this.elements.countIn.disabled = armed;
+      const handoffButton = this.elements.openInAudioPlayer;
+      if (handoffButton) {
+        handoffButton.disabled = armed || typeof window.OfflineAudioContext !== "function";
+        handoffButton.classList.toggle("grey", handoffButton.disabled);
+      }
       [this.elements.half, this.elements.double,
         this.elements.addToPlaylist, this.elements.lengthSelect, this.elements.bpmInput, this.elements.bpmSlider, this.elements.tap,
         this.elements.swingInput, this.elements.swingSlider, this.elements.patternSelect,

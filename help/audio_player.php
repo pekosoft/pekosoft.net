@@ -592,7 +592,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#view_list"></use></svg>
   <div class="justify">
     <h1>Custom <span class="object">button</span></h1>
-    Shows your own audio files and saved playlist metadata. Opening audio files or importing a playlist switches to Custom automatically. Clear, Remove, Auto clean and playlist export apply to Custom. Reset clears Custom and restores the default Presets view.
+    Shows your own audio files and saved playlist metadata. Opening audio files or importing a playlist switches to Custom automatically. Audio opened from another tool loads in Custom without starting playback. Clear, Remove, Auto clean and playlist export apply to Custom. Reset clears Custom and restores the default Presets view.
   </div>
 </div>
 

@@ -198,6 +198,11 @@ class Piano {
     this.setButtonGrey('play-button', this.recordingArmed || !hasRecordedNotes);
     this.setButtonGrey('loop-button', !hasRecordedNotes);
     this.setButtonGrey('save-controls-button', this.recordingArmed || !hasRecordedNotes);
+    const handoffButton = document.getElementById('open-in-audio-player-button');
+    if (handoffButton) {
+      handoffButton.disabled = this.recordingArmed || !hasRecordedNotes || typeof OfflineAudioContext !== 'function';
+      this.setButtonGrey(handoffButton.id, handoffButton.disabled);
+    }
     this.setButtonGrey('save-button', this.recordingArmed || !hasRecordedNotes);
     this.setButtonGrey('copy-button', !hasPanelText);
   }
@@ -1869,12 +1874,18 @@ class Piano {
     button.addEventListener('click', () => {
       this.synthesizeRecordingAsWav();
     });
+    document.getElementById('open-in-audio-player-button')?.addEventListener('click', () => {
+      if (this.recordingArmed || !this.recordedNotes.length) return;
+      const notes = this.recordedNotes.slice();
+      const tone = this.toneType;
+      const name = this.recordings[this.selectedRecordingIndex]?.name || 'Piano recording';
+      window.AudioHandoff.open(async () => new File([await this.renderRecordingWav(notes, tone)],
+        name + '.wav', { type: 'audio/wav' }));
+    });
   }
 
-  async synthesizeRecordingAsWav() {
-    if (this.recordingArmed || this.recordedNotes.length === 0) return;
-
-    const maxTimestamp = Math.max(...this.recordedNotes.map(n => n.timestamp));
+  async renderRecordingWav(notes, tone) {
+    const maxTimestamp = Math.max(...notes.map(n => n.timestamp));
     const sampleRate = 44100;
     const durationSeconds = (maxTimestamp + 1000) / 1000;
     const offlineContext = new OfflineAudioContext(1, sampleRate * durationSeconds, sampleRate);
@@ -1882,7 +1893,7 @@ class Piano {
     // Track active notes to synthesize
     const activeNotes = new Map();
 
-    this.recordedNotes.forEach((event) => {
+    notes.forEach((event) => {
       const time = event.timestamp / 1000;
       const key = this.keys.find(k => k.note === event.note);
       if (!key) return;
@@ -1891,7 +1902,7 @@ class Piano {
         const oscillator = offlineContext.createOscillator();
         const gainNode = offlineContext.createGain();
         
-        if (this.toneType === 'piano') {
+        if (tone === 'piano') {
           const real = new Float32Array(8);
           const imag = new Float32Array([0, 1.0, 0.46, 0.23, 0.14, 0.08, 0.04, 0.02]);
           const periodicWave = offlineContext.createPeriodicWave(real, imag, { disableNormalization: false });
@@ -1899,7 +1910,7 @@ class Piano {
           oscillator.frequency.setValueAtTime(key.freq * 1.01, time);
           oscillator.frequency.exponentialRampToValueAtTime(key.freq, time + 0.03);
         } else {
-          oscillator.type = this.toneType;
+          oscillator.type = tone;
           oscillator.frequency.value = key.freq;
         }
         gainNode.gain.value = 0;
@@ -1909,7 +1920,7 @@ class Piano {
         
         oscillator.start(time);
 
-        if (this.toneType === 'piano') {
+        if (tone === 'piano') {
           gainNode.gain.setValueAtTime(0.0001, time);
           gainNode.gain.exponentialRampToValueAtTime(0.65, time + 0.01);
           gainNode.gain.exponentialRampToValueAtTime(0.25, time + 0.08);
@@ -1922,7 +1933,7 @@ class Piano {
         const noteData = activeNotes.get(event.note);
         if (noteData) {
           const { gainNode, oscillator } = noteData;
-          if (this.toneType === 'piano') {
+          if (tone === 'piano') {
             gainNode.gain.cancelScheduledValues(time);
             gainNode.gain.setValueAtTime(Math.max(gainNode.gain.value, 0.0001), time);
             gainNode.gain.exponentialRampToValueAtTime(0.0001, time + 0.12);
@@ -1938,7 +1949,7 @@ class Piano {
 
     // Stop any lingering notes
     activeNotes.forEach(({ oscillator, gainNode }) => {
-      if (this.toneType === 'piano') {
+      if (tone === 'piano') {
         gainNode.gain.cancelScheduledValues(durationSeconds);
         gainNode.gain.setValueAtTime(Math.max(gainNode.gain.value, 0.0001), durationSeconds);
         gainNode.gain.exponentialRampToValueAtTime(0.0001, durationSeconds + 0.12);
@@ -1949,9 +1960,14 @@ class Piano {
       }
     });
 
+    return Piano.encodeWav(await offlineContext.startRendering());
+  }
+
+  async synthesizeRecordingAsWav() {
+    if (this.recordingArmed || this.recordedNotes.length === 0) return;
+
     try {
-      const audioBuffer = await offlineContext.startRendering();
-      const wavBlob = Piano.encodeWav(audioBuffer);
+      const wavBlob = await this.renderRecordingWav(this.recordedNotes, this.toneType);
 
       // Create download link
       const a = document.createElement('a');

@@ -173,6 +173,14 @@
 </div>
 
 <div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#player"></use></svg>
+  <div class="justify">
+    <h1>Open in Audio Player <span class="object">button</span></h1>
+    Opens a WAV copy of the current recording in Audio Player. The original recording stays in Piano.
+  </div>
+</div>
+
+<div class="feature-row border">
   <svg class="standard-image-help">
     <use href="/icons.svg#reset"></use>
   </svg>

@@ -129,6 +129,10 @@
           <span class="button-text"><?php echo $isVideoPlayer ? 'Export' : 'Download'; ?></span>
         </button>
 
+        <?php if ($isVideoPlayer): ?>
+        <?php require $_SERVER['DOCUMENT_ROOT'] . '/elements/open_in_audio_player.php'; ?>
+        <?php endif; ?>
+
         <button id="toggle-loop-button" class="square" title="Toggle loop">
           <svg class="icons">
             <use href="/icons.svg#loop" />
@@ -257,6 +261,7 @@
         <p id="video-status" class="video-player-status" role="status" aria-live="polite"></p>
         <?php else: ?>
         <audio id="audio-player"></audio>
+        <p id="audio-handoff-status" class="video-player-status" role="status" hidden></p>
         <?php endif; ?>
       </div>
 
@@ -658,6 +663,7 @@
   <?php endif; ?>
   <script src="/js/recording_playlist_store.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/recording_playlist_store.js'); ?>"></script>
   <script src="/js/audio_formats.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/audio_formats.js'); ?>"></script>
+  <script src="/js/audio_handoff.js?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/audio_handoff.js') ?>"></script>
   <script src="/js/player.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/player.js'); ?>"></script>
   <script src="/js/player_markers.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/player_markers.js'); ?>"></script>
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/elements/beta_footer.php"); ?>

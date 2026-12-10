@@ -1018,3 +1018,8 @@ Speech Instrument’s Multicolor uses actual voice boundaries, with completed ch
 Speech applies active Voice, Volume, Speed and Pitch changes at the next reported boundary by continuing from that point. Voices that do not report boundaries take the new settings on the next short utterance. Preserve the current passage, paused state, Loop and absolute highlight offset.
 
 Speech uses the shared recording-playlist table styles and standard disabled-button colors. The Name column receives spare space so the index and action columns remain compact. Playlist rows show their current index, name, voice, word count and local date and time added, using the same format as Drum Machine. Preserve creation dates when editing or reordering. Leave old entries’ dates unknown rather than substituting the current date.
+
+
+## Opening audio in Audio Player
+
+Use the shared audio handoff to open local audio from another tool without a download or upload. Piano and Drum Machine reuse their WAV renderers; Video Player sends its edited audio and markers when the audio track can be decoded. Audio Player opens the copy in a new tab, paused. Native Speech voices do not expose audio for this action. Keep handoff tokens in the URL fragment and verify the source window and origin before accepting files.

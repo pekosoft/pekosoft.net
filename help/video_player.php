@@ -134,6 +134,14 @@
   </div>
 </div>
 
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#player"></use></svg>
+  <div class="justify">
+    <h1>Open in Audio Player <span class="object">button</span></h1>
+    Opens the edited audio track in Audio Player without changing the video. Available when the video has a decodable audio track.
+  </div>
+</div>
+
 <div class="feature-row module">
   <svg class="standard-image-help"><use href="/icons.svg#timeline" /></svg>
   <div class="justify">

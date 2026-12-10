@@ -99,6 +99,10 @@ test('suspended contexts pick up the latest level, while offline renders bypass 
 test('Notepad and Panel start speech at the same saved level as the speakers', () => {
   const { window, storage, outputKey, event } = createEnvironment('0');
   const speeches = [];
+  const notices = [];
+  const voiceA = { name: 'Local A', voiceURI: 'local-a', lang: 'en-US', localService: true };
+  const voiceB = { name: 'Local B', voiceURI: 'local-b', lang: 'en-GB', localService: true };
+  let availableVoices = [voiceA, voiceB];
   let cancellations = 0;
   class SpeechSynthesisUtterance {
     constructor(text) {
@@ -109,9 +113,18 @@ test('Notepad and Panel start speech at the same saved level as the speakers', (
     }
   }
   window.speechSynthesis = {
+    getVoices: () => availableVoices,
     cancel() { cancellations++; },
     speak(utterance) { speeches.push(utterance); }
   };
+
+  window.alert = message => notices.push(message);
+  const index = fs.readFileSync(path.join(__dirname, '..', 'js', 'index.js'), 'utf8');
+  const preference = index.slice(index.indexOf('window.SharedSpeechVoice ='), index.indexOf('function syncPekosoftViewport()'));
+  const localStorage = { getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value) };
+  vm.runInNewContext(preference, { window, localStorage });
+  assert.equal(window.SharedSpeechVoice.forReading(), undefined);
+  window.SharedSpeechVoice.set(voiceA);
 
   const notepad = fs.readFileSync(path.join(__dirname, '..', 'js', 'notepad.js'), 'utf8');
   const notepadStart = notepad.slice(notepad.indexOf('  function startSpeech()'), notepad.indexOf('  if (clearButton)', notepad.indexOf('  function startSpeech()')));
@@ -125,6 +138,8 @@ test('Notepad and Panel start speech at the same saved level as the speakers', (
   assert.equal(speeches[0].volume, 0);
   assert.equal(speeches[0].rate, 1);
   assert.equal(speeches[0].pitch, 1);
+  assert.equal(speeches[0].voice, voiceA);
+  assert.equal(speeches[0].lang, 'en-US');
 
   storage.set(outputKey, '25');
   const panelContext = makeContext({
@@ -137,9 +152,20 @@ test('Notepad and Panel start speech at the same saved level as the speakers', (
   event('pekosoft:global-defaults-change', { detail: { changed: 'volume' } });
   assert.equal(speeches[1].volume, 0.25);
   assert.equal(cancellations, 1);
+  assert.equal(speeches[1].voice, voiceA);
+  window.SharedSpeechVoice.set(voiceB);
   speeches[1].onend();
   assert.equal(speeches[2].volume, 0.25);
+  assert.equal(speeches[2].voice, voiceA);
   speeches[2].onend();
   vm.runInContext('startSpeech();', panelContext);
   assert.equal(speeches[3].volume, 0.75);
+  assert.equal(speeches[3].voice, voiceB);
+  assert.equal(speeches[3].lang, 'en-GB');
+  availableVoices = [voiceA, { ...voiceB, localService: false }];
+  vm.runInContext('startSpeech();', notepadContext);
+  vm.runInContext('startSpeech();', panelContext);
+  assert.equal(speeches.length, 4);
+  assert.equal(notices.length, 2);
+  assert.match(notices[0], /unavailable/);
 });

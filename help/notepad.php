@@ -59,7 +59,7 @@
   </svg>
   <div class="justify">
     <h1>Speech <span class="object">button</span></h1>
-    Speaks the text.
+    Speaks the text. To choose the voice, use Set in <a href="/speech">Speech</a>.
   </div>
 </div>
 

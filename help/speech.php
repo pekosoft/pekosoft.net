@@ -13,6 +13,7 @@ $features = [
   ['loop', 'Loop', 'button', 'Repeats the current selection, whole text or playlist entry until stopped. Voice previews do not repeat.'],
   ['stop', 'Stop', 'button', 'Stops speaking. Play starts again from the selected text or the beginning of the editor.'],
   ['speech', 'Preview voice', 'button', 'Plays a sample using the chosen voice without changing the editor.'],
+  ['check', 'Set', 'button', 'Applies the selected voice to future uses of the Speech button in Panel and Notepad. Browsing the Voice menu does not change their voice. If the saved voice is unavailable, choose another voice and press Set.'],
   ['field', 'Speed', 'field', 'Sets speech speed. A value of 1 is normal. You can adjust it during playback. The change takes effect at the next word boundary, or after the current passage if the voice does not report word boundaries.'],
   ['field', 'Pitch', 'field', 'Sets speech pitch. A value of 1 is normal. You can adjust it during playback. The change takes effect at the next word boundary, or after the current passage if the voice does not report word boundaries.'],
   ['sound', 'Volume', 'slider', 'Adjusts listening volume before or during playback. Changes take effect at the next word boundary or after the current passage. Global Sound and Volume also apply.'],

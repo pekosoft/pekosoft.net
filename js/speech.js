@@ -245,6 +245,7 @@
       setDisabled('play', !current && !(voice && hasText));
       setDisabled('stop', !current);
       setDisabled('preview', !voice);
+      setDisabled('set', !voice || !window.SharedSpeechVoice);
       setDisabled('clear', !editor.value);
       setDisabled('copy', !editor.value);
       const cannotAdd = playlistFailed || !hasText || !voice;
@@ -647,6 +648,17 @@
     });
     get('stop').addEventListener('click', () => stop());
     get('preview').addEventListener('click', () => start(sample, settings, {repeatable: false}));
+    get('set').addEventListener('click', () => {
+      const voice = voices.get(settings.voice);
+      if (!voice || !window.SharedSpeechVoice) return;
+      if (!voice.localService && !window.confirm('Set an online voice for Panel and Notepad? Text you read aloud may be sent to the voice provider.')) return;
+      try {
+        window.SharedSpeechVoice.set(voice);
+        say(`Panel and Notepad voice set to ${voice.name}.`);
+      } catch {
+        say('The shared voice could not be saved in this browser.');
+      }
+    });
     get('loop').addEventListener('click', () => {
       loop = !loop;
       saveToggle('loop', loop);

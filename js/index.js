@@ -1,6 +1,31 @@
 // Pekosoft Index
 // pekosoft.net/js/index.js
 
+window.SharedSpeechVoice = (() => {
+  const storageKey = "global.speech_voice";
+  const fingerprint = voice => JSON.stringify([voice.voiceURI, voice.name, voice.lang, voice.localService]);
+  const read = () => {
+    try { return localStorage.getItem(storageKey); }
+    catch { return null; }
+  };
+  // Ask the browser to load its voice list before a read-aloud click.
+  if (read()) window.speechSynthesis?.getVoices();
+
+  return {
+    set(voice) {
+      localStorage.setItem(storageKey, fingerprint(voice));
+    },
+    forReading() {
+      const preference = read();
+      if (!preference) return undefined; // Keep the browser default until Set is used.
+      const voice = window.speechSynthesis?.getVoices().find(candidate => fingerprint(candidate) === preference);
+      if (voice) return voice;
+      window.alert("The voice set in Speech is unavailable. Choose an available voice in Speech and press Set.");
+      return null; // Do not substitute another voice, especially an online one.
+    }
+  };
+})();
+
 function syncPekosoftViewport() {
   const viewport = window.visualViewport;
   const width = viewport ? viewport.width : window.innerWidth;

@@ -1016,6 +1016,8 @@ Speech uses the browser's available English voices, with regional variants and l
 
 Speech Instrument’s Multicolor uses actual voice boundaries, with completed chunks as a fallback. Keep the editor’s text and selection unchanged. Loop repeats the current playback passage but not voice previews. Volume uses the shared slider and linked value field. Use the shared Controls body. Voice and Name each take a full row. Speed, Pitch and Volume share a row where there is enough room.
 
+Speech Controls Set is the only action that changes the shared voice for Panel and Notepad read-aloud. Keep a browser-local voice identity separate from Speech tool and playlist settings. Warn before saving a shared online voice. Resolve the choice when a new reading starts and keep it through all parts of that reading. Do not silently substitute a different voice if the saved one is unavailable.
+
 Speech applies active Voice, Volume, Speed and Pitch changes at the next reported boundary by continuing from that point. Voices that do not report boundaries take the new settings on the next short utterance. Preserve the current passage, paused state, Loop and absolute highlight offset.
 
 Speech uses the shared recording-playlist table styles and standard disabled-button colors. The Name column receives spare space so the index and action columns remain compact. Playlist rows show their current index, name, voice, word count and local date and time added, using the same format as Drum Machine. Preserve creation dates when editing or reordering. Leave old entries’ dates unknown rather than substituting the current date.

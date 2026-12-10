@@ -15,7 +15,7 @@ test('splits long text without losing or repeating selections or splitting surro
   const chunks = speechChunks(text);
   assert.equal(chunks.join(''), text);
   assert.ok(chunks.length > 1);
-  assert.ok(chunks.every(chunk => chunk.length <= 240 && !/^[\uDC00-\uDFFF]|[\uD800-\uDBFF]$/u.test(chunk)));
+  assert.ok(chunks.every(chunk => chunk.length <= 120 && !/^[\uDC00-\uDFFF]|[\uD800-\uDBFF]$/u.test(chunk)));
   assert.deepEqual(speechChunks(''), []);
   assert.deepEqual(speechChunks(' Two words. '), [' Two words. ']);
 });

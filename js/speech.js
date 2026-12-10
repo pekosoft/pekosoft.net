@@ -6,7 +6,7 @@
   const defaults = { voice: '', speed: 1, pitch: 1, volume: 100 };
   const settingsKey = 'speech.settings';
 
-  function speechChunks(text, limit = 240) {
+  function speechChunks(text, limit = 120) {
     const chunks = [];
     while (text.length > limit) {
       const head = text.slice(0, limit);
@@ -225,21 +225,19 @@
       get('down').disabled = index < 0 || index >= entries.length - 1;
     }
 
-    function applyControl(key, value, persist = true) {
+    function applyControl(key, value, persist = true, keepInput = false) {
       const input = get(key), knob = get(key + '-knob');
       const [min, max] = limits[key];
       const next = bounded(key, value);
       settings[key] = next;
+      if (persist && current) current[key] = next;
       if (key === 'volume') {
         volumeSlider.value = next;
         window.syncLinkedRangeField?.(volumeSlider);
-        if (persist) {
-          if (current) current.volume = next;
-          saveSettings();
-        }
+        if (persist) saveSettings();
         return;
       }
-      input.value = next;
+      if (!keepInput) input.value = next;
       const label = key[0].toUpperCase() + key.slice(1);
       knob.style.setProperty('--knob-angle', (-135 + (next - min) / (max - min) * 270) + 'deg');
       knob.setAttribute('aria-label', label + ': ' + next + '×');
@@ -250,6 +248,10 @@
       const input = get(key);
       applyControl(key, settings[key], false);
       if (key === 'volume') continue;
+      input.addEventListener('input', () => {
+        const value = input.valueAsNumber;
+        if (Number.isFinite(value) && value >= min && value <= max) applyControl(key, value, true, true);
+      });
       input.addEventListener('change', () => applyControl(key, input.value));
       const step = 0.05;
       window.bindKnobControl?.(get(key + '-knob'), {
@@ -298,17 +300,19 @@
 
     function speakChunk(run) {
       if (run !== current || run.paused || run.held || run.utterance) return;
-      const text = run.chunks[run.index];
-      if (text === undefined) {
+      const chunk = run.chunks[run.index];
+      if (chunk === undefined) {
         if (!loop || !run.repeatable) return stop('', true);
-        run.index = run.offset = 0;
+        run.index = run.offset = run.chunkOffset = 0;
         showProgress(run, 0);
         run.timer = setTimeout(() => speakChunk(run), 0);
         return;
       }
+      const text = chunk.slice(run.chunkOffset);
       if (!text.trim()) {
         run.offset += text.length;
         showProgress(run, run.offset);
+        run.chunkOffset = 0;
         run.index++;
         return speakChunk(run);
       }
@@ -316,21 +320,37 @@
       run.utterance = utterance;
       utterance.voice = run.voice;
       utterance.lang = run.voice.lang;
-      utterance.rate = run.speed;
-      utterance.pitch = run.pitch;
-      utterance.volume = run.volume / 100 * getOutput();
+      // Compare the numbers we supplied, not Web IDL float getters, which may round them.
+      const applied = { speed: run.speed, pitch: run.pitch, volume: run.volume / 100 * getOutput() };
+      utterance.rate = applied.speed;
+      utterance.pitch = applied.pitch;
+      utterance.volume = applied.volume;
       utterance.onboundary = event => {
         if (current !== run || run.utterance !== utterance || !Number.isFinite(event.charIndex)) return;
-        const next = run.offset + Math.max(0, Math.min(event.charIndex, text.length));
+        const boundary = Math.max(0, Math.min(Math.trunc(event.charIndex), text.length));
+        const next = run.offset + boundary;
         if (run.source && run.source.start + next > run.source.end) showProgress(run, next);
+        if (boundary === 0 || boundary === text.length || run.paused || run.held) return;
+        const volume = run.volume / 100 * getOutput();
+        if (applied.speed === run.speed && applied.pitch === run.pitch && applied.volume === volume) return;
+
+        // Active utterance options cannot reliably be changed in place. Continue
+        // from the next reported boundary with the current controls.
+        clearTimeout(run.timer);
+        run.utterance = null;
+        run.offset = next;
+        run.chunkOffset += boundary;
+        synth.cancel();
+        run.timer = setTimeout(() => speakChunk(run), 0);
       };
       utterance.onend = () => {
         if (current !== run || run.utterance !== utterance) return;
         clearTimeout(run.timer);
         run.utterance = null;
-        // Some voices omit word boundary events; completed chunks still have an exact end.
+        // Voices without boundary events pick up new controls on the next chunk.
         run.offset += text.length;
         showProgress(run, run.offset);
+        run.chunkOffset = 0;
         run.index++;
         speakChunk(run);
       };
@@ -381,7 +401,7 @@
       if (synth.paused) synth.resume();
       progress = source;
       current = {
-        source, repeatable, offset: 0, voice, speed: config.speed, pitch: config.pitch, volume: config.volume,
+        source, repeatable, offset: 0, chunkOffset: 0, voice, speed: config.speed, pitch: config.pitch, volume: config.volume,
         chunks: speechChunks(text), index: 0, paused: false, held: false, utterance: null, timer: null
       };
       updateButtons();

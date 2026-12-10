@@ -35,6 +35,10 @@ All ruler and guide lines must use the same explicit SVG contract:
 - Follow the shared [guides text selection convention](pekosoft.md#guides-text-selection-convention). It applies to Meters and Player's separate ruler layout as well as the standard Timeline layout.
 - Keep Phasescope's `Correlation: ` label and value start anchored independently of the displayed value's width. Reserve a fixed signed-value width for the centered readout so undefined correlation (`-`) and live updates do not move the label.
 
+## Player Timeline Crosshair
+
+Audio Player and Video Player share a passive Timeline overlay styled like Meters. Show unsnapped time using the current Timeline scale, and cursor level in dBFS using the waveform’s channel lanes. Clamp the readout to the visible plot in both Fit and Detail modes. Keep the last touch position in plot coordinates and preserve existing seek and selection gestures. Store the setting per tool, independently of Meters; default off. Do not include the overlay in bitmap exports.
+
 ## Meters Canvas Ownership
 
 - Meter plots use a crosshair cursor, matching Player Timeline. Rulers and module controls retain their existing cursors.

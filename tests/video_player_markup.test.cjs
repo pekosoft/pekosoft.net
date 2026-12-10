@@ -108,3 +108,13 @@ test('both Players shorten Markers button text without renaming controls in Help
     }
   }
 });
+
+test('both Players offer an independent Crosshair toggle in Timeline and contextual Help', () => {
+  for (const tool of ['audio_player', 'video_player']) {
+    const page = render(`tools/${tool}.php`, `/${tool}`);
+    assert.match(page, /id="timeline-container"[\s\S]*?class="timeline-crosshair" hidden aria-hidden="true"[\s\S]*?id="timeline-crosshair-button"[^>]+aria-pressed="false" data-help-entry="Timeline Crosshair"[^>]*>[\s\S]*?\/icons.svg#crosshair[\s\S]*?class="button-text">Crosshair<\/span>/);
+    assert.match(page, /id="meters-crosshair-button"/);
+    const help = render('help.php', `/help?t=${tool}`);
+    assert.match(help, /data-help-entry="Timeline Crosshair">Crosshair/);
+  }
+});

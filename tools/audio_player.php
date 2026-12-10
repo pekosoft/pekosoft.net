@@ -417,6 +417,7 @@
           <canvas id="static-waveform" width="4096" height="256"></canvas>
           <canvas id="playhead" width="4096" height="256"></canvas>
           <svg id="marker-lines" viewBox="0 0 4096 256" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div class="timeline-crosshair" hidden aria-hidden="true"><div class="timeline-crosshair-tooltip"></div></div>
         </div>
         <div class="timeline-rulers">
           <svg id="bpm-ruler" viewBox="0 0 4096 24" aria-label="Beats ruler"></svg>
@@ -426,6 +427,13 @@
       </div>
     </div>
     <div class="module-footer wrapper colored">
+      <button id="timeline-crosshair-button" class="square" title="Toggle crosshair" aria-label="Crosshair" aria-pressed="false" data-help-entry="Timeline Crosshair">
+        <svg class="icons">
+          <use href="/icons.svg#crosshair" />
+        </svg>
+        <span class="button-text">Crosshair</span>
+      </button>
+
       <button id="guides-button" class="square" title="Toggle guides">
         <svg class="icons">
           <use href="/icons.svg#guides" />

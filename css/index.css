@@ -1077,39 +1077,39 @@ body:not(.hide-module-footers) .container > .module-body:has(+ .module-footer) {
   touch-action: pinch-zoom;
 }
 
-#meters-container .meters-crosshair {
+:is(#meters-container .meters-crosshair, #timeline-container .timeline-crosshair) {
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
 }
 
-#meters-container .meters-crosshair::before,
-#meters-container .meters-crosshair::after {
+:is(#meters-container .meters-crosshair, #timeline-container .timeline-crosshair)::before,
+:is(#meters-container .meters-crosshair, #timeline-container .timeline-crosshair)::after {
   content: '';
   position: absolute;
   background-color: var(--grey2);
 }
 
-#meters-container .meters-crosshair::before {
+:is(#meters-container .meters-crosshair, #timeline-container .timeline-crosshair)::before {
   top: 0;
   bottom: 0;
-  left: var(--meter-crosshair-x, 0px);
+  left: var(--crosshair-x, var(--meter-crosshair-x, 0px));
   width: 1px;
 }
 
-#meters-container .meters-crosshair::after {
+:is(#meters-container .meters-crosshair, #timeline-container .timeline-crosshair)::after {
   left: 0;
   right: 0;
-  top: var(--meter-crosshair-y, 0px);
+  top: var(--crosshair-y, var(--meter-crosshair-y, 0px));
   height: 1px;
 }
 
-#meters-container .meters-crosshair-tooltip {
+:is(#meters-container .meters-crosshair-tooltip, #timeline-container .timeline-crosshair-tooltip) {
   position: absolute;
   z-index: 1;
   width: max-content;
-  max-width: calc(100% - 8px);
+  max-width: calc(var(--crosshair-visible-width, 100%) - 8px);
   box-sizing: border-box;
   padding: 4px 6px;
   border: 1px solid var(--grey2);

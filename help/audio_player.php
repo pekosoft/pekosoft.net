@@ -288,6 +288,14 @@
 </div>
 
 <div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#crosshair" /></svg>
+  <div class="justify">
+    <h1 data-help-entry="Timeline Crosshair">Crosshair <span class="object">button</span></h1>
+    Shows the time and cursor level on the waveform. Move the pointer over the waveform, or touch it to position the crosshair. Does not change how you seek or select. <span class="default">Default: off.</span>
+  </div>
+</div>
+
+<div class="feature-row border">
   <svg class="standard-image-help">
     <use href="/icons.svg#guides"></use>
   </svg>

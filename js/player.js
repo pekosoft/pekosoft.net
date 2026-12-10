@@ -110,6 +110,11 @@ const timelineScroll = document.querySelector('#timeline-container .timeline-scr
 const playerTimeline = document.querySelector('#timeline-container .player-timeline');
 const timelineRulerGroups = document.querySelectorAll('#timeline-container .timeline-rulers');
 const waveformOverlay = document.querySelector('#timeline-container .waveform-overlay');
+const timelineCrosshair = waveformOverlay?.querySelector('.timeline-crosshair');
+const timelineCrosshairReadout = timelineCrosshair?.querySelector('.timeline-crosshair-tooltip');
+let timelineCrosshairOn = false;
+let timelineCrosshairPointer = null;
+
 const cssVars = getComputedStyle(document.documentElement);
 const colorPrimary = cssVars.getPropertyValue('--color1').trim();
 const colorSecondary = cssVars.getPropertyValue('--color2').trim();
@@ -161,6 +166,7 @@ const STORAGE = {
     inputMonitor: 'player.input_monitor',
     showGuides: 'player.show_guides',
     timelineZoom: 'player.timeline_zoom',
+    timelineCrosshair: 'player.timeline_crosshair',
     rulers: 'player.rulers',
     snap: 'player.snap',
     snapNote: 'player.snap_note',
@@ -2328,6 +2334,92 @@ function bindKeyboardAction(element, actionFn) {
     });
 }
 
+function updateTimelineCrosshair() {
+    if (!timelineCrosshair) return;
+    const pointer = timelineCrosshairPointer;
+    if (!timelineCrosshairOn || !pointer) {
+        timelineCrosshair.hidden = true;
+        return;
+    }
+
+    const rect = staticCanvas.getBoundingClientRect();
+    const scrollRect = timelineScroll.getBoundingClientRect();
+    const visibleLeft = Math.max(0, scrollRect.left - rect.left);
+    const visibleRight = Math.min(rect.width, scrollRect.left + timelineScroll.clientWidth - rect.left);
+    const x = pointer.touch ? pointer.x * rect.width : pointer.x - rect.left;
+    const y = pointer.touch ? pointer.y * rect.height : pointer.y - rect.top;
+    if (x < visibleLeft || x >= visibleRight || y < 0 || y >= rect.height) {
+        timelineCrosshair.hidden = true;
+        return;
+    }
+
+    const duration = loadedAudioBuffer?.duration ?? PLAYER_TIMELINE_EMPTY_DURATION;
+    const channels = loadedAudioBuffer?.numberOfChannels ?? 1;
+    const lane = y / rect.height * channels;
+    const channel = Math.floor(lane);
+    const amplitude = Math.abs(1 - 2 * (lane - channel));
+    const level = amplitude > 0 ? (20 * Math.log10(amplitude)).toFixed(3) : '−∞';
+    const name = channels === 2 ? (channel === 0 ? 'L' : 'R') : channel + 1;
+    const time = formatTime(Math.floor(x / rect.width * duration * 1000));
+    const readout = `Time: ${time}\n${channels > 1 ? `Channel: ${name}\n` : ''}Cursor: ${level} dBFS`;
+    if (timelineCrosshairReadout.textContent !== readout) timelineCrosshairReadout.textContent = readout;
+
+    timelineCrosshair.style.setProperty('--crosshair-x', `${Math.floor(x)}px`);
+    timelineCrosshair.style.setProperty('--crosshair-y', `${Math.floor(y)}px`);
+    timelineCrosshair.style.setProperty('--crosshair-visible-width', `${visibleRight - visibleLeft}px`);
+    timelineCrosshair.hidden = false;
+
+    const width = timelineCrosshairReadout.offsetWidth;
+    const height = timelineCrosshairReadout.offsetHeight;
+    const left = x + 12 + width <= visibleRight - 4 ? x + 12 : x - width - 12;
+    const top = y + 12 + height <= rect.height - 4 ? y + 12 : y - height - 12;
+    timelineCrosshairReadout.style.left = `${Math.max(visibleLeft + 4, Math.min(visibleRight - width - 4, left))}px`;
+    timelineCrosshairReadout.style.top = `${Math.max(4, Math.min(rect.height - height - 4, top))}px`;
+}
+
+function bindTimelineCrosshair() {
+    const button = document.getElementById('timeline-crosshair-button');
+    if (!button || !timelineCrosshair) return;
+
+    const clear = () => {
+        timelineCrosshairPointer = null;
+        updateTimelineCrosshair();
+    };
+    const apply = (enabled) => {
+        timelineCrosshairOn = enabled;
+        button.classList.toggle('button-on', enabled);
+        button.setAttribute('aria-pressed', String(enabled));
+        if (!enabled) clear();
+    };
+    const move = (event) => {
+        if (!timelineCrosshairOn || !event.isPrimary) return;
+        const touch = event.pointerType === 'touch';
+        const rect = touch ? staticCanvas.getBoundingClientRect() : null;
+        if (touch && (!rect.width || !rect.height)) return;
+        timelineCrosshairPointer = touch
+            ? { touch, x: (event.clientX - rect.left) / rect.width, y: (event.clientY - rect.top) / rect.height }
+            : { touch, x: event.clientX, y: event.clientY };
+        updateTimelineCrosshair();
+    };
+
+    apply(localStorage.getItem(STORAGE.timelineCrosshair) === 'on');
+    button.addEventListener('click', () => {
+        localStorage.setItem(STORAGE.timelineCrosshair, timelineCrosshairOn ? 'off' : 'on');
+        apply(!timelineCrosshairOn);
+    });
+    for (const type of ['pointerenter', 'pointerdown', 'pointermove', 'pointerup']) {
+        staticCanvas.addEventListener(type, move);
+    }
+    staticCanvas.addEventListener('pointerleave', (event) => {
+        if (event.isPrimary && event.pointerType !== 'touch') clear();
+    });
+    staticCanvas.addEventListener('pointercancel', (event) => {
+        if (event.isPrimary) clear();
+    });
+    document.addEventListener('scroll', updateTimelineCrosshair, true);
+    window.addEventListener('blur', clear);
+}
+
 function bindWaveformSelection() {
     if (!staticCanvas) return;
 
@@ -2525,6 +2617,7 @@ function bindWaveformEditControls() {
 
 window.addEventListener('load', () => {
     bindWaveformSelection();
+    bindTimelineCrosshair();
     bindWaveformEditControls();
     setBpmValue(bpmValue, false);
     if (snapNoteSelect) {
@@ -4099,6 +4192,7 @@ function redrawTimelineCanvas() {
 
     drawPanLine();
     drawDbRuler();
+    updateTimelineCrosshair();
     window.refreshMarkerModule?.();
 }
 

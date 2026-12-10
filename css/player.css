@@ -185,6 +185,10 @@ canvas {
   min-height: 0;
 }
 
+#timeline-container .timeline-crosshair {
+  z-index: 2;
+}
+
 #timeline-container .timeline-rulers {
   flex: 0 0 24px;
   height: 24px;

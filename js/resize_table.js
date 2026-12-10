@@ -7,8 +7,8 @@ function isCompactTableColumn(header) {
   return header.dataset.compactColumn !== undefined;
 }
 
-function shouldHideCompactColumnLabel(width, height, labelWidth, availableWidth) {
-  return width <= height + 1 || Math.ceil(labelWidth) > availableWidth;
+function shouldHideCompactColumnLabel(width, squareWidth, labelWidth, availableWidth) {
+  return width <= squareWidth + 1 || Math.ceil(labelWidth) > availableWidth;
 }
 
 function getTableColumnWidthsStorageKey(table, prefix = TABLE_COLUMN_WIDTHS_STORAGE_PREFIX, includeMode = true) {
@@ -95,6 +95,18 @@ function setupResizableTables() {
       .filter((header) => getComputedStyle(header).display !== 'none');
     let compactHeaders = [];
     let labelObserver;
+    let compactBodyRow;
+    let rowObserver;
+    const syncCompactBodyRow = () => {
+      const row = [...table.tBodies].find(body => body.rows.length)?.rows[0];
+      const dataRow = row && row.cells.length > 0 && row.cells[0].colSpan === 1 ? row : null;
+      if (dataRow === compactBodyRow) return;
+      compactBodyRow = dataRow;
+      if (!rowObserver && !compactBodyRow) return;
+      rowObserver ||= new ResizeObserver(() => window.requestAnimationFrame(syncColumnWidths));
+      rowObserver.disconnect();
+      if (compactBodyRow) rowObserver.observe(compactBodyRow);
+    };
     const updateCompactLabels = () => {
       compactHeaders.forEach(header => {
         const label = header.querySelector('.compact-column-label');
@@ -103,7 +115,8 @@ function setupResizableTables() {
         const { paddingLeft, paddingRight } = getComputedStyle(header);
         const innerWidth = header.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
         header.toggleAttribute('data-compact-label-hidden',
-          shouldHideCompactColumnLabel(width, height, label.getBoundingClientRect().width, innerWidth));
+          shouldHideCompactColumnLabel(width, Number(header.dataset.defaultColumnWidth) || height,
+            label.getBoundingClientRect().width, innerWidth));
       });
     };
     const refreshCompactHeaders = () => {
@@ -168,6 +181,8 @@ function setupResizableTables() {
       if (resizingHeader || table.classList.contains('table-cards')) return;
 
       refreshCompactHeaders();
+      if (compactHeaders.length) syncCompactBodyRow();
+      const bodyRowHeight = compactHeaders.length ? compactBodyRow?.getBoundingClientRect().height : 0;
       const headers = getVisibleHeaders();
       if (!headers.length) return;
 
@@ -185,7 +200,7 @@ function setupResizableTables() {
         const index = [...header.parentElement.cells].indexOf(header);
         const savedWidth = Number(savedWidths[getTableColumnKey(header, index)]);
         if (isCompactTableColumn(header)) {
-          const squareWidth = Math.round(header.getBoundingClientRect().height);
+          const squareWidth = Math.round(bodyRowHeight || header.getBoundingClientRect().height);
           header.dataset.defaultColumnWidth = String(squareWidth);
           const compactWidth = savedWidth > 0 ? savedWidth : squareWidth;
           header.dataset.columnWidth = String(compactWidth);
@@ -503,6 +518,10 @@ function setupResizableTables() {
       childList: true,
       subtree: true
     });
+    if (compactHeaders.length) {
+      const bodyObserver = new MutationObserver(() => window.requestAnimationFrame(syncColumnWidths));
+      [...table.tBodies].forEach(body => bodyObserver.observe(body, { childList: true }));
+    }
     const sizeObserver = new ResizeObserver(() => {
       window.requestAnimationFrame(syncColumnWidths);
     });

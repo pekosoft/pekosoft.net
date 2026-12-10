@@ -16,8 +16,6 @@ $features = [
   ['field', 'Speed', 'field', 'Sets speech speed. A value of 1 is normal. You can adjust it during playback. The change takes effect at the next word boundary, or after the current passage if the voice does not report word boundaries.'],
   ['field', 'Pitch', 'field', 'Sets speech pitch. A value of 1 is normal. You can adjust it during playback. The change takes effect at the next word boundary, or after the current passage if the voice does not report word boundaries.'],
   ['sound', 'Volume', 'slider', 'Adjusts listening volume before or during playback. Changes take effect at the next word boundary or after the current passage. Global Sound and Volume also apply.'],
-  ['download', 'Download', 'button', 'Requires audio from the selected voice. Browser voices play directly without exposing their audio to the page, so they cannot be downloaded or opened in Audio Player.'],
-  ['download', 'Format', 'menu', 'Lists the audio formats available to Pekosoft in the browser. A supported format does not make a browser voice downloadable.'],
   ['view_list', 'Playlist', 'module', 'Stores named text and voice settings in this browser. Shows each entry’s index, voice, word count and when it was added. Entries saved before timestamps were recorded show no date or time. Use the row buttons to play, reopen or remove an entry. Select an entry to move it.'],
   ['field', 'Name', 'field', 'Names an entry before you add it to Playlist. Leave it blank to use the first words.'],
   ['plus', 'Add', 'button', 'Adds the selected text, or the whole editor, with the current voice settings. Available in Controls and Playlist. Enter a name or leave it blank to use the first words.'],

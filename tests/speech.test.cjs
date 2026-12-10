@@ -26,7 +26,7 @@ test('restores valid settings, preserving stored zeros', () => {
     {voice: 'id', speed: 2, pitch: 0, volume: 0});
 });
 
-test('shares formats with Audio Player and filters by browser codec support', () => {
+test('Audio Player formats are filtered by browser codec support', () => {
   const vm = require('node:vm');
   const fs = require('node:fs');
   const window = {};

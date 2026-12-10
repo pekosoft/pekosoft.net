@@ -300,9 +300,6 @@
     for (const [name, delta] of [['decrease', -1], ['increase', 1]]) {
       get('volume-' + name).addEventListener('click', () => applyControl('volume', settings.volume + delta));
     }
-    for (const format of window.getAudioRecordingFormats()) {
-      get('format').add(new Option(format.label, format.value));
-    }
 
     const getOutput = () => window.getOutputVolumeLevel?.() ?? 1;
     const soundOn = () => window.PekoSound?.getGlobal() ?? true;

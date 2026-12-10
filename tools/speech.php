@@ -44,14 +44,12 @@
         $speechButton('loop', 'Loop', 'loop', 'Repeat spoken text', 'aria-pressed="false"');
         $speechButton('preview', 'Preview', 'speech', 'Preview voice', 'disabled aria-label="Preview voice" data-status-label="Preview voice" data-help-entry="Preview voice"');
         $speechButton('add-controls', 'Add', 'plus', 'Add speech to playlist', 'disabled');
-        $speechButton('download', 'Download', 'download', 'Download speech audio', 'disabled');
         ?>
       </div>
       <div class="controls-values wrapper speech-wide-field">
         <div class="pair"><label for="speech-voice">Voice:</label><select id="speech-voice" disabled><option>Loading voices…</option></select></div>
       </div>
       <div class="controls-values wrapper">
-        <div class="pair"><label for="speech-format">Format:</label><select id="speech-format" disabled></select></div>
         <?php foreach ([
           ['speed', 'Speed', 0.5, 2, 0.05, 1],
           ['pitch', 'Pitch', 0, 2, 0.05, 1],
@@ -126,7 +124,6 @@
   <script src="/js/modules.js?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/modules.js') ?>"></script>
   <script src="/js/drag.js?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/drag.js') ?>"></script>
   <script src="/js/recording_playlist_store.js?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/recording_playlist_store.js') ?>"></script>
-  <script src="/js/audio_formats.js?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/audio_formats.js') ?>"></script>
   <script src="/js/speech.js?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/speech.js') ?>"></script>
   <?php require $_SERVER['DOCUMENT_ROOT'] . '/elements/beta_footer.php'; ?>
 </body>

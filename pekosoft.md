@@ -361,7 +361,7 @@ Pekosoft favors:
 - minimal distraction
 - real utility over feature bloat
 
-In Text mode, cut long button labels without an ellipsis and leave space at the right edge. Preserve centered short labels and the existing button grid.
+In Text mode, cut long button labels without an ellipsis at the edge of the content box. Use equal left and right padding. Preserve centered short labels and the existing button grid.
 
 More menus use the same control layout and spacing as the regular module view. The More control indicates when its menu is open. More stays open until the user activates that module's More control again. Outside interactions and changes to module layout or visibility must preserve this mode. Global Reset is the exception and closes every module menu. Modules with data tables offer column controls in More. Use the shared control styles and save visibility separately for each tool and table. Keep at least one column visible, preserve saved widths and apply the same column choices in Cards view where supported.
 

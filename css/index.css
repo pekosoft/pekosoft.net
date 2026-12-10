@@ -1526,8 +1526,6 @@ body:not(.hide-module-footers) .container > .module-body:has(+ .module-footer) {
   min-inline-size: 0;
   overflow: hidden;
   text-overflow: clip;
-  /* Keep the hard cut inside the button without moving centered short labels. */
-  clip-path: inset(0 4px 0 0);
 }
 
 .show-button-text button:not(.transparent):not(.icon-only):not(.square):not(.toc-button):hover .button-text {

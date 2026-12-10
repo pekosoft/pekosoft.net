@@ -118,3 +118,11 @@ test('both Players offer an independent Crosshair toggle in Timeline and context
     assert.match(help, /data-help-entry="Timeline Crosshair">Crosshair/);
   }
 });
+
+test('only Audio Player Controls offer Add for a separate edited waveform', () => {
+  const audio = render('tools/audio_player.php', '/audio_player');
+  const video = render('tools/video_player.php', '/video_player');
+  assert.match(audio, /id="controls-container"[\s\S]*?id="add-playlist-snapshot-button"[^>]* disabled>[\s\S]*?\/icons.svg#plus[\s\S]*?<span class="button-text">Add<\/span>/);
+  assert.doesNotMatch(video, /id="add-playlist-snapshot-button"/);
+  assert.match(render('help.php', '/help?t=audio_player'), /<h1>Add <span class="object">button<\/span><\/h1>[\s\S]*?separate WAV in Playlist: Custom/);
+});

@@ -113,3 +113,41 @@ test('text drags are untouched and Open files uses the same import path', () => 
     assert.deepEqual(app.played, [1]);
     assert.equal(app.input.value, '');
 });
+
+test('Controls Add appends an independent WAV using the whole working buffer and markers', () => {
+    const snapshot = source.slice(source.indexOf('function canAddPlaylistSnapshot('), source.indexOf('// Download audio'));
+    const buffer = { length: 123 };
+    const markers = [{ name: 'Cue', sampleOffset: 20 }];
+    const original = { name: 'Original.flac', file: {} };
+    const playlist = [original, { name: 'EDIT - original.wav' }];
+    const alerts = [];
+    const context = {
+        isVideoPlayer: false, currentPlaylistItem: original, loadedAudioBuffer: buffer, timelineMarkers: markers,
+        recordingPending: false, recordingStream: null, mediaRecorder: null, alert: message => alerts.push(message),
+        addPlaylistSnapshotButton: { addEventListener(type, handler) { this[type] = handler; } },
+        getCustomPlaylist: () => playlist, File, Blob, console,
+        encodeAudioBufferToWavBlob(actualBuffer, actualMarkers) {
+            assert.equal(actualBuffer, buffer);
+            assert.equal(actualMarkers, markers);
+            return new Blob([new Uint8Array([1, 2, 3])], { type: 'audio/wav' });
+        },
+        addToPlaylist([file], { renderedAudio }) {
+            assert.equal(renderedAudio, buffer);
+            playlist.push({ name: file.name, file });
+        }
+    };
+    vm.runInNewContext(snapshot, context);
+    context.addPlaylistSnapshotButton.click();
+    assert.equal(playlist.length, 3);
+    assert.equal(playlist[0], original);
+    assert.equal(playlist[2].file.name, 'Edit 2 - Original.wav');
+    assert.equal(playlist[2].file.type, 'audio/wav');
+    assert.equal(context.currentPlaylistItem, original);
+    context.recordingPending = true;
+    context.addPlaylistSnapshotButton.click();
+    context.recordingPending = false;
+    context.loadedAudioBuffer = null;
+    context.addPlaylistSnapshotButton.click();
+    assert.equal(playlist.length, 3);
+    assert.deepEqual(alerts, []);
+});

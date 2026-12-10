@@ -131,6 +131,13 @@
 
         <?php if ($isVideoPlayer): ?>
         <?php require $_SERVER['DOCUMENT_ROOT'] . '/elements/open_in_audio_player.php'; ?>
+        <?php else: ?>
+        <button id="add-playlist-snapshot-button" class="square grey" type="button" title="Add current waveform to Playlist" disabled>
+          <svg class="icons">
+            <use href="/icons.svg#plus" />
+          </svg>
+          <span class="button-text">Add</span>
+        </button>
         <?php endif; ?>
 
         <button id="toggle-loop-button" class="square" title="Toggle loop">

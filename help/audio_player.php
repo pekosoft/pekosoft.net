@@ -122,6 +122,14 @@
 </div>
 
 <div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#plus"></use></svg>
+  <div class="justify">
+    <h1>Add <span class="object">button</span></h1>
+    Adds the entire current waveform and its markers as a separate WAV in Playlist: Custom. The original entry stays unchanged and playback continues. A selection does not limit the copy. Open the new entry and use Download to keep the file when you leave the page.
+  </div>
+</div>
+
+<div class="feature-row border">
   <svg class="standard-image-help">
     <use href="/icons.svg#loop"></use>
   </svg>

@@ -25,6 +25,7 @@ const nextButton = document.getElementById('next-button');
 const stopButton = document.getElementById('stop-button');
 const recordButton = document.getElementById('record-button');
 const downloadButton = document.getElementById('download-button');
+const addPlaylistSnapshotButton = document.getElementById('add-playlist-snapshot-button');
 const openInAudioPlayerButton = document.getElementById('open-in-audio-player-button');
 const toggleLoop = document.getElementById('toggle-loop-button');
 const toggleSound = document.getElementById('toggle-sound-button');
@@ -1345,6 +1346,11 @@ function updateActionButtonStates() {
     if (videoSession && normalizeButton) normalizeButton.disabled = normalizeUnavailable;
     setButtonGrey(normalizeButton, normalizeUnavailable);
     setButtonGrey(reverseButton, !hasTimelineDuration || isRecording);
+    if (addPlaylistSnapshotButton) {
+        const unavailable = !canAddPlaylistSnapshot();
+        addPlaylistSnapshotButton.disabled = unavailable;
+        setButtonGrey(addPlaylistSnapshotButton, unavailable);
+    }
     setButtonGrey(copyAudioButton, !hasTimelineDuration || isRecording);
     setButtonGrey(cutButton, !hasTimelineDuration || isRecording);
     setButtonGrey(pasteButton, !hasAudioClipboard || isRecording);
@@ -3208,6 +3214,7 @@ if (!isVideoPlayer) recordButton.addEventListener('click', async () => {
     if (!mediaRecorder || mediaRecorder.state === 'inactive') {
         setPlaylistView('custom');
         recordingPending = true;
+        updateActionButtonStates();
         pendingInputRequests++;
         const requestId = ++recordingRequestId;
         const format = recordingFormats.find(format => format.value === recordingFormatSelect.value);
@@ -3458,6 +3465,34 @@ openInAudioPlayerButton?.addEventListener('click', () => {
         if (item !== currentPlaylistItem || !canOpenVideoAudio()) return false;
         return !hasWorkingVideo() || window.confirm('Opening the audio in this tab closes the working video. Export first if you need to keep a recording or its edits. Continue?');
     } });
+});
+
+function canAddPlaylistSnapshot() {
+    return !isVideoPlayer && loadedAudioBuffer?.length > 0
+        && !recordingPending && !recordingStream && mediaRecorder?.state !== 'recording';
+}
+
+function getPlaylistSnapshotName(sourceName, items) {
+    const stem = (sourceName || 'Audio').replace(/\.[^.]+$/, '') || 'Audio';
+    const existingNames = new Set(items.map(item => item.name.toLowerCase()));
+    let filename = `Edit - ${stem}.wav`;
+    for (let number = 2; existingNames.has(filename.toLowerCase()); number++) {
+        filename = `Edit ${number} - ${stem}.wav`;
+    }
+    return filename;
+}
+
+addPlaylistSnapshotButton?.addEventListener('click', () => {
+    if (!canAddPlaylistSnapshot()) return;
+    try {
+        const buffer = loadedAudioBuffer;
+        const name = getPlaylistSnapshotName(currentPlaylistItem?.name, getCustomPlaylist());
+        const blob = encodeAudioBufferToWavBlob(buffer, timelineMarkers);
+        addToPlaylist([new File([blob], name, { type: blob.type })], { renderedAudio: buffer });
+    } catch (error) {
+        console.error('Could not add waveform to playlist:', error);
+        alert('The edited audio could not be added to Playlist.');
+    }
 });
 
 // Download audio
@@ -4773,7 +4808,7 @@ function setAutoCleanDeadFilesEnabled(enabled) {
     }
 }
 
-function addToPlaylist(files) {
+function addToPlaylist(files, { renderedAudio = null } = {}) {
     if (!files || files.length === 0) return;
     setPlaylistView('custom');
     const added = [];
@@ -4787,16 +4822,17 @@ function addToPlaylist(files) {
                 type: file.type,
                 lastModified: file.lastModified,
                 addedAt: Date.now(),
-                file: file,
-                duration: null,
-                channels: null,
-                waveformPeaks: null,
+                file,
+                downloadable: Boolean(renderedAudio),
+                duration: renderedAudio?.duration ?? null,
+                channels: renderedAudio?.numberOfChannels ?? null,
+                waveformPeaks: renderedAudio ? createPlaylistWaveformPeaks(renderedAudio) : null,
                 waveformPreviewPending: false,
                 waveformLoadingProgress: null
             };
             playlist.push(item);
             added.push(item);
-            if (!isVideoPlayer) {
+            if (!isVideoPlayer && !renderedAudio) {
                 updatePlaylistItemDuration(item);
                 updatePlaylistItemWaveform(item);
             }
@@ -5170,12 +5206,18 @@ function playPlaylistItem(index, { autoplay = true } = {}) {
         revokeGeneratedAudioUrl();
         generatedAudioObjectUrl = url;
         audioPlayer.src = url;
-        downloadButton.dataset.audioUrl = item.recording ? url : '';
-        downloadButton.dataset.audioType = item.recording ? item.type : '';
+        const downloadable = item.recording || item.downloadable;
+        downloadButton.dataset.audioUrl = downloadable ? url : '';
+        downloadButton.dataset.audioType = downloadable ? item.type : '';
     } catch (error) {
         console.error('Error creating object URL for playlist item:', error);
         return;
     }
+
+    // Do not offer a snapshot (or edits) of the previous file while this file decodes.
+    loadedAudioBuffer = null;
+    clearMetaInfo();
+    clearStaticWaveform();
 
     const playLoadedFile = async () => {
         if (mainAudioContext.state === 'suspended') {
@@ -5204,9 +5246,6 @@ function playPlaylistItem(index, { autoplay = true } = {}) {
         syncVisualFreeze();
         updateActionButtonStates();
     }
-
-    clearMetaInfo();
-    clearStaticWaveform();
 
     const reader = new FileReader();
     reader.onload = (e) => {

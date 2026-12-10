@@ -31,10 +31,44 @@
         const entries = config ? JSON.parse(config.textContent) : [];
         const bindings = new Map(entries.map(([key, selector]) => [key, selector]));
         const controls = new Map();
-        for (const [key, selector] of bindings) {
+        const legacy = document.getElementById('legacy-shortcut-tooltips');
+
+        function addTooltip(selector, keys, caption, always) {
             const button = document.querySelector(selector);
-            if (!button) continue;
-            controls.set(button, { key, previous: button.getAttribute('aria-keyshortcuts') });
+            if (!button) return;
+            if (!controls.has(button)) controls.set(button, {
+                active: [], always: [], caption,
+                previous: button.getAttribute('aria-keyshortcuts'),
+                authoredTitle: button.getAttribute('title'),
+                appliedTitle: undefined
+            });
+            controls.get(button)[always ? 'always' : 'active'].push(...keys);
+        }
+        for (const [key, selector, caption] of entries) addTooltip(selector, [key], caption, false);
+        for (const [keys, selector, caption, always] of legacy ? JSON.parse(legacy.textContent) : []) {
+            addTooltip(selector, keys, caption, always);
+        }
+
+        function updateTooltip(button) {
+            const control = controls.get(button);
+            if (!control) return;
+            const current = button.getAttribute('title');
+            if (current !== control.appliedTitle) control.authoredTitle = current;
+            const keys = [...new Set([...(disabled() ? [] : control.active), ...control.always])];
+            const title = keys.length
+                ? `${control.authoredTitle || control.caption || 'Keyboard shortcut'} (${keys.join(' / ')})`
+                : control.authoredTitle;
+            control.appliedTitle = title;
+            if (title === current) return;
+            if (title === null) button.removeAttribute('title');
+            else button.setAttribute('title', title);
+        }
+
+        if (typeof MutationObserver === 'function' && controls.size) {
+            const titles = new MutationObserver(records => {
+                for (const button of new Set(records.map(record => record.target))) updateTooltip(button);
+            });
+            for (const button of controls.keys()) titles.observe(button, { attributes: true, attributeFilter: ['title'] });
         }
 
         const modules = entries.length ? [...document.querySelectorAll('body > .container[id$="-container"]')] : [];
@@ -60,10 +94,12 @@
                     }
                 } else module.removeAttribute('tabindex');
             }
-            for (const [button, { key, previous }] of controls) {
-                const shortcuts = enabled ? [previous, key].filter(Boolean).join(' ') : previous;
+            for (const [button, { active, always, previous }] of controls) {
+                const keys = [...(previous?.split(/\s+/) ?? []), ...(enabled ? active : []), ...always];
+                const shortcuts = [...new Set(keys)].join(' ');
                 if (shortcuts) button.setAttribute('aria-keyshortcuts', shortcuts);
                 else button.removeAttribute('aria-keyshortcuts');
+                updateTooltip(button);
             }
         }
 

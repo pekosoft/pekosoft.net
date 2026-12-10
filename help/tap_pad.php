@@ -18,6 +18,14 @@
   </div>
 </div>
 
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#tap_pad" /></svg>
+  <div class="justify">
+    <h1>Tap <span class="object">button</span></h1>
+    Measures tempo from repeated taps on the pad.
+  </div>
+</div>
+
 <div class="feature-row border"><svg class="standard-image-help">
     <use href="/icons.svg#play"></use>
   </svg>

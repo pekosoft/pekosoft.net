@@ -178,6 +178,14 @@
   </div>
 </div>
 
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#eject" /></svg>
+  <div class="justify">
+    <h1>Open <span class="object">button</span></h1>
+    Opens an SVG file for editing.
+  </div>
+</div>
+
 <div class="feature-row border"><svg class="standard-image-help">
     <use href="/icons.svg#download"></use>
   </svg>

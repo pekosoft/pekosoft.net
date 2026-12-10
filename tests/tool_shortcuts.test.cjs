@@ -29,23 +29,27 @@ test('each tool renders shortcuts and uses the same registry for its Help list',
     const page = render(`tools/${tool}.php`, `/${tool}`);
     const json = page.match(/id="tool-shortcut-config" type="application\/json">([^<]+)</);
     assert.ok(json, tool);
-    assert.deepEqual(JSON.parse(json[1]), rows);
+    assert.deepEqual(JSON.parse(json[1]), rows.map(row => row.slice(0, 3)));
     const help = render('help.php', `/help?t=${tool}`);
     assert.match(help, /<h1>Keyboard shortcuts<\/h1>/);
     for (const [key, , action] of rows) {
       assert.match(key, /^[A-Z0-9]$/);
       assert.ok(help.includes(`<kbd>${key}</kbd> ${action}`), `${tool}: ${key}`);
+      const individual = help.slice(0, help.indexOf('<h1>Keyboard shortcuts'));
+      assert.match(individual, new RegExp(`<kbd title="[^"]+">${key}</kbd>`), `${tool}: individual Help for ${key}`);
     }
     assert.doesNotMatch(help, /<keyb>/);
   }
   assert.doesNotMatch(render('help.php', '/help?t=index'), /id="tool-shortcut-config"/);
+  assert.match(render('help.php', '/help?t=speech'), /\/icons\.svg\?v=\d+#keyboard/);
 });
 
 test('tool letters honor focus, editing, native activation, disabled controls and the settings toggle', () => {
   const actions = [];
   const handlers = {};
   const settings = new Map();
-  const attributes = new Map();
+  const attributes = new Map([['title', 'Start playback']]);
+  let notifyTitle;
   class Element {
     closest(selector) { return this[field(selector)] ? this : null; }
     matches() { return this.enabled; }
@@ -76,9 +80,13 @@ test('tool letters honor focus, editing, native activation, disabled controls an
     localStorage: { getItem: key => settings.get(key), setItem: (key, value) => settings.set(key, value) },
     getComputedStyle: () => ({ visibility: 'visible' }),
     Element,
+    MutationObserver: class {
+      constructor(callback) { notifyTitle = () => callback([{ target: button }]); }
+      observe() {}
+    },
     document: {
       readyState: 'complete',
-      getElementById: id => id === 'toggle-tool-shortcuts' ? toggle : { textContent: '[["P","#play","Play"]]' },
+      getElementById: id => id === 'legacy-shortcut-tooltips' ? null : id === 'toggle-tool-shortcuts' ? toggle : { textContent: '[["P","#play","Play"]]' },
       querySelector: () => button,
       querySelectorAll: () => [],
       addEventListener: (type, fn) => { handlers[type] = fn; }
@@ -103,9 +111,15 @@ test('tool letters honor focus, editing, native activation, disabled controls an
   press({ key: 'P' });
   assert.deepEqual(actions, ['prevent','click']);
   assert.equal(attributes.get('aria-keyshortcuts'), 'P');
+  assert.equal(attributes.get('title'), 'Start playback (P)');
+  button.setAttribute('title', 'Pause playback');
+  notifyTitle();
+  notifyTitle();
+  assert.equal(attributes.get('title'), 'Pause playback (P)');
   handlers.toggle();
   press();
   assert.equal(settings.get('global.tool_shortcuts'), 'off');
   assert.equal(attributes.has('aria-keyshortcuts'), false);
+  assert.equal(attributes.get('title'), 'Pause playback');
   assert.deepEqual(actions, ['prevent','click']);
 });

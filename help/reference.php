@@ -112,6 +112,14 @@
 </div>
 
 <div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#skip_right" /></svg>
+  <div class="justify">
+    <h1>Next <span class="object">button</span></h1>
+    Selects the next Reference tab. Returns to the first tab after the last.
+  </div>
+</div>
+
+<div class="feature-row border">
   <svg class="standard-image-help">
     <use href="/icons.svg#view_list"></use>
   </svg>

@@ -199,9 +199,17 @@ require_once __DIR__ . '/tool_shortcuts.php';
 $shortcutRelease = in_array($requestPath, $toolSlugs, true)
     ? $requestPath
     : (in_array($currentScript, $toolPages, true) ? pathinfo($currentScript, PATHINFO_FILENAME) : '');
-$shortcutBindings = toolShortcutConfig($shortcutRelease)['bindings'] ?? [];
+$shortcutConfig = toolShortcutConfig($shortcutRelease);
+$shortcutBindings = array_map(static fn ($row) => array_slice($row, 0, 3), $shortcutConfig['bindings'] ?? []);
+$legacyShortcutTooltips = [];
+foreach ($shortcutConfig['legacy'] ?? [] as $row) {
+    if (isset($row[2])) $legacyShortcutTooltips[] = [$row[0], $row[2], $row[1], $row[4]];
+}
 if ($shortcutBindings):
 ?>
 <script id="tool-shortcut-config" type="application/json"><?= json_encode($shortcutBindings, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
+<?php if ($legacyShortcutTooltips): ?>
+<script id="legacy-shortcut-tooltips" type="application/json"><?= json_encode($legacyShortcutTooltips, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
+<?php endif; ?>
 <?php endif; ?>
 <script defer src="/js/tool_shortcuts.js?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/tool_shortcuts.js') ?>"></script>

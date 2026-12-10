@@ -20,7 +20,7 @@
 
   <div id="tool-container" class="container">
     <div class="module-body pad-container border no-swipe">
-      <button id="tap-button" class="pad">0</button>
+      <button id="tap-button" class="pad" title="Tap tempo" data-help-entry="Tap">0</button>
     </div>
     <div class="module-footer wrapper colored">
       <button id="tap-play-button" class="square" title="Toggle play">

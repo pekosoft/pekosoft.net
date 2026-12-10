@@ -718,7 +718,7 @@
 </div>
 
 <div class="feature-row border">
-  <svg class="standard-image-help" aria-hidden="true"><use href="/icons.svg#asterisk" /></svg>
+  <svg class="standard-image-help" aria-hidden="true"><use href="/icons.svg?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg') ?>#keyboard" /></svg>
   <div class="justify"><h1>Shortcuts <span class="object">option</span></h1>Toggles tool keyboard shortcuts and Drum Machine performance keys. See each tool’s Help for its keys. Browser shortcuts and standard control navigation are unchanged. <span class="default">Default: on.</span></div>
 </div>
 

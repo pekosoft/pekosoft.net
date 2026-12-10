@@ -111,6 +111,14 @@
 </div>
 
 <div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#skip_right" /></svg>
+  <div class="justify">
+    <h1>Prev / Next <span class="object">button</span></h1>
+    Opens the previous or next file in Playlist.
+  </div>
+</div>
+
+<div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#loop" /></svg>
   <div class="justify">
     <h1>Loop <span class="object">button</span></h1>
@@ -195,6 +203,14 @@
   <div class="justify">
     <h1>Markers <span class="object">module</span></h1>
     Place markers at positions in the video Timeline and use them to navigate. Video markers do not require WAV metadata.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#plus" /></svg>
+  <div class="justify">
+    <h1>Drop marker <span class="object">button</span></h1>
+    Adds a marker at the current video position.
   </div>
 </div>
 

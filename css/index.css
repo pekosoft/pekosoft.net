@@ -3669,6 +3669,51 @@ body > #panel-container.module-maximized > .module-body {
   padding-inline-start: 1.5em;
 }
 
-.tool-shortcut-list kbd {
+kbd:not(.voice-shortcut) {
+  display: inline-block;
+  box-sizing: border-box;
+  min-inline-size: 1.65em;
+  padding: 0 .32em;
+  border: 1px solid var(--grey2);
+  border-block-end-width: 2px;
+  border-radius: .24em;
+  background: var(--grey1);
+  color: var(--white);
   font-family: Consolas, monospace;
+  line-height: 1.25;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.tool-shortcut-list > li + li {
+  margin-block-start: .25em;
+}
+
+.feature-row h1:has(+ .help-shortcut-keycaps) {
+  display: inline;
+}
+
+.help-shortcut-keycaps {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: .3em;
+  margin-inline-start: .55em;
+  margin-block-end: .3em;
+  vertical-align: baseline;
+}
+
+@media (max-width: 600px) {
+  .feature-row h1:has(+ .help-shortcut-keycaps) {
+    display: block;
+  }
+
+  .help-shortcut-keycaps {
+    display: flex;
+    margin-inline-start: 0;
+    margin-block-end: .4em;
+  }
+
+  .help-shortcut-break {
+    display: none;
+  }
 }

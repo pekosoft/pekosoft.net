@@ -28,6 +28,14 @@
   </div>
 </div>
 
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#view_list" /></svg>
+  <div class="justify">
+    <h1>View <span class="object">button</span></h1>
+    Switches between the standard table and Cards.
+  </div>
+</div>
+
 <div class="feature-row border"><svg class="standard-image-help">
     <use href="/icons.svg#arrow_up_down"></use>
   </svg>
@@ -110,7 +118,7 @@
     <use href="/icons.svg#play"></use>
   </svg>
   <div class="justify">
-    <h1>Play <span class="object">button</span></h1>
+    <h1 data-shortcut-help="Transport Play">Play <span class="object">button</span></h1>
     Plays or pauses the Timeline with audio. Pausing preserves the playback position. <span class="default">Default: off.</span>
   </div>
 </div>

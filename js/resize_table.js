@@ -3,6 +3,14 @@
 const TABLE_COLUMN_WIDTHS_STORAGE_PREFIX = 'site.table-column-widths.v1:';
 const TABLE_COLUMN_MIN_WIDTH = 24;
 
+function isCompactTableColumn(header) {
+  return header.dataset.compactColumn !== undefined;
+}
+
+function shouldHideCompactColumnLabel(width, height, labelWidth, availableWidth) {
+  return width <= height + 1 || Math.ceil(labelWidth) > availableWidth;
+}
+
 function getTableColumnWidthsStorageKey(table, prefix = TABLE_COLUMN_WIDTHS_STORAGE_PREFIX, includeMode = true) {
   const explicitKey = table.dataset.columnWidthsKey || table.id;
   const pageKey = (window.location?.pathname || '/').replace(/\/$/, '') || '/';
@@ -36,7 +44,9 @@ function saveTableColumnWidths(table) {
   const widths = {};
   [...table.querySelectorAll('thead th')].forEach((header, index) => {
     const width = Number(header.dataset.columnWidth);
-    if (Number.isFinite(width) && width > 0) {
+    if (Number.isFinite(width) && width > 0
+      && (!isCompactTableColumn(header)
+        || width !== Number(header.dataset.defaultColumnWidth))) {
       widths[getTableColumnKey(header, index)] = Math.round(width);
     }
   });
@@ -83,6 +93,33 @@ function setupResizableTables() {
 
     const getVisibleHeaders = () => [...table.querySelectorAll('thead th')]
       .filter((header) => getComputedStyle(header).display !== 'none');
+    let compactHeaders = [];
+    let labelObserver;
+    const updateCompactLabels = () => {
+      compactHeaders.forEach(header => {
+        const label = header.querySelector('.compact-column-label');
+        if (!label) return;
+        const { width, height } = header.getBoundingClientRect();
+        const { paddingLeft, paddingRight } = getComputedStyle(header);
+        const innerWidth = header.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
+        header.toggleAttribute('data-compact-label-hidden',
+          shouldHideCompactColumnLabel(width, height, label.getBoundingClientRect().width, innerWidth));
+      });
+    };
+    const refreshCompactHeaders = () => {
+      const nextHeaders = [...table.querySelectorAll('thead th[data-compact-column]')];
+      if (nextHeaders.length === compactHeaders.length
+        && nextHeaders.every((header, index) => header === compactHeaders[index])) return;
+      compactHeaders = nextHeaders;
+      if (!labelObserver && !compactHeaders.length) return;
+      labelObserver ||= new ResizeObserver(updateCompactLabels);
+      labelObserver.disconnect();
+      compactHeaders.forEach(header => {
+        labelObserver.observe(header);
+        const label = header.querySelector('.compact-column-label');
+        if (label) labelObserver.observe(label);
+      });
+    };
     let resizingHeader = null;
     let startX = 0;
     let startWidth = 0;
@@ -105,7 +142,7 @@ function setupResizableTables() {
       || table.closest?.('#updates')
     );
     const getMinimumTableWidth = () => {
-      if (isUpdatesTable()) return 0;
+      if (isUpdatesTable() || table.classList.contains('compact-columns-only')) return 0;
       const minimumWidth = getComputedStyle(table).minWidth;
       return Math.max(table.parentElement?.clientWidth || 0,
         minimumWidth?.endsWith('px') ? parseFloat(minimumWidth) : 0);
@@ -130,18 +167,30 @@ function setupResizableTables() {
     const syncColumnWidths = () => {
       if (resizingHeader || table.classList.contains('table-cards')) return;
 
+      refreshCompactHeaders();
       const headers = getVisibleHeaders();
       if (!headers.length) return;
 
+      const fillHeader = compactHeaders.length
+        ? headers.find(header => !isCompactTableColumn(header))
+        : null;
+      table.classList.toggle('compact-columns-only', compactHeaders.length > 0 && !fillHeader);
       const savedWidths = readSavedTableColumnWidths(table);
-      headers.forEach((header, index) => {
+      headers.forEach(header => {
         const width = Math.round(header.getBoundingClientRect().width);
         if (width > 0 && !header.dataset.defaultColumnWidth) {
           header.dataset.defaultColumnWidth = String(width);
         }
 
+        const index = [...header.parentElement.cells].indexOf(header);
         const savedWidth = Number(savedWidths[getTableColumnKey(header, index)]);
-        if (Number.isFinite(savedWidth) && savedWidth > 0) {
+        if (isCompactTableColumn(header)) {
+          const squareWidth = Math.round(header.getBoundingClientRect().height);
+          header.dataset.defaultColumnWidth = String(squareWidth);
+          const compactWidth = savedWidth > 0 ? savedWidth : squareWidth;
+          header.dataset.columnWidth = String(compactWidth);
+          header.style.width = `${compactWidth}px`;
+        } else if (Number.isFinite(savedWidth) && savedWidth > 0) {
           header.dataset.columnWidth = String(savedWidth);
           header.style.width = `${savedWidth}px`;
         } else if (width > 0 && !header.dataset.columnWidth) {
@@ -158,19 +207,26 @@ function setupResizableTables() {
         && minimumTableWidth !== previousMinimumTableWidth) {
         const scale = minimumTableWidth / previousMinimumTableWidth;
         headers.forEach((header) => {
+          if (isCompactTableColumn(header)) return;
           header.dataset.columnWidth = String(Number(header.dataset.columnWidth) * scale);
           header.dataset.defaultColumnWidth = String(Number(header.dataset.defaultColumnWidth) * scale);
           header.style.width = `${header.dataset.columnWidth}px`;
         });
       }
       previousMinimumTableWidth = minimumTableWidth;
-      if (totalWidth < minimumTableWidth) {
+      if (!compactHeaders.length && totalWidth < minimumTableWidth) {
         rebaseColumnWidths(headers);
       }
 
       let syncedWidth = headers.reduce((width, header) => {
         return width + Number(header.dataset.columnWidth || 0);
       }, 0);
+      if (fillHeader && syncedWidth < minimumTableWidth) {
+        const fillWidth = Number(fillHeader.dataset.columnWidth) + minimumTableWidth - syncedWidth;
+        fillHeader.dataset.columnWidth = String(fillWidth);
+        fillHeader.style.width = `${fillWidth}px`;
+        syncedWidth = minimumTableWidth;
+      }
       const updatesWidth = (isUpdatesTable() ? table.parentElement?.clientWidth : 0) || 0;
       if (updatesWidth > syncedWidth && headers.length) {
         const fillHeader = headers[0];
@@ -180,6 +236,7 @@ function setupResizableTables() {
         syncedWidth = updatesWidth;
       }
       if (syncedWidth > 0) table.style.width = `${Math.max(syncedWidth, minimumTableWidth)}px`;
+      updateCompactLabels();
     };
 
     const finishResize = () => {
@@ -316,7 +373,7 @@ function setupResizableTables() {
       const storedWidth = headers.reduce((width, visibleHeader) => {
         return width + Number(visibleHeader.dataset.columnWidth || 0);
       }, 0);
-      if (storedWidth < getMinimumTableWidth()) {
+      if (!compactHeaders.length && storedWidth < getMinimumTableWidth()) {
         rebaseColumnWidths(headers, !defaultsAreFinalized);
         defaultsAreFinalized = true;
         bounds = header.getBoundingClientRect();
@@ -433,7 +490,7 @@ function setupResizableTables() {
       const storedWidth = headers.reduce((width, header) => {
         return width + Number(header.dataset.columnWidth || 0);
       }, 0);
-      if (storedWidth < getMinimumTableWidth()) rebaseColumnWidths(headers, true);
+      if (!compactHeaders.length && storedWidth < getMinimumTableWidth()) rebaseColumnWidths(headers, true);
       defaultsAreFinalized = true;
     });
 

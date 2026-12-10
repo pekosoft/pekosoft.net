@@ -479,6 +479,19 @@ table.resizable-columns {
   min-width: 100%;
 }
 
+table.resizable-columns.compact-columns-only {
+  min-width: 0;
+}
+
+th[data-compact-column] .compact-column-label {
+  display: inline-block;
+  inline-size: max-content;
+}
+
+th[data-compact-label-hidden] .compact-column-label {
+  opacity: 0;
+}
+
 table.resizable-columns:has(th.column-resizing)::after {
   content: "";
   position: absolute;

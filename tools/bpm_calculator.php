@@ -23,8 +23,8 @@
       <table class="over scrollable-table" data-cards-key="bpm_calculator.table_view" data-cards-button="table-view-button" data-cards-heading="Value">
         <thead>
           <tr>
-            <th id="select-header" title="Select row">Select</th>
-            <th id="note-header" title="Note symbol">Note</th>
+            <th id="select-header" title="Select row" data-compact-column><span class="compact-column-label">Select</span></th>
+            <th id="note-header" title="Note symbol" data-compact-column><span class="compact-column-label">Note</span></th>
             <th id="value-header" title="Note value">Value</th>
             <th id="ms-header" title="Delay time in milliseconds">Ms</th>
             <th id="hz-header" title="Frequency in Hertz">Hz</th>
@@ -35,9 +35,9 @@
             <th id="bpm-header" title="Corresponding BPM">BPM</th>
             <th id="diff-header" title="Difference in BPM">Diff</th>
             <th id="percent-header" title="Percentage relative to the Crotchet">Percent</th>
-            <th id="rest-header" title="Rest symbol">Rest</th>
-            <th id="play-header" title="Play note duration">Play</th>
-            <th id="close-header" title="Close row">Close</th>
+            <th id="rest-header" title="Rest symbol" data-compact-column><span class="compact-column-label">Rest</span></th>
+            <th id="play-header" title="Play note duration" data-compact-column><span class="compact-column-label">Play</span></th>
+            <th id="close-header" title="Close row" data-compact-column><span class="compact-column-label">Close</span></th>
           </tr>
         </thead>
         <tbody id="result-table">

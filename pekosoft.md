@@ -203,7 +203,11 @@ and column resizing for long values. Cards may wrap text.
 Always center table header text, independently of the table or column's body-cell
 alignment. Scope column-specific alignment rules to `td` so they never override
 headers. Center standalone icon buttons, such as Play and Remove, on both axes
-in their table cells. Keep card action placement independent.
+in their table cells. Mark columns that contain only buttons or icons with
+`data-compact-column`: their default width matches the row height. Keep the
+header name available for tooltips, Help and assistive technology, but hide it
+visually until the full label fits in a widened column. Keep card action
+placement independent.
 Use `icons.svg#weight` for file size in bytes and `icons.svg#resize` for resizing.
 
 All tables use 4px `--grey1` borders, `--black` body and header backgrounds and

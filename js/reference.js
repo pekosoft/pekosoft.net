@@ -990,6 +990,13 @@ function renderTable() {
     th.textContent = columnLabel;
     th.dataset.columnLabel = columnLabel;
     th.title = getReferenceHeaderTooltip(state.activeMode, columnLabel);
+    if (columnLabel === 'Play') {
+      th.dataset.compactColumn = '';
+      const label = document.createElement('span');
+      label.className = 'compact-column-label';
+      label.textContent = columnLabel;
+      th.replaceChildren(label);
+    }
     const width = columnWidths.get(columnLabel);
     if (width) {
       th.dataset.columnWidth = width;

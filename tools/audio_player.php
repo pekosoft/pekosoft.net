@@ -499,10 +499,10 @@
           <thead>
             <tr>
               <th class="marker-col-number" scope="col" data-column-icon="hash" data-column-name="Number">#</th>
-              <th class="marker-col-play" scope="col" data-column-icon="play">Play</th>
+              <th class="marker-col-play" scope="col" data-column-icon="play" title="Play" data-compact-column><span class="compact-column-label">Play</span></th>
               <th class="marker-col-name" scope="col" data-column-icon="text">Name</th>
               <th class="marker-col-time" scope="col" data-column-icon="clock">Time</th>
-              <th class="marker-col-delete" scope="col" data-column-icon="delete">Delete</th>
+              <th class="marker-col-delete" scope="col" data-column-icon="delete" title="Delete" data-compact-column><span class="compact-column-label">Delete</span></th>
             </tr>
           </thead>
           <tbody id="marker-items"></tbody>
@@ -539,8 +539,8 @@
               <th class="col-type" title="File type" data-column-icon="notepad">Type</th>
               <th class="col-modified" title="Last modified" data-column-icon="clock">Modified</th>
               <th class="col-added" title="Added to playlist" data-column-icon="calendar">Added</th>
-              <th class="col-play" title="Play track" data-column-icon="play">Play</th>
-              <th class="col-remove" title="Remove track" data-column-icon="delete">Remove</th>
+              <th class="col-play" title="Play track" data-column-icon="play" data-compact-column><span class="compact-column-label">Play</span></th>
+              <th class="col-remove" title="Remove track" data-column-icon="delete" data-compact-column><span class="compact-column-label">Remove</span></th>
             </tr>
           </thead>
           <tbody id="playlist-items">

@@ -3708,7 +3708,6 @@ kbd:not(.voice-shortcut) {
   min-inline-size: 1.65em;
   padding: 0 .32em;
   border: 1px solid var(--grey2);
-  border-block-end-width: 2px;
   border-radius: .24em;
   background: var(--grey1);
   color: var(--white);

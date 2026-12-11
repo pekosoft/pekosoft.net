@@ -210,6 +210,10 @@ body.settings-sidebar-open:has(#settings-panel-toolbar-close, .settings-quick-ac
   white-space: nowrap;
 }
 
+.site-ui-screen-saver, .screen-saver {
+  --screen-saver-mark-size: min(72vmin, 1024px);
+}
+
 .site-ui-screen-saver[hidden] { display: none; }
 
 .site-ui-screen-saver:not([hidden]) {
@@ -229,7 +233,7 @@ html.invert-colors body > .site-ui-screen-saver-root-inversion { filter: invert(
 .site-ui-screen-saver-mark {
   display: grid;
   place-items: center;
-  width: min(42vmin, 512px);
+  width: var(--screen-saver-mark-size);
   aspect-ratio: 1;
   mask-position: center;
   mask-repeat: no-repeat;

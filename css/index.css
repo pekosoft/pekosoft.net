@@ -2160,8 +2160,8 @@ body.settings-sidebar-open #toggle-settings-panel-button {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: min(42vmin, 512px);
-  height: min(42vmin, 512px);
+  width: var(--screen-saver-mark-size);
+  height: var(--screen-saver-mark-size);
   fill: var(--grey1);
   animation: screen-saver-spin 8s linear infinite;
   transform: translate(-50%, -50%);

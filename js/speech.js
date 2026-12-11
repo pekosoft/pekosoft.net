@@ -269,10 +269,13 @@
     function updateButtons() {
       const voice = voices.get(settings.voice);
       const hasText = Boolean(chosenText().trim());
-      setToggle('play', Boolean(current && !current.paused));
-      setDisabled('play', !current && !(voice && hasText));
+      const previewing = Boolean(current?.preview);
+      const reading = Boolean(current && !previewing);
+      setToggle('play', reading && !current.paused);
+      setDisabled('play', !reading && !(voice && hasText));
       setDisabled('stop', !current);
-      setDisabled('preview', !voice);
+      setToggle('preview', previewing);
+      setDisabled('preview', !previewing && !voice);
       setDisabled('set', !voice || !window.SharedSpeechVoice);
       setDisabled('clear', !editor.value);
       setDisabled('copy', !editor.value);
@@ -362,7 +365,7 @@
       if (run !== current || run.paused || run.held || run.utterance) return;
       const chunk = run.chunks[run.index];
       if (chunk === undefined) {
-        if (!loop || !run.repeatable) return stop('', true);
+        if (!loop || run.preview) return stop('', true);
         run.index = run.offset = run.chunkOffset = 0;
         showProgress(run, 0);
         run.timer = setTimeout(() => speakChunk(run), 0);
@@ -422,7 +425,7 @@
           'network': 'The online voice couldn’t connect.',
           'voice-unavailable': 'The selected voice is no longer available.',
           'language-unavailable': 'The selected English voice isn’t available.',
-          'not-allowed': 'The browser blocked speech playback. Press Play to try again.',
+          'not-allowed': 'The browser blocked speech playback. Try again.',
           'audio-hardware': 'The browser couldn’t access the audio output.',
           'audio-busy': 'The audio output is busy.'
         };
@@ -454,7 +457,7 @@
       }
     }
 
-    function start(text, config, { source = null, repeatable = true } = {}) {
+    function start(text, config, { source = null, preview = false } = {}) {
       const voice = voices.get(config.voice);
       if (!voice) return say('That voice isn’t available. Select an English voice and try again.');
       if (!text.trim()) return;
@@ -463,7 +466,7 @@
       if (synth.paused) synth.resume();
       progress = source;
       current = {
-        source, repeatable, offset: 0, chunkOffset: 0, voice, speed: config.speed, pitch: config.pitch, volume: config.volume,
+        source, preview, offset: 0, chunkOffset: 0, voice, speed: config.speed, pitch: config.pitch, volume: config.volume,
         chunks: speechChunks(text), index: 0, paused: false, held: false, utterance: null, timer: null
       };
       updateButtons();
@@ -680,7 +683,7 @@
       }
     });
     get('play').addEventListener('click', () => {
-      if (!current) {
+      if (!current || current.preview) {
         const startIndex = editor.selectionStart === editor.selectionEnd ? 0 : editor.selectionStart;
         return start(chosenText(), settings, {source: {text: editor.value, start: startIndex, end: startIndex}});
       }
@@ -689,7 +692,10 @@
       updateButtons();
     });
     get('stop').addEventListener('click', () => stop());
-    get('preview').addEventListener('click', () => start(sample, settings, {repeatable: false}));
+    get('preview').addEventListener('click', () => {
+      if (current?.preview) stop();
+      else start(sample, settings, {preview: true});
+    });
     get('set').addEventListener('click', () => {
       const voice = voices.get(settings.voice);
       if (!voice || !window.SharedSpeechVoice) return;

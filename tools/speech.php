@@ -42,7 +42,7 @@
         $speechButton('play', 'Play', 'play', 'Play or pause speech', 'disabled aria-label="Play" aria-pressed="false"');
         $speechButton('stop', 'Stop', 'stop', 'Stop speech', 'disabled');
         $speechButton('loop', 'Loop', 'loop', 'Repeat spoken text', 'aria-pressed="false"');
-        $speechButton('preview', 'Preview', 'speech', 'Preview voice', 'disabled aria-label="Preview voice" data-status-label="Preview voice" data-help-entry="Preview voice"');
+        $speechButton('preview', 'Preview', 'speech', 'Play or stop voice preview', 'disabled aria-label="Preview voice" aria-pressed="false" data-status-label="Preview voice" data-help-entry="Preview voice"');
         $speechButton('set', 'Set', 'check', 'Set voice for Panel and Notepad', 'disabled');
         $speechButton('add-controls', 'Add', 'plus', 'Add speech to playlist', 'disabled');
         ?>

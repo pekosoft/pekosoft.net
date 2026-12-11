@@ -67,6 +67,9 @@ test('Speech renders shared Controls and Help without unsupported Meters', () =>
   const play = speech.match(/<button[^>]+id="speech-play"[^>]*>[\s\S]*?<\/button>/)?.[0] ?? '';
   assert.match(play, /aria-label="Play" aria-pressed="false"/);
   assert.match(play, /#play"[\s\S]*?class="button-text">Play<\/span>/);
+  const preview = speech.match(/<button[^>]+id="speech-preview"[^>]*>[\s\S]*?<\/button>/)?.[0] ?? '';
+  assert.match(preview, /aria-label="Preview voice" aria-pressed="false"/);
+  assert.match(preview, /#speech"[\s\S]*?class="button-text">Preview<\/span>/);
   assert.match(speech, /<button[^>]+id="speech-voice-knob"[^>]+role="slider"[^>]+data-help-entry="Voice" data-help-kind="menu"/);
   const help = render('help.php', '/help?t=speech');
   assert.match(help, /<h1>Voice\s*<span class="object">menu<\/span>[\s\S]+?Voice knob/);

@@ -1015,7 +1015,7 @@
           drawVertical: (svg, size) => utils.drawVerticalRuler(svg, { ...size, color, ticks: vertical, labels }),
           drawHorizontal: (svg, size) => utils.drawHorizontalRuler(svg, { ...size, color, ticks: horizontal })
         });
-        this.timelineGuideLines = utils.getTickExtensionLines({ width, height, vertical, horizontal: rulers ? horizontal : [] });
+        this.timelineGuideLines = utils.getTickExtensionLines({ width, height, vertical, horizontal });
       }
 
       // Keep guide lines on the same canvas as hits so Save and Copy retain them.

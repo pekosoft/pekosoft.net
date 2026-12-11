@@ -35,7 +35,7 @@ All ruler and guide lines must use the same explicit SVG contract:
 - Follow the shared [guides text selection convention](pekosoft.md#guides-text-selection-convention). It applies to Meters and Player's separate ruler layout as well as the standard Timeline layout.
 - Keep Phasescope's `Correlation: ` label and value start anchored independently of the displayed value's width. Reserve a fixed signed-value width for the centered readout so undefined correlation (`-`) and live updates do not move the label.
 
-Drum Machine Timeline labels its four voice lanes and shows time in seconds before the current moment, like Piano. Turning Rulers off gives the entire layout to the plot and keeps horizontal lane guides available. Draw Drum Machine guides in the plot canvas so its bitmap exports retain the guides without the outer rulers.
+Drum Machine Timeline labels its four voice lanes and shows time in seconds before the current moment, like Piano. Turning Rulers off gives the entire layout to the plot. Guides controls both the horizontal lane lines and the vertical time lines, even with the rulers hidden. Draw Drum Machine guides in the plot canvas so its bitmap exports retain the guides without the outer rulers.
 
 ## Player Timeline Crosshair
 

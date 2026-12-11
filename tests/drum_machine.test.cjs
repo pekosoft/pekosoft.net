@@ -3230,3 +3230,29 @@ test('Drum Machine provides real centered L/R analyser taps before voice panning
   assert.equal(split.connections[1].channel, 1);
   assert.notEqual(source.pre.analyserLeft, source.pre.analyserRight);
 });
+
+test('Timeline time lines follow Guides independently of Rulers', () => {
+  const { machine, context } = createMachine();
+  vm.runInContext(fs.readFileSync(require.resolve('../js/svg_timeline.js'), 'utf8'), context);
+  let rulers = true;
+  const lines = [];
+  let start;
+  const plot = {
+    beginPath() {},
+    moveTo(x, y) { start = [x, y]; },
+    lineTo(x, y) { lines.push([...start, x, y]); },
+    stroke() {}
+  };
+  machine.timelineRulers = { getVisible: () => rulers, render() {} };
+
+  for (const visible of [true, false]) {
+    rulers = visible;
+    for (const guides of [true, false]) {
+      machine.state.timelineGuides = guides;
+      lines.length = 0;
+      machine.drawTimelineGuides(plot, 480, 160, 40, { getPropertyValue: () => '#222222' });
+      assert.equal(lines.filter(([x1, , x2]) => x1 === x2).length, guides ? 7 : 0);
+      assert.equal(lines.filter(([, y1, , y2]) => y1 === y2).length, guides ? 3 : 0);
+    }
+  }
+});

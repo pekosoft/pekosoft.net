@@ -388,7 +388,7 @@
     <use href="/icons.svg#guides"></use>
   </svg>
   <div class="justify">
-    <h1>Guides <span class="object">button</span></h1>Toggles guides for the drum lanes and, when Rulers is on, the time ticks. This local button overrides the Settings Guides option for Timeline only. <span class="default">Default: follows Settings Guides.</span>
+    <h1>Guides <span class="object">button</span></h1>Shows or hides the drum lane and time lines inside the plot, independently of Rulers. This local button overrides the Settings Guides option for Timeline only. <span class="default">Default: follows Settings Guides.</span>
   </div>
 </div>
 

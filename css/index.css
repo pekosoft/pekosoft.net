@@ -2084,6 +2084,12 @@ body.settings-sidebar-open #toggle-settings-panel-button {
   padding: 0 0 4px;
 }
 
+/* Match the edge inset of the icons in the pinned toolbars. */
+#burger-container #toc .toc-content .toc-button,
+#settings-menu-container #settings-panel .settings-panel-scroll :is(.toc-button, .setting-row) {
+  padding-inline: 6px;
+}
+
 .settings-panel-content {
   display: flex;
   flex-direction: column;

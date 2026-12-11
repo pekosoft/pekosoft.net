@@ -2838,6 +2838,17 @@ button.grey .icons {
   display: none;
 }
 
+.help-section-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .25em .8em;
+  margin-bottom: 16px;
+  padding: var(--text-panel-padding);
+  background-color: var(--black);
+  text-align: start;
+}
+
 .three-columns-container .column-middle > .feature-row:last-child {
   margin-bottom: 0;
 }

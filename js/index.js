@@ -1130,7 +1130,15 @@ function scrollToRequestedHelpEntry() {
   const entry = parameters.get('e');
   const kind = parameters.get('k')?.replace(/s$/, '').toLocaleLowerCase();
   const path = window.location.pathname.replace(/\/$/, '');
-  if (!entry || !/\/help(?:\.php)?$/.test(path)) return;
+  if (!/\/help(?:\.php)?$/.test(path)) return;
+
+  const fragment = window.location.hash.slice(1);
+  const section = fragment.startsWith('help-section-') ? document.getElementById(fragment) : null;
+  if (section) {
+    section.scrollIntoView({ block: 'start' });
+    return;
+  }
+  if (!entry) return;
 
   const normalizedEntry = entry.trim().replace(/:\s*$/, '').toLocaleLowerCase();
   const headings = Array.from(document.querySelectorAll('.feature-row h1')).filter((element) => {

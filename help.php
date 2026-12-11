@@ -23,6 +23,7 @@ if ($requestedRelease !== '' && !is_file($_SERVER['DOCUMENT_ROOT'] . "/help/$req
 <head>
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/elements/head.php");
   require($_SERVER['DOCUMENT_ROOT'] . "/elements/release_type.php");
+  require($_SERVER['DOCUMENT_ROOT'] . "/elements/help_sections.php");
   $release = isset($_GET['t']) ? $requestedRelease : 'default';
   $filePath = $_SERVER['DOCUMENT_ROOT'] . "/help/" . $release . ".php";
   $hasHelpFile = file_exists($filePath);
@@ -48,7 +49,7 @@ if ($requestedRelease !== '' && !is_file($_SERVER['DOCUMENT_ROOT'] . "/help/$req
       if ($hasHelpFile) {
         ob_start();
         include($filePath);
-        echo annotateToolShortcutHelp($release, ob_get_clean());
+        echo addHelpSectionLinks(annotateToolShortcutHelp($release, ob_get_clean()));
         renderToolShortcutHelp($release);
       } else {
         echo "<div class='feature-row border'><div class='justify help-not-found'><h1>Help file not found</h1>This Help entry is not available.</div></div>";

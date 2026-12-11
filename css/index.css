@@ -3733,6 +3733,7 @@ kbd:not(.voice-shortcut) {
   margin-inline-start: .55em;
   margin-block-end: .3em;
   vertical-align: baseline;
+  transform: translateY(-2px);
 }
 
 .help-shortcut-heading {

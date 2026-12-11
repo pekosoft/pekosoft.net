@@ -311,6 +311,8 @@ The heading button shows the current view and cycles Grid, List, Table.
 Grid is the default for overviews across sites. Use `grid`, `list`, and
 `table` in URL values, filenames, and internal view IDs, and use the matching
 `#view_grid`, `#view_list`, and `#view_table` icons.
+Use `data-view-control` on overview view links so visited-link colors do not
+change their icons. Keep any explicit selected-view accent.
 Worksheet and playlist view settings are separate from overviews: they offer
 Table and Grid and default to Table. Drum Machine History uses Table, Grid,
 JSON and JavaScript.

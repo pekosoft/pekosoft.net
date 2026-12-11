@@ -370,6 +370,11 @@ table:not(.table-cards) :is(.icons, .icons-small, .icon-small, .entry-metadata-i
   height: var(--table-icon-size);
 }
 
+/* Overview view links are controls, not visited page indicators. */
+a[data-view-control] > .icons {
+  fill: var(--white);
+}
+
 .overview-view-control {
   flex: none;
   margin: 0;

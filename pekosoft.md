@@ -372,7 +372,7 @@ Pekosoft favors:
 - minimal distraction
 - real utility over feature bloat
 
-In Text mode, cut long button labels without an ellipsis at the edge of the content box. Use equal left and right padding. Preserve centered short labels and the existing button grid.
+In Text mode, cut long button labels without an ellipsis at the edge of the content box. Use equal left and right padding. Preserve centered short labels and the existing button grid. Give labels a font-sized line box to avoid clipping glyphs vertically. Align the text optically without changing the button size, padding or icon alignment.
 
 Toggle buttons keep one name, label and icon in both states. Use the shared blue active state and `aria-pressed` instead of swapping the label or icon. This includes Play when it toggles playback.
 

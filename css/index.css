@@ -152,6 +152,7 @@ button:hover .icons {
 /* FORM */
 
 button {
+  --button-line-height: 16px;
   width: 104px;
   height: var(--size2);
   padding: 8px;
@@ -166,8 +167,7 @@ button {
   overflow: hidden;
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
-  line-height: 16px;
-  /* Center vertically */
+  line-height: var(--button-line-height);
 }
 
 button:not(.square):not(.pad):not(.toc-button) {
@@ -1531,6 +1531,11 @@ body:not(.hide-module-footers) .container > .module-body:has(+ .module-footer) {
   min-inline-size: 0;
   overflow: hidden;
   text-overflow: clip;
+  /* Give the glyphs room without growing the button's original text slot. */
+  line-height: normal;
+  margin-block: calc((var(--button-line-height) - 1lh) / 2);
+  position: relative;
+  inset-block-start: 1px;
 }
 
 .show-button-text button:not(.transparent):not(.icon-only):not(.square):not(.toc-button):hover .button-text {

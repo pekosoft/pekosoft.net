@@ -2048,11 +2048,11 @@ body.settings-sidebar-open #toggle-settings-panel-button {
   align-items: center;
   justify-content: space-between;
   flex: 0 0 auto;
-  padding: 4px 8px;
+  padding: 4px;
 }
 
-#settings-panel > .settings-quick-actions {
-  padding-inline: 4px;
+#burger-container #toc > .toc-controls {
+  padding-inline-end: 8px;
 }
 
 .settings-quick-actions > .square {

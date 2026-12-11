@@ -8,7 +8,7 @@ Pekosoft is intentionally small, direct, and modern. It is designed to feel fast
 
 ## Official tools
 
-Use the same order for the four official tools on the front page, in the TOC, in Play and swipe navigation, and in the Demo:
+Use the same order for the four official tools on the front page, in the TOC, in Play and swipe navigation, in General Help, and in the Demo:
 
 - **Metronome**
 - **BPM Calculator**
@@ -17,9 +17,10 @@ Use the same order for the four official tools on the front page, in the TOC, in
 
 ## Beta tools
 
-The following tools are listed on `beta.php` as tests, experiments, and works in progress:
+Use the same tool names and order on the Beta page and in Beta Help. Both General Help and Beta Help link the tool names to their public tool pages.
 
-- **Player**
+- **Audio Player**
+- **Video Player**
 - **Visualizer**
 - **BPM Circle**
 - **BPM Curve**

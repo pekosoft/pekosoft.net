@@ -5,7 +5,10 @@
   </svg>
   <div class="justify">
     <h1>General</h1>
-    Pekosoft is free online audio tools. Have fun with Metronome, BPM Calculator, Tap Pad and Turntable.
+    Pekosoft is free online audio tools. Have fun with
+    <a href="/metronome">Metronome</a>,
+    <a href="/bpm_calculator">BPM Calculator</a>,
+    <a href="/tap_pad">Tap Pad</a> and <a href="/turntable">Turntable</a>.
   </div>
 </div>
 

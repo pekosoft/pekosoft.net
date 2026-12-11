@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const path = require('node:path');
+const { readFileSync } = require('node:fs');
 const test = require('node:test');
 
 const root = path.join(__dirname, '..');
@@ -49,4 +50,18 @@ test('section links ignore hidden rows and disambiguate repeated escaped heading
     ['help-section-speed-pitch', 'Speed &amp; pitch', '/icons.svg#asterisk'],
     ['help-section-speed-pitch-2', 'Speed &amp; pitch', '/icons.svg?v=123#pitch']
   ]);
+});
+
+test('overview Help links every tool in landing-page order', () => {
+  for (const release of ['index', 'beta']) {
+    const landing = readFileSync(path.join(root, release + '.php'), 'utf8');
+    const cards = [...landing.matchAll(/<a href="(\/[a-z_]+)" title="([^"]+)"/g)]
+      .map(([, href, title]) => [href, title]);
+    assert.ok(cards.length > 0);
+    const help = render(release);
+    const general = help.match(/<h1>General<\/h1>([\s\S]*?)<\/div>/)?.[1] ?? '';
+    const toolLinks = [...general.matchAll(/<a href="(\/[a-z_]+)">([^<]+)<\/a>/g)]
+      .map(([, href, name]) => [href, name]);
+    assert.deepEqual(toolLinks, cards, release);
+  }
 });

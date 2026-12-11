@@ -61,7 +61,7 @@
 
 #toc, #settings-panel {
   box-sizing: border-box;
-  background: var(--black);
+  background: var(--grey1);
   border: 4px solid var(--grey1);
   padding: 0;
   text-align: left;
@@ -116,7 +116,7 @@
 }
 
 #toc :is(li a:not(:where(.toc-controls *)), .toc-button):hover, #settings-panel .toc-button:hover {
-  background: var(--grey1);
+  background: var(--grey2);
 }
 
 #toc :is(a, button) {
@@ -146,7 +146,7 @@
   /* Aligns 28px icons in 32px square buttons with row icons. */
   padding: 8px;
   border: 0;
-  background: var(--black);
+  background: transparent;
 }
 
 #toc :is(a, button):focus-visible, #settings-panel button:focus-visible {
@@ -169,7 +169,7 @@
   height: 48px;
   margin: var(--section-gap) 0 0;
   padding: 0;
-  background: var(--black);
+  background: transparent;
 }
 
 body {

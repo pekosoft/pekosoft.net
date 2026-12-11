@@ -24,7 +24,7 @@ Pekosoft uses a single SVG sprite file (`icons.svg`) for all interface icons. Ea
 ## Workflow Rules
 
 - Follow literal geometric instructions. Do not reinterpret simple shape requests such as circle, half circle, square, or line.
-- Use the same tool icon in each tool’s General Help entry as in its menu listing. Do not use the generic Tool navigation icon for those entries.
+- Use the same tool icon in each tool’s General Help entry as in its menu listing. Do not use the generic Tool navigation icon for those entries. Use the Pekosoft and Beta icons for their respective General Help entries.
 - Verify icon changes in the real Icons tool or another real Pekosoft page after refresh.
 - Update an SVG `<use>` target only when its `href` changes. Reassigning the same external target can reload the symbol and briefly hide the icon.
 - Prefer minimal single-parameter tweaks when iterating: size, position, or thickness one at a time.

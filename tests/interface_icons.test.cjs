@@ -40,6 +40,15 @@ test('General Help entries use the same tool symbols as the menu listings', () =
   }
 });
 
+test('Pekosoft and Beta General Help use their own icons', () => {
+  for (const icon of ['index', 'beta']) {
+    content(icon);
+    const help = fs.readFileSync(path.join(__dirname, '..', 'help', `${icon}.php`), 'utf8');
+    const general = help.slice(0, help.indexOf('<h1>General</h1>'));
+    assert.equal(general.match(/<use href="\/icons\.svg#([a-z_]+)"/)?.[1], icon);
+  }
+});
+
 test('Background Help uses the image icon', () => {
   const help = fs.readFileSync(path.join(__dirname, '..', 'help', 'index.php'), 'utf8');
   assert.match(help, /#image"><\/use><\/svg>\s*<div class="justify"><h1>Background /);

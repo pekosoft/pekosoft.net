@@ -359,3 +359,17 @@ test('menu knobs use existing choices, change handling and defaults', () => {
   handlers.reset();
   assert.equal(menu.value, '8');
 });
+
+test('all numeric Settings fields follow the phone keyboard guard', () => {
+  const toc = fs.readFileSync(path.join(__dirname, '..', 'elements', 'toc.php'), 'utf8');
+  const fields = [...toc.matchAll(/<input\b[^>]*\btype="number"[^>]*>/g)].map(([field]) => field);
+  assert.equal(fields.length, 5);
+  for (const id of ['output-volume', 'default_bpm', 'default_rpm', 'a4_hz', 'speed_of_sound']) {
+    const field = fields.find(field => field.includes(`id="${id}"`));
+    assert.ok(field, id);
+    assert.match(field, /\binputmode="none"/);
+  }
+  assert.doesNotMatch(toc, /\bsettings-native-field\b/);
+  assert.match(toc, /class="setting-row settings-native-menu"[^>]*>\s*<label for="default-beat"/);
+  assert.match(source, /setting-row:not\(\.background-image-row, \.settings-native-menu\) :is\(label, input, select\)/);
+});

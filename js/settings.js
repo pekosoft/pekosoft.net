@@ -146,7 +146,7 @@ document.addEventListener("DOMContentLoaded", () => {
   screenSaverOverlay.append(screenSaverIcon);
   document.body.append(screenSaverOverlay);
 
-  const knobOnlyFieldSelector = ":is(.settings-panel, .dev-controls) .setting-row:not(.background-image-row, .settings-native-menu, .settings-native-field) :is(label, input, select)";
+  const knobOnlyFieldSelector = ":is(.settings-panel, .dev-controls) .setting-row:not(.background-image-row, .settings-native-menu) :is(label, input, select)";
   document.addEventListener("pointerdown", (event) => {
     phoneFieldClickTarget = phoneSettingsQuery.matches ? event.target.closest(knobOnlyFieldSelector) : null;
     if (phoneFieldClickTarget) event.preventDefault();

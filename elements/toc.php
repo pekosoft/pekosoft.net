@@ -96,10 +96,10 @@
             <button id="interface-color-knob" class="knob-control" type="button" role="slider" aria-label="Color" title="Adjust interface color" data-help-entry="Color" data-help-kind="menu" data-help-release="index"></button>
           </div>
         </div>
-        <div class="setting-row settings-native-field">
+        <div class="setting-row">
           <label for="output-volume" title="Set output volume" class="settings-control-label" data-help-entry="Volume" data-help-kind="field" data-help-release="index">Volume:</label>
           <div class="knob-wrap">
-            <input type="number" id="output-volume" value="100" min="0" max="100" step="1" inputmode="numeric" data-help-entry="Volume" data-help-kind="field" data-help-release="index">
+            <input type="number" id="output-volume" value="100" min="0" max="100" step="1" data-help-entry="Volume" data-help-kind="field" data-help-release="index" inputmode="none">
             <button id="output-volume-knob" class="knob-control" type="button" role="slider" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" title="Adjust output volume" data-help-entry="Volume" data-help-kind="field" data-help-release="index"></button>
           </div>
         </div>
@@ -118,19 +118,19 @@
         </div>
         <div class="setting-row">
           <label for="default_bpm" title="Default Beats Per Minute" class="settings-control-label">BPM:</label>
-          <div class="knob-wrap"><input type="number" id="default_bpm" name="default_bpm" value="120" min="30" max="320" step="1"><button id="default-bpm-knob" class="knob-control" type="button" title="Default Beats Per Minute" aria-label="BPM"></button></div>
+          <div class="knob-wrap"><input type="number" id="default_bpm" name="default_bpm" value="120" min="30" max="320" step="1" inputmode="none"><button id="default-bpm-knob" class="knob-control" type="button" title="Default Beats Per Minute" aria-label="BPM"></button></div>
         </div>
         <div class="setting-row">
           <label for="default_rpm" title="Default Rounds Per Minute" class="settings-control-label">RPM:</label>
-          <div class="knob-wrap"><input type="number" id="default_rpm" name="default_rpm" value="33.333" min="8" max="78" step="0.001" readonly><button id="default-rpm-knob" class="knob-control" type="button" title="Default Rounds Per Minute" aria-label="RPM"></button></div>
+          <div class="knob-wrap"><input type="number" id="default_rpm" name="default_rpm" value="33.333" min="8" max="78" step="0.001" readonly inputmode="none"><button id="default-rpm-knob" class="knob-control" type="button" title="Default Rounds Per Minute" aria-label="RPM"></button></div>
         </div>
         <div class="setting-row">
           <label for="a4_hz" title="Default frequency for A4" class="settings-control-label">A4 Hz:</label>
-          <div class="knob-wrap"><input type="number" id="a4_hz" name="a4_hz" value="440" min="400" max="480" step="1"><button id="a4-hz-knob" class="knob-control" type="button" title="Default frequency for A4" aria-label="A4 Hz"></button></div>
+          <div class="knob-wrap"><input type="number" id="a4_hz" name="a4_hz" value="440" min="400" max="480" step="1" inputmode="none"><button id="a4-hz-knob" class="knob-control" type="button" title="Default frequency for A4" aria-label="A4 Hz"></button></div>
         </div>
         <div class="setting-row">
           <label for="speed_of_sound" title="Speed Of Sound in meters per second" class="settings-control-label">SOS:</label>
-          <div class="knob-wrap"><input type="number" id="speed_of_sound" name="speed_of_sound" value="343" min="300" max="380" step="1"><button id="speed-of-sound-knob" class="knob-control" type="button" title="Speed Of Sound in meters per second" aria-label="SOS"></button></div>
+          <div class="knob-wrap"><input type="number" id="speed_of_sound" name="speed_of_sound" value="343" min="300" max="380" step="1" inputmode="none"><button id="speed-of-sound-knob" class="knob-control" type="button" title="Speed Of Sound in meters per second" aria-label="SOS"></button></div>
         </div>
 
       </div>

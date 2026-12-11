@@ -427,6 +427,13 @@ To recover from an incomplete deployment, run Deploy site manually on `main` wit
 - Failed reads of existing About metadata are logged and return the HTTP 500 page before normal page output.
 - Run the PHP compatibility regression tests with `node --test tests/php_compatibility.test.cjs` using PHP on `PATH`.
 
+## Numeric Settings fields
+
+Numeric fields in Settings must not open a touch keyboard. Use
+`inputmode="none"` and keep the existing phone touch guard on their labels
+and fields. The knobs remain usable by touch, mouse and keyboard. Native
+menus can still open their pickers where supported.
+
 ## Global audio settings
 
 Settings Volume is a speaker-only level from 0 to 100 percent. Route final

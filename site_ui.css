@@ -210,6 +210,8 @@ body.settings-sidebar-open:has(#settings-panel-toolbar-close, .settings-quick-ac
   white-space: nowrap;
 }
 
+.site-ui-screen-saver[hidden] { display: none; }
+
 .site-ui-screen-saver:not([hidden]) {
   display: grid;
   place-items: center;

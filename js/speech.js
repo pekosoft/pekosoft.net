@@ -71,6 +71,7 @@
     const editor = get('text');
     if (!editor) return;
     const voiceSelect = get('voice');
+    const voiceKnob = get('voice-knob');
     const mirror = get('highlight');
     const volumeSlider = document.getElementById('volume-slider');
     let progress = null;
@@ -86,6 +87,7 @@
     const supported = Boolean(synth && typeof window.SpeechSynthesisUtterance === 'function');
     let settings = { ...defaults };
     let voices = new Map();
+    let voiceOptions = [];
     let entries = [];
     let current = null;
     let selected = null;
@@ -149,9 +151,40 @@
       return voiceLabel(voice) + (voice.localService ? ' · On device' : ' · Online');
     }
 
+    function defaultVoice(available) {
+      return available.find(voice => voice.default && voice.localService)
+        ?? available.find(voice => voice.localService);
+    }
+
+    function voiceIndex() {
+      return voiceOptions.findIndex(option => option.value === voiceSelect.value);
+    }
+
+    function syncVoiceKnob() {
+      const index = voiceIndex();
+      const last = Math.max(0, voiceOptions.length - 1);
+      voiceKnob.disabled = voiceOptions.length === 0 || (voiceOptions.length === 1 && index === 0);
+      voiceKnob.style.setProperty('--knob-angle', (index < 0 || !last ? 0 : -135 + index / last * 270) + 'deg');
+      voiceKnob.setAttribute('aria-valuemax', String(last));
+      voiceKnob.setAttribute('aria-valuenow', String(Math.max(0, index)));
+      voiceKnob.setAttribute('aria-valuetext', voiceSelect.selectedOptions[0]?.textContent ?? '');
+    }
+
+    function selectVoice(id) {
+      const voice = voices.get(id);
+      if (!voice || id === settings.voice) return;
+      settings.voice = voiceSelect.value = id;
+      if (current) current.voice = voice;
+      say('');
+      saveSettings();
+      syncVoiceKnob();
+      updateButtons();
+    }
+
     function refreshVoices() {
       if (!supported) {
         voiceSelect.replaceChildren(new Option('Speech is not supported', ''));
+        syncVoiceKnob();
         updateButtons();
         return;
       }
@@ -164,8 +197,7 @@
       } else {
         if (!settings.voice) {
           // Prefer a local voice unless the user explicitly chooses an online one.
-          const first = available.find(voice => voice.default && voice.localService)
-            ?? available.find(voice => voice.localService);
+          const first = defaultVoice(available);
           if (first) settings.voice = voiceKey(first);
         }
         if (!settings.voice || !voices.has(settings.voice)) {
@@ -177,9 +209,11 @@
           options.push(new Option(voiceWithLocation(voice), id));
         }
       }
+      voiceOptions = options.filter(option => voices.has(option.value));
       voiceSelect.replaceChildren(...options);
       voiceSelect.value = voices.has(settings.voice) ? settings.voice : '';
       voiceSelect.disabled = !available.length;
+      syncVoiceKnob();
       updateButtons();
     }
 
@@ -235,13 +269,7 @@
     function updateButtons() {
       const voice = voices.get(settings.voice);
       const hasText = Boolean(chosenText().trim());
-      const play = get('play');
-      const label = current && !current.paused ? 'Pause' : 'Play';
-      play.querySelector('.button-text').textContent = label;
-      play.querySelector('use').setAttribute('href', '/icons.svg#' + label.toLowerCase());
-      play.title = label === 'Pause' ? 'Pause speech' : (current ? 'Resume speech' : 'Play text');
-      play.setAttribute('aria-label', label);
-      play.classList.toggle('button-on', label === 'Pause');
+      setToggle('play', Boolean(current && !current.paused));
       setDisabled('play', !current && !(voice && hasText));
       setDisabled('stop', !current);
       setDisabled('preview', !voice);
@@ -628,14 +656,28 @@
     editor.addEventListener('scroll', resizeHighlight, {passive: true});
     new ResizeObserver(resizeHighlight).observe(editor);
     for (const event of ['input', 'select', 'keyup', 'pointerup']) editor.addEventListener(event, updateButtons);
-    voiceSelect.addEventListener('change', () => {
-      const voice = voices.get(voiceSelect.value);
-      if (!voice) return;
-      settings.voice = voiceSelect.value;
-      if (current) current.voice = voice;
-      saveSettings();
-      say('');
-      updateButtons();
+    voiceSelect.addEventListener('change', () => selectVoice(voiceSelect.value));
+    const selectVoiceAt = index => selectVoice(voiceOptions[index]?.value);
+    window.bindKnobControl?.(voiceKnob, {
+      get: voiceIndex,
+      nudge: direction => {
+        const count = voiceOptions.length;
+        if (!count) return;
+        const index = voiceIndex();
+        selectVoiceAt(index < 0 ? (direction > 0 ? 0 : count - 1) : (index + direction + count) % count);
+      },
+      drag: (index, distance) => {
+        const steps = Math.round(distance / 14);
+        if (index < 0 && !steps) return;
+        const start = index < 0 && steps < 0 ? voiceOptions.length : index;
+        selectVoiceAt(Math.min(voiceOptions.length - 1, Math.max(0, start + steps)));
+      },
+      home: () => selectVoiceAt(0),
+      end: () => selectVoiceAt(voiceOptions.length - 1),
+      reset: () => {
+        const voice = defaultVoice(Array.from(voices.values()));
+        if (voice) selectVoice(voiceKey(voice));
+      }
     });
     get('play').addEventListener('click', () => {
       if (!current) {

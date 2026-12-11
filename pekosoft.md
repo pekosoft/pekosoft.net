@@ -364,6 +364,8 @@ Pekosoft favors:
 
 In Text mode, cut long button labels without an ellipsis at the edge of the content box. Use equal left and right padding. Preserve centered short labels and the existing button grid.
 
+Toggle buttons keep one name, label and icon in both states. Use the shared blue active state and `aria-pressed` instead of swapping the label or icon. This includes Play when it toggles playback.
+
 More menus use the same control layout and spacing as the regular module view. The More control indicates when its menu is open. More stays open until the user activates that module's More control again. Outside interactions and changes to module layout or visibility must preserve this mode. Global Reset is the exception and closes every module menu. Modules with data tables offer column controls in More. Use the shared control styles and save visibility separately for each tool and table. Keep at least one column visible, preserve saved widths and apply the same column choices in Cards view where supported.
 
 Screen saver starts from its Settings option or after 10 minutes without
@@ -1018,7 +1020,7 @@ attachments and playback stay local to the tab.
 
 Speech uses the browser's available English voices, with regional variants and local versus online labels. The editor and playlist do not transmit text to Pekosoft. An online browser voice can send the spoken text to its provider. The playlist uses the shared local playlist store. Native Web Speech output does not expose an audio buffer or stream to page code; do not treat the speaker output as a Web Audio source, enable export on codec support alone, or substitute a different voice. Keep Meters, download, format selection and Audio Player handoff out of Speech while browser voice audio is unavailable.
 
-Speech Instrument’s Multicolor uses actual voice boundaries, with completed chunks as a fallback. Keep the editor’s text and selection unchanged. Loop repeats the current playback passage but not voice previews. Volume uses the shared slider and linked value field. Use the shared Controls body. Voice and Name each take a full row. Speed, Pitch and Volume share a row where there is enough room.
+Speech Instrument’s Multicolor uses actual voice boundaries, with completed chunks as a fallback. Keep the editor’s text and selection unchanged. Loop repeats the current playback passage but not voice previews. Volume uses the shared slider and linked value field. Use the shared Controls body. Voice and Name each take a full row. Speed, Pitch and Volume share a row where there is enough room. The Voice knob uses the shared knob interaction and selects from the same available English voices as the Voice menu. The knob and menu stay in sync, and choosing a voice in either uses the same playback and persistence behavior.
 
 Speech Controls Set is the only action that changes the shared voice for Panel and Notepad read-aloud. Keep a browser-local voice identity separate from Speech tool and playlist settings. Warn before saving a shared online voice. Resolve the choice when a new reading starts and keep it through all parts of that reading. Do not silently substitute a different voice if the saved one is unavailable.
 

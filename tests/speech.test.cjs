@@ -47,7 +47,7 @@ test('playlist timestamps match the local date and time format used by other too
   for (const date of [null, undefined, 0, -1, Infinity, '10-12-2026']) assert.equal(formatAddedTimestamp(date), '');
 });
 
-test('Speech does not surface Meters in the tool, menu, or Help', () => {
+test('Speech renders shared Controls and Help without unsupported Meters', () => {
   const path = require('node:path');
   const {execFileSync} = require('node:child_process');
   const root = path.join(__dirname, '..');
@@ -64,7 +64,14 @@ test('Speech does not surface Meters in the tool, menu, or Help', () => {
   for (const module of ['tool', 'controls', 'playlist']) {
     assert.ok(speech.includes(`id="${module}-container"`));
   }
+  const play = speech.match(/<button[^>]+id="speech-play"[^>]*>[\s\S]*?<\/button>/)?.[0] ?? '';
+  assert.match(play, /aria-label="Play" aria-pressed="false"/);
+  assert.match(play, /#play"[\s\S]*?class="button-text">Play<\/span>/);
+  assert.match(speech, /<button[^>]+id="speech-voice-knob"[^>]+role="slider"[^>]+data-help-entry="Voice" data-help-kind="menu"/);
   const help = render('help.php', '/help?t=speech');
+  assert.match(help, /<h1>Voice\s*<span class="object">menu<\/span>[\s\S]+?Voice knob/);
+  assert.match(help, /<h1>Play\s*<span class="object">button<\/span><\/h1>.*?<kbd[^>]*>P<\/kbd>/);
+  assert.doesNotMatch(help, /<h1>Pause\s*<span class="object">button<\/span>/);
   assert.doesNotMatch(help, /<h1>Meters\s*<span class="object">module<\/span>/);
   assert.match(help, /<h1>Playlist\s*<span class="object">module<\/span>/);
 });

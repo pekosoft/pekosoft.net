@@ -39,7 +39,7 @@
     <div class="module-body controls border">
       <div class="controls-buttons wrapper">
         <?php
-        $speechButton('play', 'Play', 'play', 'Play text', 'disabled');
+        $speechButton('play', 'Play', 'play', 'Play or pause speech', 'disabled aria-label="Play" aria-pressed="false"');
         $speechButton('stop', 'Stop', 'stop', 'Stop speech', 'disabled');
         $speechButton('loop', 'Loop', 'loop', 'Repeat spoken text', 'aria-pressed="false"');
         $speechButton('preview', 'Preview', 'speech', 'Preview voice', 'disabled aria-label="Preview voice" data-status-label="Preview voice" data-help-entry="Preview voice"');
@@ -76,6 +76,9 @@
         </div>
       </div>
       <div class="controls-knobs wrapper">
+        <div class="controls-knob">
+          <button class="knob-control" type="button" id="speech-voice-knob" title="Choose an English voice" role="slider" aria-label="Voice" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" data-help-entry="Voice" data-help-kind="menu" disabled></button><span>Voice</span>
+        </div>
         <?php foreach (['speed' => 'Speed', 'pitch' => 'Pitch'] as $id => $label): ?>
           <div class="controls-knob"><button class="knob-control" type="button" id="speech-<?= $id ?>-knob" title="<?= $label ?>" aria-label="<?= $label ?>"></button><span><?= $label ?></span></div>
         <?php endforeach; ?>

@@ -136,7 +136,7 @@
   },
   "speech": {
     "bindings": [
-      ["P", "#speech-play", "Play or pause speech", ["Controls|Play", "Controls|Pause"]],
+      ["P", "#speech-play", "Play or pause speech", ["Controls|Play"]],
       ["X", "#speech-stop", "Stop speech", ["Controls|Stop"]],
       ["L", "#speech-loop", "Toggle Loop", ["Controls|Loop"]],
       ["A", "#speech-add-controls", "Add to Playlist", ["Playlist|Add"]]

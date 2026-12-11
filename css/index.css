@@ -1797,6 +1797,7 @@ a > .assets {
 }
 
 .top-heading .settings-panel .knob-control {
+  background-color: var(--black);
   touch-action: none;
 }
 

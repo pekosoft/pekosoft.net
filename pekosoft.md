@@ -669,7 +669,7 @@ Clearing local Guides, Bright, Rulers and Multicolor overrides restores their gl
 
 Settings Bright applies to every module with a Bright mode, including the Tap Pad BPM readout and Player playback timer in Instrument. Register new Bright overrides with the shared Bright control so changing the global setting clears them.
 
-Clock tick sound defaults to off even when global Sound initially defaults to on. Preserve stored control choices, and let explicit global Sound changes include Clock. Clock Reset must keep its sound off after reloading rather than restoring a stale shared Sound registry entry.
+Clock does not tick. Countdown Sound and Blink start on; Decimals starts off in Timer and Countdown. Countdown Sound respects the global Sound setting and preserves explicit saved choices. Clock Reset restores these defaults, regardless of any older shared Sound registry entry for Clock. Check the Countdown deadline without relying on animation frames so it can still finish while the page is in the background.
 
 ## Meters Freeze
 

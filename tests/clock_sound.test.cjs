@@ -45,23 +45,16 @@ function createSoundSettings(saved = {}, tool = 'clock') {
   return { context, storage, button };
 }
 
-test('a fresh Clock stays silent when global Sound defaults to on', () => {
-  const { context, storage, button } = createSoundSettings();
-  context.initializeGlobalSoundSetting();
-  assert.equal(button.enabled, false);
-  assert.equal(storage.has('clock.sound_on'), false);
+test('a fresh settings registry enables Countdown Sound', () => {
+  const { context } = createSoundSettings();
+  assert.equal(context.getDefaultSoundControlState(clockKey), true);
 });
 
-test('visiting another sound tool first does not opt Clock into ticking', () => {
-  const { context, storage, button } = createSoundSettings({}, 'bpm_circle');
+test('visiting another sound tool first keeps the Countdown default', () => {
+  const { context, storage } = createSoundSettings({}, 'bpm_circle');
   context.syncGlobalSoundFromTools();
-  assert.equal(JSON.parse(storage.get('global.sound.modules'))[clockKey], false);
+  assert.equal(JSON.parse(storage.get('global.sound.modules'))[clockKey], true);
   assert.equal(storage.get('global.sound'), 'true');
-  context.window.location.pathname = '/clock';
-  button.id = 'clock-sound-button';
-  button.enabled = false;
-  context.restoreToolSoundButtons();
-  assert.equal(button.enabled, false);
 });
 
 test('saved Clock sound choices survive initialization without a shared entry', () => {
@@ -104,7 +97,7 @@ test('explicit global Sound changes include Clock and persist across restoration
   }
 });
 
-test('Clock Reset keeps ticking off after shared settings are restored', () => {
+test('Clock Reset restores Countdown audio without enabling a Clock sound', () => {
   const { context, storage, button } = createSoundSettings({
     'clock.sound_on': 'true',
     'global.sound': 'true',
@@ -121,7 +114,7 @@ test('Clock Reset keeps ticking off after shared settings are restored', () => {
   };
   context.window.clockFeedback = {
     anyEnabled: kind => context.feedbackModes.some(mode => context.feedbackSettings[mode][kind]),
-    restore: (kind, enabled) => context.feedbackModes.forEach(mode => { context.feedbackSettings[mode][kind] = enabled; })
+    restore: () => {}
   };
   context.activeMode = 'timer';
   context.timerElapsedMs = 500;
@@ -145,9 +138,10 @@ test('Clock Reset keeps ticking off after shared settings are restored', () => {
   assert.equal(button.enabled, false);
   assert.equal(storage.has('clock.sound_on'), false);
   assert.equal(storage.has('clock.mode'), false);
-  assert.equal(JSON.parse(storage.get('global.sound.modules'))[clockKey], false);
+  assert.equal(JSON.parse(storage.get('global.sound.modules'))[clockKey], true);
   assert.equal(JSON.parse(storage.get('global.sound.modules'))['bpm_circle:sound-master-button'], true);
   assert.equal(storage.get('global.sound'), 'true');
+  assert.equal(context.feedbackSettings.countdown.sound, true);
   context.restoreToolSoundButtons();
   assert.equal(button.enabled, false);
 });

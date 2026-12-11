@@ -43,8 +43,8 @@
     <use href="/icons.svg#bell"></use>
   </svg>
   <div class="justify">
-    <h1>Alarm <span class="object">button</span></h1>
-    Toggles a repeating alert when Countdown finishes. The alert flashes until Alarm is turned off, Countdown is restarted, its duration is changed or Reset is pressed. Sound must be on for the alert to be audible. <span class="default">Default: off.</span>
+    <h1>Blink <span class="object">button</span></h1>
+    Flashes the display and repeats the alarm when Countdown finishes. Turn off Blink, restart Countdown, change its duration or press Reset to dismiss the alert. Sound must be on for the alarm to be audible. <span class="default">Default: on.</span>
   </div>
 </div>
 
@@ -53,8 +53,8 @@
     <use href="/icons.svg#decimals"></use>
   </svg>
   <div class="justify">
-    <h1>ms <span class="object">button</span></h1>
-    Toggles milliseconds in the Timer or Countdown display. Each has its own setting. When hidden, elapsed time is rounded down and remaining time is rounded up to the next second. <span class="default">Default: on.</span>
+    <h1>Decimals <span class="object">button</span></h1>
+    Toggles milliseconds in the Timer or Countdown display. Each has its own setting. When hidden, elapsed time is rounded down and remaining time is rounded up to the next second. <span class="default">Default: off.</span>
   </div>
 </div>
 
@@ -84,7 +84,7 @@
   </svg>
   <div class="justify">
     <h1>Sound <span class="object">button</span></h1>
-    Toggles ticks for the selected Clock, Timer or Countdown tab. Timer and Countdown tick while running. Countdown also sounds when it finishes, even if another tab is selected. Each tab has its own setting. Calendar has no sound. <span class="default">Default: off.</span>
+    Toggles the Countdown alarm, including when another Clock tab is selected. The tool does not tick. Keep the page open and your device awake if you rely on the alarm. Global Sound must also be on. <span class="default">Default: on.</span>
   </div>
 </div>
 

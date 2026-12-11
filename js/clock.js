@@ -39,11 +39,12 @@ const modes = {
 };
 const countdownFields = [countdownHours, countdownMinutes, countdownSeconds];
 let renderedCalendarMonth = "";
-let lastTickSecond = null;
-let tickAudioContext = null;
+let lastFeedbackSecond = null;
+let alarmAudioContext = null;
 const feedbackModes = ["clock", "timer", "countdown"];
 const feedbackSettings = Object.fromEntries(feedbackModes.map((mode) => [mode, {
-  sound: (localStorage.getItem(`clock.${mode}_sound`) ?? localStorage.getItem("clock.sound_on")) === "true",
+  sound: mode === "countdown" &&
+    (localStorage.getItem("clock.countdown_sound") ?? localStorage.getItem("clock.sound_on")) !== "false",
   haptic: (localStorage.getItem(`clock.${mode}_haptic`) ?? localStorage.getItem("clock.haptic")) === "true"
 }]));
 let activeMode = ["clock", "calendar", "timer", "countdown"].includes(localStorage.getItem("clock.mode"))
@@ -52,12 +53,12 @@ let activeMode = ["clock", "calendar", "timer", "countdown"].includes(localStora
 let timerElapsedMs = 0;
 let timerStartedAt = 0;
 let timerRunning = false;
-let showTimerMs = localStorage.getItem("clock.timer_ms") !== "false";
+let showTimerMs = localStorage.getItem("clock.timer_ms") === "true";
 let countdownRemainingMs = readCountdownDuration();
 let countdownStartedAt = 0;
 let countdownRunning = false;
-let isCountdownAlarmOn = localStorage.getItem("clock.countdown_alarm") === "true";
-let showCountdownMs = localStorage.getItem("clock.countdown_ms") !== "false";
+let isCountdownAlarmOn = localStorage.getItem("clock.countdown_alarm") !== "false";
+let showCountdownMs = localStorage.getItem("clock.countdown_ms") === "true";
 let countdownAlarmInterval = null;
 let animationFrame = null;
 
@@ -201,54 +202,42 @@ function renderCalendarMonth(date) {
   if (todayCell) todayCell.classList.add("calendar-today");
 }
 
-function ensureTickAudioContext() {
-  if (!tickAudioContext) {
+function ensureAlarmAudioContext() {
+  if (!alarmAudioContext) {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) return null;
-    tickAudioContext = new AudioContextClass();
+    alarmAudioContext = new AudioContextClass();
   }
 
-  if (tickAudioContext.state === "suspended") {
-    tickAudioContext.resume().catch(() => {
-      // Resume is best-effort; the next second can retry.
+  if (alarmAudioContext.state === "suspended") {
+    alarmAudioContext.resume().catch(() => {
+      // Resume is best-effort until a user gesture allows audio.
     });
   }
 
-  return tickAudioContext;
-}
-
-function playSecondTick() {
-  if (!feedbackSettings[activeMode]?.sound || localStorage.getItem("global.sound") === "false") return;
-
-  const audioContext = ensureTickAudioContext();
-  if (!audioContext || typeof window.playTransientSound !== "function") return;
-
-  window.playTransientSound({
-    audioContext,
-    tone: "click",
-    gain: 0.35,
-    durationSec: 0.05
-  });
+  return alarmAudioContext;
 }
 
 function triggerSecondFeedback(date) {
   const secondKey = Math.floor(date.getTime() / 1000);
-  if (lastTickSecond === null) {
-    lastTickSecond = secondKey;
+  if (lastFeedbackSecond === null) {
+    lastFeedbackSecond = secondKey;
     return;
   }
-  if (lastTickSecond === secondKey) return;
+  if (lastFeedbackSecond === secondKey) return;
 
-  lastTickSecond = secondKey;
+  lastFeedbackSecond = secondKey;
   if (activeMode === "calendar" || (activeMode === "timer" && !timerRunning)
       || (activeMode === "countdown" && !countdownRunning)) return;
-  playSecondTick();
   if (feedbackSettings[activeMode].haptic && "vibrate" in navigator) navigator.vibrate(10);
 }
 
 function syncFeedbackButtonState() {
   const settings = feedbackSettings[activeMode];
-  if (clockSoundButton) clockSoundButton.disabled = !settings;
+  if (clockSoundButton) {
+    clockSoundButton.disabled = activeMode !== "countdown";
+    clockSoundButton.hidden = activeMode !== "countdown";
+  }
   if (clockHapticButton) clockHapticButton.disabled = !settings;
   clockSoundButton?.classList.toggle("button-on", !!settings?.sound);
   clockHapticButton?.classList.toggle("button-on", !!settings?.haptic);
@@ -264,14 +253,16 @@ function saveFeedback(kind) {
 
 function setAllFeedback(kind, enabled) {
   feedbackModes.forEach((mode) => {
-    feedbackSettings[mode][kind] = enabled;
+    feedbackSettings[mode][kind] = enabled && (kind !== "sound" || mode === "countdown");
   });
   saveFeedback(kind);
-  if (kind === "sound" && enabled) ensureTickAudioContext();
+  if (kind === "sound" && enabled) ensureAlarmAudioContext();
   syncFeedbackButtonState();
 }
 
 function restoreFeedback(kind, enabled) {
+  // Persisted Countdown Sound is authoritative; the old shared entry described ticks.
+  if (kind === "sound") return;
   if (feedbackModes.some((mode) => localStorage.getItem(`clock.${mode}_${kind}`) !== null)) return;
   feedbackModes.forEach((mode) => { feedbackSettings[mode][kind] = enabled; });
   syncFeedbackButtonState();
@@ -435,7 +426,7 @@ function startCountdown() {
   stopCountdownAlarm();
   if (countdownRemainingMs <= 0) setCountdownDuration();
   if (countdownRemainingMs <= 0) return;
-  if (feedbackSettings.countdown.sound && localStorage.getItem("global.sound") !== "false") ensureTickAudioContext();
+  if (feedbackSettings.countdown.sound && localStorage.getItem("global.sound") !== "false") ensureAlarmAudioContext();
   countdownStartedAt = Date.now();
   countdownRunning = true;
   countdownFields.forEach((field) => {
@@ -462,7 +453,7 @@ function pauseCountdown() {
 
 function playCountdownComplete() {
   if (!feedbackSettings.countdown.sound || localStorage.getItem("global.sound") === "false") return;
-  const audioContext = ensureTickAudioContext();
+  const audioContext = ensureAlarmAudioContext();
   if (!audioContext || typeof window.playTransientSound !== "function") return;
   for (let index = 0; index < 3; index++) {
     window.playTransientSound({
@@ -504,14 +495,14 @@ function toggleActiveTimer() {
 function resetClockTool() {
   stopCountdownAlarm();
   feedbackModes.forEach((mode) => {
-    feedbackSettings[mode].sound = false;
+    feedbackSettings[mode].sound = mode === "countdown";
     feedbackSettings[mode].haptic = false;
     localStorage.removeItem(`clock.${mode}_sound`);
     localStorage.removeItem(`clock.${mode}_haptic`);
   });
-  isCountdownAlarmOn = false;
-  showTimerMs = true;
-  showCountdownMs = true;
+  isCountdownAlarmOn = true;
+  showTimerMs = false;
+  showCountdownMs = false;
   activeMode = "clock";
   timerElapsedMs = 0;
   timerStartedAt = 0;
@@ -530,7 +521,7 @@ function resetClockTool() {
   syncCountdownOptions();
   syncMode();
   updateTimeDisplays();
-  window.PekoSound?.syncFromTools();
+  if (localStorage.getItem("global.sound") !== "false") window.PekoSound?.syncFromTools();
   window.PekoHaptics?.syncFromTools();
   renderClock();
 }
@@ -550,6 +541,8 @@ function renderClock() {
   if (clockHour) clockHour.style.transform = `rotate(${(hours * 30) + (minutes * 0.5)}deg)`;
   if (clockMinute) clockMinute.style.transform = `rotate(${(minutes * 6) + (seconds * 0.1)}deg)`;
   if (clockSecond) clockSecond.style.transform = `rotate(${seconds * 6}deg)`;
+  // Animation frames pause in background tabs. Check the wall-clock deadline here too.
+  if (countdownRunning && date.getTime() - countdownStartedAt >= countdownRemainingMs) finishCountdown();
   triggerSecondFeedback(date);
 }
 
@@ -574,7 +567,7 @@ countdownAlarmButton?.addEventListener("click", () => {
   isCountdownAlarmOn = !isCountdownAlarmOn;
   localStorage.setItem("clock.countdown_alarm", String(isCountdownAlarmOn));
   if (!isCountdownAlarmOn) stopCountdownAlarm();
-  if (isCountdownAlarmOn && feedbackSettings.countdown.sound && localStorage.getItem("global.sound") !== "false") ensureTickAudioContext();
+  if (isCountdownAlarmOn && feedbackSettings.countdown.sound && localStorage.getItem("global.sound") !== "false") ensureAlarmAudioContext();
   syncCountdownOptions();
 });
 timeMsButton?.addEventListener("click", () => {
@@ -592,10 +585,10 @@ countdownFields.forEach((field) => {
   field?.addEventListener("input", setCountdownDuration);
 });
 clockSoundButton?.addEventListener("click", () => {
-  if (!feedbackSettings[activeMode]) return;
+  if (activeMode !== "countdown") return;
   feedbackSettings[activeMode].sound = !feedbackSettings[activeMode].sound;
   saveFeedback("sound");
-  if (feedbackSettings[activeMode].sound) ensureTickAudioContext();
+  if (feedbackSettings[activeMode].sound) ensureAlarmAudioContext();
   syncFeedbackButtonState();
 });
 clockHapticButton?.addEventListener("click", () => {
@@ -608,7 +601,9 @@ window.addEventListener("storage", (event) => {
   feedbackModes.forEach((mode) => {
     ["sound", "haptic"].forEach((kind) => {
       if (event.key === `clock.${mode}_${kind}`) {
-        feedbackSettings[mode][kind] = event.newValue === "true";
+        feedbackSettings[mode][kind] = kind === "sound"
+          ? mode === "countdown" && event.newValue !== "false"
+          : event.newValue === "true";
         syncFeedbackButtonState();
       }
     });

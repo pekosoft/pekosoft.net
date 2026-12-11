@@ -278,7 +278,8 @@ function getGlobalSound() {
 }
 
 function getDefaultSoundControlState(key) {
-  return getGlobalSound() && (key !== 'clock:clock-sound-button' || localStorage.getItem('clock.sound_on') === 'true');
+  const countdownSound = localStorage.getItem('clock.countdown_sound') ?? localStorage.getItem('clock.sound_on');
+  return getGlobalSound() && (key !== 'clock:clock-sound-button' || countdownSound !== 'false');
 }
 
 function syncGlobalSoundSetting() {

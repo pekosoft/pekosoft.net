@@ -77,11 +77,11 @@
       </section>
 
       <section id="timer-mode-view" class="time-mode-view" aria-label="Timer" hidden>
-        <div id="timer-display" class="time-display" role="timer" aria-label="Elapsed time">00:00:00.000</div>
+        <div id="timer-display" class="time-display" role="timer" aria-label="Elapsed time">00:00:00</div>
       </section>
 
       <section id="countdown-mode-view" class="time-mode-view" aria-label="Countdown" hidden>
-        <div id="countdown-display" class="time-display" role="timer" aria-label="Remaining time">00:01:00.000</div>
+        <div id="countdown-display" class="time-display" role="timer" aria-label="Remaining time">00:01:00</div>
         <div class="countdown-fields controls-values wrapper">
           <div class="pair">
             <label for="countdown-hours">Hours:</label>
@@ -112,15 +112,15 @@
         </svg>
         <span id="time-start-text" class="button-text">Start</span>
       </button>
-      <button id="countdown-alarm-button" class="square" title="Toggle countdown alarm" aria-pressed="false" data-help-entry="Alarm" data-help-kind="button" hidden>
+      <button id="countdown-alarm-button" class="square" title="Toggle blinking and repeated alarm" aria-pressed="true" data-help-entry="Blink" data-help-kind="button" hidden>
         <svg class="icons"><use href="/icons.svg#bell" /></svg>
-        <span class="button-text">Alarm</span>
+        <span class="button-text">Blink</span>
       </button>
-      <button id="time-ms-button" class="square" title="Toggle milliseconds" aria-pressed="true" data-help-entry="ms" data-help-kind="button" hidden>
+      <button id="time-ms-button" class="square" title="Toggle milliseconds" aria-pressed="false" data-help-entry="Decimals" data-help-kind="button" hidden>
         <svg class="icons"><use href="/icons.svg#decimals" /></svg>
-        <span class="button-text">ms</span>
+        <span class="button-text">Decimals</span>
       </button>
-      <button id="clock-sound-button" class="square" title="Toggle sound" aria-pressed="false">
+      <button id="clock-sound-button" class="square" title="Toggle countdown alarm sound" aria-pressed="false" hidden>
         <svg class="icons">
           <use href="/icons.svg#sound" />
         </svg>

@@ -168,18 +168,18 @@ test("Timer counts elapsed time across pause and resume, and Reset stops it", ()
   elements.get("time-start-button").dispatch("click");
   clock.setNow(2250);
   clock.runFrame();
-  assert.equal(elements.get("timer-display").textContent, "00:00:01.250");
+  assert.equal(elements.get("timer-display").textContent, "00:00:01");
 
   elements.get("time-start-button").dispatch("click");
-  assert.equal(elements.get("timer-display").textContent, "00:00:01.250");
+  assert.equal(elements.get("timer-display").textContent, "00:00:01");
   clock.setNow(5000);
   elements.get("time-start-button").dispatch("click");
   clock.setNow(6000);
   clock.runFrame();
-  assert.equal(elements.get("timer-display").textContent, "00:00:02.250");
+  assert.equal(elements.get("timer-display").textContent, "00:00:02");
 
   elements.get("reset-button").dispatch("click");
-  assert.equal(elements.get("timer-display").textContent, "00:00:00.000");
+  assert.equal(elements.get("timer-display").textContent, "00:00:00");
   assert.equal(elements.get("clock-mode-view").hidden, false);
   assert.equal(elements.get("time-start-button").disabled, true);
 });
@@ -193,19 +193,18 @@ test("Countdown completion feedback still runs when paused at its deadline", () 
   elements.get("countdown-seconds").value = "2";
   elements.get("countdown-seconds").dispatch("input");
   elements.get("countdown-mode-button").dispatch("click");
-  elements.get("clock-sound-button").dispatch("click");
   elements.get("clock-haptic-button").dispatch("click");
   elements.get("time-start-button").dispatch("click");
   assert.equal(elements.get("countdown-seconds").disabled, true);
 
   clock.setNow(1750);
   clock.runFrame();
-  assert.equal(elements.get("countdown-display").textContent, "00:00:01.250");
+  assert.equal(elements.get("countdown-display").textContent, "00:00:02");
 
   clock.setNow(3000);
   elements.get("time-start-button").dispatch("click");
 
-  assert.equal(elements.get("countdown-display").textContent, "00:00:00.000");
+  assert.equal(elements.get("countdown-display").textContent, "00:00:00");
   assert.equal(elements.get("countdown-display").classList.contains("countdown-complete"), true);
   assert.equal(elements.get("countdown-seconds").disabled, false);
   assert.equal(clock.sounds.length, 3);
@@ -233,75 +232,61 @@ test("Countdown fields load saved values and disable Start when the duration is 
   assert.equal(clock.storage.get("clock.countdown_seconds"), "0");
 });
 
-test("Sound and Haptic are independent and persist for each tab", () => {
+test("Sound applies only to Countdown, with Blink and Sound on by default", () => {
   const clock = createClock();
   const { elements, storage } = clock;
   const sound = elements.get("clock-sound-button");
-  const haptic = elements.get("clock-haptic-button");
-  sound.dispatch("click");
+  const blink = elements.get("countdown-alarm-button");
+  assert.equal(sound.hidden, true);
   elements.get("timer-mode-button").dispatch("click");
-  assert.equal(sound.attributes.get("aria-pressed"), "false");
-  haptic.dispatch("click");
-  elements.get("countdown-mode-button").dispatch("click");
-  assert.equal(sound.attributes.get("aria-pressed"), "false");
-  assert.equal(haptic.attributes.get("aria-pressed"), "false");
-  sound.dispatch("click");
-  elements.get("calendar-mode-button").dispatch("click");
   assert.equal(sound.disabled, true);
-  assert.equal(haptic.disabled, true);
-  assert.equal(elements.get("time-start-button").disabled, true);
+  elements.get("countdown-mode-button").dispatch("click");
+  assert.equal(sound.hidden, false);
+  assert.equal(sound.attributes.get("aria-pressed"), "true");
+  assert.equal(blink.attributes.get("aria-pressed"), "true");
   sound.dispatch("click");
-  haptic.dispatch("click");
+  blink.dispatch("click");
   const reloaded = createClock(Object.fromEntries(storage));
-  assert.equal(reloaded.elements.get("clock-sound-button").disabled, true);
-  reloaded.elements.get("clock-mode-button").dispatch("click");
-  assert.equal(reloaded.elements.get("clock-sound-button").attributes.get("aria-pressed"), "true");
-  assert.equal(reloaded.elements.get("clock-haptic-button").attributes.get("aria-pressed"), "false");
-  reloaded.elements.get("timer-mode-button").dispatch("click");
   assert.equal(reloaded.elements.get("clock-sound-button").attributes.get("aria-pressed"), "false");
-  assert.equal(reloaded.elements.get("clock-haptic-button").attributes.get("aria-pressed"), "true");
+  assert.equal(reloaded.elements.get("countdown-alarm-button").attributes.get("aria-pressed"), "false");
+  reloaded.elements.get("reset-button").dispatch("click");
   reloaded.elements.get("countdown-mode-button").dispatch("click");
   assert.equal(reloaded.elements.get("clock-sound-button").attributes.get("aria-pressed"), "true");
-  reloaded.elements.get("reset-button").dispatch("click");
-  for (const mode of ["clock", "timer", "countdown"]) {
-    assert.equal(reloaded.storage.has(`clock.${mode}_sound`), false);
-    assert.equal(reloaded.storage.has(`clock.${mode}_haptic`), false);
-  }
+  assert.equal(reloaded.elements.get("countdown-alarm-button").attributes.get("aria-pressed"), "true");
 });
 
-test("Legacy feedback preferences migrate without losing untouched tab choices", () => {
-  const clock = createClock({ "clock.sound_on": "false", "clock.haptic": "true" });
+test("Stored Sound settings take precedence over older shared registry entries", () => {
+  const clock = createClock({ "clock.mode": "countdown", "clock.countdown_sound": "false", "clock.haptic": "true" });
   clock.feedback.restore("sound", true);
-  clock.feedback.restore("haptic", true);
-  clock.elements.get("timer-mode-button").dispatch("click");
-  clock.elements.get("clock-sound-button").dispatch("click");
-  const reloaded = createClock(Object.fromEntries(clock.storage));
-  reloaded.elements.get("clock-mode-button").dispatch("click");
-  assert.equal(reloaded.elements.get("clock-sound-button").attributes.get("aria-pressed"), "true");
-  reloaded.elements.get("timer-mode-button").dispatch("click");
-  assert.equal(reloaded.elements.get("clock-sound-button").attributes.get("aria-pressed"), "false");
-  assert.equal(reloaded.elements.get("clock-haptic-button").attributes.get("aria-pressed"), "true");
+  assert.equal(clock.elements.get("clock-sound-button").attributes.get("aria-pressed"), "false");
+  assert.equal(clock.elements.get("clock-haptic-button").attributes.get("aria-pressed"), "true");
+  const fresh = createClock({ "clock.mode": "countdown" });
+  fresh.feedback.restore("sound", false);
+  assert.equal(fresh.elements.get("clock-sound-button").attributes.get("aria-pressed"), "true");
 });
 
-test("Ticks follow the selected running tab and Calendar is silent", () => {
-  const clock = createClock({ "clock.clock_sound": "true", "clock.timer_sound": "true", "clock.timer_haptic": "true" });
+test("No tab ticks; a background countdown can ring without an animation frame", () => {
+  const clock = createClock({ "clock.clock_sound": "true", "clock.timer_sound": "true", "clock.timer_haptic": "true",
+    "clock.countdown_minutes": "0", "clock.countdown_seconds": "3" });
   clock.setNow(2000);
   clock.runClockTick();
-  assert.equal(clock.sounds.length, 1);
   clock.elements.get("timer-mode-button").dispatch("click");
+  clock.elements.get("time-start-button").dispatch("click");
   clock.setNow(3000);
   clock.runClockTick();
-  assert.equal(clock.sounds.length, 1);
+  assert.deepEqual(clock.vibrations, [10]);
+  clock.elements.get("countdown-mode-button").dispatch("click");
   clock.elements.get("time-start-button").dispatch("click");
   clock.setNow(4000);
   clock.runClockTick();
-  assert.equal(clock.sounds.length, 2);
-  assert.deepEqual(clock.vibrations, [10]);
+  assert.equal(clock.sounds.length, 0);
   clock.elements.get("calendar-mode-button").dispatch("click");
-  clock.setNow(5000);
+  clock.setNow(6000);
   clock.runClockTick();
-  assert.equal(clock.sounds.length, 2);
-  assert.deepEqual(clock.vibrations, [10]);
+  assert.equal(clock.sounds.length, 3);
+  assert.ok(clock.sounds.every(sound => sound.tone === "sine"));
+  clock.runFrame();
+  assert.equal(clock.sounds.length, 3);
 });
 
 test("Countdown completion uses its own settings while Calendar is selected", () => {
@@ -322,11 +307,11 @@ test("Global feedback changes apply on Calendar and update across tabs", () => {
   clock.feedback.setAll("sound", true);
   clock.feedback.setAll("haptic", true);
   assert.equal(clock.elements.get("clock-sound-button").disabled, true);
-  clock.elements.get("timer-mode-button").dispatch("click");
+  clock.elements.get("countdown-mode-button").dispatch("click");
   assert.equal(clock.elements.get("clock-sound-button").attributes.get("aria-pressed"), "true");
   assert.equal(clock.elements.get("clock-haptic-button").attributes.get("aria-pressed"), "true");
-  clock.dispatchStorage("clock.timer_sound", "false");
-  clock.dispatchStorage("clock.timer_haptic", "false");
+  clock.dispatchStorage("clock.countdown_sound", "false");
+  clock.dispatchStorage("clock.countdown_haptic", "false");
   assert.equal(clock.elements.get("clock-sound-button").attributes.get("aria-pressed"), "false");
   assert.equal(clock.elements.get("clock-haptic-button").attributes.get("aria-pressed"), "false");
 });
@@ -365,8 +350,8 @@ test("Timer and Countdown continue running while Calendar is selected", () => {
 
   clock.setNow(2250);
   clock.runFrame();
-  assert.equal(elements.get("timer-display").textContent, "00:00:01.250");
-  assert.equal(elements.get("countdown-display").textContent, "00:00:58.750");
+  assert.equal(elements.get("timer-display").textContent, "00:00:01");
+  assert.equal(elements.get("countdown-display").textContent, "00:00:59");
 
   elements.get("timer-mode-button").dispatch("click");
   assert.equal(elements.get("time-start-button").attributes.get("aria-pressed"), "true");
@@ -388,7 +373,7 @@ test("Countdown knobs update fields, display and saved values, and follow runnin
   minuteControl.nudge(1);
   knobBindings.get(hours).end();
   knobBindings.get(seconds).drag(0, 270);
-  assert.equal(elements.get("countdown-display").textContent, "99:06:59.000");
+  assert.equal(elements.get("countdown-display").textContent, "99:06:59");
   assert.equal(clock.storage.get("clock.countdown_minutes"), "6");
   assert.equal(seconds.attributes.get("aria-valuenow"), "59");
 
@@ -411,61 +396,39 @@ test("Countdown knobs update fields, display and saved values, and follow runnin
   assert.equal(seconds.attributes.get("aria-valuenow"), "0");
 });
 
-test("Timer milliseconds toggle preserves precision and remains independent of Countdown", () => {
+test("Decimals default off and persist independently for Timer and Countdown", () => {
   const clock = createClock({ "clock.mode": "timer" });
   const { elements, storage } = clock;
-  const msButton = elements.get("time-ms-button");
-  assert.equal(msButton.hidden, false);
-  assert.equal(msButton.attributes.get("aria-pressed"), "true");
+  const ms = elements.get("time-ms-button");
+  assert.equal(ms.attributes.get("aria-pressed"), "false");
   elements.get("time-start-button").dispatch("click");
   clock.setNow(2250);
   clock.runFrame();
-  msButton.dispatch("click");
   assert.equal(elements.get("timer-display").textContent, "00:00:01");
-  assert.equal(storage.get("clock.timer_ms"), "false");
-  elements.get("time-start-button").dispatch("click");
-  elements.get("countdown-mode-button").dispatch("click");
-  assert.equal(msButton.attributes.get("aria-pressed"), "true");
-  msButton.dispatch("click");
-  assert.equal(storage.get("clock.countdown_ms"), "false");
-  elements.get("timer-mode-button").dispatch("click");
-  assert.equal(msButton.attributes.get("aria-pressed"), "false");
-  msButton.dispatch("click");
+  ms.dispatch("click");
   assert.equal(elements.get("timer-display").textContent, "00:00:01.250");
-  msButton.dispatch("click");
+  assert.equal(storage.get("clock.timer_ms"), "true");
+  elements.get("countdown-mode-button").dispatch("click");
+  assert.equal(ms.attributes.get("aria-pressed"), "false");
+  elements.get("time-start-button").dispatch("click");
+  clock.setNow(3500);
+  clock.runFrame();
+  assert.equal(elements.get("countdown-display").textContent, "00:00:59");
+  ms.dispatch("click");
+  assert.equal(elements.get("countdown-display").textContent, "00:00:58.750");
+  assert.equal(storage.get("clock.countdown_ms"), "true");
   const reloaded = createClock(Object.fromEntries(storage));
-  assert.equal(reloaded.elements.get("time-ms-button").attributes.get("aria-pressed"), "false");
-  assert.equal(reloaded.elements.get("timer-display").textContent, "00:00:00");
+  assert.equal(reloaded.elements.get("time-ms-button").attributes.get("aria-pressed"), "true");
   reloaded.elements.get("reset-button").dispatch("click");
   assert.equal(reloaded.storage.has("clock.timer_ms"), false);
-  assert.equal(reloaded.elements.get("time-ms-button").hidden, true);
-  reloaded.elements.get("timer-mode-button").dispatch("click");
-  assert.equal(reloaded.elements.get("time-ms-button").attributes.get("aria-pressed"), "true");
-  assert.equal(reloaded.elements.get("timer-display").textContent, "00:00:00.000");
-});
-
-test("Countdown milliseconds toggle preserves precision, rounds up and persists", () => {
-  const clock = createClock({ "clock.mode": "countdown" });
-  const { elements, storage } = clock;
-  assert.equal(elements.get("time-ms-button").attributes.get("aria-pressed"), "true");
-  elements.get("time-start-button").dispatch("click");
-  clock.setNow(2250);
-  clock.runFrame();
-  elements.get("time-ms-button").dispatch("click");
-  assert.equal(elements.get("countdown-display").textContent, "00:00:59");
-  assert.equal(storage.get("clock.countdown_ms"), "false");
-  elements.get("time-ms-button").dispatch("click");
-  assert.equal(elements.get("countdown-display").textContent, "00:00:58.750");
-  elements.get("reset-button").dispatch("click");
-  assert.equal(elements.get("time-ms-button").attributes.get("aria-pressed"), "true");
-  assert.equal(storage.has("clock.countdown_ms"), false);
-  assert.equal(createClock({ "clock.countdown_ms": "false" }).elements.get("countdown-display").textContent, "00:01:00");
+  assert.equal(reloaded.storage.has("clock.countdown_ms"), false);
+  reloaded.elements.get("countdown-mode-button").dispatch("click");
+  assert.equal(reloaded.elements.get("time-ms-button").attributes.get("aria-pressed"), "false");
 });
 
 test("Countdown alarm repeats until dismissed and obeys Sound", () => {
   const clock = createClock({ "clock.mode": "countdown", "clock.countdown_alarm": "true", "clock.countdown_minutes": "0", "clock.countdown_seconds": "1" });
   const { elements, storage, sounds } = clock;
-  elements.get("clock-sound-button").dispatch("click");
   elements.get("time-start-button").dispatch("click");
   clock.setNow(2000);
   clock.runFrame();

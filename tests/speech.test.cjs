@@ -71,7 +71,11 @@ test('Speech renders shared Controls and Help without unsupported Meters', () =>
   assert.match(preview, /aria-label="Preview voice" aria-pressed="false"/);
   assert.match(preview, /#speech"[\s\S]*?class="button-text">Preview<\/span>/);
   assert.match(speech, /<button[^>]+id="speech-voice-knob"[^>]+role="slider"[^>]+data-help-entry="Voice" data-help-kind="menu"/);
+  const reset = speech.match(/<button[^>]+id="speech-reset"[^>]*>[\s\S]*?<\/button>/)?.[0] ?? '';
+  assert.match(reset, /title="Reset to default"/);
+  assert.match(reset, /#reset"[\s\S]*?class="button-text">Reset<\/span>/);
   const help = render('help.php', '/help?t=speech');
+  assert.match(help, /<h1>Reset\s*<span class="object">button<\/span><\/h1>\s*Restores Speech to its defaults and clears the editor and saved Playlist after confirmation\./);
   assert.match(help, /<h1>Voice\s*<span class="object">menu<\/span>[\s\S]+?Voice knob/);
   assert.match(help, /<h1>Play\s*<span class="object">button<\/span><\/h1>.*?<kbd[^>]*>P<\/kbd>/);
   assert.doesNotMatch(help, /<h1>Pause\s*<span class="object">button<\/span>/);

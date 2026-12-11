@@ -692,6 +692,33 @@
       updateButtons();
     });
     get('stop').addEventListener('click', () => stop());
+    get('reset').addEventListener('click', async () => {
+      if (!window.confirm('Reset Speech and clear its text and saved Playlist? This cannot be undone.')) return;
+      setDisabled('reset', true);
+      const clear = () => {
+        for (const storage of [localStorage, sessionStorage]) {
+          for (let index = storage.length - 1; index >= 0; index--) {
+            const key = storage.key(index);
+            if (key?.startsWith('speech.')
+              || key === 'site.table-column-visibility.v1:speech.playlist'
+              || /^site\.table-column-(?:widths|order)\.v1:\/(?:tools\/)?speech(?:\.php)?:/.test(key ?? '')) {
+              storage.removeItem(key);
+            }
+          }
+        }
+      };
+      try {
+        // Use the playlist's own lock so a pending compaction cannot restore cleared entries.
+        if (navigator.locks) await navigator.locks.request(store.dataKey, clear);
+        else clear();
+      } catch {
+        say('Speech could not be reset. Please try again.');
+        setDisabled('reset', false);
+        return;
+      }
+      stop();
+      window.location.reload();
+    });
     get('preview').addEventListener('click', () => {
       if (current?.preview) stop();
       else start(sample, settings, {preview: true});

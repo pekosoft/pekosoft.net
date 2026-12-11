@@ -45,6 +45,7 @@
         $speechButton('preview', 'Preview', 'speech', 'Play or stop voice preview', 'disabled aria-label="Preview voice" aria-pressed="false" data-status-label="Preview voice" data-help-entry="Preview voice"');
         $speechButton('set', 'Set', 'check', 'Set voice, speed and pitch for Panel and Notepad', 'disabled');
         $speechButton('add-controls', 'Add', 'plus', 'Add speech to playlist', 'disabled');
+        $speechButton('reset', 'Reset', 'reset', 'Reset to default');
         ?>
       </div>
       <div class="controls-values wrapper speech-wide-field">

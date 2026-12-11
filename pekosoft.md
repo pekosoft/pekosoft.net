@@ -1028,6 +1028,8 @@ Speech Instrument’s Multicolor uses actual voice boundaries, with completed ch
 
 Speech Controls Set is the only action that changes the shared Voice, Speed and Pitch for Panel and Notepad read-aloud. Keep this browser-local preference separate from Speech tool and playlist settings. Preserve older saved voices with normal Speed and Pitch. Warn before saving a shared online voice. Resolve the preference when a new reading starts and keep it through all parts of that reading. Do not silently substitute a different voice if the saved one is unavailable. Set does not change Volume.
 
+Speech Controls Reset asks before clearing the editor, the saved Playlist and Speech-specific settings and table preferences. It preserves sitewide settings and the reading preferences saved with Set.
+
 Speech applies active Voice, Volume, Speed and Pitch changes at the next reported boundary by continuing from that point. Voices that do not report boundaries take the new settings on the next short utterance. Preserve the current passage, paused state, Loop and absolute highlight offset.
 
 Speech uses the shared recording-playlist table styles and standard disabled-button colors. The Name column receives spare space so the index and action columns remain compact. Playlist rows show their current index, name, voice, word count and local date and time added, using the same format as Drum Machine. Preserve creation dates when editing or reordering. Leave old entries’ dates unknown rather than substituting the current date.

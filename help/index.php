@@ -708,6 +708,11 @@
 </div>
 
 <div class="feature-row border">
+  <svg class="standard-image-help" aria-hidden="true"><use href="/icons.svg#resize"></use></svg>
+  <div class="justify"><h1>Maxwidth <span class="object">option</span></h1>Limits the width of the site. Turn it off to use the full browser width, including when zoomed out. <span class="default">Default: on.</span></div>
+</div>
+
+<div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#haptic"></use></svg>
   <div class="justify"><h1>Haptic <span class="object">option</span></h1>Enables haptic feedback where supported.</div>
 </div>

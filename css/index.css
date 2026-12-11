@@ -23,6 +23,11 @@
   --field-background: transparent;
 }
 
+:root.maxwidth-off {
+  /* Keep a length for the shared frame and module width calculations. */
+  --maxwidth: 100vw;
+}
+
 /* TAGS */
 
 /* GENERAL */

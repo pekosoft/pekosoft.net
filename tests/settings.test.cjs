@@ -19,6 +19,7 @@ function createResetEnvironment() {
   const localStorage = new Storage({
     'global.module_order': '["meters","tool"]',
     'global.theme': 'light',
+    'global.maxwidth': 'false',
     'module_tool_state': 'maximized',
     'module_controls': 'hidden',
     'player.volume': '20',
@@ -259,4 +260,34 @@ test('a numeric Settings knob starts dragging at zero, not at its default', () =
   assert.equal(handlers.onDragStart(), 0);
   input.value = '';
   assert.equal(handlers.onDragStart(), 100);
+});
+
+test('Maxwidth defaults to the site cap and synchronizes the Settings toggle', () => {
+  const { localStorage } = createResetEnvironment();
+  localStorage.removeItem('global.maxwidth');
+  const input = { checked: false };
+  const classes = new Set();
+  const syncStates = [];
+  const context = vm.createContext({
+    localStorage,
+    settings: { maxwidth: input },
+    document: { documentElement: { classList: {
+      toggle(name, enabled) { enabled ? classes.add(name) : classes.delete(name); }
+    } } },
+    syncToggleButtonState(control) { syncStates.push(control.checked); }
+  });
+  const start = source.indexOf('  function syncMaxwidth()');
+  vm.runInContext(source.slice(start, source.indexOf('  // Save to localStorage', start)), context);
+
+  context.syncMaxwidth();
+  assert.equal(input.checked, true);
+  assert.equal(classes.has('maxwidth-off'), false);
+  localStorage.setItem('global.maxwidth', 'false');
+  context.syncMaxwidth();
+  assert.equal(input.checked, false);
+  assert.equal(classes.has('maxwidth-off'), true);
+  localStorage.setItem('global.maxwidth', 'true');
+  context.syncMaxwidth();
+  assert.equal(classes.has('maxwidth-off'), false);
+  assert.deepEqual(syncStates, [true, false, true]);
 });

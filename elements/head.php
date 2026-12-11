@@ -165,6 +165,9 @@ try {
 	if (localStorage.getItem('global.layout') !== 'false') {
 		document.documentElement.classList.add('layout-two-columns');
 	}
+	if (localStorage.getItem('global.maxwidth') === 'false') {
+		document.documentElement.classList.add('maxwidth-off');
+	}
 	if (localStorage.getItem('global.footer') === 'false') {
 		document.documentElement.classList.add('footer-hidden');
 	}

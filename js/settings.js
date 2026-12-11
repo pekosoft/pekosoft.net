@@ -61,6 +61,7 @@ document.addEventListener("DOMContentLoaded", () => {
     headers: document.getElementById("headers"),
     footers: document.getElementById("footers"),
     layout: document.getElementById("layout"),
+    maxwidth: document.getElementById("toggle-maxwidth"),
     haptics: document.getElementById("haptics"),
     toggleButtonText: document.getElementById("toggle-button-text"),
     fontSizeSelector: document.getElementById("font_size_selector"),
@@ -178,6 +179,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Load settings into the UI
   loadSettings();
+  syncMaxwidth();
   applyGridSetting();
   applyGridSizeSetting();
   applyButtonTextSetting();
@@ -307,6 +309,11 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  settings.maxwidth?.addEventListener("change", () => {
+    localStorage.setItem("global.maxwidth", String(settings.maxwidth.checked));
+    syncMaxwidth();
+  });
+
   if (settings.toggleButtonText) {
     settings.toggleButtonText.addEventListener("change", () => {
       saveButtonTextSetting();
@@ -386,6 +393,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   window.addEventListener("storage", (event) => {
     if (event.storageArea !== localStorage) return;
+    if (event.key === null || event.key === "global.maxwidth") syncMaxwidth();
     if (event.key === null || event.key === "global.output_volume") {
       syncOutputVolume();
       dispatchGlobalDefaultsChange("volume");
@@ -394,6 +402,10 @@ document.addEventListener("DOMContentLoaded", () => {
       syncDefaultBeat();
       dispatchGlobalDefaultsChange("beat");
     }
+  });
+
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) syncMaxwidth();
   });
 
   if (settings.defaultBPM) {
@@ -545,6 +557,15 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     refreshNumericKnobAngles();
     syncAllToggleButtonStates();
+  }
+
+  function syncMaxwidth() {
+    const enabled = localStorage.getItem("global.maxwidth") !== "false";
+    document.documentElement.classList.toggle("maxwidth-off", !enabled);
+    if (settings.maxwidth) {
+      settings.maxwidth.checked = enabled;
+      syncToggleButtonState(settings.maxwidth);
+    }
   }
 
   // Save to localStorage

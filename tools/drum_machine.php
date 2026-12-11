@@ -236,6 +236,10 @@
         </div>
       </div>
       <div class="controls-knobs wrapper">
+        <div class="controls-knob"><button id="count-in-knob" class="knob-control" type="button" title="Select recording count-in" aria-label="Count-in" aria-controls="count-in-select" data-control-menu-knob></button><span>Count-in</span></div>
+        <div class="controls-knob"><button id="length-knob" class="knob-control" type="button" title="Select length in steps" aria-label="Length" aria-controls="length-select" data-control-menu-knob></button><span>Length</span></div>
+      </div>
+      <div class="controls-knobs wrapper">
         <div class="controls-knob"><button id="pitch-knob" class="knob-control" type="button" title="Adjust pitch" aria-label="Pitch"></button><span>Pitch</span></div>
         <div class="controls-knob"><button id="decay-knob" class="knob-control" type="button" title="Adjust decay" aria-label="Decay"></button><span>Decay</span></div>
         <div class="controls-knob"><button id="tone-knob" class="knob-control" type="button" title="Adjust tone" aria-label="Tone"></button><span>Tone</span></div>

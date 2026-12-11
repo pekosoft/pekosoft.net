@@ -117,6 +117,14 @@
 </div>
 
 <div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#knob"></use></svg>
+  <div class="justify">
+    <h1>Count-in <span class="object">knob</span></h1>
+    Selects how many bars play before recording starts, using the Count-in menu.
+  </div>
+</div>
+
+<div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#field"></use></svg>
   <div class="justify">
     <h1>BPM <span class="object">field</span></h1>

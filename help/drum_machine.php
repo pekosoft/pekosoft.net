@@ -179,6 +179,14 @@
 </div>
 
 <div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#knob"></use></svg>
+  <div class="justify">
+    <h1>Count-in <span class="object">knob</span></h1>
+    Selects how many bars play before recording starts, using the Count-in menu.
+  </div>
+</div>
+
+<div class="feature-row border">
   <svg class="standard-image-help">
     <use href="/icons.svg#tap_pad"></use>
   </svg>
@@ -274,6 +282,14 @@
   </svg>
   <div class="justify">
     <h1>Length <span class="object">menu</span></h1>Sets the displayed pattern or recording's cycle length to 4, 8, 12 or 16 sixteenth-note steps, before or after recording. Sixteen steps equal one four-beat bar. At 120 BPM, 4 steps last 0.5 seconds and 16 steps last 2 seconds. Shortening keeps later hits outside the playback window; increasing Length restores them, including after saving and reloading. Playback, Loop, Playlist duration and WAV export follow the new window. Changes can be undone. Recordings with another duration show their recorded length until a new Length is chosen. Length is unavailable during Count-in and recording.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#knob"></use></svg>
+  <div class="justify">
+    <h1>Length <span class="object">knob</span></h1>
+    Selects a standard cycle length in steps, using the Length menu.
   </div>
 </div>
 

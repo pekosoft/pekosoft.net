@@ -3121,6 +3121,8 @@
       this.elements.lengthSelect.value = standardLength ? String(standardLength) : "custom";
       this.elements.voiceSelect.value = this.state.selectedVoice;
       this.elements.countIn.value = String(this.state.countIn);
+      globalThis.syncControlMenuKnob?.(this.elements.lengthSelect);
+      globalThis.syncControlMenuKnob?.(this.elements.countIn);
       this.updateVoiceFields();
     }
 

@@ -141,7 +141,7 @@ function bindControlMenuKnob(knob, menu) {
     const index = selectedIndex();
     const angle = choices.length > 1 ? -135 + 270 * Math.max(0, index) / (choices.length - 1) : 0;
     knob.style.setProperty('--knob-angle', `${angle}deg`);
-    knob.setAttribute('aria-description', choices[index]?.label || '');
+    knob.setAttribute('aria-description', Array.from(menu.options).find(option => option.selected)?.label || '');
     knob.disabled = menu.disabled || !choices.length;
   };
   const choose = (option) => {

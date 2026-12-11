@@ -345,4 +345,17 @@ test('menu knobs use existing choices, change handling and defaults', () => {
   observe();
   handlers.reset();
   assert.equal(menu.value, 'click');
+
+  menu.id = 'length-select';
+  options.splice(0, options.length,
+    { label: '7.25 (recorded)', value: 'custom', matches: () => true },
+    { label: '4', value: '4', matches: () => false },
+    { label: '8', value: '8', defaultSelected: true, matches: () => false });
+  menu.value = 'custom';
+  window.syncControlMenuKnob(menu);
+  assert.equal(attributes.get('aria-description'), '7.25 (recorded)');
+  handlers.home();
+  assert.equal(menu.value, '4');
+  handlers.reset();
+  assert.equal(menu.value, '8');
 });

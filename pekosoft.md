@@ -700,7 +700,10 @@ When Controls has a Beat or Tone menu, add a knob linked to that same menu.
 Turn the knob to step through the menu's choices. Double-click restores Beat
 from Settings or the tool's original Tone. Keep the menu as the source of
 truth and use its existing change handler. Update the knob when code changes
-the menu and disable it when the menu is disabled.
+the menu and disable it when the menu is disabled. Use the same binding for
+other ordered menus with a useful knob, such as Signature, Count-in and Length.
+Those knobs reset to the menu's authored default. Display a selected recorded
+length, but do not offer it as a selectable preset.
 
 For tools with illustrative examples, keep example settings separate from the main calculation settings. Put the example's time span before its other parameters, consistently in fields, knobs and Panel output.
 

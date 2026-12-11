@@ -122,6 +122,7 @@
       </div>
 
       <div class="controls-knobs wrapper">
+        <div class="controls-knob"><button id="count-in-knob" class="knob-control" type="button" title="Select recording count-in" aria-label="Count-in" aria-controls="count-in-select" data-control-menu-knob></button><span>Count-in</span></div>
         <div class="controls-knob"><button id="tone-knob" class="knob-control" type="button" title="Choose tone" aria-label="Tone" aria-controls="tone-type" data-control-menu-knob></button><span>Tone</span></div>
       </div>
 

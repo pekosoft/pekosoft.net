@@ -137,6 +137,14 @@
   </div>
 </div>
 
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#knob"></use></svg>
+  <div class="justify">
+    <h1>Signature <span class="object">knob</span></h1>
+    Selects the time signature from the Signature menu.
+  </div>
+</div>
+
 <div class="feature-row border"><svg class="standard-image-help">
     <use href="/icons.svg#play"></use>
   </svg>

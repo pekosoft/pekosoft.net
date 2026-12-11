@@ -1109,6 +1109,7 @@ class Piano {
   syncRecordingControls() {
     this.bpmInput.value = this.tempoSlider.value = String(this.bpm);
     this.countInSelect.value = String(this.countIn);
+    window.syncControlMenuKnob?.(this.countInSelect);
     this.metronomeButton.classList.toggle('button-on', this.metronomeOn);
     this.metronomeButton.setAttribute('aria-pressed', String(this.metronomeOn));
     const armed = this.recordingArmed;

@@ -1054,6 +1054,7 @@ function loadSettings() {
   }
   if (savedSignature !== null && signatureSelect) {
     signatureSelect.value = savedSignature;
+    window.syncControlMenuKnob?.(signatureSelect);
   }
   if (savedMutedBeats !== null) {
     try {
@@ -1258,7 +1259,10 @@ resetButton.addEventListener('click', () => {
   soundVolume = 100;
   beatSoundSelect.value = window.getDefaultBeatSound?.() || 'click';
   window.syncControlMenuKnob?.(beatSoundSelect);
-  if (signatureSelect) signatureSelect.value = '4/4';
+  if (signatureSelect) {
+    signatureSelect.value = '4/4';
+    window.syncControlMenuKnob?.(signatureSelect);
+  }
   pendulumDirection = -30;
   updateBPM(120);
   updateMasterSoundOutput();

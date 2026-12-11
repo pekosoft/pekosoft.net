@@ -2841,12 +2841,26 @@ button.grey .icons {
 .help-section-links {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: .25em .8em;
   margin-bottom: 16px;
   padding: var(--text-panel-padding);
   background-color: var(--black);
   text-align: start;
+}
+
+nav.help-section-links > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.help-section-links .icons {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  fill: currentColor;
 }
 
 .three-columns-container .column-middle > .feature-row:last-child {

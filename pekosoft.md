@@ -558,7 +558,7 @@ See the shared [deployment procedure](../SITES.md#deployment).
 
 ## Help writing conventions
 
-- Below the opening General entry, link to the visible section rows in page order. Section links use the existing module-style rows, including non-module sections. Omit the links when there are no sections. Use plain fragment links and leave contextual Help entry names intact.
+- Below the opening General entry, link to the visible section rows in page order. Section links use the existing module-style rows, including non-module sections. Omit the links when there are no sections. Show the destination section’s icon at 16px beside each link without a visible Sections label. Use plain fragment links and leave contextual Help entry names intact.
 
 - Describe deterministic calculations as "calculates" or "calculated", not "estimates". State actual limitations explicitly, such as excluding file headers and metadata.
 - Expand technical abbreviations in parentheses on first introduction, for example `PCM (pulse-code modulation)`.

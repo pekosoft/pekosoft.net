@@ -13,15 +13,17 @@ const render = release => execFileSync('php', ['-r', `
   require $argv[1] . '/help.php';`, root, release], { encoding: 'utf8' });
 
 const links = html => [...(html.match(/<nav class="help-section-links border"[^>]*>(.*?)<\/nav>/s)?.[1] ?? '')
-  .matchAll(/<a href="#([^"]+)">([^<]+)<\/a>/g)].map(([, id, text]) => [id, text]);
+  .matchAll(/<a href="#([^"]+)"><svg class="icons" aria-hidden="true" focusable="false"><use href="([^"]+)"><\/use><\/svg>([^<]+)<\/a>/g)]
+  .map(([, id, icon, text]) => [id, text, icon]);
 
 test('tool Help lists the section rows directly after General, in reading order', () => {
   const help = render('speech');
   assert.match(help, /<h1>General<\/h1>[\s\S]+?<\/div>\s*<\/div>\s*<nav class="help-section-links border" /);
+  assert.doesNotMatch(help, /<strong>Sections:<\/strong>/);
   assert.deepEqual(links(help), [
-    ['help-section-instrument', 'Instrument'],
-    ['help-section-controls', 'Controls'],
-    ['help-section-playlist', 'Playlist']
+    ['help-section-instrument', 'Instrument', '/icons.svg#tool'],
+    ['help-section-controls', 'Controls', '/icons.svg#controls'],
+    ['help-section-playlist', 'Playlist', '/icons.svg#view_list']
   ]);
   for (const [id] of links(help)) {
     assert.match(help, new RegExp(`<div class="feature-row module" id="${id}" tabindex="-1">`));
@@ -38,13 +40,13 @@ test('section links ignore hidden rows and disambiguate repeated escaped heading
   const input = `<div class="feature-row border"><h1>General</h1></div>
   <div class="feature-row module" hidden><h1>Hidden</h1></div>
   <div class="feature-row module"><h1>Speed &amp; pitch</h1></div>
-  <div class="feature-row module"><h1>Speed &amp; pitch <span class="object">module</span></h1></div>
+  <div class="feature-row module"><svg class="standard-image-help"><use href="/icons.svg?v=123#pitch" /></svg><h1>Speed &amp; pitch <span class="object">module</span></h1></div>
   <div class="feature-row border"><h1>Not a section</h1></div>`;
   const html = execFileSync('php', ['-r',
     "require $argv[1] . '/elements/help_sections.php'; echo addHelpSectionLinks($argv[2]);",
     root, input], { encoding: 'utf8' });
   assert.deepEqual(links(html), [
-    ['help-section-speed-pitch', 'Speed &amp; pitch'],
-    ['help-section-speed-pitch-2', 'Speed &amp; pitch']
+    ['help-section-speed-pitch', 'Speed &amp; pitch', '/icons.svg#asterisk'],
+    ['help-section-speed-pitch-2', 'Speed &amp; pitch', '/icons.svg?v=123#pitch']
   ]);
 });

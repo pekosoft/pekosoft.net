@@ -21,12 +21,16 @@ function addHelpSectionLinks(string $content): string {
         for ($suffix = 2; isset($usedIds[$id]); $suffix++) $id = "$base-$suffix";
         $usedIds[$id] = true;
 
+        preg_match('~<svg class="standard-image-help"[^>]*>\s*<use\b[^>]*\bhref="(/icons\.svg(?:\?v=\d+)?#[a-z0-9_]+)"~i', $row, $icon);
+        $iconHref = $icon[1] ?? '/icons.svg#asterisk';
+
         $rows[$index] = substr_replace($row, ' id="' . $id . '" tabindex="-1"', strlen($opening[0]) - 1, 0);
-        $links[] = '<a href="#' . $id . '">' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</a>';
+        $links[] = '<a href="#' . $id . '"><svg class="icons" aria-hidden="true" focusable="false"><use href="'
+            . $iconHref . '"></use></svg>' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</a>';
     }
     if (!$links) return $content;
 
-    $rows[1] .= '<nav class="help-section-links border" aria-label="Sections"><strong>Sections:</strong>'
+    $rows[1] .= '<nav class="help-section-links border" aria-label="Sections">'
         . implode('', $links) . '</nav>' . "\n";
     return implode('', $rows);
 }

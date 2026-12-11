@@ -1988,7 +1988,7 @@ html.invert-colors .meters-all-layout:fullscreen {
 }
 
 #toc-module-items > .toc-module-dragging {
-  background-color: var(--grey1);
+  background-color: var(--grey2);
 }
 
 #toc-module-items > [data-module-drop="before"] {
@@ -2034,9 +2034,10 @@ html.invert-colors .meters-all-layout:fullscreen {
   padding: 0;
 }
 
-/* Pekosoft panels use the full viewport even when the status bar is on. */
+/* Pekosoft panels use an opaque themed surface and the full viewport. */
 #burger-container > #toc,
 #settings-menu-container > #settings-panel {
+  background-color: var(--grey1);
   height: var(--visual-viewport-height, 100dvh);
   margin-block: 0;
 }
@@ -2044,6 +2045,7 @@ html.invert-colors .meters-all-layout:fullscreen {
 /* Keep the bottom Close buttons outside the scrolling content. */
 #burger-container #toc > .toc-close,
 #settings-menu-container #settings-panel > .settings-panel-close {
+  background-color: transparent;
   margin: 0;
 }
 
@@ -2062,6 +2064,7 @@ body.settings-sidebar-open #toggle-settings-panel-button {
 }
 
 #burger-container #toc > .toc-controls {
+  background-color: transparent;
   padding-inline-end: 8px;
 }
 
@@ -2405,6 +2408,11 @@ body.settings-sidebar-open #toggle-settings-panel-button {
 
 .toc-button:hover {
   background-color: var(--grey1);
+}
+
+#burger-container #toc :is(li a:not(:where(.toc-controls *)), .toc-button):hover,
+#settings-menu-container #settings-panel .toc-button:hover {
+  background-color: var(--grey2);
 }
 
 .toc-button:hover .icons {

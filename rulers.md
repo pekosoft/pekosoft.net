@@ -35,6 +35,8 @@ All ruler and guide lines must use the same explicit SVG contract:
 - Follow the shared [guides text selection convention](pekosoft.md#guides-text-selection-convention). It applies to Meters and Player's separate ruler layout as well as the standard Timeline layout.
 - Keep Phasescope's `Correlation: ` label and value start anchored independently of the displayed value's width. Reserve a fixed signed-value width for the centered readout so undefined correlation (`-`) and live updates do not move the label.
 
+Drum Machine Timeline labels its four voice lanes and shows time in seconds before the current moment, like Piano. Turning Rulers off gives the entire layout to the plot and keeps horizontal lane guides available. Draw Drum Machine guides in the plot canvas so its bitmap exports retain the guides without the outer rulers.
+
 ## Player Timeline Crosshair
 
 Audio Player and Video Player share a passive Timeline overlay styled like Meters. Show unsnapped time using the current Timeline scale, and cursor level in dBFS using the waveform’s channel lanes. Signal peak reads the highest absolute sample in the same time bucket and channel drawn by the waveform cache. Rebuild peaks with the waveform on edits or resize. Show no peak when audio is unavailable. Clamp the readout to the visible plot in both Fit and Detail modes. Keep the last touch position in plot coordinates and preserve existing seek and selection gestures. Store the setting per tool, independently of Meters; default off. Do not include the overlay in bitmap exports.

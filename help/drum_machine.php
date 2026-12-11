@@ -388,7 +388,15 @@
     <use href="/icons.svg#guides"></use>
   </svg>
   <div class="justify">
-    <h1>Guides <span class="object">button</span></h1>Toggles horizontal drum-lane guides. This local button overrides the Settings Guides option for Timeline only. <span class="default">Default: follows Settings Guides.</span>
+    <h1>Guides <span class="object">button</span></h1>Toggles guides for the drum lanes and, when Rulers is on, the time ticks. This local button overrides the Settings Guides option for Timeline only. <span class="default">Default: follows Settings Guides.</span>
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#ruler"></use></svg>
+  <div class="justify">
+    <h1>Rulers <span class="object">button</span></h1>
+    Shows drum voices and seconds before the current moment. Defaults to the Rulers setting.
   </div>
 </div>
 

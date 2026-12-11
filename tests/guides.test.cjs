@@ -220,3 +220,16 @@ test('sitewide display controls clear Audio Calculator Instrument overrides from
     assert.equal(browser.values.has(override), false, override);
   }
 });
+
+test('global Rulers clears Drum Machine Timeline override in other tabs', () => {
+  const browser = createTabs();
+  const settings = browser.createTab('tap_pad');
+  const drum = browser.createTab('drum_machine');
+  browser.values.set('drum_machine.rulers', 'true');
+  browser.values.set('drum_machine.timeline_bright', 'true');
+  settings.window.PekoRulers.setGlobal(false);
+  browser.settle();
+  assert.equal(browser.values.has('drum_machine.rulers'), false);
+  assert.equal(browser.values.get('drum_machine.timeline_bright'), 'true');
+  assert.equal(drum.window.PekoRulers.getGlobal(), false);
+});

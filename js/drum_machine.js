@@ -8,6 +8,8 @@
   const SCHEDULE_AHEAD_SEC = 0.1;
   const SCHEDULER_DELAY_MS = 25;
   const TIMELINE_WINDOW_MS = 8000;
+  const TIMELINE_RULERS_KEY = "drum_machine.rulers";
+  const TIMELINE_VOICE_LABELS = ["Kick", "Snare", "Hi-hat", "Perc."];
 
   const VOICES = [
     { id: "kick", label: "KICK", key: "D" },
@@ -914,6 +916,15 @@
 
     setupTimeline() {
       this.timelineContext = this.elements.timelineCanvas.getContext("2d");
+      this.timelineRulers = window.PekoSvgTimeline.createRulerLayout({
+        container: document.getElementById("timeline-container"),
+        scrollElement: document.getElementById("drum-roll-plot"),
+        cornerRuler: document.getElementById("drum-timeline-ruler-corner"),
+        verticalRuler: document.getElementById("drum-timeline-vertical-ruler"),
+        horizontalRuler: document.getElementById("drum-timeline-horizontal-ruler"),
+        button: document.getElementById("rulers-button"),
+        storageKey: TIMELINE_RULERS_KEY
+      });
       this.elements.timelineGuides.addEventListener("click", () => {
         this.state.timelineGuides = !this.state.timelineGuides;
         this.saveState();
@@ -961,31 +972,9 @@
       const rowHeight = height / VOICES.length;
       const rootStyles = getComputedStyle(document.documentElement);
       const primaryColor = rootStyles.getPropertyValue("--color1").trim();
-      const guideColor = this.timelineBright ? "#fff" : rootStyles.getPropertyValue("--grey1").trim();
-
       this.timelineEvents = this.timelineEvents.filter((event) => event.endTime >= windowStart);
       context.clearRect(0, 0, width, height);
-
-      if (this.state.timelineGuides) {
-        context.lineWidth = 1;
-        context.strokeStyle = guideColor;
-        for (let row = 0; row <= VOICES.length; row++) {
-          const y = Math.min(height - 0.5, Math.max(0.5, row * rowHeight));
-          context.beginPath();
-          context.moveTo(0, y);
-          context.lineTo(width, y);
-          context.stroke();
-        }
-        if (this.timelineBright) {
-          context.beginPath();
-          context.moveTo(0.5, 0.5);
-          context.lineTo(width - 0.5, 0.5);
-          context.lineTo(width - 0.5, height - 0.5);
-          context.lineTo(0.5, height - 0.5);
-          context.closePath();
-          context.stroke();
-        }
-      }
+      this.drawTimelineGuides(context, width, height, rowHeight, rootStyles);
 
       context.fillStyle = primaryColor;
       this.timelineEvents.forEach((event) => {
@@ -1002,6 +991,56 @@
         const y = (row * rowHeight) + ((rowHeight - blockHeight) / 2);
         context.fillRect(x, y, Math.max(3, eventWidth), blockHeight);
       });
+    }
+
+    drawTimelineGuides(context, width, height, rowHeight, rootStyles) {
+      const rulers = this.timelineRulers.getVisible();
+      const bright = this.timelineBright;
+      const utils = window.PekoSvgTimeline;
+      const strokeWidth = utils.getGuideStrokeWidth();
+      const signature = [width, height, rulers, bright, strokeWidth].join(":");
+      if (this.timelineGuideSignature !== signature) {
+        this.timelineGuideSignature = signature;
+        const color = bright ? "var(--white)" : "var(--grey1)";
+        const seconds = TIMELINE_WINDOW_MS / 1000;
+        const step = width >= seconds * 48 ? 1 : 2;
+        const horizontal = [];
+        for (let age = step; age < seconds; age += step) {
+          horizontal.push({ position: width * (1 - age / seconds), label: `-${age} s` });
+        }
+        const vertical = VOICES.slice(1).map((_, index) => ({ position: (index + 1) * rowHeight }));
+        const labels = TIMELINE_VOICE_LABELS.map((label, index) => ({ label, position: (index + 0.5) * rowHeight }));
+        this.timelineRulers.render({
+          width, height, color, bright, cornerTitle: "Voice",
+          drawVertical: (svg, size) => utils.drawVerticalRuler(svg, { ...size, color, ticks: vertical, labels }),
+          drawHorizontal: (svg, size) => utils.drawHorizontalRuler(svg, { ...size, color, ticks: horizontal })
+        });
+        this.timelineGuideLines = utils.getTickExtensionLines({ width, height, vertical, horizontal: rulers ? horizontal : [] });
+      }
+
+      // Keep guide lines on the same canvas as hits so Save and Copy retain them.
+      context.lineWidth = strokeWidth;
+      context.strokeStyle = rootStyles.getPropertyValue(bright ? "--white" : "--grey1").trim();
+      if (this.state.timelineGuides) {
+        context.beginPath();
+        for (const [x1, y1, x2, y2] of this.timelineGuideLines) {
+          context.moveTo(x1, y1);
+          context.lineTo(x2, y2);
+        }
+        context.stroke();
+      }
+      if (bright) {
+        const inset = strokeWidth / 2;
+        context.beginPath();
+        context.moveTo(width - inset, rulers ? 0 : inset);
+        context.lineTo(width - inset, height - inset);
+        context.lineTo(rulers ? 0 : inset, height - inset);
+        if (!rulers) {
+          context.lineTo(inset, inset);
+          context.closePath();
+        }
+        context.stroke();
+      }
     }
 
     recordTimelineHit(voice, velocity, when, stopTime, settings, minimumDurationMs = 40) {
@@ -2819,6 +2858,8 @@
     reset() {
       this.stopAll(true);
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(TIMELINE_RULERS_KEY);
+      this.timelineRulers?.setVisible(window.PekoRulers.getGlobal(), false);
       this.recordings = [];
       this.selectedRecordingIndex = -1;
       this.gridSource = "pattern";

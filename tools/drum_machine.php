@@ -253,7 +253,20 @@
 
   <div id="timeline-container" class="container">
     <div class="module-body canvas-container border">
-      <canvas id="drum-roll" role="img" aria-label="Drum Machine playback timeline"></canvas>
+      <div class="timeline-ruler-layout">
+        <div class="timeline-ruler-corner" aria-hidden="true">
+          <svg id="drum-timeline-ruler-corner" preserveAspectRatio="none"></svg>
+        </div>
+        <div class="timeline-horizontal-ruler" aria-hidden="true">
+          <svg id="drum-timeline-horizontal-ruler" preserveAspectRatio="none"></svg>
+        </div>
+        <div class="timeline-vertical-ruler" aria-hidden="true">
+          <svg id="drum-timeline-vertical-ruler" preserveAspectRatio="none"></svg>
+        </div>
+        <div id="drum-roll-plot" class="timeline-scroll">
+          <canvas id="drum-roll" role="img" aria-label="Drum Machine playback timeline"></canvas>
+        </div>
+      </div>
     </div>
     <div class="module-footer wrapper colored">
       <button id="timeline-guides-button" title="Toggle playback guides">
@@ -263,6 +276,10 @@
       <button id="timeline-bright-button" title="Toggle bright guides">
         <svg class="icons" role="img"><use href="/icons.svg#sun" /></svg>
         <span class="button-text">Bright</span>
+      </button>
+      <button id="rulers-button" class="square" type="button" title="Toggle rulers">
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#ruler" /></svg>
+        <span class="button-text">Rulers</span>
       </button>
     </div>
   </div>

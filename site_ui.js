@@ -76,6 +76,34 @@
     apply();
   }
 
+  function setupPanelButtons() {
+    // Reuse each panel's Close action, including its focus and persistence logic.
+    for (const [panelId, selector, icon, label, toggleId] of [
+      ['toc', '.toc-controls', 'burger', 'Close Menu', 'toggle-menu-button'],
+      ['settings-panel', '.settings-panel-scroll', 'settings', 'Close Settings', 'toggle-settings-panel-button']
+    ]) {
+      const panel = document.getElementById(panelId);
+      const close = panel?.querySelector('.toc-close-wrap button');
+      const row = panel?.querySelector(selector);
+      if (!close || !row) continue;
+
+      const button = createButton(panelId + '-toolbar-close', label, label, icon);
+      button.classList.add('button-on');
+      button.setAttribute('aria-controls', panelId);
+      button.addEventListener('click', () => {
+        close.click();
+        document.getElementById(toggleId)?.focus({ preventScroll: true });
+      });
+
+      if (panelId === 'toc') {
+        row.prepend(button);
+      } else {
+        button.classList.add('toc-button');
+        row.insertBefore(button, row.querySelector(':scope > #settings-feedback'));
+      }
+    }
+  }
+
   function setupNavigation() {
     const toc = document.getElementById('toc');
     if (!toc) return;
@@ -321,6 +349,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     setupBackground();
     setupNavigation();
+    setupPanelButtons();
     setupOverviewViews();
     markExternalLinks(document);
     new MutationObserver(records => {

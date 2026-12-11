@@ -310,7 +310,8 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   settings.maxwidth?.addEventListener("change", () => {
-    localStorage.setItem("global.maxwidth", String(settings.maxwidth.checked));
+    // The stored preference describes the cap, while the toggle enables full width.
+    localStorage.setItem("global.maxwidth", String(!settings.maxwidth.checked));
     syncMaxwidth();
   });
 
@@ -560,10 +561,10 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function syncMaxwidth() {
-    const enabled = localStorage.getItem("global.maxwidth") !== "false";
-    document.documentElement.classList.toggle("maxwidth-off", !enabled);
+    const fullWidth = localStorage.getItem("global.maxwidth") === "false";
+    document.documentElement.classList.toggle("maxwidth-off", fullWidth);
     if (settings.maxwidth) {
-      settings.maxwidth.checked = enabled;
+      settings.maxwidth.checked = fullWidth;
       syncToggleButtonState(settings.maxwidth);
     }
   }

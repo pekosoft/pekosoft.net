@@ -325,9 +325,10 @@ The main shared `:root` variables currently defined in `css/index.css` are:
 ```
 
 These variables define the main Pekosoft palette, typography scale, and layout sizing.
-Settings Maxwidth is on by default and keeps the site frame capped. Turning it
-off uses the full viewport width. Apply the same width to the page, panels and
-fixed bars. The setting persists sitewide and Global Reset restores the cap.
+Settings Max width uses the horizontal Reverse icon and is off by default,
+keeping the site frame capped at 4096px. Turning it on uses the full viewport
+width for the page, panels and fixed bars. The saved `global.maxwidth` value
+describes the cap, not the toggle. Global Reset restores the cap.
 
 ## Product focus
 

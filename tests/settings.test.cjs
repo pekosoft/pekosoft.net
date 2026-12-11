@@ -262,7 +262,7 @@ test('a numeric Settings knob starts dragging at zero, not at its default', () =
   assert.equal(handlers.onDragStart(), 100);
 });
 
-test('Maxwidth defaults to the site cap and synchronizes the Settings toggle', () => {
+test('Max width defaults to off and preserves saved capped and full-width layouts', () => {
   const { localStorage } = createResetEnvironment();
   localStorage.removeItem('global.maxwidth');
   const input = { checked: false };
@@ -280,14 +280,14 @@ test('Maxwidth defaults to the site cap and synchronizes the Settings toggle', (
   vm.runInContext(source.slice(start, source.indexOf('  // Save to localStorage', start)), context);
 
   context.syncMaxwidth();
-  assert.equal(input.checked, true);
+  assert.equal(input.checked, false);
   assert.equal(classes.has('maxwidth-off'), false);
   localStorage.setItem('global.maxwidth', 'false');
   context.syncMaxwidth();
-  assert.equal(input.checked, false);
+  assert.equal(input.checked, true);
   assert.equal(classes.has('maxwidth-off'), true);
   localStorage.setItem('global.maxwidth', 'true');
   context.syncMaxwidth();
   assert.equal(classes.has('maxwidth-off'), false);
-  assert.deepEqual(syncStates, [true, false, true]);
+  assert.deepEqual(syncStates, [false, true, false]);
 });

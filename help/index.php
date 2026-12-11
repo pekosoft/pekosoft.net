@@ -708,8 +708,8 @@
 </div>
 
 <div class="feature-row border">
-  <svg class="standard-image-help" aria-hidden="true"><use href="/icons.svg#resize"></use></svg>
-  <div class="justify"><h1>Maxwidth <span class="object">option</span></h1>Limits the width of the site. Turn it off to use the full browser width, including when zoomed out. <span class="default">Default: on.</span></div>
+  <svg class="standard-image-help" aria-hidden="true"><use href="/icons.svg#reverse"></use></svg>
+  <div class="justify"><h1>Max width <span class="object">option</span></h1>Uses the full browser width, including when zoomed out. Turn it off to restore the usual width limit. <span class="default">Default: off.</span></div>
 </div>
 
 <div class="feature-row border">

@@ -29,13 +29,13 @@ if (!in_array($requestPath, ['/', '/index.php'], true)) {
   <div class="releases">
 
     <div class="item">
-      <a href="/tap_pad" title="Tap Pad">
+      <a href="/metronome" title="Metronome">
         <svg class="large-icon" aria-hidden="true">
-          <use href="/icons.svg#tap_pad" />
+          <use href="/icons.svg#metronome" />
         </svg>
-        <h1>Tap Pad</h1>
+        <h1>Metronome</h1>
       </a>
-      <p>For tapping tempo.</p>
+      <p>For keeping time.</p>
     </div>
 
     <div class="item">
@@ -49,13 +49,13 @@ if (!in_array($requestPath, ['/', '/index.php'], true)) {
     </div>
 
     <div class="item">
-      <a href="/metronome" title="Metronome">
+      <a href="/tap_pad" title="Tap Pad">
         <svg class="large-icon" aria-hidden="true">
-          <use href="/icons.svg#metronome" />
+          <use href="/icons.svg#tap_pad" />
         </svg>
-        <h1>Metronome</h1>
+        <h1>Tap Pad</h1>
       </a>
-      <p>For keeping time.</p>
+      <p>For tapping tempo.</p>
     </div>
 
     <div class="item">

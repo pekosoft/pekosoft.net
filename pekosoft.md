@@ -8,7 +8,7 @@ Pekosoft is intentionally small, direct, and modern. It is designed to feel fast
 
 ## Official tools
 
-These are the four official Pekosoft tools currently presented on the front page:
+Use the same order for the four official tools on the front page, in the TOC, in Play and swipe navigation, and in the Demo and its video export:
 
 - **Metronome**
 - **BPM Calculator**
@@ -68,12 +68,12 @@ Use **Free online audio tools.** as Pekosoft's sole product description in site 
 
 Keep social posts and other promotional copy minimal. Use only the existing front-page one-liners for tool descriptions. Do not invent descriptions, slogans or calls to action such as "Try it at pekosoft.net".
 
-- Tap Pad: "For tapping tempo."
-- BPM Calculator: "For tempo calculations."
 - Metronome: "For keeping time."
+- BPM Calculator: "For tempo calculations."
+- Tap Pad: "For tapping tempo."
 - Turntable: "For visualizing RPM."
 
-Use these launch hashtags: #Pekosoft #AudioTools #OnlineAudioTools #MusicProduction #Beatmaking #MusicTools #TapPad #Metronome #MetronomeEmulator #BPMCalculator #Turntable #TurntableEmulator #BPM #RPM #FocusStudios
+Use these launch hashtags: #Pekosoft #AudioTools #OnlineAudioTools #MusicProduction #Beatmaking #MusicTools #Metronome #MetronomeEmulator #BPMCalculator #TapPad #Turntable #TurntableEmulator #BPM #RPM #FocusStudios
 
 We are:
 
@@ -155,7 +155,7 @@ Include an icon-only Replay button in the Demo's More menu, using `icons.svg#res
 
 Keep the playback control row collapsed behind the shared More icon. Keep the front-page link in the closing URL only, not in More. Expand the controls to the left of More, keeping More anchored in place, and distribute the icons across the full available width. Wrap controls within the available width on narrow screens. More toggles the row and reports its expanded state. Keep the open row and More visible during inactivity. Only hide More after three seconds without interaction when the row is collapsed. Pointer, touch or keyboard activity reveals More again without opening the row. Keep keyboard-focused controls visible. Escape closes the row and returns focus to More. Opening or hiding controls must not interrupt playback.
 
-Briefly blink the opening logo twice without interrupting its fade or opening tone. Play exactly eight Metronome ticks at 120 BPM, without an extra hit or echo tail into Turntable. After Turntable, wait 300 ms, then fade the white floppy in over 150 ms. Include the fade within its one-second stationary hold, then zoom rapidly into its center over one second until the artwork passes out of view. Start larger than the tool icons and grow exponentially to 64 times that size, without stretching, color cycling or added sound. Start the following content immediately when the zoom finishes, without an extra pause. Clip the enlarged artwork at the viewport without introducing scrollbars. Preserve all other scene timing and match the fade and zoom in video exports. These effects follow playback, including pause, resume and restart.
+Briefly blink the opening logo twice without interrupting its fade or opening tone. Play exactly eight Metronome ticks at 120 BPM, without an extra hit or echo tail into BPM Calculator. After Turntable, wait 300 ms, then fade the white floppy in over 150 ms. Include the fade within its one-second stationary hold, then zoom rapidly into its center over one second until the artwork passes out of view. Start larger than the tool icons and grow exponentially to 64 times that size, without stretching, color cycling or added sound. Start the following content immediately when the zoom finishes, without an extra pause. Clip the enlarged artwork at the viewport without introducing scrollbars. Preserve all other scene timing and match the fade and zoom in video exports. These effects follow playback, including pause, resume and restart.
 
 Do not play floppy-drive noise or click effects during the floppy scene. Preserve Turntable's existing decay into the scene.
 
@@ -171,7 +171,7 @@ Use larger artwork for all four animated tool icons and the floppy on desktop an
 
 During the opening "Free online audio tools." card and the floppy scene, scatter sparse grey grains and specks across the full viewport behind the presentation using `--grey1` and `--grey2`. Reuse the same grain background for the floppy's delay, fade, hold and zoom. Keep the texture subdued and irregular, mixing small specks of different sizes with a few very short horizontal and vertical lines. Leave generous empty areas and avoid evenly spaced dots. Match the texture in video exports. Shift the tile every 120 ms of playback and freeze it when paused. Keep the opening logo, all four tool scenes, selling-point cards and closing URL backgrounds plain.
 
-Play the BPM Calculator's four-note melody exactly twice over a four-second scene, then move straight to Metronome while the existing triplet-delay tail decays.
+Play the BPM Calculator's four-note melody exactly twice over a four-second scene, then move straight to Tap Pad while the existing triplet-delay tail decays.
 
 Match the actual Turntable tool's rotating radial line from the platter rim to its center. Do not substitute a rotating dot. Preserve the shared turntable artwork and static tonearm.
 
@@ -187,13 +187,13 @@ Mask the static circle out of the Demo's shared Tap Pad artwork while preserving
 
 Keep the Demo's Tap Pad kick dry sound and decay unchanged, with a 1.2-second reverb at 0.5 wet gain. All eight kicks use the same pitch, level and attack, without alternating accents. Initialize the oscillator frequency to its attack pitch before scheduling the envelope so its timbre does not depend on audio render-block alignment.
 
-Fade the opening Low C out from 5.4 to 6.7 seconds, overlapping the first 700 ms of Tap Pad. Keep the first kick and visual transition at 6 seconds. Pause and resume preserve the remaining fade rather than restarting the note.
+Fade the opening Low C out from 5.4 to 6.7 seconds, overlapping the first 700 ms of Metronome. Keep the first click and visual transition at 6 seconds. Pause and resume preserve the remaining fade rather than restarting the note.
 
 Do not play background music. Keep the opening Low C, individual tool sounds and keyboard taps, including their existing transition tails.
 
 Let tool audio decay into the following scene without moving scene transitions or adding beats. Keep Metronome clicks dry, without reverb. Use a short reverb for Tap Pad, allow Calculator's triplet echoes through 700 ms after its scene and extend Turntable's fade by 700 ms into the floppy scene. Keep Turntable's pitch descent aligned with its visible motion. Pause cancels voices and effect nodes, and resuming during Turntable's tail preserves its final pitch and remaining fade.
 
-The Demo is a timed presentation of the logo, approved product description and four official tools with their exact front-page descriptions. Keep the opening visuals at 6 seconds, showing the logo for the first 3 seconds and "Free online audio tools." for the next 3 seconds, never together. Fade each visual in and out separately while Low C sustains across both. Its only controls are icon-only Dark mode, Sound, Play, Loop and Fullscreen buttons in the upper-right corner. Fullscreen follows the browser's current fullscreen state, including exits with Escape, without interrupting playback. Disable it when the browser does not support fullscreen. Start with a sustained C1 and a logo fade, playing with sound enabled and Loop disabled. Use eight synthesized kick taps for Tap Pad, a triplet-delay phrase for BPM Calculator, four-beat accented clicks for Metronome without a transition tail, and a deep wind-down for Turntable. Icon motion follows the audio timing. Move to BPM Calculator after Tap Pad's eighth beat. Calculator notes scroll continuously right to left inside its stationary display window for the entire scene, with a note visible immediately and no final hold. Scroll half, quarter, eighth and sixteenth notes, followed by the double-note motif cropped from the actual Calculator sprite. Repeat the five-symbol sequence seamlessly at the existing speed, without stopping on the double note. The turntable slows from 33 1/3 RPM with its falling pitch, keeping its original static tonearm. Pause freezes motion and stops all scheduled audio. Sound only mutes the master output. Do not add promotional slogans or unrelated decorative motion.
+The Demo is a timed presentation of the logo, approved product description and four official tools with their exact front-page descriptions. Keep the opening visuals at 6 seconds, showing the logo for the first 3 seconds and "Free online audio tools." for the next 3 seconds, never together. Fade each visual in and out separately while Low C sustains across both. Its only controls are icon-only Dark mode, Sound, Play, Loop and Fullscreen buttons in the upper-right corner. Fullscreen follows the browser's current fullscreen state, including exits with Escape, without interrupting playback. Disable it when the browser does not support fullscreen. Start with a sustained C1 and a logo fade, playing with sound enabled and Loop disabled. Present Metronome, BPM Calculator, Tap Pad and Turntable in that order in playback and video exports. Use four-beat accented clicks for Metronome without a transition tail, a triplet-delay phrase for BPM Calculator, eight synthesized kick taps for Tap Pad and a deep wind-down for Turntable. Icon motion follows the audio timing. Calculator notes scroll continuously right to left inside its stationary display window for the entire scene, with a note visible immediately and no final hold. Scroll half, quarter, eighth and sixteenth notes, followed by the double-note motif cropped from the actual Calculator sprite. Repeat the five-symbol sequence seamlessly at the existing speed, without stopping on the double note. The turntable slows from 33 1/3 RPM with its falling pitch, keeping its original static tonearm. Pause freezes motion and stops all scheduled audio. Sound only mutes the master output. Do not add promotional slogans or unrelated decorative motion.
 
 ### Table rows
 
@@ -986,9 +986,9 @@ Pekosoft is free and ad-free. Donations are welcome through the bitcoin-only add
 
 ### Official tools
 
-- **Tap Pad** - For tapping tempo.
-- **BPM Calculator** - For tempo calculation.
 - **Metronome** - For keeping time.
+- **BPM Calculator** - For tempo calculations.
+- **Tap Pad** - For tapping tempo.
 - **Turntable** - For visualizing RPM.
 
 ### Beta tools

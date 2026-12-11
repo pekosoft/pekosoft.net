@@ -3,9 +3,9 @@
 
 const fallbackSwipePages = [
   "index",
-  "tap_pad",
-  "bpm_calculator",
   "metronome",
+  "bpm_calculator",
+  "tap_pad",
   "turntable"
 ];
 

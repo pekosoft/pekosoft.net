@@ -4,7 +4,7 @@ $betaReleases = ['beta', 'audio_player', 'video_player', 'visualizer', 'bpm_circ
 $isBetaRelease = in_array($release, $betaReleases, true);
 $currentFile = basename($_SERVER['SCRIPT_NAME']);
 $requestPath = trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?? '', '/');
-$toolPages = ["tap_pad.php", "bpm_calculator.php", "metronome.php", "turntable.php", "clock.php", "system.php", "bpm_circle.php", "bpm_curve.php", "circle_of_fifths.php", "drum_machine.php", "audio_player.php", "video_player.php", "piano.php", "audio_calculator.php", "icons.php", "tuner.php", "visualizer.php", "reference.php", "notepad.php", "speech.php"];
+$toolPages = ["metronome.php", "bpm_calculator.php", "tap_pad.php", "turntable.php", "clock.php", "system.php", "bpm_circle.php", "bpm_curve.php", "circle_of_fifths.php", "drum_machine.php", "audio_player.php", "video_player.php", "piano.php", "audio_calculator.php", "icons.php", "tuner.php", "visualizer.php", "reference.php", "notepad.php", "speech.php"];
 $toolSlugs = array_map(function ($toolPage) {
   return pathinfo($toolPage, PATHINFO_FILENAME);
 }, $toolPages);
@@ -59,11 +59,11 @@ $hasPlaylistModule = in_array('playlist', $availableModules, true);
       <button class="toc-button" data-href="/piano" title="Piano" aria-label="Piano"><svg class="icons" role="img"><use href="/icons.svg#piano"></use></svg>Piano</button>
       <button class="toc-button" data-href="/icons" title="Icons" aria-label="Icons"><svg class="icons" role="img"><use href="/icons.svg#icons"></use></svg>Icons</button>
     <?php else: ?>
-      <button class="toc-button" data-href="/tap_pad" title="Tap Pad" aria-label="Tap Pad">
+      <button class="toc-button" data-href="/metronome" title="Metronome" aria-label="Metronome">
         <svg class="icons" role="img">
-          <use href="/icons.svg#tap_pad"></use>
+          <use href="/icons.svg#metronome"></use>
         </svg>
-        Tap Pad
+        Metronome
       </button>
 
       <button class="toc-button" data-href="/bpm_calculator" title="BPM Calculator" aria-label="BPM Calculator">
@@ -73,11 +73,11 @@ $hasPlaylistModule = in_array('playlist', $availableModules, true);
         BPM Calculator
       </button>
 
-      <button class="toc-button" data-href="/metronome" title="Metronome" aria-label="Metronome">
+      <button class="toc-button" data-href="/tap_pad" title="Tap Pad" aria-label="Tap Pad">
         <svg class="icons" role="img">
-          <use href="/icons.svg#metronome"></use>
+          <use href="/icons.svg#tap_pad"></use>
         </svg>
-        Metronome
+        Tap Pad
       </button>
 
       <button class="toc-button" data-href="/turntable" title="Turntable" aria-label="Turntable">

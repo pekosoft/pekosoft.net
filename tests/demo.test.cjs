@@ -44,14 +44,20 @@ function createDemo({ blocked = false, embedded = false, fullscreenFailure = fal
     '[data-demo-url-caret]': closingUrlCaret
   })[selector];
   const signatureBeats = Array.from({ length: 4 }, element);
-  const partsBySlide = [[], [parts[0]], [parts[1]], [parts[2]], [parts[3]], [closingIcon], [], [], [], [], [], [closingUrl]];
+  const slideHeaders = [...template.matchAll(/<section\b[^>]*data-demo-slide data-duration="(\d+)"[^>]*>/g)];
+  const partsByLabel = { 'demo-tap-pad': parts[0], 'demo-bpm-calculator': parts[1], 'demo-metronome': parts[2], 'demo-turntable': parts[3] };
+  const partsBySlide = slideHeaders.map(([header], index) => {
+    const label = header.match(/aria-labelledby="([^"]+)"/)?.[1];
+    if (partsByLabel[label]) return [partsByLabel[label]];
+    return index === 5 ? [closingIcon] : index === 11 ? [closingUrl] : [];
+  });
   const descriptions = partsBySlide.map((_, index) => index > 0 && index < 5 ? element() : null);
   const titles = descriptions.map(description => description ? element() : null);
   const pointIcons = partsBySlide.map((_, index) => index >= 6 && index <= 10 ? element() : null);
   pointIcons.forEach((icon, index) => {
     if (icon) icon.dataset = { demoPointIcon: index === 10 ? 'fade' : '' };
   });
-  const slides = [...template.matchAll(/data-demo-slide data-duration="(\d+)"/g)]
+  const slides = slideHeaders
     .map(([, duration], index) => ({
       dataset: { duration },
       style: {},
@@ -693,14 +699,14 @@ test('demo fades the opening logo and slogan with C1, ends with floppy, points a
   assert.equal(demo.contexts[0].oscillators.filter(source => source.type === 'triangle').length, 1);
 });
 
-test('opening C fades into the first Tap Pad beats and resumes only its remaining tail', async () => {
+test('opening C fades into the first Metronome beats and resumes only its remaining tail', async () => {
   const demo = createDemo();
   await settleAudio();
   const context = demo.contexts[0];
   const note = context.oscillators.find(source => source.type === 'triangle');
-  const kicks = context.oscillators.filter(source => source.type === 'sine' && source.startTime >= 6 && source.startTime < 10);
-  assert.equal(kicks[0].startTime, 6);
-  assert.ok(note.stopTime > kicks[1].startTime && note.stopTime < kicks[2].startTime);
+  const clicks = context.sources.filter(source => source.kind === 'buffer' && source.startTime >= 6 && source.startTime < 10);
+  assert.equal(clicks[0].startTime, 6);
+  assert.ok(note.stopTime > clicks[1].startTime && note.stopTime < clicks[2].startTime);
   const fade = note.outputs[0].gain.events.slice(-2);
   assert.ok(Math.abs(fade[1].time - fade[0].time - 1.3) < 1e-9);
   assert.equal(fade[1].value, 0);
@@ -1175,14 +1181,14 @@ test('Tap Pad starts on its first audible kick and stays synchronized despite cl
       && source.frequency.events[0]?.value === 48 * 3.1);
     assert.equal(kicks.length, 8);
     demo.advance((kicks[0].startTime + outputLatency) * 1000 / audioRate - 1);
-    assert.equal(demo.active(), 0);
+    assert.equal(demo.active(), 2);
     demo.advance(1.001);
     for (let beat = 0; beat < kicks.length; beat += 1) {
       if (beat) demo.advance(500 / audioRate);
-      assert.equal(demo.active(), 1);
+      assert.equal(demo.active(), 3);
       assert.equal(demo.parts[0].style.visibility, 'visible');
       assert.ok(Math.abs(Number(demo.parts[0].attributes.r) - 88) < 0.001);
-      assert.equal(kicks[beat].startTime, 6 + beat * 0.5);
+      assert.equal(kicks[beat].startTime, 14 + beat * 0.5);
     }
     assert.deepEqual(demo.errors, []);
   }
@@ -1193,7 +1199,7 @@ test('resuming Tap Pad preserves its phase until the resumed sound reaches the o
   const outputLatency = 0.08;
   const demo = createDemo({ audioRate, outputLatency });
   await settleAudio();
-  demo.advance((6.09 + outputLatency) * 1000 / audioRate);
+  demo.advance((14.09 + outputLatency) * 1000 / audioRate);
   assert.ok(Math.abs(Number(demo.parts[0].attributes.r) - 106) < 0.001);
   demo.play.click();
   demo.advance(1000);
@@ -1218,6 +1224,36 @@ test('icon feedback follows the beat, calculator notes scroll, and Turntable win
   const demo = createDemo();
   const [tap, notes, pendulum, platter] = demo.parts;
   demo.advance(6000);
+  assert.equal(demo.active(), 1);
+  assert.equal(pendulum.attributes.transform, 'rotate(28 254.051 454)');
+  assert.deepEqual(demo.signatureBeats.map(circle => circle.attributes.fill), ['none', '#000', '#000', '#000']);
+  demo.advance(500);
+  assert.equal(pendulum.attributes.transform, 'rotate(-28 254.051 454)');
+  assert.deepEqual(demo.signatureBeats.map(circle => circle.attributes.fill), ['#000', 'none', '#000', '#000']);
+  demo.play.click();
+  demo.advance(1000);
+  assert.deepEqual(demo.signatureBeats.map(circle => circle.attributes.fill), ['#000', 'none', '#000', '#000']);
+  demo.play.click();
+  demo.advance(500);
+  assert.deepEqual(demo.signatureBeats.map(circle => circle.attributes.fill), ['#000', '#000', 'none', '#000']);
+  demo.advance(500);
+  assert.deepEqual(demo.signatureBeats.map(circle => circle.attributes.fill), ['#000', '#000', '#000', 'none']);
+  demo.advance(500);
+  assert.deepEqual(demo.signatureBeats.map(circle => circle.attributes.fill), ['none', '#000', '#000', '#000']);
+  demo.advance(2000);
+  assert.equal(demo.active(), 2);
+  assert.equal(notes.attributes.transform, 'translate(0 0)');
+  demo.advance(75);
+  assert.ok(Math.abs(Number(notes.attributes.transform.match(/translate\(([^ ]+)/)[1]) + 19.2) < 1e-9);
+  demo.advance(3924);
+  assert.ok(Math.abs(Number(notes.attributes.transform.match(/translate\(([^ ]+)/)[1]) + 1023.744) < 1e-9);
+  const pausedNotes = notes.attributes.transform;
+  demo.play.click();
+  demo.advance(500);
+  assert.equal(notes.attributes.transform, pausedNotes);
+  demo.play.click();
+  demo.advance(1);
+  assert.equal(demo.active(), 3);
   assert.equal(tap.attributes.r, '88');
   assert.equal(tap.style.visibility, 'visible');
   assert.equal(Number(tap.style.opacity ?? 1), 1);
@@ -1248,35 +1284,7 @@ test('icon feedback follows the beat, calculator notes scroll, and Turntable win
   assert.equal(tap.style.visibility, 'visible');
   assert.equal(Number(tap.style.opacity ?? 1), 1);
   demo.advance(3500);
-  assert.equal(demo.active(), 2);
-  assert.equal(notes.attributes.transform, 'translate(0 0)');
-  demo.advance(75);
-  assert.ok(Math.abs(Number(notes.attributes.transform.match(/translate\(([^ ]+)/)[1]) + 19.2) < 1e-9);
-  demo.advance(3924);
-  assert.ok(Math.abs(Number(notes.attributes.transform.match(/translate\(([^ ]+)/)[1]) + 1023.744) < 1e-9);
-  const pausedNotes = notes.attributes.transform;
-  demo.play.click();
-  demo.advance(500);
-  assert.equal(notes.attributes.transform, pausedNotes);
-  demo.play.click();
-  demo.advance(1);
-  assert.equal(demo.active(), 3);
-  assert.equal(pendulum.attributes.transform, 'rotate(28 254.051 454)');
-  assert.deepEqual(demo.signatureBeats.map(circle => circle.attributes.fill), ['none', '#000', '#000', '#000']);
-  demo.advance(500);
-  assert.equal(pendulum.attributes.transform, 'rotate(-28 254.051 454)');
-  assert.deepEqual(demo.signatureBeats.map(circle => circle.attributes.fill), ['#000', 'none', '#000', '#000']);
-  demo.play.click();
-  demo.advance(1000);
-  assert.deepEqual(demo.signatureBeats.map(circle => circle.attributes.fill), ['#000', 'none', '#000', '#000']);
-  demo.play.click();
-  demo.advance(500);
-  assert.deepEqual(demo.signatureBeats.map(circle => circle.attributes.fill), ['#000', '#000', 'none', '#000']);
-  demo.advance(500);
-  assert.deepEqual(demo.signatureBeats.map(circle => circle.attributes.fill), ['#000', '#000', '#000', 'none']);
-  demo.advance(500);
-  assert.deepEqual(demo.signatureBeats.map(circle => circle.attributes.fill), ['none', '#000', '#000', '#000']);
-  demo.advance(2000);
+  assert.equal(demo.active(), 4);
   assert.equal(platter.attributes.transform, 'rotate(0 218.125 256)');
   demo.advance(450);
   const earlyAngle = Number(platter.attributes.transform.match(/rotate\(([^ ]+)/)[1]);
@@ -1345,15 +1353,15 @@ test('resuming during Turntable wind-up or braking preserves the RPM, pitch ramp
   }
 });
 
-test('tool scenes synthesize kicks, triplet echoes, eight metronome ticks and wind-down', async () => {
+test('tool scenes synthesize eight metronome ticks, triplet echoes, kicks and wind-down', async () => {
   const demo = createDemo();
   await settleAudio();
   assert.deepEqual(demo.errors, []);
   const context = demo.contexts[0];
-  const kicks = context.oscillators.filter(source => source.type === 'sine' && source.startTime >= 6 && source.startTime < 10);
+  const kicks = context.oscillators.filter(source => source.type === 'sine' && source.startTime >= 14 && source.startTime < 18);
   assert.equal(kicks.length, 8);
   assert.deepEqual(kicks.map(source => source.startTime),
-    Array.from({ length: 8 }, (_, index) => 6 + index * 0.5));
+    Array.from({ length: 8 }, (_, index) => 14 + index * 0.5));
   assert.ok(kicks.every(source => source.frequency.events[1].value === 48));
   demo.advance(9999);
   assert.equal(demo.active(), 1);
@@ -1368,10 +1376,10 @@ test('tool scenes synthesize kicks, triplet echoes, eight metronome ticks and wi
   assert.equal(plucks.at(-1).startTime, 13.5);
   assert.equal(context.delays.length, 1);
   assert.equal(context.delays[0].delayTime.value, 1 / 6);
-  const clicks = context.sources.filter(source => source.kind === 'buffer' && source.startTime >= 14 && source.startTime < 18);
+  const clicks = context.sources.filter(source => source.kind === 'buffer' && source.startTime >= 6 && source.startTime < 10);
   assert.equal(clicks.length, 8);
   for (const [index, click] of clicks.entries()) {
-    assert.equal(click.startTime, 14 + index * 0.5);
+    assert.equal(click.startTime, 6 + index * 0.5);
     const highPass = click.outputs[0];
     const envelope = highPass.outputs[0].outputs[0];
     const gain = envelope.gain;
@@ -1381,28 +1389,28 @@ test('tool scenes synthesize kicks, triplet echoes, eight metronome ticks and wi
     assert.equal(gain.events[1].value, 0.9 * (accented ? 0.675 : 0.425));
   }
   const echoes = context.sources.filter(source => source.kind === 'buffer'
-    && source.startTime > 18 && source.startTime <= 18.5);
+    && source.startTime > 10 && source.startTime <= 10.5);
   assert.equal(echoes.length, 0);
   const wind = context.oscillators.find(source => source.type === 'sawtooth');
   assert.equal(wind.startTime, 18);
-  assert.equal(clicks.at(-1).startTime, 17.5);
+  assert.equal(clicks.at(-1).startTime, 9.5);
   assert.equal(wind.stopTime, 23.7);
   assert.equal(wind.frequency.events[0].value, 0);
   assert.deepEqual(wind.frequency.events.at(-1), { value: 0, time: 23 });
 });
 
-test('resuming in Turntable does not schedule a metronome tail', async () => {
+test('resuming in BPM Calculator does not schedule a metronome tail', async () => {
   const demo = createDemo();
   await settleAudio();
   const context = demo.contexts[0];
-  demo.advance(18200);
+  demo.advance(10200);
   demo.play.click();
   const previousCount = context.sources.length;
   demo.play.click();
   await settleAudio();
   const resumedEchoes = context.sources.slice(previousCount)
     .filter(source => source.kind === 'buffer' && source.outputs[0].type === 'highpass'
-      && source.startTime >= 18 && source.startTime <= 18.6);
+      && source.startTime >= 10 && source.startTime <= 10.6);
   assert.equal(resumedEchoes.length, 0);
 });
 
@@ -1521,7 +1529,7 @@ test('Sound keeps scheduled voices intact while pause cancels them and resume sk
   await settleAudio();
   assert.equal(context.sources.length, count);
   assert.ok(context.sources.every(source => source.stops.length === 1));
-  demo.advance(8000);
+  demo.advance(16000);
   demo.play.click();
   assert.ok(context.sources.every(source => source.stops.length === 2 && source.stopTime === context.currentTime + 0.02));
   demo.advance(20000);
@@ -1529,7 +1537,7 @@ test('Sound keeps scheduled voices intact while pause cancels them and resume sk
   demo.play.click();
   await settleAudio();
   const resumed = context.sources.slice(count);
-  assert.ok(resumed.every(source => source.startTime >= 28));
-  assert.equal(resumed.filter(source => source.type === 'sine' && source.startTime < 30).length, 4);
+  assert.ok(resumed.every(source => source.startTime >= 36));
+  assert.equal(resumed.filter(source => source.type === 'sine' && source.startTime < 38).length, 4);
   assert.deepEqual(demo.errors, []);
 });

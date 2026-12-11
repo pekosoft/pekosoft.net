@@ -9,7 +9,7 @@ const vm = require('node:vm');
 const root = path.join(__dirname, '..');
 const source = fs.readFileSync(path.join(root, 'js', 'swipe.js'), 'utf8');
 const officialLinks = [
-  '/', '/tap_pad', '/bpm_calculator', '/metronome', '/turntable',
+  '/', '/metronome', '/bpm_calculator', '/tap_pad', '/turntable',
   '/buy_us_coffee.php', '/contact', '#', '/updates'
 ];
 const betaLinks = ['/beta', '/audio_player', '/tuner', '/icons', '/contact', '/updates'];
@@ -57,7 +57,7 @@ test('Contact stays out of tool and contextual swipe loops', () => {
     .map(page => `/${page}.php?t=turntable`)]) {
     const swipe = createSwipe(pathname);
     assert.deepEqual(Array.from(swipe.swipePages), [
-      'index', 'tap_pad', 'bpm_calculator', 'metronome', 'turntable'
+      'index', 'metronome', 'bpm_calculator', 'tap_pad', 'turntable'
     ]);
     assert.equal(swipe.getTargetPage('forward'), 'index');
   }
@@ -96,12 +96,25 @@ test('Contact is excluded regardless of clean, implementation or contextual link
   assert.equal(swipe.getTargetPage('forward'), 'index');
 });
 
-test('fallback swipe navigation retains its existing tool order', () => {
+test('fallback swipe navigation uses the official tool order', () => {
   const swipe = createSwipe('/about.php?t=turntable', []);
   assert.deepEqual(Array.from(swipe.swipePages), [
-    'index', 'tap_pad', 'bpm_calculator', 'metronome', 'turntable'
+    'index', 'metronome', 'bpm_calculator', 'tap_pad', 'turntable'
   ]);
   assert.equal(swipe.getTargetPage('forward'), 'index');
+});
+
+test('official Play and swipe sequences start with Metronome and keep Tap Pad third', () => {
+  const open = createSwipe('/');
+  assert.equal(open.getTargetPage('forward'), 'metronome');
+  assert.equal(createSwipe('/bpm_calculator').getTargetPage('forward'), 'tap_pad');
+  const script = fs.readFileSync(path.join(root, 'js', 'index.js'), 'utf8');
+  const sequence = script.match(/const OFFICIAL_SITE_PLAY_SEQUENCE = \[([\s\S]*?)\];/)[1];
+  const links = [...sequence.matchAll(/'([^']+)'/g)].map(([, href]) => href);
+  for (const prefix of ['/', '/help?t=', '/history?t=', '/about?t=']) {
+    const order = links.filter(href => ['metronome', 'bpm_calculator', 'tap_pad', 'turntable'].some(slug => href === prefix + slug));
+    assert.deepEqual(order, ['metronome', 'bpm_calculator', 'tap_pad', 'turntable'].map(slug => prefix + slug));
+  }
 });
 
 test('Contact remains in the TOC and both Play sequences', () => {

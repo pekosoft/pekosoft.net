@@ -46,21 +46,29 @@ $embedded = ($_GET['embedded'] ?? '') === '1';
         </svg>
         <p class="demo-tagline" data-demo-slogan hidden>Free online audio tools.</p>
       </section>
-      <section class="demo-slide" data-demo-slide data-duration="4000" aria-labelledby="demo-tap-pad" hidden>
+      <section class="demo-slide" data-demo-slide data-duration="4000" aria-labelledby="demo-metronome" hidden>
         <svg class="demo-icon" viewBox="0 0 512 512" aria-hidden="true">
           <defs>
-            <mask id="demo-tap-hand" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
-              <rect width="512" height="512" fill="#fff"></rect>
-              <circle cx="209.179" cy="80.782" r="82" fill="#000"></circle>
-              <rect x="184.112" y="67.14" width="50.134" height="100" fill="#fff"></rect>
-            </mask>
+            <clipPath id="demo-metronome-base">
+              <rect x="0" y="394.192" width="512" height="117.808"></rect>
+            </clipPath>
           </defs>
-          <use href="/icons.svg?v=<?php echo $iconVersion; ?>#tap_pad" mask="url(#demo-tap-hand)"></use>
-          <circle class="demo-feedback" data-demo-tap cx="209.179" cy="80.782" r="88"></circle>
+          <path data-demo-metronome-body fill-rule="evenodd" d="M153.877 0H354.225L429.172 383.062H78.93ZM163.040416 11.13H345.061584L415.653362 371.932H92.448638Z"></path>
+          <g class="demo-moving-part" data-demo-pendulum>
+            <path d="M248.486 56h11.13v398h-11.13Z"></path>
+            <use href="/icons.svg?v=<?php echo $iconVersion; ?>#pendulum_weight" x="228" y="110" width="52" height="52"></use>
+          </g>
+          <use href="/icons.svg?v=<?php echo $iconVersion; ?>#metronome" clip-path="url(#demo-metronome-base)"></use>
+          <g fill="#000" stroke="#000" stroke-width="6">
+            <circle data-demo-signature-beat cx="188.051" cy="454" r="13"></circle>
+            <circle data-demo-signature-beat cx="232.051" cy="454" r="13"></circle>
+            <circle data-demo-signature-beat cx="276.051" cy="454" r="13"></circle>
+            <circle data-demo-signature-beat cx="320.051" cy="454" r="13"></circle>
+          </g>
         </svg>
         <div class="demo-caption">
-          <h1 id="demo-tap-pad">Tap Pad</h1>
-          <p data-demo-description>For tapping tempo.</p>
+          <h1 id="demo-metronome">Metronome</h1>
+          <p data-demo-description>For keeping time.</p>
         </div>
       </section>
       <section class="demo-slide" data-demo-slide data-duration="4000" aria-labelledby="demo-bpm-calculator" hidden>
@@ -92,29 +100,21 @@ $embedded = ($_GET['embedded'] ?? '') === '1';
           <p data-demo-description>For tempo calculations.</p>
         </div>
       </section>
-      <section class="demo-slide" data-demo-slide data-duration="4000" aria-labelledby="demo-metronome" hidden>
+      <section class="demo-slide" data-demo-slide data-duration="4000" aria-labelledby="demo-tap-pad" hidden>
         <svg class="demo-icon" viewBox="0 0 512 512" aria-hidden="true">
           <defs>
-            <clipPath id="demo-metronome-base">
-              <rect x="0" y="394.192" width="512" height="117.808"></rect>
-            </clipPath>
+            <mask id="demo-tap-hand" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+              <rect width="512" height="512" fill="#fff"></rect>
+              <circle cx="209.179" cy="80.782" r="82" fill="#000"></circle>
+              <rect x="184.112" y="67.14" width="50.134" height="100" fill="#fff"></rect>
+            </mask>
           </defs>
-          <path data-demo-metronome-body fill-rule="evenodd" d="M153.877 0H354.225L429.172 383.062H78.93ZM163.040416 11.13H345.061584L415.653362 371.932H92.448638Z"></path>
-          <g class="demo-moving-part" data-demo-pendulum>
-            <path d="M248.486 56h11.13v398h-11.13Z"></path>
-            <use href="/icons.svg?v=<?php echo $iconVersion; ?>#pendulum_weight" x="228" y="110" width="52" height="52"></use>
-          </g>
-          <use href="/icons.svg?v=<?php echo $iconVersion; ?>#metronome" clip-path="url(#demo-metronome-base)"></use>
-          <g fill="#000" stroke="#000" stroke-width="6">
-            <circle data-demo-signature-beat cx="188.051" cy="454" r="13"></circle>
-            <circle data-demo-signature-beat cx="232.051" cy="454" r="13"></circle>
-            <circle data-demo-signature-beat cx="276.051" cy="454" r="13"></circle>
-            <circle data-demo-signature-beat cx="320.051" cy="454" r="13"></circle>
-          </g>
+          <use href="/icons.svg?v=<?php echo $iconVersion; ?>#tap_pad" mask="url(#demo-tap-hand)"></use>
+          <circle class="demo-feedback" data-demo-tap cx="209.179" cy="80.782" r="88"></circle>
         </svg>
         <div class="demo-caption">
-          <h1 id="demo-metronome">Metronome</h1>
-          <p data-demo-description>For keeping time.</p>
+          <h1 id="demo-tap-pad">Tap Pad</h1>
+          <p data-demo-description>For tapping tempo.</p>
         </div>
       </section>
       <section class="demo-slide" data-demo-slide data-duration="5000" aria-labelledby="demo-turntable" hidden>

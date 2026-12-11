@@ -192,18 +192,21 @@ test('front page embeds the paused Demo above tool captions and bordered site cr
   assert.equal(result.status, 200);
   assert.equal(result.diagnostics, '');
   assert.doesNotMatch(result.body, /Latest updates|github-actions|index_page\.js|See the demo/);
-  for (const slug of ['tap_pad', 'bpm_calculator', 'metronome', 'turntable']) {
+  for (const slug of ['metronome', 'bpm_calculator', 'tap_pad', 'turntable']) {
     assert.ok(result.body.includes(`href="/${slug}"`), slug);
   }
   assert.match(result.body, /<iframe src="\/demo\?embedded=1" title="Pekosoft demo"[^>]*allowfullscreen/);
   assert.ok(result.body.indexOf('<iframe') < result.body.indexOf('<div class="releases">'));
   const releases = result.body.slice(result.body.indexOf('<div class="releases">'), result.body.indexOf('<div class="index-site-info'));
+  const toolList = result.body.split('data-toc-tools>')[1].split('</div>')[0];
+  assert.deepEqual([...toolList.matchAll(/data-href="\/([^"]+)"/g)].map(([, slug]) => slug),
+    ['metronome', 'bpm_calculator', 'tap_pad', 'turntable']);
   const captions = [...releases.matchAll(/<a href="\/([^"]+)"[^>]*>\s*<svg[\s\S]*?<\/svg>\s*<h1>([^<]+)<\/h1>\s*<\/a>\s*<p>([^<]+)<\/p>/g)]
     .map(([, slug, title, description]) => [slug, title, description]);
   assert.deepEqual(captions, [
-    ['tap_pad', 'Tap Pad', 'For tapping tempo.'],
-    ['bpm_calculator', 'BPM Calculator', 'For tempo calculations.'],
     ['metronome', 'Metronome', 'For keeping time.'],
+    ['bpm_calculator', 'BPM Calculator', 'For tempo calculations.'],
+    ['tap_pad', 'Tap Pad', 'For tapping tempo.'],
     ['turntable', 'Turntable', 'For visualizing RPM.']
   ]);
   assert.match(result.body, /<div class="index-site-info border">[\s\S]*class="index-socials"[\s\S]*Copyright[\s\S]*class="index-focus"/);
@@ -238,9 +241,9 @@ test('demo presents the four official tools with only playback controls and clea
   const captions = [...result.body.matchAll(/<\/svg>\s*<div class="demo-caption">\s*<h1\b[^>]*>([^<]+)<\/h1>\s*<p data-demo-description>([^<]+)<\/p>\s*<\/div>/g)]
     .map(([, name, description]) => [name, description]);
   assert.deepEqual(captions, [
-    ['Tap Pad', 'For tapping tempo.'],
-    ['BPM Calculator', 'For tempo calculations.'],
     ['Metronome', 'For keeping time.'],
+    ['BPM Calculator', 'For tempo calculations.'],
+    ['Tap Pad', 'For tapping tempo.'],
     ['Turntable', 'For visualizing RPM.']
   ]);
   const tapSlide = result.body.match(/<section\b[^>]*aria-labelledby="demo-tap-pad"[\s\S]*?<\/section>/)[0];
@@ -473,7 +476,7 @@ test('General Help avoids beta tool examples in shared entries', () => {
 });
 
 test('Unpublished meter documentation is hidden in General Help', () => {
-  for (const release of ['index', 'tap_pad', 'bpm_calculator', 'metronome', 'turntable']) {
+  for (const release of ['index', 'metronome', 'bpm_calculator', 'tap_pad', 'turntable']) {
     const help = renderPhp('help.php', `t=${release}`);
     assert.equal(help.status, 200, release);
     assert.equal(help.diagnostics, '', release);

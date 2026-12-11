@@ -1,18 +1,18 @@
 <?php
 $currentScript = basename($_SERVER['SCRIPT_NAME']);
 $requestPath = trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?? '', '/');
-$toolPages = ["tap_pad.php", "bpm_calculator.php", "metronome.php", "turntable.php", "clock.php", "system.php", "bpm_circle.php", "bpm_curve.php", "circle_of_fifths.php", "drum_machine.php", "audio_player.php", "video_player.php", "piano.php", "audio_calculator.php", "icons.php", "tuner.php", "visualizer.php", "reference.php", "notepad.php", "speech.php"];
+$toolPages = ["metronome.php", "bpm_calculator.php", "tap_pad.php", "turntable.php", "clock.php", "system.php", "bpm_circle.php", "bpm_curve.php", "circle_of_fifths.php", "drum_machine.php", "audio_player.php", "video_player.php", "piano.php", "audio_calculator.php", "icons.php", "tuner.php", "visualizer.php", "reference.php", "notepad.php", "speech.php"];
 $toolSlugs = array_map(function ($toolPage) {
 	return pathinfo($toolPage, PATHINFO_FILENAME);
 }, $toolPages);
 $releaseName = isset($releaseName) ? $releaseName : '';
 $releaseTitleMap = [
-	'tap_pad' => 'Tap Pad',
-	'tap_pad.php' => 'Tap Pad',
-	'bpm_calculator' => 'BPM Calculator',
-	'bpm_calculator.php' => 'BPM Calculator',
 	'metronome' => 'Metronome',
 	'metronome.php' => 'Metronome',
+	'bpm_calculator' => 'BPM Calculator',
+	'bpm_calculator.php' => 'BPM Calculator',
+	'tap_pad' => 'Tap Pad',
+	'tap_pad.php' => 'Tap Pad',
 	'turntable' => 'Turntable',
 	'turntable.php' => 'Turntable',
 	'clock' => 'Clock',

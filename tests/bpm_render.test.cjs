@@ -274,6 +274,6 @@ test('BPM card numbers remain synchronized plain text with explanatory tooltips'
   synchronize();
   assert.equal(span.textContent, '250.000');
   const styles = fs.readFileSync(path.join(__dirname, '..', 'css', 'bpm_calculator.css'), 'utf8');
-  assert.match(styles, /table\.table-cards input\[type="number"\]\s*\{\s*display: none;/);
+  assert.match(styles, /table\.table-grid input\[type="number"\]\s*\{\s*display: none;/);
   assert.match(styles, /td\[data-card-label\]::before\s*\{\s*content: none;/);
 });

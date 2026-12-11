@@ -52,7 +52,7 @@ function createRenderer(mode, savedSettings = {}, href = 'https://pekosoft.net/r
         };
         const tableMode = id.match(/^table-(.+)-button$/)?.[1];
         if (tableMode) node.title = tableTitles[tableMode];
-        if (/^toggle-col-\d+-button$/.test(id)) {
+        if (id === 'toggle-view-button' || /^toggle-col-\d+-button$/.test(id)) {
           const icon = element();
           node.querySelector = selector => selector === 'use' ? icon
             : selector === '.button-text' ? document.getElementById(id.replace('-button', '-text')) : null;
@@ -86,7 +86,7 @@ function createRenderer(mode, savedSettings = {}, href = 'https://pekosoft.net/r
   const state = vm.runInContext('state', context);
   const tables = vm.runInContext('TABLES', context);
   state.activeMode = mode;
-  return { context, state, table: tables[mode], cards: elements.get('cards-view'), elements, storage, location, history, warnings };
+  return { context, state, table: tables[mode], cards: elements.get('grid-view'), elements, storage, location, history, warnings };
 }
 
 for (const mode of Object.keys(columnIcons)) {
@@ -97,7 +97,7 @@ for (const mode of Object.keys(columnIcons)) {
     context.loadSettings();
     context.updateReferenceUrl();
     assert.equal(state.activeMode, mode);
-    assert.equal(state.view, 'cards');
+    assert.equal(state.view, 'grid');
     assert.equal(state.sort, 'desc');
     assert.equal(location.href, `https://pekosoft.net/reference?other=kept&a=${mode}#section`);
     assert.deepEqual(history.state, { existing: true });
@@ -108,6 +108,19 @@ for (const mode of Object.keys(columnIcons)) {
     assert.equal(new URL(location.href).hash, '#section');
   });
 }
+
+test('Reference uses the shared icons and accessible names for its Grid and Table views', () => {
+  const { context, state, elements, storage } = createRenderer('notes');
+  const button = elements.get('toggle-view-button');
+  context.updateViewButton();
+  assert.equal(button.querySelector('use').getAttribute('href'), '/icons.svg#view_table');
+  assert.equal(button.getAttribute('aria-label'), 'Table view. Switch to Grid view.');
+  context.toggleView();
+  assert.equal(button.querySelector('use').getAttribute('href'), '/icons.svg#view_grid');
+  assert.equal(button.getAttribute('aria-label'), 'Grid view. Switch to Table view.');
+  assert.equal(state.view, 'grid');
+  assert.equal(storage.get('reference.view'), 'grid');
+});
 
 test('Reference without a requested table retains the saved selection in its share URL', () => {
   const { context, state, location } = createRenderer('bpm', { 'reference.mode': 'prefixes' });
@@ -166,7 +179,7 @@ for (const mode of ['bpm', 'tempi', 'notes', 'scales', 'chords', 'prefixes', 'ca
     context.updateColumnButtons();
     const icons = Array.from({ length: 19 }, (_, index) => elements.get(`toggle-col-${index + 1}-button`).querySelector('use'));
     icons.forEach(icon => { icon.attributeWrites.length = 0; });
-    for (const view of ['table', 'cards']) {
+    for (const view of ['table', 'grid']) {
       state.view = view;
       for (let index = 0; index < table.columns.length; index++) {
         context.toggleColumn(index);
@@ -203,7 +216,7 @@ for (const mode of ['bpm', 'tempi', 'notes', 'scales', 'chords', 'prefixes', 'ca
 
   test(`${mode} cards render and copy every table value with Play only where available`, () => {
     const { context, state, table, cards } = createRenderer(mode);
-    context.renderCards();
+    context.renderGrid();
     assert.equal(cards.children.length, table.rows.length);
     cards.children.forEach((card, rowIndex) => {
       const row = table.rows[rowIndex];
@@ -237,7 +250,7 @@ for (const mode of ['bpm', 'tempi', 'notes', 'scales', 'chords', 'prefixes', 'ca
     const visibility = state.visibility[mode];
     for (let column = 0; column < table.columns.length; column++) {
       visibility[column] = false;
-      context.renderCards();
+      context.renderGrid();
       const card = cards.children[0];
       const nodes = descendants(card);
       assert.equal(
@@ -261,13 +274,13 @@ for (const mode of ['bpm', 'tempi', 'notes', 'scales', 'chords', 'prefixes', 'ca
   test(`${mode} cards preserve descending order and can render with every column hidden`, () => {
     const { context, state, table, cards } = createRenderer(mode);
     state.sort = 'desc';
-    context.renderCards();
+    context.renderGrid();
     assert.equal(
       descendants(cards.children[0]).find(node => node.dataset.copyText !== undefined).dataset.copyText,
       expectedCopy(mode, table.rows.at(-1), state.visibility[mode])
     );
     state.visibility[mode].fill(false);
-    context.renderCards();
+    context.renderGrid();
     cards.children.forEach(card => {
       const nodes = descendants(card);
       assert.equal(nodes.length, 1);
@@ -357,14 +370,14 @@ test('existing saved settings enable all new Tempi columns without changing othe
 
 test('Tempi mode, view, sort and column settings survive reload and reset to existing defaults', () => {
   const { context, state, storage } = createRenderer('tempi');
-  state.view = 'cards';
+  state.view = 'grid';
   state.sort = 'desc';
   state.visibility.tempi[1] = false;
   context.saveSettings();
   const restored = createRenderer('bpm', Object.fromEntries(storage));
   restored.context.loadSettings();
   assert.equal(restored.state.activeMode, 'tempi');
-  assert.equal(restored.state.view, 'cards');
+  assert.equal(restored.state.view, 'grid');
   assert.equal(restored.state.sort, 'desc');
   assert.deepEqual(Array.from(restored.state.visibility.tempi), [true, false, true]);
   restored.context.resetReference();
@@ -415,7 +428,7 @@ test('all metric prefix names link to Wikipedia in tables and cards without link
     'Mega-', 'Giga-', 'Tera-', 'Peta-', 'Exa-', 'Zetta-', 'Yotta-', 'Ronna-', 'Quetta-'
   ];
   context.renderTable();
-  context.renderCards();
+  context.renderGrid();
   articles.forEach((article, index) => {
     const cell = table.rows[index][0];
     const tableCell = elements.get('resultTable').children[index].children[0];
@@ -464,7 +477,7 @@ test('Metric text columns have readable default widths and preserve resized widt
 
 test('Metric prefixes settings survive reload and reset with the other Reference modes', () => {
   const { context, state, storage } = createRenderer('prefixes');
-  state.view = 'cards';
+  state.view = 'grid';
   state.sort = 'desc';
   state.visibility.prefixes[2] = false;
   state.visibility.prefixes[4] = false;
@@ -472,7 +485,7 @@ test('Metric prefixes settings survive reload and reset with the other Reference
   const restored = createRenderer('bpm', Object.fromEntries(storage));
   restored.context.loadSettings();
   assert.equal(restored.state.activeMode, 'prefixes');
-  assert.equal(restored.state.view, 'cards');
+  assert.equal(restored.state.view, 'grid');
   assert.equal(restored.state.sort, 'desc');
   assert.deepEqual(Array.from(restored.state.visibility.prefixes), [true, true, false, true, false]);
   restored.context.resetReference();
@@ -575,13 +588,13 @@ test('Cables column preferences beyond ten survive reload and Reset without affe
   assert.equal(original.state.visibility.prefixes[1], false);
   assert.equal(original.state.visibility.cables.length, 19);
   assert.ok(original.state.visibility.cables.every(Boolean));
-  original.state.view = 'cards';
+  original.state.view = 'grid';
   original.state.sort = 'desc';
   original.context.toggleColumn(18);
   const restored = createRenderer('bpm', Object.fromEntries(original.storage));
   restored.context.loadSettings();
   assert.equal(restored.state.activeMode, 'cables');
-  assert.equal(restored.state.view, 'cards');
+  assert.equal(restored.state.view, 'grid');
   assert.equal(restored.state.sort, 'desc');
   assert.equal(restored.state.visibility.cables[18], false);
   assert.equal(restored.state.visibility.bpm[0], false);
@@ -613,7 +626,7 @@ test('Cables uses readable default widths, preserves resizing and does not leak 
 
 test('starting in Cables cards creates headers for the shared table-resizing controller', () => {
   const { context, state, elements, cards, table } = createRenderer('cables');
-  state.view = 'cards';
+  state.view = 'grid';
   context.renderView();
   assert.equal(cards.children.length, table.rows.length);
   assert.equal(elements.get('header-row').cells.length, 19);
@@ -636,7 +649,7 @@ test('the leading Icon preserves old cable visibility preferences and stays out 
   assert.equal(state.visibility.cables[1], false);
   assert.equal(state.visibility.cables[17], false);
   assert.equal(state.visibility.cables[18], true);
-  context.renderCards();
+  context.renderGrid();
   const nodes = descendants(cards.children[0]);
   assert.ok(nodes.some(node => node.className === 'reference-card-icon'));
   assert.ok(!nodes.some(node => node.className === 'reference-card-title'));
@@ -670,12 +683,12 @@ test('Developer links cover every cable row and appear in both views and copied 
   context.renderTable();
   assert.equal(elements.get('header-row').cells[18].textContent, 'Developer');
   assert.equal(elements.get('resultTable').children[0].cells[18].innerHTML, table.rows[0][18].html);
-  context.renderCards();
+  context.renderGrid();
   let nodes = descendants(cards.children[0]);
   assert.ok(nodes.some(node => node.innerHTML.includes(table.rows[0][18].html)));
   assert.match(nodes.find(node => node.dataset.copyText !== undefined).dataset.copyText, /Developer: USB-IF/);
   context.toggleColumn(18);
-  context.renderCards();
+  context.renderGrid();
   nodes = descendants(cards.children[0]);
   assert.doesNotMatch(nodes.find(node => node.dataset.copyText !== undefined).dataset.copyText, /Developer:/);
 });

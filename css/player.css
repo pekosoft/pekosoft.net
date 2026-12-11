@@ -383,7 +383,7 @@ canvas {
   padding: 8px;
 }
 
-.playlist-data.table-cards tfoot td {
+.playlist-data.table-grid tfoot td {
   border-top: 1px solid var(--grey1);
 }
 

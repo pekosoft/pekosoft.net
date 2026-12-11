@@ -28,7 +28,7 @@
       ["P", "#toggle-play-button", "Play or pause", ["Instrument|Transport Play"]],
       ["X", "#stop-button", "Stop playback", ["Instrument|Stop"]],
       ["L", "#toggle-loop-button", "Toggle Loop", ["Instrument|Loop"]],
-      ["V", "#table-view-button", "Switch table view", ["Instrument|View"]],
+      ["V", "#table-view-button", "Switch between Table and Grid", ["Instrument|View"]],
       ["C", "#tool-copy-button", "Copy calculator results", ["Instrument|Copy"]]
     ]
   },
@@ -131,7 +131,7 @@
   "reference": {
     "bindings": [
       ["N", "#tool-container .module-tabs .module-tab-skip-button", "Next Reference tab", ["Instrument|Next"]],
-      ["V", "#toggle-view-button", "Switch table view", ["Instrument|View"]]
+      ["V", "#toggle-view-button", "Switch between Table and Grid", ["Instrument|View"]]
     ]
   },
   "speech": {

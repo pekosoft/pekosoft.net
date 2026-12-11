@@ -194,7 +194,7 @@
     }
 
     table.addEventListener('pointerdown', event => {
-      if (event.button !== 0 || !event.isPrimary || table.classList.contains('table-cards')) return;
+      if (event.button !== 0 || !event.isPrimary || table.classList.contains('table-grid')) return;
       const header = event.target.closest('th');
       if (!header || !table.tHead.contains(header) || event.target.closest('a, button, input, select')) return;
       if (visibleHeaders().length < 2) return;

@@ -19,7 +19,7 @@ const columnButtonLabels = columnButtons.map((button) => button.querySelector('.
 const headerRow = document.getElementById('header-row');
 const resultTable = document.getElementById('resultTable');
 const resultTableElement = resultTable.closest('table');
-const cardsView = document.getElementById('cards-view');
+const gridView = document.getElementById('grid-view');
 const tableScrollContainer = document.querySelector('.reference-content-scroll');
 const viewToggleButton = document.getElementById('toggle-view-button');
 const viewToggleText = document.getElementById('toggle-view-text');
@@ -836,8 +836,10 @@ function loadSettings() {
   }
 
   const savedView = localStorage.getItem(STORAGE.view);
-  if (savedView === 'table' || savedView === 'cards') {
-    state.view = savedView;
+  if (savedView === 'grid' || savedView === 'cards') {
+    state.view = 'grid';
+  } else if (savedView === 'table') {
+    state.view = 'table';
   }
 
   const savedSort = localStorage.getItem(STORAGE.sort);
@@ -941,10 +943,13 @@ function updateColumnButtons() {
 }
 
 function updateViewButton() {
-  const isCardsView = state.view === 'cards';
-  viewToggleButton.classList.toggle('button-on', isCardsView);
-  viewToggleButton.setAttribute('aria-pressed', isCardsView ? 'true' : 'false');
-  viewToggleButton.title = isCardsView ? 'View: Switch to standard view' : 'View: Switch to cards view';
+  const isGridView = state.view === 'grid';
+  viewToggleButton.classList.toggle('button-on', isGridView);
+  viewToggleButton.setAttribute('aria-pressed', isGridView ? 'true' : 'false');
+  const label = isGridView ? 'Grid view. Switch to Table view.' : 'Table view. Switch to Grid view.';
+  viewToggleButton.title = label;
+  viewToggleButton.setAttribute('aria-label', label);
+  viewToggleButton.querySelector('use')?.setAttribute('href', `/icons.svg#view_${isGridView ? 'grid' : 'table'}`);
   viewToggleText.textContent = 'View';
 }
 
@@ -1271,10 +1276,10 @@ function appendChordsCardBody({ card, rowCells, table, visibility, copyLines }) 
   }
 }
 
-function renderCards() {
+function renderGrid() {
   const table = TABLES[state.activeMode];
   const visibility = state.visibility[state.activeMode];
-  cardsView.innerHTML = '';
+  gridView.innerHTML = '';
   const playColumnIndex = table.columns.indexOf('Play');
   const titleColumnIndex = table.titleColumn || 0;
 
@@ -1342,18 +1347,18 @@ function renderCards() {
 
     copyButton.dataset.copyText = copyLines.filter(Boolean).join('\n');
 
-    cardsView.appendChild(card);
+    gridView.appendChild(card);
   });
 }
 
 function renderView() {
-  const isCardsView = state.view === 'cards';
-  resultTableElement.classList.toggle('hidden', isCardsView);
-  cardsView.classList.toggle('hidden', !isCardsView);
+  const isGridView = state.view === 'grid';
+  resultTableElement.classList.toggle('hidden', isGridView);
+  gridView.classList.toggle('hidden', !isGridView);
 
-  if (isCardsView) {
+  if (isGridView) {
     if (!headerRow.cells.length) renderTable();
-    renderCards();
+    renderGrid();
   } else {
     renderTable();
   }
@@ -1376,7 +1381,7 @@ function setMode(modeKey) {
 }
 
 function toggleView() {
-  state.view = state.view === 'cards' ? 'table' : 'cards';
+  state.view = state.view === 'grid' ? 'table' : 'grid';
   updateViewButton();
   renderView();
   scrollTableToTop();

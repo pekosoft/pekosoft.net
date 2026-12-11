@@ -191,7 +191,7 @@ function setupResizableTables() {
     };
 
     const syncColumnWidths = () => {
-      if (resizingHeader || table.classList.contains('table-cards')) return;
+      if (resizingHeader || table.classList.contains('table-grid')) return;
 
       refreshCompactHeaders();
       if (compactHeaders.length) syncCompactBodyRow();
@@ -515,7 +515,7 @@ function setupResizableTables() {
     resizableTableControllers.set(table, { reset });
 
     window.requestAnimationFrame(() => {
-      if (table.classList.contains('table-cards')) return;
+      if (table.classList.contains('table-grid')) return;
       const headers = getVisibleHeaders();
       const storedWidth = headers.reduce((width, header) => {
         return width + Number(header.dataset.columnWidth || 0);

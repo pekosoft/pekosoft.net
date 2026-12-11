@@ -20,7 +20,7 @@
 
   <div id="tool-container" class="container">
     <div class="module-body scrollable table-container border">
-      <table class="over scrollable-table" data-play-after-select data-cards-key="bpm_calculator.table_view" data-cards-button="table-view-button" data-cards-heading="Value">
+      <table class="over scrollable-table" data-play-after-select data-view-key="bpm_calculator.table_view" data-view-button="table-view-button" data-grid-heading="Value">
         <thead>
           <tr>
             <th id="select-header" title="Select row" data-compact-column><span class="compact-column-label">Select</span></th>
@@ -179,8 +179,8 @@
       </div>
     </div>
     <div class="module-footer wrapper colored">
-      <button id="table-view-button" class="square" type="button" title="Switch to cards" aria-pressed="false" data-help-release="index" data-help-entry="Table view">
-        <svg class="icons"><use href="/icons.svg#view_list" /></svg>
+      <button id="table-view-button" class="square" type="button" title="Table view. Switch to Grid view." aria-pressed="false" data-help-release="index" data-help-entry="Table view">
+        <svg class="icons"><use href="/icons.svg#view_table" /></svg>
         <span class="button-text">View</span>
       </button>
       <button id="sort-button" class="square" title="Sort rows">

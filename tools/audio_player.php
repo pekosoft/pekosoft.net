@@ -554,7 +554,7 @@
         </button>
       </div>
       <div class="playlist-table scrollable table-uses-module-frame">
-        <table data-play-after-index class="playlist-data" data-column-menu="<?php echo $toolStorage; ?>.playlist" data-cards-key="<?php echo $toolStorage; ?>.playlist_table_view" data-cards-button="playlist-view-button" data-cards-heading="Name">
+        <table data-play-after-index class="playlist-data" data-column-menu="<?php echo $toolStorage; ?>.playlist" data-view-key="<?php echo $toolStorage; ?>.playlist_table_view" data-view-button="playlist-view-button" data-grid-heading="Name">
           <thead>
             <tr>
               <th class="col-index" title="Track number" data-column-icon="hash" data-column-name="Number">#</th>
@@ -585,8 +585,8 @@
       </div>
     </div>
     <div class="module-footer wrapper colored">
-      <button id="playlist-view-button" class="square" type="button" title="Switch to cards" aria-pressed="false" data-help-release="index" data-help-entry="Table view">
-        <svg class="icons"><use href="/icons.svg#view_list" /></svg>
+      <button id="playlist-view-button" class="square" type="button" title="Table view. Switch to Grid view." aria-pressed="false" data-help-release="index" data-help-entry="Table view">
+        <svg class="icons"><use href="/icons.svg#view_table" /></svg>
         <span class="button-text">View</span>
       </button>
       <button id="playlist-randomize-button" class="square" title="Randomize playlist order">

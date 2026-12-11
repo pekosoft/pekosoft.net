@@ -15,28 +15,28 @@
   display: none;
 }
 
-#tool-container table.table-cards .table-card-pair-first .table-card-pair {
+#tool-container table.table-grid .table-card-pair-first .table-card-pair {
   display: inline;
 }
 
-#tool-container table.table-cards .table-card-pair-first > :is(.table-card-value, .table-card-original),
-#tool-container table.table-cards > tbody > tr > .table-card-pair-second {
+#tool-container table.table-grid .table-card-pair-first > :is(.table-card-value, .table-card-original),
+#tool-container table.table-grid > tbody > tr > .table-card-pair-second {
   display: none;
 }
 
-#tool-container table.table-cards input[type="number"] {
+#tool-container table.table-grid input[type="number"] {
   display: none;
 }
 
-#tool-container table.table-cards .table-card-value {
+#tool-container table.table-grid .table-card-value {
   display: inline;
 }
 
-#tool-container table.table-cards > tbody > tr > td[data-card-label]::before {
+#tool-container table.table-grid > tbody > tr > td[data-card-label]::before {
   content: none;
 }
 
-#tool-container table.table-cards > tbody > tr {
+#tool-container table.table-grid > tbody > tr {
   display: grid;
   grid-template-columns: var(--size1) minmax(0, 1fr) var(--size1);
   align-content: start;
@@ -44,13 +44,13 @@
   padding-bottom: 36px;
 }
 
-#tool-container table.table-cards > tbody > tr > td {
+#tool-container table.table-grid > tbody > tr > td {
   grid-column: 1 / -1;
   justify-content: center;
   text-align: center;
 }
 
-#tool-container table.table-cards > tbody > tr > :is(.select-field, .play-field, .close-field, .table-card-actions) {
+#tool-container table.table-grid > tbody > tr > :is(.select-field, .play-field, .close-field, .table-card-actions) {
   position: absolute;
   grid-column: auto;
   width: var(--size2);
@@ -59,53 +59,53 @@
   justify-content: center;
 }
 
-#tool-container table.table-cards .play-field {
+#tool-container table.table-grid .play-field {
   top: 4px;
   left: 4px;
 }
 
-#tool-container table.table-cards .select-field {
+#tool-container table.table-grid .select-field {
   bottom: 4px;
   left: 4px;
 }
 
-#tool-container table.table-cards .close-field {
+#tool-container table.table-grid .close-field {
   bottom: 4px;
   right: 4px;
 }
 
-#tool-container table.table-cards :is(.select-field, .note-field, .value-field, .rest-field, .play-field, .close-field)::before {
+#tool-container table.table-grid :is(.select-field, .note-field, .value-field, .rest-field, .play-field, .close-field)::before {
   content: none;
 }
 
-#tool-container table.table-cards :is(.play-field, .close-field, .table-card-actions) button {
+#tool-container table.table-grid :is(.play-field, .close-field, .table-card-actions) button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 
-#tool-container table.table-cards :is(.play-field, .close-field, .table-card-actions) .icons,
-#tool-container table.table-cards .select-field input {
+#tool-container table.table-grid :is(.play-field, .close-field, .table-card-actions) .icons,
+#tool-container table.table-grid .select-field input {
   width: calc(var(--size2) / 2);
   height: calc(var(--size2) / 2);
   margin: 0;
 }
 
-#tool-container table.table-cards > tbody > tr > :is(.note-field, .value-field, .rest-field) {
+#tool-container table.table-grid > tbody > tr > :is(.note-field, .value-field, .rest-field) {
   grid-row: 1;
   justify-content: center;
   text-align: center;
 }
 
-#tool-container table.table-cards > tbody > tr > .note-field {
+#tool-container table.table-grid > tbody > tr > .note-field {
   grid-column: 1;
 }
 
-#tool-container table.table-cards > tbody > tr > .value-field {
+#tool-container table.table-grid > tbody > tr > .value-field {
   grid-column: 2;
 }
 
-#tool-container table.table-cards > tbody > tr > .rest-field {
+#tool-container table.table-grid > tbody > tr > .rest-field {
   grid-column: 3;
 }
 

@@ -93,7 +93,7 @@
   <div id="playlist-container" class="container">
     <div class="module-body standard border">
       <div class="playlist-table scrollable table-uses-module-frame">
-        <table data-play-after-index class="recording-playlist-data speech-playlist-data" data-cards-key="speech.playlist_table_view" data-cards-button="speech-view" data-cards-heading="Name" data-column-menu="speech.playlist">
+        <table data-play-after-index class="recording-playlist-data speech-playlist-data" data-view-key="speech.playlist_table_view" data-view-button="speech-view" data-grid-heading="Name" data-column-menu="speech.playlist">
           <thead><tr>
             <th class="recording-col-index" title="Playlist index" data-column-icon="hash" data-column-name="Index">#</th>
             <th data-column-icon="play" data-compact-column><span class="compact-column-label">Play</span></th>
@@ -118,7 +118,7 @@
     </div>
     <div class="module-footer wrapper colored">
       <?php
-      $speechButton('view', 'View', 'view_list', 'Switch to cards', 'aria-pressed="false" data-help-release="index" data-help-entry="Table view"');
+      $speechButton('view', 'View', 'view_table', 'Table view. Switch to Grid view.', 'aria-pressed="false" data-help-release="index" data-help-entry="Table view"');
       $speechButton('add', 'Add', 'plus', 'Add speech to playlist', 'disabled');
       $speechButton('save', 'Save', 'download', 'Save changes to entry', 'disabled');
       $speechButton('up', 'Move up', 'arrow_up', 'Move selected entry up', 'disabled');

@@ -81,7 +81,7 @@
           </tbody>
         </table>
 
-        <div id="cards-view" class="reference-cards-view hidden" aria-live="polite"></div>
+        <div id="grid-view" class="reference-grid-view hidden" aria-live="polite"></div>
       </div>
 
       <div id="reference-tool-menu-controls" class="module-panel-menu" hidden>
@@ -106,9 +106,9 @@
     </div>
 
     <div class="module-footer wrapper colored reference-tool-footer">
-      <button id="toggle-view-button" class="square" title="Toggle standard or cards view" aria-pressed="false">
+      <button id="toggle-view-button" class="square" title="Table view. Switch to Grid view." aria-pressed="false">
         <svg class="icons">
-          <use href="/icons.svg#view_list" />
+          <use href="/icons.svg#view_table" />
         </svg>
         <span id="toggle-view-text" class="button-text">VIEW</span>
       </button>

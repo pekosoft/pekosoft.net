@@ -37,7 +37,7 @@
   </svg>
   <div class="justify">
     <h1>Column <span class="object">buttons</span></h1>
-    Available in the Instrument Module options menu. Toggle information for the currently selected mode in both standard and cards views. Column controls update automatically to match the active mode.
+    Available in the Instrument Module options menu. Toggle information for the currently selected mode in both Table and Grid. Column controls update automatically to match the active mode.
   </div>
 </div>
 
@@ -47,7 +47,7 @@
   </svg>
   <div class="justify">
     <h1>Instrument <span class="object">module</span></h1>
-    A full-width scrollable result view that changes by selected mode. Supports standard view and cards view. BPM lists 1 to 300 with writing, parity, half and double values. Tempi lists the 11 Italian tempo names and BPM ranges used by Metronome. Notes lists chromatic notes from A0 to C8 with Helmholtz octave and register names, MIDI (Musical Instrument Digital Interface) note numbers and frequency data. Scales lists common scale formulas and C examples. Chords lists common chord formulas, semitone stacks and C examples. Prefixes lists all 24 SI prefixes with their symbols, powers of ten, exact decimal multipliers and English short-scale names, plus the unprefixed unit.
+    A full-width scrollable result view that changes by selected mode. Supports Table and Grid views. BPM lists 1 to 300 with writing, parity, half and double values. Tempi lists the 11 Italian tempo names and BPM ranges used by Metronome. Notes lists chromatic notes from A0 to C8 with Helmholtz octave and register names, MIDI (Musical Instrument Digital Interface) note numbers and frequency data. Scales lists common scale formulas and C examples. Chords lists common chord formulas, semitone stacks and C examples. Prefixes lists all 24 SI prefixes with their symbols, powers of ten, exact decimal multipliers and English short-scale names, plus the unprefixed unit.
   </div>
 </div>
 
@@ -121,11 +121,11 @@
 
 <div class="feature-row border">
   <svg class="standard-image-help">
-    <use href="/icons.svg#view_list"></use>
+    <use href="/icons.svg#view_table"></use>
   </svg>
   <div class="justify">
     <h1>View <span class="object">button</span></h1>
-    Toggles standard table view and cards view. Cards show the enabled table information and a Play control where a sound preview is available. Each card has a Copy button to copy its displayed information.
+    Switches between Table and Grid views. Grid cards show the enabled table information and a Play control where a sound preview is available. Each card has a Copy button to copy its displayed information.
   </div>
 </div>
 

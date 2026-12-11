@@ -25,7 +25,7 @@ test('Audio Player keeps the original media markup, route and scripts', () => {
   assert.match(audio, /data-tool-storage="player"/);
   assert.match(audio, /<audio id="audio-player"><\/audio>/);
   assert.match(audio, /id="audio-file" accept="audio\/\*"/);
-  assert.match(audio, /data-cards-key="player\.playlist_table_view"/);
+  assert.match(audio, /data-view-key="player\.playlist_table_view"/);
   assert.match(audio, /id="recording-format-select"[\s\S]*?WAV \(PCM\)/);
   assert.doesNotMatch(audio, /<body[^>]+data-video-player|id="video-preview-(?:zoom|brightness)"|<script src="\/js\/video_/);
   assert.match(audio, /<script src="\/js\/player\.js\?v=\d+"/);
@@ -62,7 +62,7 @@ test('Video Player shares Player modules, with video and independent camera prev
     'video-status', 'static-waveform', 'marker-next-button', 'meters-container', 'playlist-container']) {
     assert.ok(video.includes(`id="${id}"`), id);
   }
-  assert.match(video, /data-cards-key="video_player\.playlist_table_view"/);
+  assert.match(video, /data-view-key="video_player\.playlist_table_view"/);
   assert.match(video, /id="audio-file" accept="video\/\*/);
   assert.match(video, /<script src="\/js\/video_instrument\.js[^"]+"[\s\S]*<script src="\/js\/video_player_adapter\.js[^"]+"[\s\S]*<script src="\/js\/player\.js[^"]+"/);
   const styles = fs.readFileSync(path.join(root, 'css', 'player.css'), 'utf8');

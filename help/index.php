@@ -248,15 +248,15 @@
 </div>
 
 <div class="feature-row border">
-  <svg class="standard-image-help"><use href="/icons.svg#view_list"></use></svg>
+  <svg class="standard-image-help"><use href="/icons.svg#view_table"></use></svg>
   <div class="justify">
     <h1>Table view <span class="object">button</span></h1>
-    Switches data tables between a table and Cards. Each card includes the row's enabled information and original controls, such as Play, selection and Remove. Copy card copies that row's information. Sorting, links, editable values and playlist totals remain available. In tools, Reset restores result tables and playlists to table mode.
+    Switches between Table and Grid views. Each card includes the row's enabled information and original controls, such as Play, selection and Remove. Copy card copies that row's information. Sorting, links, editable values and playlist totals remain available. In tools, Reset restores Table view for result tables and playlists.
   </div>
 </div>
 
 <div class="feature-row border">
-  <svg class="standard-image-help"><use href="/icons.svg#view_list"></use></svg>
+  <svg class="standard-image-help"><use href="/icons.svg#view_table"></use></svg>
   <div class="justify">
     <h1>Table columns</h1>
     Drag the middle of a column header to move its column. With the header focused, Alt+Left and Alt+Right move it one position. Drag the header edge to resize the column. Column order and widths are saved for each table. Button and icon column headings appear when the columns are widened enough to fit their names.

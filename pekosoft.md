@@ -308,6 +308,12 @@ Use `data-column-preserve-width="true"` with a supporting table resizer to keep
 the icon column's width unchanged when available space changes while allowing
 manual resizing.
 The heading button shows the current view and cycles Grid, List, Table.
+Grid is the default for overviews across sites. Use `grid`, `list`, and
+`table` in URL values, filenames, and internal view IDs, and use the matching
+`#view_grid`, `#view_list`, and `#view_table` icons.
+Worksheet and playlist view settings are separate from overviews: they offer
+Table and Grid and default to Table. Drum Machine History uses Table, Grid,
+JSON and JavaScript.
 Preferences are per overview under `site.overview-view.v1:`. Explicit `view`
 queries win; other query parameters and fragments are preserved. Reset removes
 the view query before the existing Settings handler reloads the page.
@@ -388,7 +394,7 @@ In Text mode, cut long button labels without an ellipsis at the edge of the cont
 
 Toggle buttons keep one name, label and icon in both states. Use the shared blue active state and `aria-pressed` instead of swapping the label or icon. This includes Play when it toggles playback.
 
-More menus use the same control layout and spacing as the regular module view. The More control indicates when its menu is open. More stays open until the user activates that module's More control again. Outside interactions and changes to module layout or visibility must preserve this mode. Global Reset is the exception and closes every module menu. Modules with data tables offer column controls in More. Use the shared control styles and save visibility separately for each tool and table. Keep at least one column visible, preserve saved widths and apply the same column choices in Cards view where supported.
+More menus use the same control layout and spacing as the regular module view. The More control indicates when its menu is open. More stays open until the user activates that module's More control again. Outside interactions and changes to module layout or visibility must preserve this mode. Global Reset is the exception and closes every module menu. Modules with data tables offer column controls in More. Use the shared control styles and save visibility separately for each tool and table. Keep at least one column visible, preserve saved widths and apply the same column choices in Grid view where supported.
 
 Screen saver starts from its Settings option or after 10 minutes without
 pointer, touch, keyboard or wheel activity. Tool pages and their Help, History
@@ -478,7 +484,7 @@ speaker output and does not move the tool sliders or change Meters.
 
 ## Cards heading convention
 
-- In every Cards view, show the card's name or title without a field-label prefix such as "Name:". Keep labels for the other card details.
+- In every Grid view, show the card's name or title without a field-label prefix such as "Name:". Keep labels for the other card details.
 
 ## Guides text selection convention
 
@@ -980,7 +986,7 @@ canvas and artwork dimensions have different parity.
 Cables data in `js/cables.js` separates interface revisions, cable certifications
 and connector formats. Rates are nominal link or signaling rates. Video formats
 are examples with qualifications, not universal maxima. Every row has a source.
-All 19 columns support table and card views, visibility preferences,
+All 19 columns support Table and Grid views, visibility preferences,
 sort reversal and Reset. Keep the column-control capacity in `tools/reference.php`
 at least as large as the widest Reference table when extending the data.
 The leading connector pictogram is decorative reference information. Cards keep

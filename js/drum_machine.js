@@ -466,7 +466,7 @@
         sound: document.getElementById("toggle-sound-button"),
         haptic: document.getElementById("haptic-button"),
         reset: document.getElementById("reset-button"),
-        historyList: document.getElementById("pattern-history-list"),
+        historyTableBody: document.getElementById("pattern-history-table-body"),
         historyCode: document.getElementById("pattern-history-code"),
         historySort: document.getElementById("history-sort-button"),
         historyView: document.getElementById("history-view-button"),
@@ -515,8 +515,8 @@
       };
 
       this.history = new window.PekosoftHistory({
-        list: this.elements.historyList,
-        listContainer: document.getElementById("pattern-history-table"),
+        tableBody: this.elements.historyTableBody,
+        tableContainer: document.getElementById("pattern-history-table"),
         codeView: this.elements.historyCode,
         sortButton: this.elements.historySort,
         viewButton: this.elements.historyView,

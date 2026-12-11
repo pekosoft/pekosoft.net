@@ -29,26 +29,26 @@
 .speech-note[hidden] {
   display: none;
 }
-.speech-playlist-data:not(.table-cards) {
+.speech-playlist-data:not(.table-grid) {
   width: 100%;
   min-width: 748px;
 }
-.speech-playlist-data:not(.table-cards) .recording-col-index {
+.speech-playlist-data:not(.table-grid) .recording-col-index {
   width: 44px;
 }
-.speech-playlist-data:not(.table-cards) .recording-col-name {
+.speech-playlist-data:not(.table-grid) .recording-col-name {
   width: 152px;
 }
-.speech-playlist-data:not(.table-cards) .speech-col-voice {
+.speech-playlist-data:not(.table-grid) .speech-col-voice {
   width: 160px;
 }
-.speech-playlist-data:not(.table-cards) td.speech-col-voice {
+.speech-playlist-data:not(.table-grid) td.speech-col-voice {
   text-align: start;
 }
-.speech-playlist-data:not(.table-cards) .speech-col-words {
+.speech-playlist-data:not(.table-grid) .speech-col-words {
   width: 70px;
 }
-.speech-playlist-data:not(.table-cards) .recording-col-added {
+.speech-playlist-data:not(.table-grid) .recording-col-added {
   width: max(160px, 11em);
 }
 .speech-playlist-data [aria-selected="true"] > .recording-col-name {

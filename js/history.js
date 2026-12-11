@@ -2,16 +2,25 @@
 // pekosoft.net/js/history.js
 
 (() => {
+  const VIEW_MODES = ["table", "grid", "json", "javascript"];
+
+  // Read old preferences but use only the standard names for current state.
+  function normalizeView(view) {
+    if (view === "list") return "table";
+    if (view === "cards") return "grid";
+    return VIEW_MODES.includes(view) ? view : null;
+  }
+
   class PekosoftHistory {
     constructor(options = {}) {
-      this.list = options.list || null;
+      this.tableBody = options.tableBody || null;
       this.codeView = options.codeView || null;
-      this.listContainer = options.listContainer || this.list?.closest(".playlist-table") || this.list || null;
+      this.tableContainer = options.tableContainer || this.tableBody?.closest(".playlist-table") || this.tableBody || null;
       this.undoButton = options.undoButton || null;
       this.redoButton = options.redoButton || null;
       this.sortButton = options.sortButton || null;
       this.viewButton = options.viewButton || null;
-      this.tableCards = this.list?.closest("table") ? new window.TableCards(this.list.closest("table")) : null;
+      this.tableViews = this.tableBody?.closest("table") ? new window.TableViews(this.tableBody.closest("table")) : null;
       this.restore = typeof options.restore === "function" ? options.restore : () => {};
       this.limit = Math.max(1, Number(options.limit) || 50);
       this.initialLabel = String(options.initialLabel || "Initial state");
@@ -21,7 +30,7 @@
       this.sortStorageKey = String(options.sortStorageKey || "");
       this.viewStorageKey = String(options.viewStorageKey || "");
       this.sortDirection = options.sortDirection === "asc" ? "asc" : "desc";
-      this.viewMode = ["list", "cards", "json", "javascript"].includes(options.viewMode) ? options.viewMode : "list";
+      this.viewMode = normalizeView(options.viewMode) || "table";
       this.entries = [];
       this.position = 0;
       this.hasTrimmed = false;
@@ -38,7 +47,7 @@
       if (this.viewStorageKey) {
         try {
           const savedView = localStorage.getItem(this.viewStorageKey);
-          if (["list", "cards", "json", "javascript"].includes(savedView)) this.viewMode = savedView;
+          this.viewMode = normalizeView(savedView) || this.viewMode;
         } catch (_) {
           // Storage may be unavailable in restricted browsing modes.
         }
@@ -120,8 +129,7 @@
     }
 
     toggleView() {
-      const modes = ["list", "cards", "json", "javascript"];
-      this.viewMode = modes[(modes.indexOf(this.viewMode) + 1) % modes.length];
+      this.viewMode = VIEW_MODES[(VIEW_MODES.indexOf(this.viewMode) + 1) % VIEW_MODES.length];
       if (this.viewStorageKey) {
         try {
           localStorage.setItem(this.viewStorageKey, this.viewMode);
@@ -213,8 +221,8 @@
     }
 
     render() {
-      if (this.list) {
-        this.list.textContent = "";
+      if (this.tableBody) {
+        this.tableBody.textContent = "";
         const rows = [
           {
             position: 0,
@@ -226,15 +234,15 @@
         ];
         if (this.sortDirection === "desc") rows.reverse();
         rows.forEach((entry) => {
-          this.list.appendChild(this.createEntry(entry.position, entry.label, entry.timestamp, entry.icon));
+          this.tableBody.appendChild(this.createEntry(entry.position, entry.label, entry.timestamp, entry.icon));
         });
       }
 
-      const isTableView = this.viewMode === "list" || this.viewMode === "cards";
-      if (this.listContainer) this.listContainer.hidden = !isTableView;
-      this.tableCards?.setCards(this.viewMode === "cards", false);
+      const showsTablePanel = this.viewMode === "table" || this.viewMode === "grid";
+      if (this.tableContainer) this.tableContainer.hidden = !showsTablePanel;
+      this.tableViews?.setGrid(this.viewMode === "grid", false);
       if (this.codeView) {
-        this.codeView.hidden = isTableView;
+        this.codeView.hidden = showsTablePanel;
         this.codeView.value = this.viewMode === "javascript" ? this.toJavaScript() : this.toJSON();
       }
 
@@ -249,15 +257,16 @@
       if (this.viewButton) {
         const iconUse = this.viewButton.querySelector("use");
         const config = {
-          list: { icon: "view_list", title: "VIEW: List" },
-          cards: { icon: "view_grid", title: "VIEW: Cards" },
+          table: { icon: "view_table", title: "VIEW: Table" },
+          grid: { icon: "view_grid", title: "VIEW: Grid" },
           json: { icon: "panel", title: "VIEW: JSON" },
           javascript: { icon: "js", title: "VIEW: JavaScript" }
         }[this.viewMode];
         if (iconUse) iconUse.setAttribute("href", `/icons.svg#${config.icon}`);
         this.viewButton.title = config.title;
-        this.viewButton.classList.toggle("button-on", this.viewMode !== "list");
-        this.viewButton.setAttribute("aria-pressed", this.viewMode !== "list" ? "true" : "false");
+        this.viewButton.setAttribute("aria-label", `${config.title}. Change History view.`);
+        this.viewButton.classList.toggle("button-on", this.viewMode !== "table");
+        this.viewButton.setAttribute("aria-pressed", this.viewMode !== "table" ? "true" : "false");
       }
     }
   }

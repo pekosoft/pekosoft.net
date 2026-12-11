@@ -1,7 +1,7 @@
   <div id="playlist-container" class="container">
     <div class="module-body standard border">
       <div class="playlist-table scrollable table-uses-module-frame">
-        <table data-play-after-index class="recording-playlist-data" data-cards-key="<?php echo $release; ?>.playlist_table_view" data-cards-button="playlist-view-button" data-cards-heading="Recording" data-column-menu="<?php echo $release; ?>.playlist">
+        <table data-play-after-index class="recording-playlist-data" data-view-key="<?php echo $release; ?>.playlist_table_view" data-view-button="playlist-view-button" data-grid-heading="Recording" data-column-menu="<?php echo $release; ?>.playlist">
           <thead>
             <tr>
               <th class="recording-col-index" title="Recording number" data-column-icon="hash" data-column-name="Number">#</th>
@@ -29,8 +29,8 @@
       </div>
     </div>
     <div class="module-footer wrapper colored">
-      <button id="playlist-view-button" class="square" type="button" title="Switch to cards" aria-pressed="false" data-help-release="index" data-help-entry="Table view">
-        <svg class="icons"><use href="/icons.svg#view_list" /></svg>
+      <button id="playlist-view-button" class="square" type="button" title="Table view. Switch to Grid view." aria-pressed="false" data-help-release="index" data-help-entry="Table view">
+        <svg class="icons"><use href="/icons.svg#view_table" /></svg>
         <span class="button-text">View</span>
       </button>
       <button id="playlist-previous-button" class="square" title="Previous recording" aria-label="Previous recording">

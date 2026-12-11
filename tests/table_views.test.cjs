@@ -4,7 +4,7 @@ const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
 
-const source = fs.readFileSync(path.join(__dirname, '..', 'js', 'table_cards.js'), 'utf8');
+const source = fs.readFileSync(path.join(__dirname, '..', 'js', 'table_views.js'), 'utf8');
 const orderSource = fs.readFileSync(path.join(__dirname, '..', 'js', 'table_column_order.js'), 'utf8');
 const columnsSource = fs.readFileSync(path.join(__dirname, '..', 'js', 'table_columns.js'), 'utf8');
 const historySource = fs.readFileSync(path.join(__dirname, '..', 'js', 'history.js'), 'utf8');
@@ -151,8 +151,8 @@ test('Cards preserve every original cell, row, action and summary without clonin
   cells[4].append(link);
   const footer = new Element('tfoot', 'Total: 2');
   table.append(footer);
-  const cards = new environment.window.TableCards(table);
-  cards.setCards(true);
+  const cards = new environment.window.TableViews(table);
+  cards.setGrid(true);
   assert.equal(body.rows[0], row);
   cells.forEach((cell, index) => assert.equal(row.cells[index], cell));
   assert.deepEqual(cells.map(cell => cell.dataset.cardLabel), ['Name', 'Value', 'Play', 'Waveform', 'Link']);
@@ -160,7 +160,7 @@ test('Cards preserve every original cell, row, action and summary without clonin
   assert.equal(footer.textContent, 'Total: 2');
   await play.click();
   assert.equal(played, 1);
-  cards.setCards(false);
+  cards.setGrid(false);
   assert.deepEqual(row.cells, cells);
   assert.equal(play.parentElement, cells[2]);
   assert.equal(canvas.parentElement, cells[3]);
@@ -172,12 +172,12 @@ test('BPM Calculator omitted columns map to the enabled headers, not raw indexes
   const { table, body, headers } = createTable(['Select', 'Note', 'Ms', 'Play'], [['500', '']]);
   headers[0].style.display = 'none';
   headers[1].style.display = 'none';
-  new environment.window.TableCards(table).setCards(true);
+  new environment.window.TableViews(table).setGrid(true);
   assert.deepEqual(body.rows[0].cells.slice(0, 2).map(cell => cell.dataset.cardLabel), ['Ms', 'Play']);
 });
 
 test('Cards headings omit field-label prefixes across shared Cards views', () => {
-  const styles = fs.readFileSync(path.join(__dirname, '..', 'css', 'table_cards.css'), 'utf8');
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'css', 'table_views.css'), 'utf8');
   assert.match(styles, /td\[data-card-label\]:not\(\[data-card-label=""\]\):not\(\[data-card-heading="true"\]\)::before/);
 });
 
@@ -194,8 +194,8 @@ test('Undo History timestamps inherit the normal cell text size at every viewpor
 test('paired card presentation copies each original field once', () => {
   const environment = createEnvironment();
   const { table } = createTable(['UK', 'USA'], [['Semibreve Semibreve / Whole', 'Whole']]);
-  const cards = new environment.window.TableCards(table);
-  cards.setCards(true);
+  const cards = new environment.window.TableViews(table);
+  cards.setGrid(true);
   const row = table.tBodies[0].rows[0];
   row.cells[0].dataset.cardCopyValue = 'Semibreve';
   assert.equal(cards.getRowText(row), 'UK: Semibreve\nUSA: Whole');
@@ -205,21 +205,21 @@ test('Playlist summary separator follows the shared table rule without restyling
   const player = fs.readFileSync(path.join(__dirname, '..', 'css', 'player.css'), 'utf8');
   const shared = fs.readFileSync(path.join(__dirname, '..', 'css', 'index.css'), 'utf8');
   assert.doesNotMatch(player, /\.playlist-data[^\n]* tbody tr:last-child td\s*\{/);
-  assert.match(player, /\.playlist-data\.table-cards tfoot td\s*\{\s*border-top: 1px/);
-  assert.match(shared, /table:not\(\.table-cards\) > tfoot > tr:first-child > td\s*\{\s*border-top: 4px/);
+  assert.match(player, /\.playlist-data\.table-grid tfoot td\s*\{\s*border-top: 1px/);
+  assert.match(shared, /table:not\(\.table-grid\) > tfoot > tr:first-child > td\s*\{\s*border-top: 4px/);
 });
 
 test('Cards keep individual outlines without adding a second module frame', () => {
-  const cards = fs.readFileSync(path.join(__dirname, '..', 'css', 'table_cards.css'), 'utf8');
+  const cards = fs.readFileSync(path.join(__dirname, '..', 'css', 'table_views.css'), 'utf8');
   const shared = fs.readFileSync(path.join(__dirname, '..', 'css', 'index.css'), 'utf8');
-  assert.match(cards, /table\.table-cards\s*\{[^}]*\bborder:\s*0;/);
-  assert.match(cards, /table\.table-cards > tbody > tr\s*\{[^}]*\bborder:\s*1px solid var\(--grey1\);/);
+  assert.match(cards, /table\.table-grid\s*\{[^}]*\bborder:\s*0;/);
+  assert.match(cards, /table\.table-grid > tbody > tr\s*\{[^}]*\bborder:\s*1px solid var\(--grey1\);/);
   assert.match(shared, /\.module-body\.border > \.table-uses-module-frame\s*\{\s*border-inline-width:\s*0;/);
 });
 
 test('Cards width is constrained to its container independently of inline table widths', () => {
-  const styles = fs.readFileSync(path.join(__dirname, '..', 'css', 'table_cards.css'), 'utf8');
-  const layout = /table\.table-cards\s*\{([^}]+)\}/.exec(styles);
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'css', 'table_views.css'), 'utf8');
+  const layout = /table\.table-grid\s*\{([^}]+)\}/.exec(styles);
   assert.ok(layout);
   assert.match(layout[1], /min-width:\s*100%\s*;/);
   assert.match(layout[1], /max-width:\s*100%\s*;/);
@@ -235,7 +235,7 @@ test('copy uses current editable values and excludes action controls', async () 
   row.cells[1].textContent = '';
   row.cells[1].append(input);
   row.cells[2].append(new Element('button', 'Play'));
-  new environment.window.TableCards(table).setCards(true);
+  new environment.window.TableViews(table).setGrid(true);
   const event = await row.querySelector('.table-card-copy').click();
   assert.equal(event.stopped, true);
   assert.deepEqual(environment.copied, ['Name: First\nValue: 123.456']);
@@ -244,7 +244,7 @@ test('copy uses current editable values and excludes action controls', async () 
 test('clipboard failures notify through the existing copy-prompt pattern', async () => {
   const environment = createEnvironment({}, false);
   const { table, body } = createTable();
-  new environment.window.TableCards(table).setCards(true);
+  new environment.window.TableViews(table).setGrid(true);
   await body.rows[0].querySelector('.table-card-copy').click();
   assert.equal(environment.warnings.length, 1);
   assert.deepEqual(environment.prompts, [['Copy card:', 'Name: First\nValue: 10']]);
@@ -253,7 +253,7 @@ test('clipboard failures notify through the existing copy-prompt pattern', async
 test('asynchronous rows and sorting refresh once without changing row identity or duplicating actions', () => {
   const environment = createEnvironment();
   const { table, body } = createTable();
-  new environment.window.TableCards(table).setCards(true);
+  new environment.window.TableViews(table).setGrid(true);
   const first = body.rows[0];
   body.append(first);
   const added = new Element('tr');
@@ -273,7 +273,7 @@ test('loading and unavailable messages remain messages rather than data cards', 
   const environment = createEnvironment();
   const { table, body } = createTable(['Title', 'Date', 'Number', 'Commit'], [['Loading']]);
   body.rows[0].cells[0].colSpan = 4;
-  new environment.window.TableCards(table).setCards(true);
+  new environment.window.TableViews(table).setGrid(true);
   assert.equal(body.rows[0].classList.contains('table-card-message'), true);
   assert.equal(body.rows[0].cells[0].dataset.cardLabel, '');
   assert.equal(body.rows[0].querySelector('.table-card-copy'), null);
@@ -282,21 +282,28 @@ test('loading and unavailable messages remain messages rather than data cards', 
 test('view, accessible toggle state and reset are persisted independently for each table', async () => {
   const environment = createEnvironment({ 'example.view': 'cards' });
   const first = createTable().table;
-  first.dataset.cardsKey = 'example.view';
-  first.dataset.cardsButton = 'example-toggle';
+  first.dataset.viewKey = 'example.view';
+  first.dataset.viewButton = 'example-toggle';
   const button = new Element('button');
+  const icon = button.appendChild(new Element('use'));
   const reset = new Element('button');
   environment.elements.set('example-toggle', button);
   environment.elements.set('reset-button', reset);
-  const cards = new environment.window.TableCards(first);
-  const other = new environment.window.TableCards(createTable().table);
+  const cards = new environment.window.TableViews(first);
+  const other = new environment.window.TableViews(createTable().table);
   assert.equal(cards.active, true);
   assert.equal(other.active, false);
   assert.equal(button.attributes['aria-pressed'], 'true');
-  assert.equal(button.title, 'Switch to table');
+  assert.equal(button.title, 'Grid view. Switch to Table view.');
+  assert.equal(icon.attributes.href, '/icons.svg#view_grid');
+  assert.equal(first.classList.contains('table-cards'), true);
   await button.click();
   assert.equal(environment.storage.get('example.view'), 'table');
+  assert.equal(button.attributes['aria-label'], 'Table view. Switch to Grid view.');
+  assert.equal(icon.attributes.href, '/icons.svg#view_table');
+  assert.equal(first.classList.contains('table-cards'), false);
   await button.click();
+  assert.equal(environment.storage.get('example.view'), 'grid');
   await reset.click();
   assert.equal(cards.active, false);
   assert.equal(button.attributes['aria-pressed'], 'false');
@@ -306,16 +313,16 @@ test('view, accessible toggle state and reset are persisted independently for ea
 test('turning Cards off before a pending refresh leaves the original table intact', () => {
   const environment = createEnvironment();
   const { table, body } = createTable();
-  const cards = new environment.window.TableCards(table);
-  cards.setCards(true);
+  const cards = new environment.window.TableViews(table);
+  cards.setGrid(true);
   environment.observers[0].callback();
-  cards.setCards(false);
+  cards.setGrid(false);
   environment.frames.shift()();
   assert.equal(body.rows[0].cells.length, 3);
   assert.equal(environment.observers[0].connected, false);
 });
 
-test('History cycles List, Cards, JSON and JavaScript while retaining restoration and saved formats', async () => {
+test('History cycles Table, Grid, JSON and JavaScript while retaining restoration and saved formats', async () => {
   const environment = createEnvironment();
   vm.runInContext(historySource, environment.context);
   const { table, body } = createTable(['#', 'Type', 'Change', 'Time'], []);
@@ -323,18 +330,21 @@ test('History cycles List, Cards, JSON and JavaScript while retaining restoratio
   container.append(table);
   const codeView = new Element('textarea');
   const viewButton = new Element('button');
+  const icon = viewButton.appendChild(new Element('use'));
   const restored = [];
   const history = new environment.window.PekosoftHistory({
-    list: body, listContainer: container, codeView, viewButton, viewStorageKey: 'history.view',
+    tableBody: body, tableContainer: container, codeView, viewButton, viewStorageKey: 'history.view',
     restore: value => restored.push(value)
   });
+  assert.equal(icon.attributes.href, '/icons.svg#view_table');
   history.record('Changed pattern', '{"value":1}', '{"value":2}');
   await viewButton.click();
-  assert.equal(history.viewMode, 'cards');
-  assert.equal(table.classList.contains('table-cards'), true);
+  assert.equal(history.viewMode, 'grid');
+  assert.equal(icon.attributes.href, '/icons.svg#view_grid');
+  assert.equal(table.classList.contains('table-grid'), true);
   assert.equal(container.hidden, false);
   assert.equal(codeView.hidden, true);
-  assert.equal(environment.storage.get('history.view'), 'cards');
+  assert.equal(environment.storage.get('history.view'), 'grid');
   history.goTo(0);
   assert.deepEqual(restored, ['{"value":1}']);
   assert.equal(body.rows[0].cells[2].dataset.cardLabel, 'Change');
@@ -347,14 +357,14 @@ test('History cycles List, Cards, JSON and JavaScript while retaining restoratio
   assert.equal(history.viewMode, 'javascript');
   assert.match(codeView.value, /^const history = /);
   await viewButton.click();
-  assert.equal(history.viewMode, 'list');
+  assert.equal(history.viewMode, 'table');
   assert.equal(body.rows[0].cells.length, 4);
   environment.storage.set('history.view', 'cards');
-  const restoredHistory = new environment.window.PekosoftHistory({ list: body, viewStorageKey: 'history.view' });
-  assert.equal(restoredHistory.viewMode, 'cards');
+  const restoredHistory = new environment.window.PekosoftHistory({ tableBody: body, viewStorageKey: 'history.view' });
+  assert.equal(restoredHistory.viewMode, 'grid');
 });
 
-test('supported tables retain Cards while Updates remains table-only', () => {
+test('supported tables retain Grid while Updates remains Table-only', () => {
   const root = path.join(__dirname, '..');
   for (const [file, key, button] of [
     ['bpm_calculator.php', 'bpm_calculator.table_view', 'table-view-button'],
@@ -368,41 +378,41 @@ test('supported tables retain Cards while Updates remains table-only', () => {
       assert.ok(template.includes(`$release = "${key}"`));
       template = fs.readFileSync(path.join(root, 'elements', 'recording_playlist.php'), 'utf8')
         .replace('<?php echo $release; ?>', key);
-      assert.ok(template.includes(`data-cards-key="${key}.playlist_table_view"`));
+      assert.ok(template.includes(`data-view-key="${key}.playlist_table_view"`));
     } else if (file === 'audio_player.php') {
-      assert.ok(template.includes('data-cards-key="<?php echo $toolStorage; ?>.playlist_table_view"'));
+      assert.ok(template.includes('data-view-key="<?php echo $toolStorage; ?>.playlist_table_view"'));
     } else {
-      assert.ok(template.includes(`data-cards-key="${key}"`));
+      assert.ok(template.includes(`data-view-key="${key}"`));
     }
-    assert.ok(template.includes(`data-cards-button="${button}"`));
+    assert.ok(template.includes(`data-view-button="${button}"`));
     assert.ok(template.includes(`id="${button}"`));
   }
   const updates = fs.readFileSync(path.join(root, 'updates.php'), 'utf8');
   assert.match(updates, /<table id="updates-table" class="over scrollable-table">/);
   assert.match(updates, /<thead>[\s\S]*<th class="updates-col-title" scope="col"/);
   assert.equal((updates.match(/scope="col"/g) || []).length, 4);
-  assert.doesNotMatch(updates, /data-cards-|updates-view-button/);
+  assert.doesNotMatch(updates, /data-view-|updates-view-button/);
   const reference = fs.readFileSync(path.join(root, 'tools', 'reference.php'), 'utf8');
-  assert.match(reference, /id="cards-view"/);
+  assert.match(reference, /id="grid-view"/);
   const head = fs.readFileSync(path.join(root, 'elements', 'head.php'), 'utf8');
-  assert.match(head, /\/js\/table_cards\.js/);
-  assert.match(head, /\/css\/table_cards\.css/);
+  assert.match(head, /\/js\/table_views\.js/);
+  assert.match(head, /\/css\/table_views\.css/);
 });
 
-test('History restores Cards and every previously supported saved format', () => {
-  for (const mode of ['cards', 'list', 'json', 'javascript']) {
-    const environment = createEnvironment({ 'history.view': mode });
+test('History restores current and legacy saved view names', () => {
+  for (const [saved, mode] of [['cards', 'grid'], ['list', 'table'], ['grid', 'grid'], ['table', 'table'], ['json', 'json'], ['javascript', 'javascript']]) {
+    const environment = createEnvironment({ 'history.view': saved });
     vm.runInContext(historySource, environment.context);
     const { table, body } = createTable(['#', 'Type', 'Change', 'Time'], []);
     const container = new Element();
     const codeView = new Element('textarea');
     const history = new environment.window.PekosoftHistory({
-      list: body, listContainer: container, codeView, viewStorageKey: 'history.view'
+      tableBody: body, tableContainer: container, codeView, viewStorageKey: 'history.view'
     });
     assert.equal(history.viewMode, mode);
-    assert.equal(table.classList.contains('table-cards'), mode === 'cards');
-    assert.equal(container.hidden, !['list', 'cards'].includes(mode));
-    assert.equal(codeView.hidden, ['list', 'cards'].includes(mode));
+    assert.equal(table.classList.contains('table-grid'), mode === 'grid');
+    assert.equal(container.hidden, !['table', 'grid'].includes(mode));
+    assert.equal(codeView.hidden, ['table', 'grid'].includes(mode));
   }
 });
 
@@ -439,8 +449,8 @@ test('table column menu restores choices, hides new rows and keeps summaries ali
   environment.observers[0].callback([{ addedNodes: [next] }]);
   assert.equal(next.cells[1].hidden, true);
 
-  const cards = new environment.window.TableCards(table);
-  cards.setCards(true);
+  const cards = new environment.window.TableViews(table);
+  cards.setGrid(true);
   assert.equal(cards.getRowText(next), 'Name: New');
   assert.equal(next.cells[2].dataset.cardLabel, 'Play');
   await play.click();
@@ -464,7 +474,7 @@ test('one-column table messages stay full-width cards', () => {
   const { table, body } = createTable(['Name', 'Value'], [['Empty']]);
   table.dataset.columnMenu = 'player.playlist';
   body.rows[0].cells[0].setAttribute('colspan', '1');
-  new window.TableCards(table).setCards(true);
+  new window.TableViews(table).setGrid(true);
   assert.ok(body.rows[0].classList.contains('table-card-message'));
   assert.equal(body.rows[0].querySelectorAll('button').length, 0);
 });

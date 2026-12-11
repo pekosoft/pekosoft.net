@@ -1,4 +1,4 @@
-table.table-cards {
+table.table-grid {
   display: block;
   width: 100%;
   max-width: 100%;
@@ -8,18 +8,18 @@ table.table-cards {
   border: 0;
 }
 
-table.table-cards > thead {
+table.table-grid > thead {
   display: none;
 }
 
-table.table-cards > tbody {
+table.table-grid > tbody {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
   gap: 8px;
   padding: 8px;
 }
 
-table.table-cards > tbody > tr {
+table.table-grid > tbody > tr {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -35,16 +35,16 @@ table.table-cards > tbody > tr {
   text-align: left;
 }
 
-table.table-cards > tbody > tr:hover,
-table.table-cards > tbody > tr:focus-within {
+table.table-grid > tbody > tr:hover,
+table.table-grid > tbody > tr:focus-within {
   background: var(--grey1);
 }
 
-table.table-cards > tbody > tr.table-row-selected {
+table.table-grid > tbody > tr.table-row-selected {
   border-color: var(--color1);
 }
 
-table.table-cards > tbody > tr > td {
+table.table-grid > tbody > tr > td {
   display: flex;
   align-items: center;
   gap: 4px;
@@ -62,76 +62,76 @@ table.table-cards > tbody > tr > td {
   overflow: visible;
 }
 
-table.table-cards > tbody > tr > td[data-card-label]:not([data-card-label=""]):not([data-card-heading="true"])::before {
+table.table-grid > tbody > tr > td[data-card-label]:not([data-card-label=""]):not([data-card-heading="true"])::before {
   content: attr(data-card-label) ": ";
   flex: none;
   color: var(--grey3);
   font-size: var(--font-size);
 }
 
-table.table-cards > tbody > tr > td[data-card-heading="true"] {
+table.table-grid > tbody > tr > td[data-card-heading="true"] {
   font-size: var(--size2);
 }
 
-table.table-cards > tbody > tr > td > :is(input, textarea, select, canvas, a) {
+table.table-grid > tbody > tr > td > :is(input, textarea, select, canvas, a) {
   min-width: 0;
   max-width: 100%;
 }
 
-table.table-cards > tbody > tr > td.table-card-actions {
+table.table-grid > tbody > tr > td.table-card-actions {
   position: absolute;
   top: 4px;
   right: 4px;
   padding: 0;
 }
 
-table.table-cards .table-card-copy {
+table.table-grid .table-card-copy {
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 
-table.table-cards > tbody > tr.table-card-message {
+table.table-grid > tbody > tr.table-card-message {
   grid-column: 1 / -1;
   min-height: 0;
   padding: 8px;
 }
 
-table.table-cards > tfoot,
-table.table-cards > tfoot > tr,
-table.table-cards > tfoot > tr > td {
+table.table-grid > tfoot,
+table.table-grid > tfoot > tr,
+table.table-grid > tfoot > tr > td {
   display: block;
   width: auto;
 }
 
-table.table-cards [hidden] {
+table.table-grid [hidden] {
   display: none;
 }
 
-#playlist-container table.table-cards > tbody > tr:not(.table-card-message) {
+#playlist-container table.table-grid > tbody > tr:not(.table-card-message) {
   padding-bottom: 36px;
 }
 
-#playlist-container table.table-cards > tbody > tr > :is(.col-play, .col-remove, .recording-col-play, .recording-col-remove) {
+#playlist-container table.table-grid > tbody > tr > :is(.col-play, .col-remove, .recording-col-play, .recording-col-remove) {
   position: absolute;
   padding: 0;
 }
 
-#playlist-container table.table-cards > tbody > tr > :is(.col-play, .recording-col-play) {
+#playlist-container table.table-grid > tbody > tr > :is(.col-play, .recording-col-play) {
   top: 4px;
   left: 4px;
 }
 
-#playlist-container table.table-cards > tbody > tr > :is(.col-remove, .recording-col-remove) {
+#playlist-container table.table-grid > tbody > tr > :is(.col-remove, .recording-col-remove) {
   bottom: 4px;
   right: 4px;
 }
 
-#playlist-container table.table-cards > tbody > tr > :is(.col-play, .col-remove, .recording-col-play, .recording-col-remove)::before {
+#playlist-container table.table-grid > tbody > tr > :is(.col-play, .col-remove, .recording-col-play, .recording-col-remove)::before {
   content: none;
 }
 
-#playlist-container table.table-cards :is(.col-play, .col-remove, .recording-col-play, .recording-col-remove, .table-card-actions) button {
+#playlist-container table.table-grid :is(.col-play, .col-remove, .recording-col-play, .recording-col-remove, .table-card-actions) button {
   width: 24px;
   min-width: 24px;
   height: 24px;
@@ -140,7 +140,7 @@ table.table-cards [hidden] {
   margin: 0;
 }
 
-#playlist-container table.table-cards :is(.col-play, .col-remove, .recording-col-play, .recording-col-remove, .table-card-actions) button .icons {
+#playlist-container table.table-grid :is(.col-play, .col-remove, .recording-col-play, .recording-col-remove, .table-card-actions) button .icons {
   width: 16px;
   height: 16px;
 }

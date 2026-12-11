@@ -292,7 +292,7 @@
   <div id="history-container" class="container">
     <div class="module-body module-history-body border">
       <div id="pattern-history-table" class="playlist-table scrollable table-uses-module-frame" role="region" aria-label="Pattern edit history">
-        <table class="recording-playlist-data history-playlist-data" data-column-menu="drum_machine.history" data-cards-heading="Change">
+        <table class="recording-playlist-data history-playlist-data" data-column-menu="drum_machine.history" data-grid-heading="Change">
           <thead>
             <tr>
               <th class="recording-col-index" title="Change number" data-column-icon="hash" data-column-name="Number">#</th>
@@ -301,7 +301,7 @@
               <th class="history-col-time" title="Change time" data-column-icon="clock">Time</th>
             </tr>
           </thead>
-          <tbody id="pattern-history-list" role="listbox" aria-label="Pattern edit history"></tbody>
+          <tbody id="pattern-history-table-body" role="listbox" aria-label="Pattern edit history"></tbody>
         </table>
       </div>
       <textarea id="pattern-history-code" class="module-history-code" aria-label="Pattern history code" readonly hidden></textarea>
@@ -311,8 +311,8 @@
         <svg class="icons" role="img"><use href="/icons.svg#arrow_up_down" /></svg>
         <span class="button-text">Sort</span>
       </button>
-      <button id="history-view-button" class="square" title="VIEW: List" aria-label="Change History view" aria-pressed="false">
-        <svg class="icons" role="img"><use href="/icons.svg#view_list" /></svg>
+      <button id="history-view-button" class="square" title="VIEW: Table" aria-label="VIEW: Table. Change History view." aria-pressed="false">
+        <svg class="icons" role="img"><use href="/icons.svg#view_table" /></svg>
         <span class="button-text">View</span>
       </button>
       <button id="history-undo-button" class="square" title="Undo pattern change" aria-label="Undo pattern change">

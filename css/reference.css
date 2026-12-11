@@ -23,14 +23,14 @@
   border-collapse: collapse;
 }
 
-#cards-view {
+#grid-view {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 8px;
   padding: 8px;
 }
 
-#cards-view.hidden {
+#grid-view.hidden {
   display: none;
 }
 
@@ -78,16 +78,16 @@
   flex: 0 0 var(--size1);
 }
 
-table:not(.table-cards) td:has(> .reference-connector-icons) {
+table:not(.table-grid) td:has(> .reference-connector-icons) {
   padding-inline: 0;
 }
 
-table:not(.table-cards) td > .reference-connector-icons {
+table:not(.table-grid) td > .reference-connector-icons {
   max-inline-size: 100%;
   gap: 2px;
 }
 
-table:not(.table-cards) td > .reference-connector-icons .icons {
+table:not(.table-grid) td > .reference-connector-icons .icons {
   flex: 0 1 var(--size1);
   min-inline-size: 0;
 }

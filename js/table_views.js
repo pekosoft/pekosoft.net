@@ -1,9 +1,9 @@
 (() => {
-  class TableCards {
+  class TableViews {
     constructor(table) {
       this.table = table;
-      this.storageKey = table.dataset.cardsKey || '';
-      this.button = document.getElementById(table.dataset.cardsButton);
+      this.storageKey = table.dataset.viewKey || '';
+      this.button = document.getElementById(table.dataset.viewButton);
       this.pendingRefresh = false;
       this.observer = new MutationObserver(() => {
         if (this.pendingRefresh) return;
@@ -21,10 +21,10 @@
         } catch (error) {
           console.warn('Unable to restore table view:', error);
         }
-        document.getElementById('reset-button')?.addEventListener('click', () => this.setCards(false));
+        document.getElementById('reset-button')?.addEventListener('click', () => this.setGrid(false));
       }
-      this.button?.addEventListener('click', () => this.setCards(!this.active));
-      this.setCards(savedView === 'cards', false);
+      this.button?.addEventListener('click', () => this.setGrid(!this.active));
+      this.setGrid(savedView === 'grid' || savedView === 'cards', false);
     }
 
     rows() {
@@ -35,18 +35,23 @@
       return [...row.cells].filter(cell => !cell.classList.contains('table-card-actions'));
     }
 
-    setCards(active, persist = true) {
+    setGrid(active, persist = true) {
       const changed = this.active !== active;
       this.active = active;
+      this.table.classList.toggle('table-grid', active);
+      // Also mark the shared site_ui.css exclusion used on older sites.
       this.table.classList.toggle('table-cards', active);
       if (this.button) {
         this.button.classList.toggle('button-on', active);
         this.button.setAttribute('aria-pressed', String(active));
-        this.button.title = active ? 'Switch to table' : 'Switch to cards';
+        const label = active ? 'Grid view. Switch to Table view.' : 'Table view. Switch to Grid view.';
+        this.button.title = label;
+        this.button.setAttribute('aria-label', label);
+        this.button.querySelector('use')?.setAttribute('href', `/icons.svg#view_${active ? 'grid' : 'table'}`);
       }
       if (persist && this.storageKey) {
         try {
-          localStorage.setItem(this.storageKey, active ? 'cards' : 'table');
+          localStorage.setItem(this.storageKey, active ? 'grid' : 'table');
         } catch (error) {
           console.warn('Unable to save table view:', error);
         }
@@ -74,7 +79,7 @@
         cells.forEach((cell, index) => {
           const label = message ? '' : (columns[index]?.textContent || '').trim();
           cell.dataset.cardLabel = label;
-          cell.dataset.cardHeading = String(!!label && label === this.table.dataset.cardsHeading);
+          cell.dataset.cardHeading = String(!!label && label === this.table.dataset.gridHeading);
         });
         if (!message && !row.querySelector('.table-card-actions')) this.addCopyButton(row);
       }
@@ -122,8 +127,8 @@
     }
   }
 
-  window.TableCards = TableCards;
+  window.TableViews = TableViews;
   document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('table[data-cards-key]').forEach(table => new TableCards(table));
+    document.querySelectorAll('table[data-view-key]').forEach(table => new TableViews(table));
   });
 })();

@@ -135,7 +135,7 @@
         <svg class="assets" viewBox="0 0 512 101.87" role="img" aria-label="Pekosoft"><use href="/assets.svg#logo" /></svg>
       </a>
     </div>
-    <div>Tests and ideas - not for real use.</div>
+    <div class="content-frame">Tests and ideas - not for real use.</div>
   </div>
 
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/elements/beta_footer.php"); ?>

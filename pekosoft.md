@@ -270,6 +270,10 @@ toolbar icons. Both panels keep a Close button at the bottom below the
 scrolling content. Keep site-specific Settings fields and layout overrides local;
 maintain the toolbar order and shared screen saver in the shared component.
 
+Standalone introductions, notices and summary counts can use the shared
+`.content-frame` class for a 4px `--grey1` border. Don't frame structural
+wrappers or elements whose cards or tables already own their borders.
+
 Existing page and section heading bars use the shared `site_ui.css` rules.
 Single-line bars are 48px high with 8px vertical and 10px horizontal padding.
 Titles use a 32px line height, with 28px page titles and 24px section titles.

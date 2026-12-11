@@ -286,6 +286,12 @@ body {
   background-color: var(--black);
 }
 
+/* Opt in standalone content panels; tables and their wrappers own their borders. */
+.content-frame {
+  box-sizing: border-box;
+  border: 4px solid var(--grey1);
+}
+
 .updates {
   background: transparent;
 }

@@ -208,7 +208,8 @@ header name available for tooltips, Help and assistive technology, but hide it
 visually until the full label fits in a widened column. Keep card action
 placement independent. In indexed tables, put Play directly after the row
 number by default. The playlists that used to put Play near the end opt in
-with `data-play-after-index` and move only Play in previously saved orders.
+with `data-play-after-index`. BPM Calculator puts Play after Select and opts
+in with `data-play-after-select`. Move only Play in previously saved orders.
 Subsequent column moves are saved normally.
 Use `icons.svg#weight` for file size in bytes and `icons.svg#resize` for resizing.
 

@@ -574,3 +574,19 @@ test('existing playlists move only Play once and keep later custom orders', () =
   assert.equal(environment.storage.has(key), false);
   assert.equal(environment.storage.has(migratedKey), false);
 });
+
+test('BPM Calculator moves Play in saved layouts without resetting the other columns', () => {
+  const suffix = '/bpm_calculator:table-0';
+  const key = 'site.table-column-order.v1:' + suffix;
+  const environment = createEnvironment({ [key]: '["Select","Ms","Value","Play"]' });
+  vm.runInContext(orderSource, environment.context);
+  const { table, body, headers } = createTable(['Select', 'Play', 'Value', 'Ms'], [['radio', 'play', '1/4', '500']]);
+  table.setAttribute('data-play-after-select', '');
+  Object.defineProperty(table, 'rows', { get: () => [...table.tHead.rows, ...body.rows] });
+  const [select, play, value, ms] = headers;
+
+  environment.window.TableColumnOrder.setup(table, { keyOf: h => h.textContent, widthKey: () => suffix });
+  assert.deepEqual(table.tHead.rows[0].cells, [select, play, ms, value]);
+  assert.deepEqual(body.rows[0].cells.map(cell => cell.textContent), ['radio', 'play', '500', '1/4']);
+  assert.equal(environment.storage.get(key + ':play-after-select'), '["Select","Play","Ms","Value"]');
+});

@@ -4,7 +4,6 @@
   const rowOrder = new WeakMap();
   const controllers = new WeakMap();
   const storagePrefix = 'site.table-column-order.v1:';
-  const playlistOrderSuffix = ':play-after-index';
   const dragThreshold = 6;
 
   function dataCells(row) {
@@ -46,19 +45,20 @@
     }
   }
 
-  function migratePlaylistOrder(order, indexKey, playKey) {
-    if (!order.includes(indexKey) || !order.includes(playKey)) return order;
+  function migratePlayOrder(order, anchorKey, playKey) {
+    if (!order.includes(anchorKey) || !order.includes(playKey)) return order;
     const next = order.filter(key => key !== playKey);
-    next.splice(next.indexOf(indexKey) + 1, 0, playKey);
+    next.splice(next.indexOf(anchorKey) + 1, 0, playKey);
     return next;
   }
 
   function setup(table, options) {
     if (controllers.has(table)) return;
     const { keyOf, widthKey, resizeEdge } = options;
-    // Opted-in tables author Index and Play as their first two columns.
-    const migratePlaylist = table.hasAttribute('data-play-after-index');
-    const savedOrderKey = () => storagePrefix + widthKey() + (migratePlaylist ? playlistOrderSuffix : '');
+    // Opted-in tables author the anchor and Play as their first two columns.
+    const migrationSuffix = table.hasAttribute('data-play-after-index') ? ':play-after-index'
+      : table.hasAttribute('data-play-after-select') ? ':play-after-select' : '';
+    const savedOrderKey = () => storagePrefix + widthKey() + migrationSuffix;
     let columnOrder = [];
     let storageKey = '';
     let authoredHeaders = [];
@@ -87,10 +87,10 @@
       if (storageKey !== key) {
         storageKey = key;
         columnOrder = readOrder(key);
-        if (migratePlaylist && !columnOrder.length) {
+        if (migrationSuffix && !columnOrder.length) {
           const legacyOrder = readOrder(storagePrefix + widthKey());
           if (legacyOrder.length) {
-            columnOrder = migratePlaylistOrder(legacyOrder, keyFor(authoredHeaders[0]), keyFor(authoredHeaders[1]));
+            columnOrder = migratePlayOrder(legacyOrder, keyFor(authoredHeaders[0]), keyFor(authoredHeaders[1]));
             try { localStorage.setItem(key, JSON.stringify(columnOrder)); } catch {}
           }
         }

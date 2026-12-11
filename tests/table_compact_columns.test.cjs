@@ -45,7 +45,7 @@ test('compact headings retain names and cover row buttons, symbols and selection
   const templates = [
     ['tools/audio_player.php', ['Play', 'Delete', 'Play', 'Remove']],
     ['elements/recording_playlist.php', ['Play', 'Remove']],
-    ['tools/bpm_calculator.php', ['Select', 'Note', 'Rest', 'Play', 'Close']]
+    ['tools/bpm_calculator.php', ['Select', 'Play', 'Note', 'Rest', 'Close']]
   ];
   for (const [file, labels] of templates) {
     const marked = Array.from(read(file).matchAll(/data-compact-column><span class="compact-column-label">([^<]+)<\/span>/g),
@@ -66,4 +66,11 @@ test('indexed Play tables start with their row number and Play', () => {
     assert.equal(indexedHeaders.length, count, file);
     for (const [, playHeader] of indexedHeaders) assert.match(playHeader, /data-column-icon="play"/, file);
   }
+});
+
+test('BPM Calculator authors Play second in its headers and rows', () => {
+  const template = read('tools/bpm_calculator.php');
+  assert.match(template, /<table[^>]*data-play-after-select/);
+  assert.match(template, /id="select-header"[^\n]*\n\s*<th id="play-header"/);
+  assert.match(read('js/bpm_calculator.js'), /class="select-field"[^\n]*\n\s*\$\{state\.columns\.play/);
 });

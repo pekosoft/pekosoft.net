@@ -20,10 +20,11 @@
 
   <div id="tool-container" class="container">
     <div class="module-body scrollable table-container border">
-      <table class="over scrollable-table" data-cards-key="bpm_calculator.table_view" data-cards-button="table-view-button" data-cards-heading="Value">
+      <table class="over scrollable-table" data-play-after-select data-cards-key="bpm_calculator.table_view" data-cards-button="table-view-button" data-cards-heading="Value">
         <thead>
           <tr>
             <th id="select-header" title="Select row" data-compact-column><span class="compact-column-label">Select</span></th>
+            <th id="play-header" title="Play note duration" data-compact-column><span class="compact-column-label">Play</span></th>
             <th id="note-header" title="Note symbol" data-compact-column><span class="compact-column-label">Note</span></th>
             <th id="value-header" title="Note value">Value</th>
             <th id="ms-header" title="Delay time in milliseconds">Ms</th>
@@ -36,7 +37,6 @@
             <th id="diff-header" title="Difference in BPM">Diff</th>
             <th id="percent-header" title="Percentage relative to the Crotchet">Percent</th>
             <th id="rest-header" title="Rest symbol" data-compact-column><span class="compact-column-label">Rest</span></th>
-            <th id="play-header" title="Play note duration" data-compact-column><span class="compact-column-label">Play</span></th>
             <th id="close-header" title="Close row" data-compact-column><span class="compact-column-label">Close</span></th>
           </tr>
         </thead>
@@ -65,6 +65,12 @@
                 <use href="/icons.svg#radio_button" />
               </svg>
               <span class="button-text">Select</span>
+            </button>
+            <button id="toggle-play-button-column" class="square" title="Toggle play column">
+              <svg class="icons">
+                <use href="/icons.svg#play" />
+              </svg>
+              <span class="button-text">Play</span>
             </button>
             <button id="toggle-note-button" class="square" title="Toggle note column">
               <svg class="icons">
@@ -137,12 +143,6 @@
                 <use href="/icons.svg#tuner_off" />
               </svg>
               <span class="button-text">Rest</span>
-            </button>
-            <button id="toggle-play-button-column" class="square" title="Toggle play column">
-              <svg class="icons">
-                <use href="/icons.svg#play" />
-              </svg>
-              <span class="button-text">Play</span>
             </button>
             <button id="toggle-close-button" class="square" title="Toggle close column">
               <svg class="icons">

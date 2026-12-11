@@ -244,7 +244,9 @@ choices in `data/site_ui.json`, not conditional branches in the component.
 The loader versions styles, scripts, shared icons and the configured image with `filemtime`.
 
 TOC and Settings use opaque `--grey1` surfaces with 4px `--grey1` borders and
-`--grey2` row hovers. Rows use Arial bold at 24px, 42px minimum height, 10px
+`--grey2` row hovers. Settings buttons and the equal-width label/value cells use
+`--black` faces. Keep the knob next to each value and separate cells by 4px,
+without 1px outlines. Navigation rows use Arial bold at 24px, 42px minimum height, 10px
 horizontal padding, 16px gaps and 28px icons. The top TOC toolbar contains
 Home, Previous page, Play and Next page. The controls reuse the existing 32px
 `.square` icon-button class, which centers its icon and keeps the blue focus

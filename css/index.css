@@ -2266,6 +2266,35 @@ body.settings-sidebar-open #toggle-settings-panel-button {
   }
 }
 
+/* Settings pair cells share the Controls grid’s black faces and 4px divisions. */
+#settings-menu-container #settings-panel .setting-row:has(> .settings-control-label + .knob-wrap) {
+  --settings-field-gap: 4px;
+  grid-template-columns: minmax(0, calc((100% - var(--size2) - 2 * var(--settings-field-gap)) / 2)) minmax(0, 1fr);
+  gap: var(--settings-field-gap);
+  min-height: var(--size2);
+  padding-block: 0;
+}
+
+#settings-panel .setting-row + .setting-row:has(> .settings-control-label + .knob-wrap) {
+  margin-top: 4px;
+}
+
+#settings-panel .setting-row > .knob-wrap {
+  gap: 4px;
+}
+
+#settings-panel .setting-row > .settings-control-label,
+#settings-panel .setting-row > .knob-wrap > :is(input, select) {
+  align-self: stretch;
+  min-height: var(--size2);
+  border: 0;
+  background-color: var(--black);
+}
+
+#settings-menu-container #settings-panel button {
+  background-color: var(--black);
+}
+
 @media (min-width: 800px) {
   :root {
     --sidebar-width: min(320px, 28vw);

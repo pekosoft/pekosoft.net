@@ -23,6 +23,23 @@ test('updated interface icons remain unique standalone monochrome geometry', () 
   }
 });
 
+test('General Help entries use the same tool symbols as the menu listings', () => {
+  const root = path.join(__dirname, '..');
+  const menu = fs.readFileSync(path.join(root, 'elements', 'burger.php'), 'utf8');
+  const toolList = menu.split('data-toc-tools>')[1].split('</div>')[0];
+  const tools = [...toolList.matchAll(/data-href="\/([a-z_]+)"[^>]*>\s*<svg[^>]*>\s*<use href="\/icons\.svg#([a-z_]+)"/g)];
+  assert.ok(tools.length >= 20);
+  for (const [, slug, icon] of tools) {
+    assert.notEqual(icon, 'release');
+    content(icon);
+    const help = fs.readFileSync(path.join(root, 'help', `${slug}.php`), 'utf8');
+    const intro = help.match(/^([\s\S]*?)<h1>General<\/h1>/)?.[1] ?? '';
+    const generalIcon = intro.match(/<use href="\/icons\.svg#([a-z_]+)"/)?.[1]
+      ?? help.match(/\['([a-z_]+)', 'General', ''/)?.[1];
+    assert.equal(generalIcon, icon, slug);
+  }
+});
+
 test('Background Help uses the image icon', () => {
   const help = fs.readFileSync(path.join(__dirname, '..', 'help', 'index.php'), 'utf8');
   assert.match(help, /#image"><\/use><\/svg>\s*<div class="justify"><h1>Background /);

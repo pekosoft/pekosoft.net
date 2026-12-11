@@ -1,6 +1,6 @@
 <div class="feature-row border">
   <svg class="standard-image-help">
-    <use href="/icons.svg#release"></use>
+    <use href="/icons.svg#drum_machine"></use>
   </svg>
   <div class="justify">
     <h1>General</h1>

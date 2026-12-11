@@ -5,7 +5,7 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'js', 'bpm_calculator.js'), 'utf8');
-const sharedSource = fs.readFileSync(path.join(__dirname, '..', 'js', 'index.js'), 'utf8');
+const sharedSource = fs.readFileSync(path.join(__dirname, '..', 'js', 'index.js'), 'utf8').replace(/\r\n/g, '\n');
 const knobBindingStart = sharedSource.indexOf('function bindKnobControl(');
 const controlSource = sharedSource.slice(knobBindingStart, sharedSource.indexOf('\n}\n', knobBindingStart) + 3);
 const noteSource = source.slice(

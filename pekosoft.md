@@ -1051,6 +1051,10 @@ Speech applies active Voice, Volume, Speed and Pitch changes at the next reporte
 Speech uses the shared recording-playlist table styles and standard disabled-button colors. The Name column receives spare space so the index and action columns remain compact. Playlist rows show their current index, name, voice, word count and local date and time added, using the same format as Drum Machine. Preserve creation dates when editing or reordering. Leave old entries’ dates unknown rather than substituting the current date.
 
 
+## Audio Player Instrument timer
+
+Decimals in Instrument defaults to on and is saved locally. When off, the timer shows elapsed whole seconds for playback and recording. The toggle affects only the Instrument display, not playback position, recording or precision in other modules.
+
 ## Audio Player playlist files
 
 Keep Audio Player imported files, finished recordings and explicit Add snapshots in origin-local IndexedDB by playlist entry ID. Keep metadata and ordering in the shared playlist journal. Never upload the audio or retain uncommitted waveform edits automatically. Warn if storage fails, and keep the file usable for the current tab. Removing or clearing playlist entries releases their browser copies. Older metadata-only rows cannot restore files. Video Player remains session-only.

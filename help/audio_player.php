@@ -28,6 +28,16 @@
   </div>
 </div>
 
+<div class="feature-row border">
+  <svg class="standard-image-help">
+    <use href="/icons.svg#decimals"></use>
+  </svg>
+  <div class="justify">
+    <h1>Decimals <span class="object">button</span></h1>
+    Toggles milliseconds in the Instrument timer. When off, the timer shows elapsed whole seconds. Time fields in Controls keep their precision. <span class="default">Default: on.</span>
+  </div>
+</div>
+
 <div class="feature-row module">
   <svg class="standard-image-help">
     <use href="/icons.svg#controls"></use>

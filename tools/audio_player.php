@@ -68,6 +68,12 @@
         </svg>
         <span class="button-text">Bright</span>
       </button>
+      <?php if (!$isVideoPlayer): ?>
+      <button id="instrument-decimals-button" type="button" class="square button-on" title="Toggle milliseconds in the playback timer" aria-pressed="true" aria-controls="tool-timer-display" data-help-entry="Decimals" data-help-kind="button">
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#decimals" /></svg>
+        <span class="button-text">Decimals</span>
+      </button>
+      <?php endif; ?>
     </div>
   </div>
 

@@ -162,6 +162,7 @@ const STORAGE = {
     volume: 'player.volume',
     loop: 'player.loop',
     instrumentBright: 'player.instrument_bright',
+    instrumentDecimals: 'player.instrument_decimals',
     toolMeter: 'player.tool_meter',
     panelSource: 'player.panel_source',
     inputMonitor: 'player.input_monitor',
@@ -2801,7 +2802,7 @@ audioPlayer.addEventListener('timeupdate', () => {
 
     // Clean playback timer
     const ms = Math.floor(audioPlayer.currentTime * 1000);
-    setPlayerTimerText(formatTime(ms));
+    setPlayerTimer(ms);
 
     updateTimeFieldBars();
     // Remaining time
@@ -3544,31 +3545,58 @@ function startTimer() {
     startTime = Date.now();
     timerInterval = setInterval(() => {
         const elapsedTime = Date.now() - startTime;
-        setPlayerTimerText(formatTime(elapsedTime));
+        setPlayerTimer(elapsedTime);
     }, 10);
 }
 
 function stopTimer() {
     clearInterval(timerInterval);
-    setPlayerTimerText('00:00:000');
+    setPlayerTimer(0);
 }
 
-function formatTime(ms) {
+function formatTime(ms, showDecimals = true) {
     const totalSeconds = Math.floor(ms / 1000);
     const minutes = Math.floor(totalSeconds / 60);
     const seconds = totalSeconds % 60;
-    const milliseconds = ms % 1000;
-    return `${pad(minutes)}:${pad(seconds)}:${padMilliseconds(milliseconds)}`;
+    const wholeSeconds = `${pad(minutes)}:${pad(seconds)}`;
+    return showDecimals ? `${wholeSeconds}:${padMilliseconds(ms % 1000)}` : wholeSeconds;
 }
 
-function setPlayerTimerText(value) {
-    if (timerElement) {
-        timerElement.value = value;
-    }
-    if (toolTimerDisplayElement) {
-        toolTimerDisplayElement.textContent = value;
-    }
+let playerTimerMs = 0;
+let instrumentDecimals = true;
+
+function renderInstrumentTimer() {
+    if (!toolTimerDisplayElement) return;
+    const value = formatTime(playerTimerMs, instrumentDecimals);
+    if (toolTimerDisplayElement.textContent !== value) toolTimerDisplayElement.textContent = value;
 }
+
+function setPlayerTimer(ms) {
+    playerTimerMs = ms;
+    if (timerElement) timerElement.value = formatTime(ms);
+    renderInstrumentTimer();
+}
+
+function bindInstrumentDecimals() {
+    const button = document.getElementById('instrument-decimals-button');
+    if (!button) return;
+    const update = () => {
+        instrumentDecimals = localStorage.getItem(STORAGE.instrumentDecimals) !== 'false';
+        button.classList.toggle('button-on', instrumentDecimals);
+        button.setAttribute('aria-pressed', String(instrumentDecimals));
+        renderInstrumentTimer();
+    };
+    button.addEventListener('click', () => {
+        localStorage.setItem(STORAGE.instrumentDecimals, String(!instrumentDecimals));
+        update();
+    });
+    window.addEventListener('storage', (event) => {
+        if (event.key === STORAGE.instrumentDecimals || event.key === null) update();
+    });
+    update();
+}
+
+bindInstrumentDecimals();
 
 function applyTimeFieldBar(input, ratio) {
     if (!input) return;

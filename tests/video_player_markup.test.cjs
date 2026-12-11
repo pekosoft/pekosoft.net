@@ -31,6 +31,15 @@ test('Audio Player keeps the original media markup, route and scripts', () => {
   assert.match(audio, /<script src="\/js\/player\.js\?v=\d+"/);
 });
 
+test('Decimals is an Audio Player Instrument control with matching Help', () => {
+  const audio = render('tools/audio_player.php', '/audio_player');
+  const instrument = audio.slice(audio.indexOf('id="tool-container"'), audio.indexOf('<!-- CONTROLS -->'));
+  assert.match(instrument, /id="instrument-decimals-button"[^>]*aria-pressed="true"[^>]*data-help-entry="Decimals"/);
+  assert.match(instrument, /icons\.svg#decimals[\s\S]*?<span class="button-text">Decimals<\/span>/);
+  assert.doesNotMatch(render('tools/video_player.php', '/video_player'), /id="instrument-decimals-button"/);
+  assert.match(render('help.php', '/help?t=audio_player'), /<h1>Decimals <span class="object">button<\/span><\/h1>/);
+});
+
 test('Video Player shares Player modules, with video and independent camera preview in Instrument', () => {
   const video = render('tools/video_player.php', '/video_player');
   assert.match(video, /<title>Pekosoft - Video Player<\/title>/);

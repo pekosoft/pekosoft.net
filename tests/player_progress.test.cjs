@@ -392,3 +392,49 @@ test('Timeline Signal peak uses the samples drawn in each channel and time bucke
     sandbox.loadedAudioBuffer = null;
     assert.equal(sandbox.getTimelineSignalPeak(0, 0.99), undefined);
 });
+
+test('Instrument Decimals changes only the large timer and restores the saved choice', () => {
+    const timerSource = source.slice(source.indexOf('function startTimer()'), source.indexOf('function applyTimeFieldBar('));
+    const saved = new Map();
+    const events = {};
+    const key = 'player.instrument_decimals';
+    const start = (hasButton = true) => {
+        const button = {
+            addEventListener(type, handler) { this[type] = handler; },
+            classList: { toggle() {} },
+            setAttribute(name, value) { this[name] = value; }
+        };
+        const context = vm.createContext({
+            STORAGE: { instrumentDecimals: key },
+            localStorage: { getItem: name => saved.get(name) ?? null, setItem: (name, value) => saved.set(name, value) },
+            window: { addEventListener(type, handler) { events[type] = handler; } },
+            document: { getElementById: () => hasButton ? button : null },
+            timerElement: { value: '00:00:000' },
+            toolTimerDisplayElement: { textContent: '00:00:000' },
+            pad: value => String(value).padStart(2, '0'),
+            padMilliseconds: value => String(value).padStart(3, '0'),
+            clearInterval() {},
+            timerInterval: null
+        });
+        vm.runInContext(timerSource, context);
+        return { button, context };
+    };
+    const { button, context } = start();
+    assert.equal(button['aria-pressed'], 'true');
+    context.setPlayerTimer(61999);
+    assert.equal(context.toolTimerDisplayElement.textContent, '01:01:999');
+    button.click();
+    assert.equal(button['aria-pressed'], 'false');
+    assert.equal(context.toolTimerDisplayElement.textContent, '01:01');
+    assert.equal(context.timerElement.value, '01:01:999');
+    context.setPlayerTimer(62001);
+    assert.equal(context.toolTimerDisplayElement.textContent, '01:02');
+    context.stopTimer();
+    assert.equal(context.toolTimerDisplayElement.textContent, '00:00');
+    assert.equal(start().button['aria-pressed'], 'false');
+    assert.equal(start().context.toolTimerDisplayElement.textContent, '00:00');
+    assert.equal(start(false).context.toolTimerDisplayElement.textContent, '00:00:000');
+    saved.clear();
+    events.storage({ key: null });
+    assert.equal(start().button['aria-pressed'], 'true');
+});

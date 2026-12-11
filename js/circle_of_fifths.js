@@ -196,11 +196,17 @@
         if (Number.isFinite(saved.volume)) this.volume = this.clamp(saved.volume, 0, 100);
         if (Number.isFinite(saved.rotationOffset)) this.rotationOffset = this.normalizeIndex(saved.rotationOffset);
         if (typeof saved.rotateOn === "boolean") this.rotateOn = saved.rotateOn;
-        if (saved.tone && this.toneSelect?.querySelector(`option[value="${saved.tone}"]`)) this.toneSelect.value = saved.tone;
+        if (saved.tone && this.toneSelect?.querySelector(`option[value="${saved.tone}"]`)) {
+          this.toneSelect.value = saved.tone;
+          window.syncControlMenuKnob?.(this.toneSelect);
+        }
       }
 
       if (this.rotateOn) this.alignRotationToSelectedKey();
-      if (!this.toneSelect?.value && this.toneSelect?.querySelector('option[value="piano"]')) this.toneSelect.value = "piano";
+      if (!this.toneSelect?.value && this.toneSelect?.querySelector('option[value="piano"]')) {
+        this.toneSelect.value = "piano";
+        window.syncControlMenuKnob?.(this.toneSelect);
+      }
       if (!this.showDim && this.selectedMode === "dim") this.selectedMode = "major";
       if (this.speedSlider) this.speedSlider.value = String(this.playbackSpeed);
       this.updateSpeedDisplay();
@@ -387,7 +393,10 @@
       this.updateSpeedDisplay();
       if (this.volumeSlider) this.volumeSlider.value = String(this.volume);
       globalThis.syncLinkedRangeField?.(this.volumeSlider);
-      if (this.toneSelect?.querySelector('option[value="piano"]')) this.toneSelect.value = "piano";
+      if (this.toneSelect?.querySelector('option[value="piano"]')) {
+        this.toneSelect.value = "piano";
+        window.syncControlMenuKnob?.(this.toneSelect);
+      }
       this.updateMasterGain();
       this.renderWheel();
       this.updateControls();

@@ -1257,6 +1257,7 @@ resetButton.addEventListener('click', () => {
   mutedBeatIndexes = new Set();
   soundVolume = 100;
   beatSoundSelect.value = window.getDefaultBeatSound?.() || 'click';
+  window.syncControlMenuKnob?.(beatSoundSelect);
   if (signatureSelect) signatureSelect.value = '4/4';
   pendulumDirection = -30;
   updateBPM(120);

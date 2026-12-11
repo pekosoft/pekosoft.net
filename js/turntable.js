@@ -162,6 +162,7 @@ function setToneType(value) {
   toneType = normalizeToneType(value);
   if (toneTypeSelect) {
     toneTypeSelect.value = toneType;
+    window.syncControlMenuKnob?.(toneTypeSelect);
   }
   if (isTonePlaying && toneVoice) {
     stopTone();
@@ -1372,6 +1373,7 @@ function loadSettings() {
   toneType = normalizeToneType(savedToneType || toneTypeSelect?.value || 'sine');
   if (toneTypeSelect) {
     toneTypeSelect.value = toneType;
+    window.syncControlMenuKnob?.(toneTypeSelect);
   }
 
   if (hasGlobalRPM) {

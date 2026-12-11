@@ -128,6 +128,64 @@ function bindKnobControl(knob, handlers) {
   knob.addEventListener('lostpointercapture', endDrag);
 }
 
+// These knobs are another input for an existing menu, not another setting.
+const controlMenuKnobUpdates = new WeakMap();
+
+window.syncControlMenuKnob = (menu) => controlMenuKnobUpdates.get(menu)?.();
+
+function bindControlMenuKnob(knob, menu) {
+  const options = () => Array.from(menu.options).filter(option => !option.matches(':disabled'));
+  const selectedIndex = () => options().findIndex(option => option.selected);
+  const sync = () => {
+    const choices = options();
+    const index = selectedIndex();
+    const angle = choices.length > 1 ? -135 + 270 * Math.max(0, index) / (choices.length - 1) : 0;
+    knob.style.setProperty('--knob-angle', `${angle}deg`);
+    knob.setAttribute('aria-description', choices[index]?.label || '');
+    knob.disabled = menu.disabled || !choices.length;
+  };
+  const choose = (option) => {
+    if (menu.disabled || !option || menu.value === option.value) return;
+    menu.value = option.value;
+    menu.dispatchEvent(new Event('change', { bubbles: true }));
+    sync();
+  };
+  const stepTo = (index) => {
+    const choices = options();
+    choose(choices[Math.max(0, Math.min(choices.length - 1, index))]);
+  };
+
+  controlMenuKnobUpdates.set(menu, sync);
+  menu.addEventListener('change', sync);
+  new MutationObserver(sync).observe(menu, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    attributeFilter: ['disabled']
+  });
+  bindKnobControl(knob, {
+    get: selectedIndex,
+    nudge: direction => stepTo(selectedIndex() + direction),
+    drag: (index, distance) => stepTo(index + Math.round(distance / 14)),
+    home: () => stepTo(0),
+    end: () => stepTo(options().length - 1),
+    reset: () => {
+      const choices = options();
+      const beat = menu.id === 'beat-sound-type' && window.getDefaultBeatSound?.();
+      choose(choices.find(option => option.value === beat)
+        || choices.find(option => option.defaultSelected) || choices[0]);
+    }
+  });
+  sync();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('[data-control-menu-knob]').forEach(knob => {
+    const menu = document.getElementById(knob.getAttribute('aria-controls'));
+    if (menu instanceof HTMLSelectElement) bindControlMenuKnob(knob, menu);
+  });
+});
+
 // Function to toggle the TOC visibility
 
 function isDesktopSidebarLayout() {

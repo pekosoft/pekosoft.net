@@ -291,3 +291,58 @@ test('Max width defaults to off and preserves saved capped and full-width layout
   assert.equal(classes.has('maxwidth-off'), false);
   assert.deepEqual(syncStates, [false, true, false]);
 });
+
+test('menu knobs use existing choices, change handling and defaults', () => {
+  const index = fs.readFileSync(path.join(__dirname, '..', 'js', 'index.js'), 'utf8');
+  const start = index.indexOf('const controlMenuKnobUpdates');
+  const end = index.indexOf("document.addEventListener('DOMContentLoaded'", start);
+  const options = [
+    { label: 'Click', value: 'click', defaultSelected: true },
+    { label: 'Kick', value: 'kick' },
+    { label: 'Hi-hat', value: 'hat' }
+  ].map(option => ({ ...option, matches: () => false }));
+  let handlers, observe, value = 'kick', changeCount = 0;
+  const menu = {
+    id: 'beat-sound-type',
+    options,
+    disabled: false,
+    addEventListener(name, listener) { this[name] = listener; },
+    dispatchEvent(event) { assert.equal(event.type, 'change'); changeCount++; this.change(); },
+    get value() { return value; },
+    set value(next) { value = next; options.forEach(option => { option.selected = option.value === next; }); }
+  };
+  const attributes = new Map();
+  const knob = { style: { setProperty() {} }, setAttribute: (name, label) => attributes.set(name, label) };
+  const window = { getDefaultBeatSound: () => 'hat' };
+  const context = vm.createContext({
+    window, Event, MutationObserver: class { constructor(sync) { observe = sync; } observe() {} },
+    bindKnobControl(control, options) { assert.equal(control, knob); handlers = options; }
+  });
+  vm.runInContext(index.slice(start, end), context);
+  menu.value = 'kick';
+  context.bindControlMenuKnob(knob, menu);
+  assert.equal(attributes.get('aria-description'), 'Kick');
+  handlers.nudge(-1);
+  assert.equal(menu.value, 'click');
+  assert.equal(changeCount, 1);
+  handlers.home();
+  assert.equal(changeCount, 1);
+  handlers.reset();
+  assert.equal(menu.value, 'hat');
+  assert.equal(changeCount, 2);
+  menu.value = 'kick';
+  window.syncControlMenuKnob(menu);
+  assert.equal(attributes.get('aria-description'), 'Kick');
+  assert.equal(changeCount, 2);
+  menu.disabled = true;
+  observe();
+  assert.equal(knob.disabled, true);
+  handlers.nudge(-1);
+  assert.equal(menu.value, 'kick');
+  assert.equal(changeCount, 2);
+  menu.disabled = false;
+  menu.id = 'tone-type';
+  observe();
+  handlers.reset();
+  assert.equal(menu.value, 'click');
+});

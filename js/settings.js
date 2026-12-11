@@ -1020,7 +1020,10 @@ document.addEventListener("DOMContentLoaded", () => {
   function syncDefaultBeat() {
     const tone = window.getDefaultBeatSound();
     const toolBeat = document.getElementById("beat-sound-type");
-    if (toolBeat) toolBeat.value = tone;
+    if (toolBeat) {
+      toolBeat.value = tone;
+      window.syncControlMenuKnob?.(toolBeat);
+    }
 
     const { defaultBeat, defaultBeatKnob } = settings;
     if (!defaultBeat || !defaultBeatKnob) return;

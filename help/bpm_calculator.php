@@ -105,6 +105,15 @@
 </div>
 
 <div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#knob"></use></svg>
+  <div class="justify">
+    <h1>Beat <span class="object">knob</span></h1>
+    Selects the same sound as the Beat menu. Double-click restores Beat from Settings.
+  </div>
+</div>
+
+
+<div class="feature-row border">
   <svg class="standard-image-help">
     <use href="/icons.svg#menu"></use>
   </svg>
@@ -113,6 +122,15 @@
     Sets note preview sound to Sine, Square, Sawtooth, Triangle or Piano. <span class="default">Default: Sine.</span>
   </div>
 </div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#knob"></use></svg>
+  <div class="justify">
+    <h1>Tone <span class="object">knob</span></h1>
+    Selects the same sound as the Tone menu. Double-click restores Sine.
+  </div>
+</div>
+
 
 <div class="feature-row border"><svg class="standard-image-help">
     <use href="/icons.svg#play"></use>

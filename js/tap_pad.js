@@ -359,7 +359,10 @@ document.getElementById("reset-button").addEventListener("click", () => {
   hapticMode = false;
   blinkMode = false;
   isSoundOn = true;
-  if (beatSoundSelect) beatSoundSelect.value = window.getDefaultBeatSound?.() || "click";
+  if (beatSoundSelect) {
+    beatSoundSelect.value = window.getDefaultBeatSound?.() || "click";
+    window.syncControlMenuKnob?.(beatSoundSelect);
+  }
   soundVolume = 100;
 
   if (tapAudioContext) {

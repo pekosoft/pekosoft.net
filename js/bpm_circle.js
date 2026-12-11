@@ -631,6 +631,7 @@ class BPMVisualizer {
     // Reset beat sound and volume
     if (this.beatSoundSelect) {
       this.beatSoundSelect.value = window.getDefaultBeatSound?.() || this.DEFAULT_BEAT_SOUND;
+      window.syncControlMenuKnob?.(this.beatSoundSelect);
     }
     this.masterVolume = this.DEFAULT_VOLUME / 100;
     if (this.volumeSlider) {

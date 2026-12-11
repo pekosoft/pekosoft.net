@@ -1307,9 +1307,11 @@ resetButton.addEventListener('click', () => {
   }
   if (beatSoundSelect) {
     beatSoundSelect.value = window.getDefaultBeatSound?.() || 'click';
+    window.syncControlMenuKnob?.(beatSoundSelect);
   }
   if (toneTypeSelect) {
     toneTypeSelect.value = state.toneType;
+    window.syncControlMenuKnob?.(toneTypeSelect);
   }
 
   resultTable.innerHTML = '';
@@ -2135,6 +2137,7 @@ if (volumeSlider) {
 
 if (toneTypeSelect) {
   toneTypeSelect.value = state.toneType;
+  window.syncControlMenuKnob?.(toneTypeSelect);
   toneTypeSelect.addEventListener('change', () => {
     state.toneType = normalizeToneType(toneTypeSelect.value);
     saveState();

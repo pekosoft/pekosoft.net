@@ -979,6 +979,7 @@ function loadSettings() {
     profileSelect.value = state.profile;
   }
   toneTypeSelect.value = state.toneType;
+  window.syncControlMenuKnob?.(toneTypeSelect);
   volumeSlider.value = String(state.volume);
   globalThis.syncLinkedRangeField?.(volumeSlider);
 
@@ -1037,6 +1038,7 @@ function resetAll() {
   chromaticOctaveInput.value = '4';
   chromaticOctaveInput.disabled = true;
   toneTypeSelect.value = 'sine';
+  window.syncControlMenuKnob?.(toneTypeSelect);
   volumeSlider.value = '30';
   globalThis.syncLinkedRangeField?.(volumeSlider);
 
@@ -1108,6 +1110,7 @@ chromaticOctaveInput.addEventListener('input', () => {
 toneTypeSelect.addEventListener('change', () => {
   state.toneType = normalizeToneType(toneTypeSelect.value);
   toneTypeSelect.value = state.toneType;
+  window.syncControlMenuKnob?.(toneTypeSelect);
 
   if (targetToneRunning) {
     replaceTargetTone(getCurrentTarget());

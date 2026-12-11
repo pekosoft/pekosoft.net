@@ -368,6 +368,8 @@
 
       <div class="controls-knobs wrapper">
         <div class="controls-knob"><button id="note-knob" class="knob-control" type="button" title="Select note value" aria-label="Note"></button><span>Note</span></div>
+        <div class="controls-knob"><button id="beat-knob" class="knob-control" type="button" title="Choose beat sound" aria-label="Beat" aria-controls="beat-sound-type" data-control-menu-knob></button><span>Beat</span></div>
+        <div class="controls-knob"><button id="tone-knob" class="knob-control" type="button" title="Choose tone" aria-label="Tone" aria-controls="tone-type" data-control-menu-knob></button><span>Tone</span></div>
       </div>
 
     </div>

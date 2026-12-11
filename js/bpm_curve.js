@@ -625,6 +625,7 @@ class BPMCurve {
     this.referenceHz = this.clamp(snapshot.hz, 20, 20000);
     this.hzInput.value = this.getCurrentCurveHz().toFixed(2).replace(/\.00$/, '');
     this.toneSelect.value = snapshot.tone;
+    window.syncControlMenuKnob?.(this.toneSelect);
     this.curveSelect.value = snapshot.curve;
     this.isToneEnabled = !!snapshot.toneEnabled;
     this.isValuesVisible = snapshot.isValuesVisible !== false;
@@ -951,6 +952,7 @@ class BPMCurve {
       }
       if (typeof state.tone === 'string') {
         this.toneSelect.value = this.normalizeToneChoice(state.tone);
+        window.syncControlMenuKnob?.(this.toneSelect);
       }
       if (typeof state.curve === 'string') {
         this.curveSelect.value = state.curve;
@@ -1045,8 +1047,10 @@ class BPMCurve {
     this.hzInput.value = String(this.defaultHz);
     if (this.beatSelect) {
       this.beatSelect.value = window.getDefaultBeatSound?.() || 'click';
+      window.syncControlMenuKnob?.(this.beatSelect);
     }
     this.toneSelect.value = this.defaultTone;
+    window.syncControlMenuKnob?.(this.toneSelect);
     this.curveSelect.value = this.defaultCurve;
     this.isLoopEnabled = true;
     this.isSoundEnabled = true;

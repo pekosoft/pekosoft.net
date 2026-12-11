@@ -250,6 +250,10 @@
         </div>
       </div>
 
+      <div class="controls-knobs wrapper">
+        <div class="controls-knob"><button id="beat-knob" class="knob-control" type="button" title="Choose beat sound" aria-label="Beat" aria-controls="beat-sound-type" data-control-menu-knob></button><span>Beat</span></div>
+      </div>
+
     </div>
   </div>
 

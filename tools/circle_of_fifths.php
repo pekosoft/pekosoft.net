@@ -141,6 +141,10 @@
         </div>
       </div>
 
+      <div class="controls-knobs wrapper">
+        <div class="controls-knob"><button id="tone-knob" class="knob-control" type="button" title="Choose tone" aria-label="Tone" aria-controls="tone-type" data-control-menu-knob></button><span>Tone</span></div>
+      </div>
+
       <div class="piano-wrap no-swipe" aria-label="Two octave piano">
         <div id="piano" class="piano" role="group" aria-label="Two octave piano keys"></div>
       </div>

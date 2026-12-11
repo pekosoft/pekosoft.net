@@ -121,6 +121,10 @@
         </div>
       </div>
 
+      <div class="controls-knobs wrapper">
+        <div class="controls-knob"><button id="tone-knob" class="knob-control" type="button" title="Choose tone" aria-label="Tone" aria-controls="tone-type" data-control-menu-knob></button><span>Tone</span></div>
+      </div>
+
       <input type="file" id="file-input" accept=".txt" style="display: none;">
       <output id="piano-recording-status" class="recording-status-announcement" role="status" aria-live="polite"></output>
     </div>

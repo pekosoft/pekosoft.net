@@ -67,6 +67,23 @@
     Playback and settings controls handle scales, triads, progressions, sound mode, playback speed and volume. Two octave piano keys are included in this module.
   </div>
 </div>
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#menu"></use></svg>
+  <div class="justify">
+    <h1>Tone <span class="object">menu</span></h1>
+    Chooses the sound for playback and the piano keys. <span class="default">Default: Piano.</span>
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#knob"></use></svg>
+  <div class="justify">
+    <h1>Tone <span class="object">knob</span></h1>
+    Selects the same sound as the Tone menu. Double-click restores Piano.
+  </div>
+</div>
+
+
 
 <div class="feature-row border">
   <svg class="standard-image-help">

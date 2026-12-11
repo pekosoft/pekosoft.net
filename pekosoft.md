@@ -693,6 +693,11 @@ Rules:
 Controls use separate sections in this order: buttons, fields and menus, sliders, then knobs. Omit sections that a tool does not need.
 
 Knobs belong in their own `controls-knobs wrapper` section below the other controls, not above or mixed into the fields and menus. Use the shared section styles.
+When Controls has a Beat or Tone menu, add a knob linked to that same menu.
+Turn the knob to step through the menu's choices. Double-click restores Beat
+from Settings or the tool's original Tone. Keep the menu as the source of
+truth and use its existing change handler. Update the knob when code changes
+the menu and disable it when the menu is disabled.
 
 For tools with illustrative examples, keep example settings separate from the main calculation settings. Put the example's time span before its other parameters, consistently in fields, knobs and Panel output.
 

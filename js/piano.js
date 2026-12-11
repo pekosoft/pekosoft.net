@@ -259,6 +259,7 @@ class Piano {
     document.getElementById('glide-button').classList.add('button-on');
     // Update UI
     document.getElementById('tone-type').value = 'sine';
+    window.syncControlMenuKnob?.(document.getElementById('tone-type'));
     document.getElementById('toggle-notes-button').classList.remove('button-on');
     document.getElementById('toggle-octaves-button').classList.remove('button-on');
     document.getElementById('hzDisplay').value = '';
@@ -876,6 +877,7 @@ class Piano {
   initToneSelector() {
     const selector = document.getElementById('tone-type');
     selector.value = this.toneType;
+    window.syncControlMenuKnob?.(selector);
     selector.addEventListener('change', (e) => {
       this.toneType = e.target.value;
       this.saveSettings();
@@ -1445,6 +1447,7 @@ class Piano {
       this.bpm = recording.bpm;
       this.toneType = recording.tone;
       document.getElementById('tone-type').value = this.toneType;
+      window.syncControlMenuKnob?.(document.getElementById('tone-type'));
       document.getElementById('recordingText').classList.remove('error');
       this.saveSettings();
       this.savePlaylistSelection();

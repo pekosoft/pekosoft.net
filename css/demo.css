@@ -239,7 +239,10 @@
 }
 
 @media (max-width: 600px) {
-  .demo-controls,
+  .demo-controls {
+    gap: 16px;
+  }
+
   .demo-playback {
     gap: 4px;
   }

@@ -288,15 +288,16 @@ test('demo presents the four official tools with only playback controls and clea
   assert.ok(metronomeSlide.indexOf(filledBase) > metronomeSlide.indexOf(pendulum) + pendulum.length);
   assert.ok(metronomeSlide.indexOf('data-demo-signature-beat') > metronomeSlide.indexOf(filledBase));
   const buttons = [...result.body.matchAll(/<button\b[^>]*aria-label="([^"]+)"[^>]*>/g)];
-  assert.deepEqual(buttons.map(([, label]) => label), ['More', 'Dark mode', 'Sound', 'Play', 'Replay', 'Loop', 'Download', 'Fullscreen']);
+  assert.deepEqual(buttons.map(([, label]) => label), ['More', 'Dark mode', 'Sound', 'Play', 'Replay', 'Loop', 'Fullscreen']);
   assert.match(result.body, /data-demo-more[^>]*aria-expanded="false"[^>]*aria-controls="demo-playback"/);
   const playbackMenu = result.body.match(/<div\b[^>]*id="demo-playback"[^>]*hidden[^>]*>([\s\S]*?)<\/div>/);
   assert.ok(playbackMenu);
   assert.doesNotMatch(playbackMenu[1], /<a\b/);
   assert.match(result.body, /data-demo-dark-mode[^>]*title="Toggle dark mode"[^>]*>\s*<svg[^>]*><use href="\/icons\.svg#moon"/);
-  assert.match(result.body, /data-demo-download[^>]*title="Download video"/);
+  assert.doesNotMatch(result.body, /data-demo-download|Download video/);
   assert.match(result.body, /data-demo-replay[^>]*aria-label="Replay"[^>]*title="Restart demo"[^>]*>\s*<svg[^>]*><use href="\/icons\.svg#reset"/);
-  assert.match(result.body, /src="\/js\/demo-video\.js\?v=/);
+  assert.doesNotMatch(result.body, /demo-video\.js/);
+  assert.equal(fs.existsSync(path.join(root, 'js', 'demo-video.js')), false);
   assert.deepEqual(buttons.filter(([markup]) => markup.includes('aria-pressed')).map(([markup]) => markup.match(/aria-pressed="([^"]+)"/)[1]),
     ['true', 'true', 'true', 'false', 'false']);
   const opening = result.body.match(/<section\b[^>]*data-demo-slide[\s\S]*?<\/section>/)[0];

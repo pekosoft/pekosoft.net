@@ -188,9 +188,6 @@ $embedded = ($_GET['embedded'] ?? '') === '1';
         <button class="square icon-only" type="button" data-demo-loop aria-label="Loop" title="Toggle loop" aria-pressed="false">
           <svg class="icons" aria-hidden="true"><use href="/icons.svg#loop"></use></svg>
         </button>
-        <button class="square icon-only" type="button" data-demo-download aria-label="Download" title="Download video">
-          <svg class="icons" aria-hidden="true"><use href="/icons.svg#download"></use></svg>
-        </button>
         <button class="square icon-only" type="button" data-demo-fullscreen aria-label="Fullscreen" title="Toggle full screen" aria-pressed="false">
           <svg class="icons" aria-hidden="true"><use href="/icons.svg#full_screen"></use></svg>
         </button>
@@ -200,7 +197,6 @@ $embedded = ($_GET['embedded'] ?? '') === '1';
     <noscript>Enable JavaScript to play the demo.</noscript>
   </main>
   <script src="/js/audio.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/audio.js'); ?>"></script>
-  <script src="/js/demo-video.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/demo-video.js'); ?>"></script>
   <script src="/js/demo.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/demo.js'); ?>"></script>
 </body>
 

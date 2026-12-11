@@ -9,7 +9,6 @@
   const startButton = document.querySelector('[data-demo-start]');
   const soundButton = document.querySelector('[data-demo-sound]');
   const loopButton = document.querySelector('[data-demo-loop]');
-  const downloadButton = document.querySelector('[data-demo-download]');
   const fullscreenButton = document.querySelector('[data-demo-fullscreen]');
   const statusMessage = document.querySelector('[data-demo-status]');
   const staticBackground = document.querySelector('[data-demo-static]');
@@ -76,9 +75,6 @@
   let audioRequest = 0;
   let audioError = '';
   let fullscreenError = '';
-  let downloading = false;
-  let downloadController = null;
-  let downloadMessage = '';
   let controlsTimer = null;
   let videoClickTimer = null;
 
@@ -144,12 +140,9 @@
     playButton.setAttribute('aria-pressed', String(playing));
     soundButton.setAttribute('aria-pressed', String(sound));
     loopButton.setAttribute('aria-pressed', String(loop));
-    for (const button of [darkModeButton, soundButton, playButton, replayButton, loopButton, downloadButton]) {
-      button.disabled = downloading;
-    }
-    fullscreenButton.disabled = downloading || !document.fullscreenEnabled;
+    fullscreenButton.disabled = !document.fullscreenEnabled;
     fullscreenButton.setAttribute('aria-pressed', String(Boolean(document.fullscreenElement)));
-    statusMessage.textContent = downloadMessage || fullscreenError || audioError || (
+    statusMessage.textContent = fullscreenError || audioError || (
       sound && audioContext?.state === 'suspended'
         ? 'The browser blocked sound. Pause and press Play to enable it.'
         : ''
@@ -629,15 +622,13 @@
   });
 
   document.addEventListener('click', event => {
-    if (downloading || controls.contains(event.target) || event.target.closest('button, a[href]')) return;
+    if (controls.contains(event.target) || event.target.closest('button, a[href]')) return;
     clearTimeout(videoClickTimer);
-    videoClickTimer = setTimeout(() => {
-      if (!downloading) playButton.click();
-    }, 320);
+    videoClickTimer = setTimeout(() => playButton.click(), 320);
   });
 
   document.addEventListener('dblclick', event => {
-    if (downloading || controls.contains(event.target) || event.target.closest('button, a[href]')) return;
+    if (controls.contains(event.target) || event.target.closest('button, a[href]')) return;
     event.preventDefault();
     clearTimeout(videoClickTimer);
     if (!fullscreenButton.disabled) fullscreenButton.click();
@@ -669,60 +660,6 @@
     updateControls();
   });
 
-  downloadButton.addEventListener('click', async () => {
-    if (downloading) return;
-    clearTimeout(videoClickTimer);
-    const savedPosition = Math.min(duration, currentPosition());
-    const wasPlaying = playing;
-    const controller = new AbortController();
-    downloadController = controller;
-    downloading = true;
-    downloadMessage = 'Preparing video. Keep this tab open.';
-    playing = false;
-    audioRequest += 1;
-    cancelAnimationFrame(frame);
-    frame = null;
-    stopAudio();
-    updateControls();
-    try {
-      if (!audioContext) await enableAudio();
-      if (!audioContext) throw new Error('This browser does not support Web Audio.');
-      await audioContext.resume();
-      if (audioContext.state !== 'running') throw new Error('Sound could not start for the video.');
-      await window.downloadDemoVideo({
-        duration, audioContext, destinationNode: analyser, render, signal: controller.signal,
-        startAudio() {
-          position = 0;
-          scheduleAudio();
-        },
-        onProgress(percent) {
-          const message = `Preparing video: ${percent}%. Keep this tab open.`;
-          if (message !== downloadMessage) {
-            downloadMessage = message;
-            updateControls();
-          }
-        }
-      });
-      downloadMessage = 'Video download started.';
-    } catch (error) {
-      downloadMessage = error instanceof Error ? error.message : 'The video could not be downloaded.';
-      console.error('Demo video download failed:', error);
-    } finally {
-      stopAudio();
-      position = savedPosition;
-      startedAt = performance.now();
-      playing = wasPlaying && !controller.signal.aborted;
-      downloading = false;
-      downloadController = null;
-      render(position);
-      if (playing) {
-        if (sound) enableAudio();
-        frame = requestAnimationFrame(tick);
-      }
-      updateControls();
-    }
-  });
-
   fullscreenButton.addEventListener('click', async () => {
     clearTimeout(videoClickTimer);
     fullscreenError = '';
@@ -743,7 +680,6 @@
   window.addEventListener('pagehide', () => {
     clearTimeout(controlsTimer);
     clearTimeout(videoClickTimer);
-    downloadController?.abort();
     position = Math.min(duration, currentPosition());
     playing = false;
     audioRequest += 1;

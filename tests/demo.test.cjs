@@ -75,13 +75,12 @@ function createDemo({ blocked = false, embedded = false, fullscreenFailure = fal
   const darkMode = element();
   const sound = element();
   const loop = element();
-  const download = element();
   const fullscreen = element();
   const more = element();
   const controls = element();
   const playbackControls = element();
   playbackControls.hidden = true;
-  const controlButtons = [more, darkMode, sound, play, replay, loop, download, fullscreen];
+  const controlButtons = [more, darkMode, sound, play, replay, loop, fullscreen];
   controls.contains = target => controlButtons.includes(target);
   const status = element();
   const openingLogo = element();
@@ -104,7 +103,6 @@ function createDemo({ blocked = false, embedded = false, fullscreenFailure = fal
     '[data-demo-dark-mode]': darkMode,
     '[data-demo-sound]': sound,
     '[data-demo-loop]': loop,
-    '[data-demo-download]': download,
     '[data-demo-fullscreen]': fullscreen,
     '[data-demo-status]': status,
     '[data-demo-tap]': parts[0],
@@ -251,7 +249,6 @@ function createDemo({ blocked = false, embedded = false, fullscreenFailure = fal
     window,
     document,
     Math: math,
-    AbortController,
     performance: { now: () => now },
     localStorage,
     requestAnimationFrame: callback => { frames.set(++nextFrame, callback); return nextFrame; },
@@ -264,7 +261,7 @@ function createDemo({ blocked = false, embedded = false, fullscreenFailure = fal
     console: { error: (...args) => errors.push(args) }
   });
   return {
-    play, replay, start, sound, loop, download, fullscreen, darkMode, more, controls, playbackControls, storage, document, window, status, slides, contexts, errors, parts, signatureBeats, descriptions, titles, staticBackground, staticNoise, openingLogo, openingSlogan, closingIcon, closingUrlLink, closingUrlText, closingUrlCaret,
+    play, replay, start, sound, loop, fullscreen, darkMode, more, controls, playbackControls, storage, document, window, status, slides, contexts, errors, parts, signatureBeats, descriptions, titles, staticBackground, staticNoise, openingLogo, openingSlogan, closingIcon, closingUrlLink, closingUrlText, closingUrlCaret,
     changeStoredTheme(theme) {
       if (theme === null) storage.clear();
       else localStorage.setItem('global.theme', theme);
@@ -363,59 +360,6 @@ test('keyboard activity reveals More and focused controls stay visible until foc
   demo.controls.handlers.focusout();
   demo.advance(3000);
   assert.equal(demo.controls.hidden, true);
-});
-
-test('video download includes audio when muted and restores paused playback and position', async () => {
-  const demo = createDemo();
-  await settleAudio();
-  demo.advance(7000);
-  demo.play.click();
-  demo.sound.click();
-  demo.window.downloadDemoVideo = async ({ startAudio, render, onProgress }) => {
-    assert.ok([demo.play, demo.replay, demo.sound, demo.darkMode, demo.loop, demo.download, demo.fullscreen]
-      .every(button => button.disabled));
-    const sources = demo.contexts[0].sources.length;
-    startAudio();
-    assert.ok(demo.contexts[0].sources.length > sources);
-    render(21000);
-    onProgress(50);
-    assert.match(demo.status.textContent, /50%/);
-    demo.advance(5000);
-  };
-  await demo.download.click();
-  assert.equal(demo.active(), 1);
-  assert.equal(demo.titles[1].style.visibility, 'visible');
-  assert.equal(demo.play.attributes['aria-pressed'], 'false');
-  assert.equal(demo.sound.attributes['aria-pressed'], 'false');
-  assert.equal(demo.download.disabled, false);
-  assert.equal(demo.errors.length, 0);
-  demo.advance(2000);
-  assert.equal(demo.titles[1].style.visibility, 'visible');
-});
-
-test('video export failures are reported and restore ongoing playback without skipping', async () => {
-  const demo = createDemo();
-  await settleAudio();
-  demo.advance(7000);
-  demo.window.downloadDemoVideo = async () => {
-    demo.advance(5000);
-    throw new Error('Video encoder failed.');
-  };
-  await demo.download.click();
-  assert.match(demo.status.textContent, /video could not be downloaded/);
-  assert.equal(demo.errors.length, 1);
-  assert.equal(demo.errors[0][1].message, 'Video encoder failed.');
-  assert.equal(demo.download.disabled, false);
-  assert.equal(demo.play.attributes['aria-pressed'], 'true');
-  assert.equal(demo.active(), 1);
-  demo.advance(1500);
-  assert.equal(demo.titles[1].style.visibility, 'hidden');
-});
-
-test('video download explicitly rejects unsupported recording without starting capture', async () => {
-  const window = {};
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'demo-video.js'), 'utf8'), { window });
-  await assert.rejects(window.downloadDemoVideo({}), /does not support video downloads/);
 });
 
 test('sparse background grains repeat during the floppy scene and freeze when paused', () => {
@@ -598,25 +542,6 @@ test('video double-click toggles fullscreen without changing playing or paused s
     assert.equal(demo.play.attributes['aria-pressed'], String(playing));
     assert.deepEqual(demo.errors, []);
   }
-});
-
-test('video surface gestures and pending clicks cannot interrupt an export', async () => {
-  const demo = createDemo();
-  const surface = { closest: () => null };
-  await settleAudio();
-  demo.document.handlers.click({ target: surface });
-  demo.window.downloadDemoVideo = async ({ startAudio }) => {
-    startAudio();
-    demo.document.handlers.click({ target: surface });
-    demo.document.handlers.dblclick({ target: surface, preventDefault() {} });
-    demo.advance(1000);
-    assert.equal(demo.play.attributes['aria-pressed'], 'false');
-    assert.equal(demo.document.fullscreenElement, null);
-  };
-  await demo.download.click();
-  demo.advance(1000);
-  assert.equal(demo.play.attributes['aria-pressed'], 'true');
-  assert.deepEqual(demo.errors, []);
 });
 
 test('Fullscreen toggles without interrupting playback and follows browser exits', async () => {

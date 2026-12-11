@@ -1569,6 +1569,10 @@ class Piano {
       totalDuration += duration;
 
       cell('index', index + 1);
+      action('play', 'play', 'Toggle recording playback', `Play ${recording.name}`, () => {
+        if (this.isPlaying && this.selectedRecordingIndex === index) this.stopPlayback();
+        else if (this.selectRecording(index)) this.startPlayback();
+      });
       const name = cell('name', recording.name);
       name.title = recording.name;
       const preview = document.createElement('canvas');
@@ -1584,10 +1588,6 @@ class Piano {
       const added = new Date(recording.createdAt);
       const pad = part => String(part).padStart(2, '0');
       cell('added', `${pad(added.getDate())}-${pad(added.getMonth() + 1)}-${added.getFullYear()} ${pad(added.getHours())}:${pad(added.getMinutes())}:${pad(added.getSeconds())}`);
-      action('play', 'play', 'Toggle recording playback', `Play ${recording.name}`, () => {
-        if (this.isPlaying && this.selectedRecordingIndex === index) this.stopPlayback();
-        else if (this.selectRecording(index)) this.startPlayback();
-      });
       action('remove', 'delete', 'Remove recording', `Remove ${recording.name}`, () => this.removeRecording(index));
       row.addEventListener('click', event => {
         if (!event.target.closest('button')) this.selectRecording(index);

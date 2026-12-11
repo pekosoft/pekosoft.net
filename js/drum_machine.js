@@ -722,7 +722,7 @@
           removeCell.className = "recording-col-remove";
           playCell.appendChild(playButton);
           removeCell.appendChild(removeButton);
-          row.append(indexCell, nameCell, previewCell, durationCell, hitsCell, bpmCell, addedCell, playCell, removeCell);
+          row.append(indexCell, playCell, nameCell, previewCell, durationCell, hitsCell, bpmCell, addedCell, removeCell);
           this.elements.playlistItems.appendChild(row);
         });
 

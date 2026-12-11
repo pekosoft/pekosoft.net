@@ -4970,6 +4970,7 @@ function renderPlaylist() {
         removeCell.appendChild(removeBtn);
 
         row.appendChild(indexCell);
+        row.appendChild(playCell);
         row.appendChild(nameCell);
         row.appendChild(waveformCell);
         row.appendChild(durationCell);
@@ -4978,7 +4979,6 @@ function renderPlaylist() {
         row.appendChild(typeCell);
         row.appendChild(modifiedCell);
         row.appendChild(addedCell);
-        row.appendChild(playCell);
         row.appendChild(removeCell);
 
         playlistItems.appendChild(row);

@@ -577,6 +577,7 @@
         const nameCell = playlistCell('recording-col-name', entry.name, entry.name);
         row.append(
           playlistCell('recording-col-index', index + 1),
+          action('Play ' + entry.name, 'play', () => { selectEntry(entry.id); start(entry.text, entry); }),
           nameCell,
           playlistCell('speech-col-voice', entry.voiceLabel || '—', entry.voiceLabel),
           playlistCell('speech-col-words', words),
@@ -590,7 +591,6 @@
           selectEntry(entry.id);
         });
         row.append(
-          action('Play ' + entry.name, 'play', () => { selectEntry(entry.id); start(entry.text, entry); }),
           action('Open ' + entry.name, 'open', () => openEntry(entry)),
           action('Remove ' + entry.name, 'delete', () => {
             if (selected === entry.id) selected = null;

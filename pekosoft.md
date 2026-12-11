@@ -206,7 +206,8 @@ in their table cells. Mark columns that contain only buttons or icons with
 `data-compact-column`: their default width matches the row height. Keep the
 header name available for tooltips, Help and assistive technology, but hide it
 visually until the full label fits in a widened column. Keep card action
-placement independent.
+placement independent. In indexed tables, put Play directly after the row
+number by default without changing saved column orders.
 Use `icons.svg#weight` for file size in bytes and `icons.svg#resize` for resizing.
 
 All tables use 4px `--grey1` borders, `--black` body and header backgrounds and

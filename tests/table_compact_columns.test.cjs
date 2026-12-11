@@ -54,3 +54,16 @@ test('compact headings retain names and cover row buttons, symbols and selection
   }
   assert.match(read('js/reference.js'), /columnLabel === 'Play' \|\| \(state\.activeMode === 'cables' && index === 0\)[\s\S]*?th\.dataset\.compactColumn[\s\S]*?label\.textContent = columnLabel/);
 });
+
+test('indexed Play tables start with their row number and Play', () => {
+  const affected = [
+    ['tools/audio_player.php', 2],
+    ['elements/recording_playlist.php', 1],
+    ['tools/speech.php', 1]
+  ];
+  for (const [file, count] of affected) {
+    const indexedHeaders = [...read(file).matchAll(/<thead>\s*<tr>\s*<th[^>]*data-column-icon="hash"[^>]*>#<\/th>\s*(<th[^>]*>)/g)];
+    assert.equal(indexedHeaders.length, count, file);
+    for (const [, playHeader] of indexedHeaders) assert.match(playHeader, /data-column-icon="play"/, file);
+  }
+});

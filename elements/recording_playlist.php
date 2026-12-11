@@ -5,13 +5,13 @@
           <thead>
             <tr>
               <th class="recording-col-index" title="Recording number" data-column-icon="hash" data-column-name="Number">#</th>
+              <th class="recording-col-play" title="Play recording" data-column-icon="play" data-compact-column><span class="compact-column-label">Play</span></th>
               <th class="recording-col-name" title="Recording name" data-column-icon="text">Recording</th>
               <th class="recording-col-preview" title="Recording preview" data-column-icon="waves">Preview</th>
               <th class="recording-col-duration" title="Recording duration" data-column-icon="timer">Duration</th>
               <th class="recording-col-hits" data-column-icon="<?php echo $playlistEventLabel === "notes" ? "1_4" : "drum_machine"; ?>" title="Number of <?php echo $playlistEventLabel; ?>"><?php echo ucfirst($playlistEventLabel); ?></th>
               <th class="recording-col-bpm" title="Recording BPM" data-column-icon="bpm">BPM</th>
               <th class="recording-col-added" title="Added to playlist" data-column-icon="calendar">Added</th>
-              <th class="recording-col-play" title="Play recording" data-column-icon="play" data-compact-column><span class="compact-column-label">Play</span></th>
               <th class="recording-col-remove" title="Remove recording" data-column-icon="delete" data-compact-column><span class="compact-column-label">Remove</span></th>
             </tr>
           </thead>

@@ -552,6 +552,7 @@
           <thead>
             <tr>
               <th class="col-index" title="Track number" data-column-icon="hash" data-column-name="Number">#</th>
+              <th class="col-play" title="Play track" data-column-icon="play" data-compact-column><span class="compact-column-label">Play</span></th>
               <th class="col-name" title="Track name" data-column-icon="text">Name</th>
               <th class="col-waveform" title="Waveform preview" data-column-icon="waves">Waveform</th>
               <th class="col-duration" title="Track duration" data-column-icon="timer">Duration</th>
@@ -560,7 +561,6 @@
               <th class="col-type" title="File type" data-column-icon="notepad">Type</th>
               <th class="col-modified" title="Last modified" data-column-icon="clock">Modified</th>
               <th class="col-added" title="Added to playlist" data-column-icon="calendar">Added</th>
-              <th class="col-play" title="Play track" data-column-icon="play" data-compact-column><span class="compact-column-label">Play</span></th>
               <th class="col-remove" title="Remove track" data-column-icon="delete" data-compact-column><span class="compact-column-label">Remove</span></th>
             </tr>
           </thead>

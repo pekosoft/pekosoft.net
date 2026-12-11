@@ -3703,18 +3703,40 @@ kbd:not(.voice-shortcut) {
   vertical-align: baseline;
 }
 
+.help-shortcut-heading {
+  display: contents;
+}
+
 @media (max-width: 600px) {
-  .feature-row h1:has(+ .help-shortcut-keycaps) {
-    display: block;
+  .help-shortcut-heading {
+    display: flex;
+    align-items: baseline;
+    gap: .4em;
+    box-sizing: border-box;
+    min-block-size: 80px;
+    padding-block-start: 19px;
+    padding-inline-start: 92px;
+    margin-block-end: 8px;
+    text-align: start;
   }
 
-  .help-shortcut-keycaps {
-    display: flex;
-    margin-inline-start: 0;
-    margin-block-end: .4em;
+  .feature-row .help-shortcut-heading h1 {
+    min-inline-size: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .help-shortcut-heading .help-shortcut-keycaps {
+    margin: 0;
   }
 
   .help-shortcut-break {
     display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .help-shortcut-heading .help-shortcut-keycaps {
+    font-size: .8em;
   }
 }

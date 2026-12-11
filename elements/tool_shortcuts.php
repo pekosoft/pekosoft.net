@@ -47,7 +47,7 @@ function annotateToolShortcutHelp(string $release, string $content): string {
         foreach ($keys as $key => $action) {
             $badges .= '<kbd title="' . $escape($action) . '">' . $escape($key) . '</kbd>';
         }
-        return $heading[0] . '<span class="help-shortcut-keycaps">' . $badges . '</span><br class="help-shortcut-break">';
+        return '<div class="help-shortcut-heading">' . $heading[0] . '<span class="help-shortcut-keycaps">' . $badges . '</span><br class="help-shortcut-break"></div>';
     }, $content) ?? $content;
 }
 

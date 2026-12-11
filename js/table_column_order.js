@@ -4,6 +4,7 @@
   const rowOrder = new WeakMap();
   const controllers = new WeakMap();
   const storagePrefix = 'site.table-column-order.v1:';
+  const playlistOrderSuffix = ':play-after-index';
   const dragThreshold = 6;
 
   function dataCells(row) {
@@ -45,9 +46,19 @@
     }
   }
 
+  function migratePlaylistOrder(order, indexKey, playKey) {
+    if (!order.includes(indexKey) || !order.includes(playKey)) return order;
+    const next = order.filter(key => key !== playKey);
+    next.splice(next.indexOf(indexKey) + 1, 0, playKey);
+    return next;
+  }
+
   function setup(table, options) {
     if (controllers.has(table)) return;
     const { keyOf, widthKey, resizeEdge } = options;
+    // Opted-in tables author Index and Play as their first two columns.
+    const migratePlaylist = table.hasAttribute('data-play-after-index');
+    const savedOrderKey = () => storagePrefix + widthKey() + (migratePlaylist ? playlistOrderSuffix : '');
     let columnOrder = [];
     let storageKey = '';
     let authoredHeaders = [];
@@ -63,12 +74,6 @@
     function applyOrder() {
       const headers = renderedHeaders();
       if (!headers.length || headers.some(header => header.tagName !== 'TH' || header.colSpan !== 1)) return;
-      const key = storagePrefix + widthKey();
-      if (storageKey !== key) {
-        storageKey = key;
-        columnOrder = readOrder(key);
-      }
-
       if (!sameMembers(authoredHeaders, headers)) {
         authoredHeaders = [...headers];
         authoredHeaders.forEach((header, index) => {
@@ -76,6 +81,19 @@
           if (!header.hasAttribute('tabindex')) header.tabIndex = 0;
           header.setAttribute('aria-keyshortcuts', 'Alt+ArrowLeft Alt+ArrowRight');
         });
+      }
+
+      const key = savedOrderKey();
+      if (storageKey !== key) {
+        storageKey = key;
+        columnOrder = readOrder(key);
+        if (migratePlaylist && !columnOrder.length) {
+          const legacyOrder = readOrder(storagePrefix + widthKey());
+          if (legacyOrder.length) {
+            columnOrder = migratePlaylistOrder(legacyOrder, keyFor(authoredHeaders[0]), keyFor(authoredHeaders[1]));
+            try { localStorage.setItem(key, JSON.stringify(columnOrder)); } catch {}
+          }
+        }
       }
 
       for (const header of authoredHeaders) {
@@ -260,7 +278,7 @@
             if (key === base || key?.startsWith(base + ':')) localStorage.removeItem(key);
           }
         } catch {}
-        storageKey = storagePrefix + widthKey();
+        storageKey = savedOrderKey();
         columnOrder = [];
         applyOrder();
       }

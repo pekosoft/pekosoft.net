@@ -93,7 +93,7 @@
   <div id="playlist-container" class="container">
     <div class="module-body standard border">
       <div class="playlist-table scrollable table-uses-module-frame">
-        <table class="recording-playlist-data speech-playlist-data" data-cards-key="speech.playlist_table_view" data-cards-button="speech-view" data-cards-heading="Name" data-column-menu="speech.playlist">
+        <table data-play-after-index class="recording-playlist-data speech-playlist-data" data-cards-key="speech.playlist_table_view" data-cards-button="speech-view" data-cards-heading="Name" data-column-menu="speech.playlist">
           <thead><tr>
             <th class="recording-col-index" title="Playlist index" data-column-icon="hash" data-column-name="Index">#</th>
             <th data-column-icon="play" data-compact-column><span class="compact-column-label">Play</span></th>

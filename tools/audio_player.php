@@ -548,7 +548,7 @@
         </button>
       </div>
       <div class="playlist-table scrollable table-uses-module-frame">
-        <table class="playlist-data" data-column-menu="<?php echo $toolStorage; ?>.playlist" data-cards-key="<?php echo $toolStorage; ?>.playlist_table_view" data-cards-button="playlist-view-button" data-cards-heading="Name">
+        <table data-play-after-index class="playlist-data" data-column-menu="<?php echo $toolStorage; ?>.playlist" data-cards-key="<?php echo $toolStorage; ?>.playlist_table_view" data-cards-button="playlist-view-button" data-cards-heading="Name">
           <thead>
             <tr>
               <th class="col-index" title="Track number" data-column-icon="hash" data-column-name="Number">#</th>

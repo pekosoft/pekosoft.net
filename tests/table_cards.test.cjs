@@ -536,3 +536,41 @@ test('column order leaves spanning rows alone and resets a Reference table witho
   assert.equal(environment.storage.has(prefix + ':notes'), false);
   assert.equal(environment.storage.has(playerKey), true);
 });
+
+test('existing playlists move only Play once and keep later custom orders', () => {
+  const key = 'site.table-column-order.v1:/speech:table-0';
+  const migratedKey = key + ':play-after-index';
+  const widthsKey = 'site.table-column-widths.v1:/speech:table-0';
+  const environment = createEnvironment({
+    [key]: '["#","Added","Name","Play","Remove"]',
+    [widthsKey]: '{"Play":64}'
+  });
+  vm.runInContext(orderSource, environment.context);
+  const order = environment.window.TableColumnOrder;
+  const mount = () => {
+    const { table, body, headers } = createTable(
+      ['#', 'Play', 'Name', 'Added', 'Remove'],
+      [['1', 'play action', 'Title', 'Date', 'remove action']]
+    );
+    table.setAttribute('data-play-after-index', '');
+    Object.defineProperty(table, 'rows', { get: () => [...table.tHead.rows, ...body.rows] });
+    order.setup(table, { keyOf: h => h.textContent, widthKey: () => '/speech:table-0' });
+    const labels = () => table.tHead.rows[0].cells.map(h => h.textContent);
+    return { table, body, headers, labels };
+  };
+
+  const first = mount();
+  assert.deepEqual(first.labels(), ['#', 'Play', 'Added', 'Name', 'Remove']);
+  assert.deepEqual(first.body.rows[0].cells.map(cell => cell.textContent),
+    ['1', 'play action', 'Date', 'Title', 'remove action']);
+  assert.equal(environment.storage.get(widthsKey), '{"Play":64}');
+  assert.equal(environment.storage.get(migratedKey), '["#","Play","Added","Name","Remove"]');
+
+  first.table.dispatchEvent({ type: 'keydown', target: first.headers[1], key: 'ArrowRight', altKey: true, preventDefault() {} });
+  const second = mount();
+  assert.deepEqual(second.labels(), ['#', 'Added', 'Play', 'Name', 'Remove']);
+  order.reset(second.table);
+  assert.deepEqual(second.labels(), ['#', 'Play', 'Name', 'Added', 'Remove']);
+  assert.equal(environment.storage.has(key), false);
+  assert.equal(environment.storage.has(migratedKey), false);
+});

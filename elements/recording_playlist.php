@@ -1,7 +1,7 @@
   <div id="playlist-container" class="container">
     <div class="module-body standard border">
       <div class="playlist-table scrollable table-uses-module-frame">
-        <table class="recording-playlist-data" data-cards-key="<?php echo $release; ?>.playlist_table_view" data-cards-button="playlist-view-button" data-cards-heading="Recording" data-column-menu="<?php echo $release; ?>.playlist">
+        <table data-play-after-index class="recording-playlist-data" data-cards-key="<?php echo $release; ?>.playlist_table_view" data-cards-button="playlist-view-button" data-cards-heading="Recording" data-column-menu="<?php echo $release; ?>.playlist">
           <thead>
             <tr>
               <th class="recording-col-index" title="Recording number" data-column-icon="hash" data-column-name="Number">#</th>

@@ -701,8 +701,9 @@
       if (!voice || !window.SharedSpeechVoice) return;
       if (!voice.localService && !window.confirm('Set an online voice for Panel and Notepad? Text you read aloud may be sent to the voice provider.')) return;
       try {
-        window.SharedSpeechVoice.set(voice);
-        say(`Panel and Notepad voice set to ${voice.name}.`);
+        const { speed, pitch } = settings;
+        window.SharedSpeechVoice.set(voice, { speed, pitch });
+        say(`Panel and Notepad: ${voice.name}, speed ${speed}×, pitch ${pitch}×.`);
       } catch {
         say('The shared voice could not be saved in this browser.');
       }

@@ -247,16 +247,13 @@ document.addEventListener('DOMContentLoaded', function () {
       return;
     }
 
-    const voice = window.SharedSpeechVoice?.forReading();
-    if (voice === null) return;
+    const reading = window.SharedSpeechVoice?.forReading();
+    if (reading === null) return;
 
     window.speechSynthesis.cancel();
 
     const utterance = new SpeechSynthesisUtterance(textInput);
-    if (voice) {
-      utterance.voice = voice;
-      utterance.lang = voice.lang;
-    }
+    window.SharedSpeechVoice?.apply(utterance, reading);
     utterance.volume = window.getOutputVolumeLevel?.() ?? 1;
     currentUtterance = utterance;
 

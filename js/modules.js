@@ -987,8 +987,8 @@ function setupPanelWrapToggle() {
       return;
     }
 
-    const voice = window.SharedSpeechVoice?.forReading();
-    if (voice === null) return;
+    const reading = window.SharedSpeechVoice?.forReading();
+    if (reading === null) return;
 
     if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
       window.speechSynthesis.cancel();
@@ -1001,10 +1001,7 @@ function setupPanelWrapToggle() {
 
     const speakNextChunk = () => {
       const utterance = new SpeechSynthesisUtterance(chunks[chunkIndex]);
-      if (voice) {
-        utterance.voice = voice;
-        utterance.lang = voice.lang;
-      }
+      window.SharedSpeechVoice?.apply(utterance, reading);
       utterance.volume = volume;
       currentUtterance = utterance;
 

@@ -124,7 +124,8 @@ test('Notepad and Panel start speech at the same saved level as the speakers', (
   const localStorage = { getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value) };
   vm.runInNewContext(preference, { window, localStorage });
   assert.equal(window.SharedSpeechVoice.forReading(), undefined);
-  window.SharedSpeechVoice.set(voiceA);
+  const voiceKey = 'global.speech_voice';
+  storage.set(voiceKey, JSON.stringify([voiceA.voiceURI, voiceA.name, voiceA.lang, voiceA.localService]));
 
   const notepad = fs.readFileSync(path.join(__dirname, '..', 'js', 'notepad.js'), 'utf8');
   const notepadStart = notepad.slice(notepad.indexOf('  function startSpeech()'), notepad.indexOf('  if (clearButton)', notepad.indexOf('  function startSpeech()')));
@@ -141,6 +142,7 @@ test('Notepad and Panel start speech at the same saved level as the speakers', (
   assert.equal(speeches[0].voice, voiceA);
   assert.equal(speeches[0].lang, 'en-US');
 
+  window.SharedSpeechVoice.set(voiceA, {speed: 1.6, pitch: 0});
   storage.set(outputKey, '25');
   const panelContext = makeContext({
     textareas: [{ value: 'Read a long panel.' }],
@@ -153,19 +155,30 @@ test('Notepad and Panel start speech at the same saved level as the speakers', (
   assert.equal(speeches[1].volume, 0.25);
   assert.equal(cancellations, 1);
   assert.equal(speeches[1].voice, voiceA);
-  window.SharedSpeechVoice.set(voiceB);
+  assert.equal(speeches[1].rate, 1.6);
+  assert.equal(speeches[1].pitch, 0);
+  window.SharedSpeechVoice.set(voiceB, {speed: 0.75, pitch: 1.4});
   speeches[1].onend();
   assert.equal(speeches[2].volume, 0.25);
   assert.equal(speeches[2].voice, voiceA);
+  assert.equal(speeches[2].rate, 1.6);
+  assert.equal(speeches[2].pitch, 0);
   speeches[2].onend();
   vm.runInContext('startSpeech();', panelContext);
   assert.equal(speeches[3].volume, 0.75);
   assert.equal(speeches[3].voice, voiceB);
   assert.equal(speeches[3].lang, 'en-GB');
+  assert.equal(speeches[3].rate, 0.75);
+  assert.equal(speeches[3].pitch, 1.4);
+  vm.runInContext('startSpeech();', notepadContext);
+  assert.equal(speeches[4].volume, 0.75);
+  assert.equal(speeches[4].voice, voiceB);
+  assert.equal(speeches[4].rate, 0.75);
+  assert.equal(speeches[4].pitch, 1.4);
   availableVoices = [voiceA, { ...voiceB, localService: false }];
   vm.runInContext('startSpeech();', notepadContext);
   vm.runInContext('startSpeech();', panelContext);
-  assert.equal(speeches.length, 4);
+  assert.equal(speeches.length, 5);
   assert.equal(notices.length, 2);
   assert.match(notices[0], /unavailable/);
 });

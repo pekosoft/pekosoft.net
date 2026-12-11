@@ -8,20 +8,33 @@ window.SharedSpeechVoice = (() => {
     try { return localStorage.getItem(storageKey); }
     catch { return null; }
   };
+  const bounded = (value, min, max) => Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : 1;
   // Ask the browser to load its voice list before a read-aloud click.
   if (read()) window.speechSynthesis?.getVoices();
 
   return {
-    set(voice) {
-      localStorage.setItem(storageKey, fingerprint(voice));
+    set(voice, {speed = 1, pitch = 1} = {}) {
+      localStorage.setItem(storageKey, JSON.stringify({ voice: fingerprint(voice), speed, pitch }));
     },
     forReading() {
-      const preference = read();
-      if (!preference) return undefined; // Keep the browser default until Set is used.
-      const voice = window.speechSynthesis?.getVoices().find(candidate => fingerprint(candidate) === preference);
-      if (voice) return voice;
+      const saved = read();
+      if (!saved) return undefined; // Use browser defaults until Set is used.
+      let preference;
+      try {
+        const value = JSON.parse(saved);
+        preference = Array.isArray(value) ? { voice: saved } : value; // Previous versions stored just the voice.
+      } catch {
+        // Treat unreadable settings like a missing saved voice.
+      }
+      const voice = window.speechSynthesis?.getVoices().find(candidate => fingerprint(candidate) === preference?.voice);
+      if (voice) return { voice, speed: bounded(preference.speed, 0.5, 2), pitch: bounded(preference.pitch, 0, 2) };
       window.alert("The voice set in Speech is unavailable. Choose an available voice in Speech and press Set.");
       return null; // Do not substitute another voice, especially an online one.
+    },
+    apply(utterance, reading) {
+      if (!reading) return;
+      const { voice, speed, pitch } = reading;
+      Object.assign(utterance, { voice, lang: voice.lang, rate: speed, pitch });
     }
   };
 })();

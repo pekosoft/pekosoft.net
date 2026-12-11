@@ -3666,7 +3666,8 @@ body > #panel-container.module-maximized > .module-body {
 
 .tool-shortcut-list {
   margin-block: .5em;
-  padding-inline-start: 1.5em;
+  padding-inline-start: 0;
+  list-style: none;
 }
 
 kbd:not(.voice-shortcut) {

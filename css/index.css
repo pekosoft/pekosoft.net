@@ -2291,10 +2291,6 @@ body.settings-sidebar-open #toggle-settings-panel-button {
   background-color: var(--black);
 }
 
-#settings-menu-container #settings-panel button {
-  background-color: var(--black);
-}
-
 @media (min-width: 800px) {
   :root {
     --sidebar-width: min(320px, 28vw);

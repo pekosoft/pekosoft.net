@@ -76,32 +76,171 @@
     apply();
   }
 
-  function setupPanelButtons() {
-    // Reuse each panel's Close action, including its focus and persistence logic.
-    for (const [panelId, selector, icon, label, toggleId] of [
-      ['toc', '.toc-controls', 'burger', 'Close Menu', 'toggle-menu-button'],
-      ['settings-panel', '.settings-panel-scroll', 'settings', 'Close Settings', 'toggle-settings-panel-button']
+  function panelCloseButton(panel, toggleId, icon, label) {
+    const close = panel.querySelector('.toc-close-wrap button');
+    if (!close) return null;
+    const button = createButton(panel.id + '-toolbar-close', label, label, icon);
+    button.classList.add('button-on');
+    button.setAttribute('aria-controls', panel.id);
+    button.addEventListener('click', () => {
+      close.click();
+      document.getElementById(toggleId)?.focus({ preventScroll: true });
+    });
+    return button;
+  }
+
+  function setupPanelButtons(screenSaver) {
+    const toc = document.getElementById('toc');
+    const navigation = toc?.querySelector('.toc-controls');
+    if (navigation && !navigation.querySelector('#toggle-menu-close-button, #toc-toolbar-close')) {
+      const menuButton = panelCloseButton(toc, 'toggle-menu-button', 'burger', 'Close Menu');
+      if (menuButton) navigation.prepend(menuButton);
+    }
+
+    const panel = document.getElementById('settings-panel');
+    // Pekosoft renders the same quick action row itself, including its own screen saver.
+    if (panel?.querySelector('.settings-quick-actions')) return;
+    const scroll = panel?.querySelector('.settings-panel-scroll');
+    const share = document.getElementById('share-settings-button');
+    if (!scroll) {
+      // The full-viewport Tree has its settings actions directly in its own toolbar.
+      if (screenSaver && share) {
+        screenSaver.classList.add('toc-button');
+        share.before(screenSaver);
+      }
+      return;
+    }
+
+    const settingsButton = panelCloseButton(panel, 'toggle-settings-panel-button', 'settings', 'Close Settings');
+    if (!settingsButton) return;
+
+    const quick = document.createElement('div');
+    quick.className = 'settings-quick-actions site-ui-quick-actions';
+    quick.setAttribute('role', 'group');
+    quick.setAttribute('aria-label', 'Quick settings');
+
+    for (const button of [
+      document.getElementById('toggle-mode-button'),
+      document.getElementById('toggle-fullscreen-button'),
+      screenSaver,
+      share,
+      document.getElementById('toggle-background-button'),
+      document.getElementById('reset-settings-button'),
+      settingsButton,
     ]) {
-      const panel = document.getElementById(panelId);
-      const close = panel?.querySelector('.toc-close-wrap button');
-      const row = panel?.querySelector(selector);
-      if (!close || !row) continue;
+      if (!button) continue;
+      button.setAttribute('aria-label', button.getAttribute('aria-label') || button.textContent.trim() || button.title);
+      button.classList.remove('toc-button');
+      button.classList.add('settings-toggle');
+      quick.append(button);
+    }
+    scroll.before(quick);
+  }
 
-      const button = createButton(panelId + '-toolbar-close', label, label, icon);
-      button.classList.add('button-on');
-      button.setAttribute('aria-controls', panelId);
-      button.addEventListener('click', () => {
-        close.click();
-        document.getElementById(toggleId)?.focus({ preventScroll: true });
-      });
+  function setupScreenSaver() {
+    // Keep the native implementations on sites that already have one.
+    const existing = document.getElementById('screen-saver-button');
+    if (existing || document.getElementById('screen-saver')) return existing;
+    if (!document.getElementById('toggle-mode-button')) return null;
 
-      if (panelId === 'toc') {
-        row.prepend(button);
-      } else {
-        button.classList.add('toc-button');
-        row.insertBefore(button, row.querySelector(':scope > #settings-feedback'));
+    const button = createButton('screen-saver-button', 'Screen saver', 'Starts the screen saver', 'display');
+    const label = document.createElement('span');
+    label.textContent = 'Screen saver';
+    button.append(label);
+    const overlay = document.createElement('div');
+    overlay.className = 'site-ui-screen-saver';
+    if (options.rootInversion === 'true') overlay.classList.add('site-ui-screen-saver-root-inversion');
+    overlay.hidden = true;
+    overlay.setAttribute('aria-hidden', 'true');
+
+    const mark = document.createElement('span');
+    mark.className = 'site-ui-screen-saver-mark';
+    const icon = document.querySelector('link[rel~="icon"]');
+    if (icon) {
+      const url = new URL(icon.href, location.href);
+      if (url.origin === location.origin) mark.style.maskImage = 'url(' + JSON.stringify(url.href) + ')';
+    }
+    if (!mark.style.maskImage) mark.append(createIcon('display'));
+    overlay.append(mark);
+    document.body.append(overlay);
+
+    const key = 'global.screen_saver';
+    const enabled = () => localStorage.getItem(key) === 'true';
+    let timer;
+    let ownsFullscreen = false;
+    let pendingFullscreen;
+    function updateButton() {
+      button.classList.toggle('button-on', enabled());
+      button.setAttribute('aria-pressed', String(enabled()));
+    }
+    function schedule() {
+      window.clearTimeout(timer);
+      if (overlay.hidden && enabled() && !document.hidden) {
+        timer = window.setTimeout(() => start(false), 10 * 60 * 1000);
       }
     }
+    function exitOwnedFullscreen() {
+      if (!ownsFullscreen) return;
+      ownsFullscreen = false;
+      if (document.fullscreenElement === document.documentElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+    function start(fullscreen) {
+      window.clearTimeout(timer);
+      overlay.hidden = false;
+      if (fullscreen && !pendingFullscreen && !document.fullscreenElement && document.fullscreenEnabled &&
+          typeof document.documentElement.requestFullscreen === 'function') {
+        pendingFullscreen = document.documentElement.requestFullscreen().then(() => {
+          ownsFullscreen = document.fullscreenElement === document.documentElement;
+          if (overlay.hidden) exitOwnedFullscreen();
+        }).catch(() => {}).finally(() => { pendingFullscreen = null; });
+      }
+    }
+    function stop() {
+      overlay.hidden = true;
+      exitOwnedFullscreen();
+      schedule();
+    }
+    button.addEventListener('click', () => {
+      const next = !enabled();
+      localStorage.setItem(key, String(next));
+      updateButton();
+      if (next) start(true);
+      else stop();
+    });
+
+    for (const eventName of ['pointermove', 'pointerdown', 'touchstart', 'wheel', 'keydown']) {
+      document.addEventListener(eventName, () => {
+        if (overlay.hidden) schedule();
+      }, { capture: true, passive: true });
+    }
+    for (const eventName of ['click', 'keydown']) {
+      document.addEventListener(eventName, event => {
+        if (overlay.hidden || (eventName === 'keydown' && event.key !== 'Escape')) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        stop();
+      }, true);
+    }
+    document.addEventListener('fullscreenchange', () => {
+      if (ownsFullscreen && !document.fullscreenElement) {
+        ownsFullscreen = false;
+        stop();
+      }
+    });
+    document.addEventListener('visibilitychange', schedule);
+    window.addEventListener('pagehide', () => window.clearTimeout(timer));
+    window.addEventListener('pageshow', schedule);
+    window.addEventListener('storage', event => {
+      if (event.key !== null && event.key !== key) return;
+      updateButton();
+      if (!enabled() && !overlay.hidden) stop();
+      else schedule();
+    });
+    updateButton();
+    schedule();
+    return button;
   }
 
   function setupNavigation() {
@@ -349,7 +488,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     setupBackground();
     setupNavigation();
-    setupPanelButtons();
+    setupPanelButtons(setupScreenSaver());
     setupOverviewViews();
     markExternalLinks(document);
     new MutationObserver(records => {

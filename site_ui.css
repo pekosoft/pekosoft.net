@@ -157,25 +157,51 @@ body.settings-sidebar-open:has(#settings-panel-toolbar-close, .settings-quick-ac
   background: transparent;
 }
 
-/* Sites with only quick actions keep the existing accessible button names. */
-#settings-panel:has(> .toc-close-wrap) > .settings-panel-scroll {
+/* Same fixed, icon-only row as the native Settings header. */
+#settings-panel > .site-ui-quick-actions {
+  box-sizing: border-box;
   display: flex;
-  flex-wrap: wrap;
-  align-content: flex-start;
+  flex: 0 0 auto;
+  align-items: center;
   justify-content: space-between;
-  gap: 4px;
+  width: 100%;
   padding: 4px;
 }
 
-#settings-panel:has(> .toc-close-wrap) .settings-panel-scroll > .toc-button {
+#settings-panel > .site-ui-quick-actions > button {
+  display: grid;
+  place-items: center;
+  flex: 0 1 32px;
   width: 32px;
+  min-width: 0;
   height: 32px;
-  min-height: 32px;
-  justify-content: center;
+  min-height: 0;
+  margin: 0;
   padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--white);
 }
 
-#settings-panel:has(> .toc-close-wrap) .toc-button > span {
+#settings-panel > .site-ui-quick-actions > .button-on {
+  color: var(--color1);
+}
+
+#settings-panel > .site-ui-quick-actions > button:disabled {
+  color: var(--grey2);
+}
+
+#settings-panel > .site-ui-quick-actions > button > .icons {
+  width: min(100%, 28px);
+  height: auto;
+  aspect-ratio: 1;
+}
+
+#settings-panel > .site-ui-quick-actions > button:hover > .icons {
+  opacity: .8;
+}
+
+#settings-panel > .site-ui-quick-actions > button > span {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -184,8 +210,46 @@ body.settings-sidebar-open:has(#settings-panel-toolbar-close, .settings-quick-ac
   white-space: nowrap;
 }
 
-#settings-panel #settings-feedback {
-  flex-basis: 100%;
+.site-ui-screen-saver:not([hidden]) {
+  display: grid;
+  place-items: center;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  background: #000;
+  perspective: 1200px;
+}
+
+/* The saver stays black in both interface modes, including inverted themes. */
+html.invert-colors body > .site-ui-screen-saver { filter: none; }
+html.invert-colors body > .site-ui-screen-saver-root-inversion { filter: invert(1) hue-rotate(180deg); }
+
+.site-ui-screen-saver-mark {
+  display: grid;
+  place-items: center;
+  width: min(42vmin, 512px);
+  aspect-ratio: 1;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+  animation: site-ui-screen-saver-spin 8s linear infinite;
+}
+
+.site-ui-screen-saver-mark:not(:has(.icons)) { background: #222; }
+
+.site-ui-screen-saver-mark > .icons {
+  width: 100%;
+  height: 100%;
+  fill: #222;
+}
+
+@keyframes site-ui-screen-saver-spin {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-ui-screen-saver-mark { animation: none; }
 }
 
 #toc :is(a, button):focus-visible, #settings-panel button:focus-visible {

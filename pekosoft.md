@@ -258,14 +258,17 @@ and Beta playback sequences and existing tool Settings. Do not add page or modul
 Header logos are not selectable, without disabling their links or context
 menus. On Pekosoft only, TOC and Settings span the viewport even with Status bar on.
 On desktop, the heading and Status bar occupy the space between open sidebars.
-Pekosoft pins the Menu icon before Home and puts Dark mode, Fullscreen, Screen
-saver, Share, Background, Reset and Settings in a pinned, icon-only Settings
-row. Keep the Menu and Settings icons in the same positions whether their
-panels are open or closed. Use 6px of horizontal padding inside both panels'
+All sites pin the Menu icon before Home, Previous page, Play and Next page.
+Pin Dark mode, Fullscreen, Screen saver, Share, Background, Reset and Settings
+in that order in an icon-only Settings row. Keep the Menu and Settings icons in
+the same positions whether their panels are open or closed. The shared screen
+saver is off by default, starts when selected, and returns after ten idle
+minutes while enabled. Use each site's mark and leave existing native savers
+in place where they already provide a site- or tool-specific mark. Use 6px of horizontal padding inside both panels'
 list rows and Settings field rows so their contents align with the pinned
 toolbar icons. Both panels keep a Close button at the bottom below the
-scrolling content. These are site-local adjustments. Keep the shared component
-unchanged.
+scrolling content. Keep site-specific Settings fields and layout overrides local;
+maintain the toolbar order and shared screen saver in the shared component.
 
 Existing page and section heading bars use the shared `site_ui.css` rules.
 Single-line bars are 48px high with 8px vertical and 10px horizontal padding.

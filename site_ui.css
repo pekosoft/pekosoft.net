@@ -59,6 +59,12 @@
   font-size: 24px;
 }
 
+/* Preserve header alignment while each open panel provides its own toggle. */
+body.toc-sidebar-open:has(#toc-toolbar-close, #toc .toc-controls #toggle-menu-close-button) #toggle-menu-button,
+body.settings-sidebar-open:has(#settings-panel-toolbar-close, .settings-quick-actions #toggle-settings-panel-close-button) #toggle-settings-panel-button {
+  visibility: hidden;
+}
+
 #toc, #settings-panel {
   box-sizing: border-box;
   background: var(--grey1);

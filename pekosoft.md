@@ -222,7 +222,9 @@ keep their existing sizes. Every column supports header-edge resizing with a 4px
 double-tap to restore its default width. Drag the body of a header, or
 focus it and use Alt+Left or Alt+Right, to move its column. Save order per
 table and per Reference table selection. Keep the resize gesture, widths
-and the original cell controls attached to the same column.
+and the original cell controls attached to the same column. BPM Calculator's
+Value column uses an authored base width. It can be resized and that choice
+is saved, but it does not grow to take up spare table space.
 
 The scroller owns a standalone table's left and right edges so they stay
 visible during horizontal scrolling. A table scroller that sits flush

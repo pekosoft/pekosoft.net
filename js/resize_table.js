@@ -7,6 +7,19 @@ function isCompactTableColumn(header) {
   return header.dataset.compactColumn !== undefined;
 }
 
+// Authored base widths may be resized manually, but don't absorb spare space.
+function getTableColumnBaseWidth(header) {
+  const width = Number(header.dataset.columnBaseWidth);
+  return Number.isFinite(width) && width >= TABLE_COLUMN_MIN_WIDTH ? width : 0;
+}
+
+function getTableColumnFillHeaders(headers) {
+  const flexible = headers.filter(header => !isCompactTableColumn(header) && !getTableColumnBaseWidth(header));
+  const preferred = flexible.find(header => header.hasAttribute('data-column-fill'));
+  if (preferred) return [preferred];
+  return headers.some(getTableColumnBaseWidth) ? flexible : flexible.slice(0, 1);
+}
+
 function shouldHideCompactColumnLabel(width, squareWidth, labelWidth, availableWidth) {
   return width <= squareWidth + 1 || Math.ceil(labelWidth) > availableWidth;
 }
@@ -186,14 +199,12 @@ function setupResizableTables() {
       const headers = getVisibleHeaders();
       if (!headers.length) return;
 
-      const fillHeader = compactHeaders.length
-        ? headers.find(header => header.hasAttribute('data-column-fill') && !isCompactTableColumn(header))
-          || headers.find(header => !isCompactTableColumn(header))
-        : null;
-      table.classList.toggle('compact-columns-only', compactHeaders.length > 0 && !fillHeader);
+      const fillHeaders = compactHeaders.length ? getTableColumnFillHeaders(headers) : [];
+      table.classList.toggle('compact-columns-only', compactHeaders.length > 0 && !fillHeaders.length);
       const savedWidths = readSavedTableColumnWidths(table);
       headers.forEach(header => {
-        const width = Math.round(header.getBoundingClientRect().width);
+        const baseWidth = getTableColumnBaseWidth(header);
+        const width = baseWidth || Math.round(header.getBoundingClientRect().width);
         if (width > 0 && !header.dataset.defaultColumnWidth) {
           header.dataset.defaultColumnWidth = String(width);
         }
@@ -223,7 +234,7 @@ function setupResizableTables() {
         && minimumTableWidth !== previousMinimumTableWidth) {
         const scale = minimumTableWidth / previousMinimumTableWidth;
         headers.forEach((header) => {
-          if (isCompactTableColumn(header)) return;
+          if (isCompactTableColumn(header) || getTableColumnBaseWidth(header)) return;
           header.dataset.columnWidth = String(Number(header.dataset.columnWidth) * scale);
           header.dataset.defaultColumnWidth = String(Number(header.dataset.defaultColumnWidth) * scale);
           header.style.width = `${header.dataset.columnWidth}px`;
@@ -237,10 +248,13 @@ function setupResizableTables() {
       let syncedWidth = headers.reduce((width, header) => {
         return width + Number(header.dataset.columnWidth || 0);
       }, 0);
-      if (fillHeader && syncedWidth < minimumTableWidth) {
-        const fillWidth = Number(fillHeader.dataset.columnWidth) + minimumTableWidth - syncedWidth;
-        fillHeader.dataset.columnWidth = String(fillWidth);
-        fillHeader.style.width = `${fillWidth}px`;
+      if (fillHeaders.length && syncedWidth < minimumTableWidth) {
+        const extraWidth = (minimumTableWidth - syncedWidth) / fillHeaders.length;
+        fillHeaders.forEach(header => {
+          const fillWidth = Number(header.dataset.columnWidth) + extraWidth;
+          header.dataset.columnWidth = String(fillWidth);
+          header.style.width = `${fillWidth}px`;
+        });
         syncedWidth = minimumTableWidth;
       }
       const updatesWidth = (isUpdatesTable() ? table.parentElement?.clientWidth : 0) || 0;

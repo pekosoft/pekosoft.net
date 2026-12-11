@@ -26,7 +26,7 @@
             <th id="select-header" title="Select row" data-compact-column><span class="compact-column-label">Select</span></th>
             <th id="play-header" title="Play note duration" data-compact-column><span class="compact-column-label">Play</span></th>
             <th id="note-header" title="Note symbol" data-compact-column><span class="compact-column-label">Note</span></th>
-            <th id="value-header" title="Note value">Value</th>
+            <th id="value-header" title="Note value" data-column-base-width="110">Value</th>
             <th id="ms-header" title="Delay time in milliseconds">Ms</th>
             <th id="hz-header" title="Frequency in Hertz">Hz</th>
             <th id="cm-header" title="Wavelength in centimeters">Cm</th>

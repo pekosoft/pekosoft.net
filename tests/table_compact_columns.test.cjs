@@ -74,3 +74,25 @@ test('BPM Calculator authors Play second in its headers and rows', () => {
   assert.match(template, /id="select-header"[^\n]*\n\s*<th id="play-header"/);
   assert.match(read('js/bpm_calculator.js'), /class="select-field"[^\n]*\n\s*\$\{state\.columns\.play/);
 });
+
+test('authored widths keep Value out of fill while leaving saved resize widths intact', () => {
+  const { context, table, state, headers } = setup();
+  const [play, name] = headers;
+  const value = { textContent: 'Value', dataset: { columnBaseWidth: '110', columnWidth: '158' } };
+  const time = { textContent: 'Ms', dataset: {} };
+  for (const header of [play, name, value, time]) header.hasAttribute = () => false;
+
+  assert.equal(context.getTableColumnBaseWidth(value), 110);
+  assert.equal(context.getTableColumnBaseWidth(name), 0);
+  assert.deepEqual([...context.getTableColumnFillHeaders([play, value, name, time])], [name, time]);
+  assert.deepEqual([...context.getTableColumnFillHeaders([play, value])], []);
+  assert.deepEqual([...context.getTableColumnFillHeaders([play, name, time])], [name]);
+  time.hasAttribute = attr => attr === 'data-column-fill';
+  assert.deepEqual([...context.getTableColumnFillHeaders([play, value, name, time])], [time]);
+
+  headers.push(value);
+  context.saveTableColumnWidths(table);
+  const key = 'site.table-column-widths.v1:/audio_player:track-table';
+  assert.equal(JSON.parse(state.get(key)).Value, 158);
+  assert.match(read('tools/bpm_calculator.php'), /id="value-header"[^>]*data-column-base-width="110"/);
+});

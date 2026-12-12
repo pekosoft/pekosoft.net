@@ -128,4 +128,12 @@
   height: 100%;
 }
 
+#turntable-label-art {
+  object-fit: cover;
+}
+
+.turntable-wrapper:has(#turntable-label-art:not([hidden])) .diameter-overlay .label-overlay {
+  background: transparent;
+}
+
 /* END OF FILE */

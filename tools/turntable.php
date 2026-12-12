@@ -23,6 +23,7 @@
       <div class="turntable-wrapper">
         <div class="turntable">
           <div class="rotation-line"></div>
+          <img id="turntable-label-art" class="label-overlay label-large" alt="" hidden>
         </div>
         <div class="diameter-overlay">
           <div class="center-hole"></div>
@@ -76,6 +77,16 @@
                 <use href="/icons.svg#label_l" />
               </svg>
               <span class="button-text">Label L</span>
+            </button>
+
+            <input id="turntable-label-file" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,.bmp" hidden>
+            <button id="turntable-label-import" type="button" class="square" title="Import label image">
+              <svg class="icons" aria-hidden="true"><use href="/icons.svg#open" /></svg>
+              <span class="button-text">Import</span>
+            </button>
+            <button id="turntable-label-clear" type="button" class="square" title="Remove label image" disabled>
+              <svg class="icons" aria-hidden="true"><use href="/icons.svg#delete" /></svg>
+              <span class="button-text">Remove</span>
             </button>
           </div>
         </fieldset>

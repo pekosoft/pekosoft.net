@@ -25,8 +25,59 @@ const jukeboxButton = document.getElementById('jukebox-button');
 const centerHole = document.querySelector('.center-hole');
 const btnLabelS = document.getElementById('label-s-button');
 const btnLabelL = document.getElementById('label-l-button');
-const labelSmall = document.querySelector('.label-small');
-const labelLarge = document.querySelector('.label-large');
+const labelSmall = document.querySelector('.diameter-overlay .label-small');
+const labelLarge = document.querySelector('.diameter-overlay .label-large');
+const labelArt = document.getElementById('turntable-label-art');
+const labelFile = document.getElementById('turntable-label-file');
+const labelImport = document.getElementById('turntable-label-import');
+const labelClear = document.getElementById('turntable-label-clear');
+let labelArtUrl = '';
+let labelArtSelection = 0;
+
+function sizeLabelArt() {
+  if (!labelArt) return;
+  const small = !labelSmall.classList.contains('hidden') && labelLarge.classList.contains('hidden');
+  labelArt.classList.toggle('label-small', small);
+  labelArt.classList.toggle('label-large', !small);
+}
+
+function clearLabelArt() {
+  if (!labelArt) return;
+  labelArtSelection++;
+  labelArt.hidden = true;
+  labelArt.removeAttribute('src');
+  if (labelArtUrl) URL.revokeObjectURL(labelArtUrl);
+  labelArtUrl = '';
+  labelClear.disabled = true;
+}
+
+labelImport?.addEventListener('click', () => labelFile.click());
+labelClear?.addEventListener('click', clearLabelArt);
+labelFile?.addEventListener('change', async () => {
+  const file = labelFile.files[0];
+  labelFile.value = '';
+  if (!file || !/\.(png|jpe?g|webp|bmp)$/i.test(file.name)) return;
+  const selection = ++labelArtSelection;
+  const url = URL.createObjectURL(file);
+  const image = new Image();
+  image.src = url;
+  try {
+    await image.decode();
+  } catch {
+    URL.revokeObjectURL(url);
+    return;
+  }
+  if (selection !== labelArtSelection) {
+    URL.revokeObjectURL(url);
+    return;
+  }
+  if (labelArtUrl) URL.revokeObjectURL(labelArtUrl);
+  labelArtUrl = url;
+  sizeLabelArt();
+  labelArt.src = url;
+  labelArt.hidden = false;
+  labelClear.disabled = false;
+});
 const btnGuides = document.getElementById("guides-button");
 const rulersButton = document.getElementById('rulers-button');
 const btnTimelineRPM = document.getElementById('toggle-timeline-rpm-button');
@@ -920,6 +971,8 @@ resetButton.addEventListener('click', () => {
     applyHoleMode('standard');
   }
 
+  clearLabelArt();
+
   // Reset Label S button and state
   if (typeof labelSmall !== 'undefined') {
     labelSmall.classList.add('hidden');
@@ -975,12 +1028,14 @@ btnLabelS.addEventListener('click', () => {
   labelSmall.classList.toggle('hidden');
   btnLabelS.classList.toggle('button-on', !labelSmall.classList.contains('hidden'));
   localStorage.setItem('turntable.label_s', !labelSmall.classList.contains('hidden'));
+  sizeLabelArt();
 });
 
 btnLabelL.addEventListener('click', () => {
   labelLarge.classList.toggle('hidden');
   btnLabelL.classList.toggle('button-on', !labelLarge.classList.contains('hidden'));
   localStorage.setItem('turntable.label_l', !labelLarge.classList.contains('hidden'));
+  sizeLabelArt();
 
   redrawTimeline();
 });

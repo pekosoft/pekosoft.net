@@ -65,7 +65,7 @@ Use `Pekosoft` as the front page's HTML title and `Pekosoft - Page` on other
 pages, including `Pekosoft - Tap Pad`. Keep Open Graph titles in the same
 brand-first order. This title convention applies to every registered site.
 
-Use **Free online audio tools.** as Pekosoft's sole product description in site metadata and sharing previews. In the front-page intro, follow the opening sentence with "Fast, responsive and straightforward to use." before the tool links. Keep functional descriptions of individual tools. General Help introduces the site with: "Pekosoft is free online audio tools. Have fun with Metronome, BPM Calculator, Tap Pad and Turntable."
+Use **Free online audio tools.** as Pekosoft's sole product description in site metadata and sharing previews. End the front-page intro with "Fast, responsive and straightforward to use." after the tool links. Keep functional descriptions of individual tools. General Help introduces the site with: "Pekosoft is free online audio tools. Have fun with Metronome, BPM Calculator, Tap Pad and Turntable."
 
 Keep social posts and other promotional copy minimal. Use only the existing front-page one-liners for tool descriptions. Do not invent descriptions, slogans or calls to action such as "Try it at pekosoft.net".
 

@@ -591,7 +591,8 @@ test('launch introduction and shared previews use the approved product descripti
   assert.equal(help.diagnostics, '');
   assert.match(frontPage.body, /<meta name="description" content="Free online audio tools\.">/);
   assert.match(frontPage.body, /<meta property="og:description" content="Free online audio tools\.">/);
-  assert.match(frontPage.body, /<p class="site-intro">Pekosoft is free online audio tools\. Fast, responsive and straightforward to use\. Have fun with /);
+  const intro = frontPage.body.match(/<p class="site-intro">([^]*?)<\/p>/)?.[1];
+  assert.equal(intro?.replace(/<\/?a\b[^>]*>/g, ''), 'Pekosoft is free online audio tools. Have fun with Metronome, BPM Calculator, Tap Pad and Turntable. Fast, responsive and straightforward to use.');
   const helpText = help.body.replace(/<\/?a\b[^>]*>/g, '').replace(/\s+/g, ' ');
   assert.match(helpText, /Pekosoft is free online audio tools\. Have fun with Metronome, BPM Calculator, Tap Pad and Turntable\./);
   assert.doesNotMatch(help.body, /alpha versions|Not ready for real use|<h1>Open source<\/h1>/);

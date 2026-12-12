@@ -300,7 +300,7 @@ body {
   text-align: center;
 }
 
-@container site-intro (width < 800px) {
+@container site-intro (width < 1280px) {
   .site-intro {
     text-align: justify;
   }

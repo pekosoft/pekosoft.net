@@ -290,12 +290,17 @@ body {
   background-color: var(--black);
 }
 
-/* Homepage prose follows the shared 800px mobile layout breakpoint. */
+/* Match alignment to usable intro width, including when sidebars are open. */
+.site-intro-frame {
+  container: site-intro / inline-size;
+  text-align: center;
+}
+
 .site-intro {
   text-align: center;
 }
 
-@media (width < 800px) {
+@container site-intro (width < 800px) {
   .site-intro {
     text-align: justify;
   }

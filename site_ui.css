@@ -5,10 +5,10 @@
   --navigation-icon-size: 28px;
   --section-gap: 16px;
   --text-panel-padding: 10px;
-  /* At the standard 22px body size: page 28px, section 26px, small 24px. */
-  --page-heading-size: calc(var(--font-size, 22px) + 6px);
-  --section-heading-size: calc(var(--font-size, 22px) + 4px);
-  --small-heading-size: calc(var(--font-size, 22px) + 2px);
+  /* Heading sizes stay fixed, independently of the body Font setting. */
+  --page-heading-size: 28px;
+  --section-heading-size: var(--page-heading-size);
+  --small-heading-size: 24px;
   --heading-family: Arial, sans-serif;
   --heading-weight: 700;
   --heading-line-height: 1.25;

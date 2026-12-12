@@ -212,6 +212,8 @@ body.settings-sidebar-open:has(#settings-panel-toolbar-close, .settings-quick-ac
 
 .site-ui-screen-saver, .screen-saver {
   --screen-saver-mark-size: min(72vmin, 1024px);
+  /* Keep the projected corners inside the viewport without shrinking the mark. */
+  --screen-saver-perspective: max(1200px, calc(2.5 * var(--screen-saver-mark-size)));
 }
 
 .site-ui-screen-saver[hidden] { display: none; }
@@ -223,7 +225,7 @@ body.settings-sidebar-open:has(#settings-panel-toolbar-close, .settings-quick-ac
   inset: 0;
   z-index: 2147483647;
   background: #000;
-  perspective: 1200px;
+  perspective: var(--screen-saver-perspective);
 }
 
 /* The saver stays black in both interface modes, including inverted themes. */

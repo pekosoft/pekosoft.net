@@ -411,7 +411,9 @@ Screen saver starts from its Settings option or after 10 minutes without
 pointer, touch, keyboard or wheel activity. Tool pages and their Help, History
 and About pages show the current tool icon. Other pages use the Pekosoft floppy
 icon (`icons.svg#index`). Shared and native screensavers size their mark to
-72% of the shorter viewport side, capped at 1024px.
+72% of the shorter viewport side, capped at 1024px. Increase the
+perspective distance with the mark size so its corners stay visible throughout
+the rotation.
 Starting Screen saver from Settings enters browser fullscreen when available;
 automatic activation remains viewport-filling because browsers require a
 current user gesture for fullscreen requests. Click or tap dismisses Screen

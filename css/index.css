@@ -83,8 +83,6 @@ body {
 }
 
 h1 {
-  font-size: 24px;
-  font-weight: bold;
   margin: 0px;
 }
 
@@ -1606,6 +1604,7 @@ li h1 img {
 }
 
 .index-page .item h1 {
+  font-size: var(--section-heading-size);
   color: var(--color1);
 }
 
@@ -2918,6 +2917,7 @@ nav.help-section-links > a {
 }
 
 .feature-row h1 {
+  font-size: var(--section-heading-size);
   margin: 0 0 6px;
 }
 
@@ -3095,8 +3095,6 @@ nav.help-section-links > a {
     min-height: 52px;
     padding-left: 62px;
     padding-top: 2px;
-    font-size: 22px;
-    line-height: 1.2;
   }
 
   .history-heading-version,
@@ -3230,6 +3228,7 @@ body.module-order-dragging .module-maximized .module-header {
 }
 
 .module-header-left {
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -3246,9 +3245,8 @@ body.module-order-dragging .module-maximized .module-header {
 }
 
 .module-title {
-  font-size: var(--font-size);
-  font-weight: 600;
-  white-space: nowrap;
+  font: var(--heading-weight) var(--section-heading-size)/var(--heading-line-height) var(--heading-family);
+  overflow-wrap: anywhere;
   user-select: none;
 }
 

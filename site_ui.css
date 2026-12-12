@@ -5,6 +5,13 @@
   --navigation-icon-size: 28px;
   --section-gap: 16px;
   --text-panel-padding: 10px;
+  /* At the standard 22px body size: page 28px, section 26px, small 24px. */
+  --page-heading-size: calc(var(--font-size, 22px) + 6px);
+  --section-heading-size: calc(var(--font-size, 22px) + 4px);
+  --small-heading-size: calc(var(--font-size, 22px) + 2px);
+  --heading-family: Arial, sans-serif;
+  --heading-weight: 700;
+  --heading-line-height: 1.25;
 }
 
 .sr-only {
@@ -25,6 +32,17 @@
   user-select: none;
 }
 
+/* Shared document typography. Navigation, controls and image logotypes keep their own sizing. */
+:is(h1, h2, h3, h4, h5, h6):not(:where(#toc *, #settings-panel *)) {
+  font-family: var(--heading-family);
+  font-weight: var(--heading-weight);
+  line-height: var(--heading-line-height);
+}
+
+h1 { font-size: var(--page-heading-size); }
+h2 { font-size: var(--section-heading-size); }
+:is(h3, h4, h5, h6) { font-size: var(--small-heading-size); }
+
 .top-line,
 .page-heading,
 .section-heading {
@@ -43,20 +61,19 @@
   flex: 1;
   min-width: 0;
   margin: 0;
-  font-family: Arial, sans-serif;
-  font-weight: bold;
-  line-height: 32px;
+  line-height: max(32px, 1.125em);
   text-align: center;
   overflow-wrap: anywhere;
 }
 
-:is(.top-line, .page-heading, .section-heading) > h1 {
-  font-size: 28px;
+:is(.top-line, .page-heading, .section-heading) > :is(h1, h2) {
+  font-size: var(--section-heading-size);
 }
 
-:is(.top-line, .page-heading, .section-heading) > h2,
-.section-heading > h1 {
-  font-size: 24px;
+.top-line > h1,
+.page-heading > :is(h1, h2),
+.site-page-title {
+  font-size: var(--page-heading-size);
 }
 
 /* Preserve header alignment while each open panel provides its own toggle. */

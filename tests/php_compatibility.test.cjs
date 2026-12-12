@@ -319,7 +319,7 @@ test('demo presents the four official tools with only playback controls and clea
     ['Simple', 'star'],
     ['Documented', 'reference'],
     ['Secure', 'lock'],
-    ['Open source', 'github'],
+    ['Source available', 'github'],
     ['Customizable', 'settings']
   ].entries()) {
     const point = ending[index + 1];

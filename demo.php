@@ -156,7 +156,7 @@ $embedded = ($_GET['embedded'] ?? '') === '1';
         <svg class="demo-icon" data-demo-point-icon viewBox="0 0 512 512" aria-hidden="true">
           <use href="/icons.svg?v=<?php echo $iconVersion; ?>#github"></use>
         </svg>
-        <h1 id="demo-point-source">Open source</h1>
+        <h1 id="demo-point-source">Source available</h1>
       </section>
       <section class="demo-slide" data-demo-slide data-duration="1000" aria-labelledby="demo-point-customizable" hidden>
         <svg class="demo-icon" data-demo-point-icon="fade" viewBox="0 0 512 512" aria-hidden="true">

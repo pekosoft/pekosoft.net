@@ -9,7 +9,7 @@ const script = fs.readFileSync(path.join(__dirname, '..', 'js', 'demo.js'), 'utf
 const audioScript = fs.readFileSync(path.join(__dirname, '..', 'js', 'audio.js'), 'utf8');
 const template = fs.readFileSync(path.join(__dirname, '..', 'demo.php'), 'utf8');
 
-function createDemo({ blocked = false, embedded = false, fullscreenFailure = false, theme = 'dark', random = Math.random, audioRate = 1, outputLatency = 0 } = {}) {
+function createDemo({ blocked = false, embedded = false, fullscreenFailure = false, theme = 'dark', globalSound = true, random = Math.random, audioRate = 1, outputLatency = 0 } = {}) {
   let now = 0;
   let nextFrame = 0;
   const frames = new Map();
@@ -17,7 +17,7 @@ function createDemo({ blocked = false, embedded = false, fullscreenFailure = fal
   let nextTimer = 0;
   const contexts = [];
   const errors = [];
-  const storage = new Map([['global.theme', theme]]);
+  const storage = new Map([['global.theme', theme], ['global.sound', String(globalSound)]]);
   const rootClasses = new Set(theme === 'light' ? ['invert-colors'] : []);
   const element = () => ({
     attributes: {},
@@ -266,6 +266,11 @@ function createDemo({ blocked = false, embedded = false, fullscreenFailure = fal
       if (theme === null) storage.clear();
       else localStorage.setItem('global.theme', theme);
       window.handlers.storage({ key: theme === null ? null : 'global.theme', storageArea: localStorage });
+    },
+    changeStoredSound(enabled) {
+      if (enabled === null) storage.clear();
+      else localStorage.setItem('global.sound', enabled);
+      window.handlers.storage({ key: enabled === null ? null : 'global.sound', storageArea: localStorage });
     },
     advance(milliseconds) {
       now += milliseconds;
@@ -1055,6 +1060,46 @@ test('keyboard taps match each typed character and resume without replaying prev
   assert.equal(remaining.length, keys.length - 3);
   assert.ok(Math.abs(remaining[0].startTime - 31.66) < 1e-9);
   assert.deepEqual(demo.errors, []);
+});
+
+test('Demo starts muted when Settings Sound is off and unmutes at the current position', async () => {
+  for (const embedded of [false, true]) {
+    const demo = createDemo({ embedded, globalSound: false });
+    if (embedded) demo.start.click();
+    await settleAudio();
+    assert.equal(demo.sound.attributes['aria-pressed'], 'false');
+    assert.equal(demo.contexts.length, 0);
+    demo.advance(6000);
+    assert.equal(demo.active(), 1);
+    demo.changeStoredSound(true);
+    await settleAudio();
+    assert.equal(demo.sound.attributes['aria-pressed'], 'true');
+    assert.equal(demo.contexts[0].gains[0].gain.value, 1);
+    assert.equal(demo.active(), 1);
+    assert.equal(demo.play.attributes['aria-pressed'], 'true');
+  }
+});
+
+test('Settings Sound changes and storage resets override local mute without pausing', async () => {
+  const demo = createDemo({ embedded: true });
+  demo.start.click();
+  await settleAudio();
+  const context = demo.contexts[0];
+  demo.changeStoredSound(false);
+  assert.equal(context.gains[0].gain.value, 0);
+  demo.advance(6000);
+  assert.equal(demo.active(), 1);
+  assert.equal(demo.play.attributes['aria-pressed'], 'true');
+  demo.window.handlers['pekosoft:global-sound-change']({ detail: { enabled: true } });
+  await settleAudio();
+  assert.equal(context.gains[0].gain.value, 1);
+  demo.sound.click();
+  assert.equal(context.gains[0].gain.value, 0);
+  demo.changeStoredSound(null);
+  await settleAudio();
+  assert.equal(context.gains[0].gain.value, 1);
+  assert.equal(demo.sound.attributes['aria-pressed'], 'true');
+  assert.equal(demo.active(), 1);
 });
 
 test('Sound mutes output without stopping the presentation and Loop restarts the opening', async () => {

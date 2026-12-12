@@ -148,6 +148,8 @@ Click the Demo presentation to toggle pause and resume. Distinguish single click
 
 Fade demo audio in and out over 20 ms when Play starts, resumes or pauses, without delaying visual playback or changing the timeline. Give each scheduled playback batch its own gain before the shared analyser and Sound mute control. On pause, ramp from the current attack level, stop sources on the audio clock after the fade, then disconnect their graph when they end. A rapid resume must use an independent gain so earlier fade cleanup cannot cut off the new sound. Preserve intentional sound-effect clicks, tool transitions and mute behavior.
 
+Both standalone and embedded Demo playback follow Settings Sound on load and when it changes, without pausing or restarting the presentation. The Demo's Sound button overrides it locally until Settings Sound changes again.
+
 Include the shared moon icon as a Dark mode toggle in the Demo control row. Both standalone and embedded playback follow the site's `global.theme` preference on load and when it changes, without interrupting playback. The Demo toggle changes the same preference for the site. Keep the iframe's counter-filter in Light mode so the site root and Demo root do not invert the presentation twice.
 
 Include an icon-only Replay button in the Demo's More menu, using `icons.svg#reset`. Restart playback immediately from the beginning, whether playing, paused or finished. Preserve Sound, Loop, theme and the open menu. Fade out the old audio batch.

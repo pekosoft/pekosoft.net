@@ -60,7 +60,7 @@
   const activeSources = new Set();
   const audioNodes = new Set();
   let playing = !startButton;
-  let sound = true;
+  let sound = localStorage.getItem('global.sound') !== 'false';
   let loop = false;
   let position = 0;
   let startedAt = performance.now();
@@ -582,6 +582,18 @@
     updateControls();
   }
 
+  function setSound(enabled) {
+    if (sound === enabled) return;
+    sound = enabled;
+    audioRequest += 1;
+    if (masterGain) {
+      masterGain.gain.cancelScheduledValues(audioContext.currentTime);
+      masterGain.gain.setTargetAtTime(sound ? 1 : 0, audioContext.currentTime, 0.008);
+    }
+    if (sound) enableAudio();
+    updateControls();
+  }
+
   darkModeButton.addEventListener('click', () => {
     const theme = localStorage.getItem(themeStorageKey) === 'light' ? 'dark' : 'light';
     localStorage.setItem(themeStorageKey, theme);
@@ -589,9 +601,13 @@
   });
 
   window.addEventListener('storage', event => {
-    if (event.storageArea !== localStorage || (event.key !== themeStorageKey && event.key !== null)) return;
-    syncTheme();
+    if (event.storageArea !== localStorage) return;
+    if (event.key === themeStorageKey || event.key === null) syncTheme();
+    if (event.key === 'global.sound' || event.key === null) {
+      setSound(localStorage.getItem('global.sound') !== 'false');
+    }
   });
+  window.addEventListener('pekosoft:global-sound-change', event => setSound(event.detail.enabled));
 
   playButton.addEventListener('click', () => {
     clearTimeout(videoClickTimer);
@@ -645,14 +661,7 @@
   });
 
   soundButton.addEventListener('click', () => {
-    sound = !sound;
-    audioRequest += 1;
-    if (masterGain) {
-      masterGain.gain.cancelScheduledValues(audioContext.currentTime);
-      masterGain.gain.setTargetAtTime(sound ? 1 : 0, audioContext.currentTime, 0.008);
-    }
-    if (sound) enableAudio();
-    updateControls();
+    setSound(!sound);
   });
 
   loopButton.addEventListener('click', () => {
@@ -698,7 +707,7 @@
   render(0);
   updateControls();
   if (playing) {
-    enableAudio();
+    if (sound) enableAudio();
     frame = requestAnimationFrame(tick);
   }
 })();

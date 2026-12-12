@@ -273,6 +273,8 @@ maintain the toolbar order and shared screen saver in the shared component.
 Standalone introductions, notices and summary counts can use the shared
 `.content-frame` class for a 4px `--grey1` border. Don't frame structural
 wrappers or elements whose cards or tables already own their borders.
+Assign `.site-intro` to homepage prose: justify below 800px and center at
+800px and above. Keep headings and standalone calls to action centered.
 
 Existing page and section heading bars use the shared `site_ui.css` rules.
 Single-line bars are 48px high with 8px vertical and 10px horizontal padding.

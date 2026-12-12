@@ -290,6 +290,17 @@ body {
   background-color: var(--black);
 }
 
+/* Homepage prose follows the shared 800px mobile layout breakpoint. */
+.site-intro {
+  text-align: center;
+}
+
+@media (width < 800px) {
+  .site-intro {
+    text-align: justify;
+  }
+}
+
 /* Opt in standalone content panels; tables and their wrappers own their borders. */
 .content-frame {
   box-sizing: border-box;

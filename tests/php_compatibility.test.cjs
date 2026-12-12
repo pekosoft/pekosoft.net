@@ -631,6 +631,16 @@ test('official controls and global Sound and Rulers have matching contextual Hel
   }
 });
 
+test('About headings show the release name, version and parenthesized date', () => {
+  for (const [slug, name] of [['metronome', 'Pekosoft Metronome'], ['tuner', 'Pekosoft Tuner'], ['index', 'Pekosoft']]) {
+    const [, , version, date] = fs.readFileSync(path.join(root, 'about', `${slug}.txt`), 'utf8').trim().split(/\r?\n/);
+    const result = renderPhp('about.php', `t=${slug}`);
+    assert.equal(result.status, 200, slug);
+    assert.equal(result.diagnostics, '', slug);
+    assert.equal(result.body.match(/<h1 class="release-header">([^<]+)<\/h1>/)?.[1], `${name} ${version}. (${date})`, slug);
+  }
+});
+
 test('failed About metadata reads are logged and return only the 500 page', t => {
   const documentRoot = createFixture(t);
   fs.mkdirSync(path.join(documentRoot, 'about'));

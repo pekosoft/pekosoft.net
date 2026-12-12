@@ -277,6 +277,11 @@ html.invert-colors body > .site-ui-screen-saver-root-inversion { filter: invert(
   .site-ui-screen-saver-mark { animation: none; }
 }
 
+/* Use a single blue keyboard focus rectangle when no component sets its own. */
+:where(:focus-visible) {
+  outline: 1px solid var(--color1, #0080ff);
+}
+
 #toc :is(a, button):focus-visible, #settings-panel button:focus-visible {
   outline: 1px solid var(--color1);
   outline-offset: -1px;

@@ -286,6 +286,8 @@ Use fixed bold Arial headings: 28px for page titles, sections and module
 titles, and 24px for smaller headings. Settings Font does not resize headings.
 Keep heading bars centered and let long titles wrap where the layout permits.
 Do not add page or module headers to Pekosoft.
+Use the site’s blue accent (`--color1`) for focus outlines, including cover links.
+Keep keyboard focus visible and preserve component-specific outline offsets.
 
 Background sits directly above Reset in Settings. It is off by default,
 persists across pages and resets to off.

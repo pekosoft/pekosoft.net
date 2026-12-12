@@ -25,21 +25,14 @@ const jukeboxButton = document.getElementById('jukebox-button');
 const centerHole = document.querySelector('.center-hole');
 const btnLabelS = document.getElementById('label-s-button');
 const btnLabelL = document.getElementById('label-l-button');
-const labelSmall = document.querySelector('.diameter-overlay .label-small');
-const labelLarge = document.querySelector('.diameter-overlay .label-large');
+const labelSmall = document.querySelector('.label-small');
+const labelLarge = document.querySelector('.label-large');
 const labelArt = document.getElementById('turntable-label-art');
 const labelFile = document.getElementById('turntable-label-file');
 const labelImport = document.getElementById('turntable-label-import');
 const labelClear = document.getElementById('turntable-label-clear');
 let labelArtUrl = '';
 let labelArtSelection = 0;
-
-function sizeLabelArt() {
-  if (!labelArt) return;
-  const small = !labelSmall.classList.contains('hidden') && labelLarge.classList.contains('hidden');
-  labelArt.classList.toggle('label-small', small);
-  labelArt.classList.toggle('label-large', !small);
-}
 
 function clearLabelArt() {
   if (!labelArt) return;
@@ -73,7 +66,6 @@ labelFile?.addEventListener('change', async () => {
   }
   if (labelArtUrl) URL.revokeObjectURL(labelArtUrl);
   labelArtUrl = url;
-  sizeLabelArt();
   labelArt.src = url;
   labelArt.hidden = false;
   labelClear.disabled = false;
@@ -1028,14 +1020,12 @@ btnLabelS.addEventListener('click', () => {
   labelSmall.classList.toggle('hidden');
   btnLabelS.classList.toggle('button-on', !labelSmall.classList.contains('hidden'));
   localStorage.setItem('turntable.label_s', !labelSmall.classList.contains('hidden'));
-  sizeLabelArt();
 });
 
 btnLabelL.addEventListener('click', () => {
   labelLarge.classList.toggle('hidden');
   btnLabelL.classList.toggle('button-on', !labelLarge.classList.contains('hidden'));
   localStorage.setItem('turntable.label_l', !labelLarge.classList.contains('hidden'));
-  sizeLabelArt();
 
   redrawTimeline();
 });

@@ -129,11 +129,18 @@
 }
 
 #turntable-label-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
   object-fit: cover;
+  pointer-events: none;
 }
 
 .turntable-wrapper:has(#turntable-label-art:not([hidden])) .diameter-overlay .label-overlay {
   background: transparent;
+  box-shadow: inset 0 0 0 1px var(--grey2);
 }
 
 /* END OF FILE */

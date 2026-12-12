@@ -129,7 +129,7 @@ Calculator icons use portrait housings with subtly rounded corners. The BPM Calc
 
 Build the shared lock icon as one continuous filled outline, preserving its silhouette and shackle opening without antialiasing seams between the shackle and body.
 
-Show the Demo directly at the top of the front page, without autoplay. Display a large Play button until the visitor starts it, with no audio or timeline progress beforehand. Reuse the standalone Demo in an embedded frame and retain its playback controls. Let its bordered section fill the available content width, including with sidebars open, and cap the frame's height at 450px rather than limiting its width. Keep the presentation at 16:9 on phones and larger screens. Fit it proportionally inside the frame without stretching or cropping, centering it in any unused space. Place the four official tool icons below it, each with its existing name and functional description directly beneath the icon. Keep two tools per row on phones and increase to four only when the available content width reaches 1040px. Keep tool names as large blue linked headings, with descriptions in separate regular-weight white paragraphs and no hyphen separators. Put the social links, copyright and Focus Studios credits together inside the shared 4px grey border. Use matching top and bottom padding for the credits, without extra space below the Focus Studios logo.
+Show the homepage intro as the first content panel, followed by the Demo without autoplay. Display a large Play button until the visitor starts it, with no audio or timeline progress beforehand. Reuse the standalone Demo in an embedded frame and retain its playback controls. Let its bordered section fill the available content width, including with sidebars open, and cap the frame's height at 450px rather than limiting its width. Keep the presentation at 16:9 on phones and larger screens. Fit it proportionally inside the frame without stretching or cropping, centering it in any unused space. Place the four official tool icons below it, each with its existing name and functional description directly beneath the icon. Keep two tools per row on phones and increase to four only when the available content width reaches 1040px. Keep tool names as large blue linked headings, with descriptions in separate regular-weight white paragraphs and no hyphen separators. Put the social links, copyright and Focus Studios credits together inside the shared 4px grey border. Use matching top and bottom padding for the credits, without extra space below the Focus Studios logo.
 
 Use matching 16px gaps between the front-page Demo, tool grid and credits sections. Keep the Focus Studios logo in the credits without repeating the Pekosoft logo there.
 
@@ -273,6 +273,7 @@ maintain the toolbar order and shared screen saver in the shared component.
 Standalone introductions, notices and summary counts can use the shared
 `.content-frame` class for a 4px `--grey1` border. Don't frame structural
 wrappers or elements whose cards or tables already own their borders.
+Make the intro the first content panel below the header on every homepage.
 Place homepage prose in `.site-intro` inside a `.site-intro-frame` for a
 `--grey1` background, 4px border and standard text padding. Justify when the
 frame’s content area is under 1280px and center otherwise. Measure

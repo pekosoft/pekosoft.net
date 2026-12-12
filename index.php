@@ -22,13 +22,13 @@ if (!in_array($requestPath, ['/', '/index.php'], true)) {
 <body class="index-page">
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/elements/toc.php"); ?>
 
-  <div class="standard border index-demo">
-    <iframe src="/demo?embedded=1" title="Pekosoft demo" allowfullscreen></iframe>
-  </div>
-
   <section class="standard site-intro-frame">
     <p class="site-intro">Pekosoft is free online audio tools. Have fun with <a href="/metronome">Metronome</a>, <a href="/bpm_calculator">BPM Calculator</a>, <a href="/tap_pad">Tap Pad</a> and <a href="/turntable">Turntable</a>.</p>
   </section>
+
+  <div class="standard border index-demo">
+    <iframe src="/demo?embedded=1" title="Pekosoft demo" allowfullscreen></iframe>
+  </div>
 
   <div class="releases">
 

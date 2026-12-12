@@ -1580,8 +1580,12 @@ li h1 img {
   gap: 16px;
 }
 
-.index-demo {
+.index-page > .site-intro-frame {
   margin-top: 0;
+}
+
+.index-demo {
+  margin-top: var(--section-gap);
   padding: 0;
 }
 

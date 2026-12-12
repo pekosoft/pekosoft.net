@@ -13,6 +13,7 @@
   const statusMessage = document.querySelector('[data-demo-status]');
   const staticBackground = document.querySelector('[data-demo-static]');
   const staticNoise = document.querySelector('[data-demo-noise]');
+  const grainFrameDuration = 120;
   const openingDuration = Number(slides[0].dataset.duration);
   const openingPartDuration = openingDuration / 2;
   const openingLogo = document.querySelector('[data-demo-opening-logo]');
@@ -465,9 +466,16 @@
     }
   }
 
+  function shiftGrain(noiseFrame) {
+    const noiseTransform = `translate(${noiseFrame * 73 % 320} ${noiseFrame * 137 % 320})`;
+    if (staticNoise.getAttribute('patternTransform') !== noiseTransform) {
+      staticNoise.setAttribute('patternTransform', noiseTransform);
+    }
+  }
+
   function render(elapsed) {
     let start = 0;
-    let showingGrain = elapsed >= openingPartDuration && elapsed < openingPartDuration * 2;
+    let showingGrain = elapsed < openingDuration;
     slides.forEach((slide, index) => {
       const end = start + Number(slide.dataset.duration);
       slide.hidden = !(elapsed >= start && (elapsed < end || index === slides.length - 1));
@@ -541,10 +549,9 @@
       start = end;
     });
     staticBackground.style.display = showingGrain ? 'block' : 'none';
-    const noiseFrame = Math.floor(elapsed / 120);
-    const noiseTransform = `translate(${noiseFrame * 73 % 320} ${noiseFrame * 137 % 320})`;
-    if (showingGrain && staticNoise.getAttribute('patternTransform') !== noiseTransform) {
-      staticNoise.setAttribute('patternTransform', noiseTransform);
+    if (showingGrain) {
+      const noiseFrame = Math.floor(elapsed / grainFrameDuration);
+      shiftGrain(noiseFrame);
     }
     openingLogo.style.display = elapsed < openingPartDuration ? '' : 'none';
     const logoBlink = logoBlinkTimes.some(time => elapsed >= time && elapsed < time + logoBlinkDuration);

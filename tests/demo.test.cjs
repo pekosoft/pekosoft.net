@@ -367,19 +367,38 @@ test('keyboard activity reveals More and focused controls stay visible until foc
   assert.equal(demo.controls.hidden, true);
 });
 
-test('sparse background grains repeat during the floppy scene and freeze when paused', () => {
-  const demo = createDemo();
-  assert.equal(demo.staticBackground.style.display, 'none');
-  demo.advance(2999);
-  assert.equal(demo.staticBackground.style.display, 'none');
-  demo.advance(1);
+test('embedded Demo keeps its poster grain still and carries the frame into playback', () => {
+  const demo = createDemo({ embedded: true, globalSound: false });
   assert.equal(demo.staticBackground.style.display, 'block');
   const firstFrame = demo.staticNoise.getAttribute('patternTransform');
+  demo.advance(120);
+  assert.equal(demo.staticNoise.getAttribute('patternTransform'), firstFrame);
+  assert.equal(demo.slides[0].style.opacity, '0');
+  demo.start.click();
+  assert.equal(demo.staticNoise.getAttribute('patternTransform'), firstFrame);
   demo.advance(119);
   assert.equal(demo.staticNoise.getAttribute('patternTransform'), firstFrame);
   demo.advance(1);
+  assert.notEqual(demo.staticNoise.getAttribute('patternTransform'), firstFrame);
+  demo.play.click();
+  const pausedFrame = demo.staticNoise.getAttribute('patternTransform');
+  demo.advance(240);
+  assert.equal(demo.staticNoise.getAttribute('patternTransform'), pausedFrame);
+});
+
+test('sparse background grains repeat during the floppy scene and freeze when paused', () => {
+  const demo = createDemo();
+  assert.equal(demo.staticBackground.style.display, 'block');
+  const firstFrame = demo.staticNoise.getAttribute('patternTransform');
+  demo.advance(3000);
+  assert.equal(demo.staticBackground.style.display, 'block');
+  const openingFrame = demo.staticNoise.getAttribute('patternTransform');
+  assert.notEqual(openingFrame, firstFrame);
+  demo.advance(119);
+  assert.equal(demo.staticNoise.getAttribute('patternTransform'), openingFrame);
+  demo.advance(1);
   const nextFrame = demo.staticNoise.getAttribute('patternTransform');
-  assert.notEqual(nextFrame, firstFrame);
+  assert.notEqual(nextFrame, openingFrame);
   demo.play.click();
   demo.advance(500);
   assert.equal(demo.staticNoise.getAttribute('patternTransform'), nextFrame);
@@ -409,10 +428,11 @@ test('sparse background grains repeat during the floppy scene and freeze when pa
   assert.equal(demo.staticBackground.style.display, 'none');
   assert.equal(demo.staticNoise.getAttribute('patternTransform'), closingFrame);
   demo.play.click();
-  assert.equal(demo.staticBackground.style.display, 'none');
-  demo.advance(3000);
   assert.equal(demo.staticBackground.style.display, 'block');
   assert.equal(demo.staticNoise.getAttribute('patternTransform'), firstFrame);
+  demo.advance(3000);
+  assert.equal(demo.staticBackground.style.display, 'block');
+  assert.equal(demo.staticNoise.getAttribute('patternTransform'), openingFrame);
 });
 
 test('tool descriptions follow titles without overlap and stay until the scene ends, with pause support', () => {

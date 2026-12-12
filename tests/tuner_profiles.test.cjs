@@ -21,6 +21,7 @@ const profiles = {
 function createTuner(initialStorage = {}) {
   const storage = new Map(Object.entries(initialStorage));
   const elements = new Map();
+  const knobProfiles = [];
   const element = id => {
     if (!elements.has(id)) elements.set(id, { value: '', disabled: false });
     return elements.get(id);
@@ -37,7 +38,12 @@ function createTuner(initialStorage = {}) {
     });
   `, {
     document: { getElementById: element },
-    window: { addEventListener() {} },
+    window: {
+      addEventListener() {},
+      syncControlMenuKnob(menu) {
+        if (menu === element('profile-select')) knobProfiles.push(menu.value);
+      }
+    },
     localStorage: {
       getItem: key => storage.get(key) ?? null,
       setItem: (key, value) => storage.set(key, value),
@@ -49,7 +55,7 @@ function createTuner(initialStorage = {}) {
     updateListenButton() {}, updateSoundToggleButton() {}, redrawTimeline() {}, setStatus() {}
   });
   tuner.loadSettings();
-  return { ...tuner, storage, element };
+  return { ...tuner, storage, element, knobProfiles };
 }
 
 test('Profile menu matches every supported instrument and Chromatic', () => {
@@ -58,6 +64,18 @@ test('Profile menu matches every supported instrument and Chromatic', () => {
   const options = [...select.matchAll(/<option value="([^"]+)">/g)].map(([, value]) => value);
   assert.deepEqual(options.sort(), Object.keys(tuner.profiles).sort());
   assert.deepEqual(Object.keys(tuner.state.selectedIndex).sort(), Object.keys(profiles).sort());
+});
+
+test('Profile knob uses the shared menu binding before Tone and follows profile changes and Reset', () => {
+  const knobs = template.match(/<div class="controls-knobs wrapper">([\s\S]*?)<\/div>\s*<\/div>/)[1];
+  assert.match(knobs, /id="profile-knob"[^>]*aria-controls="profile-select"[^>]*data-control-menu-knob/);
+  assert.ok(knobs.indexOf('id="profile-knob"') < knobs.indexOf('id="tone-knob"'));
+  const tuner = createTuner({ 'tuner.profile': 'violin' });
+  assert.equal(tuner.knobProfiles.at(-1), 'violin');
+  tuner.setProfile('chromatic');
+  assert.equal(tuner.knobProfiles.at(-1), 'chromatic');
+  tuner.resetAll();
+  assert.equal(tuner.knobProfiles.at(-1), 'guitar');
 });
 
 for (const [profile, expected] of Object.entries(profiles)) {

@@ -362,6 +362,7 @@ function syncReadout() {
 function updateProfileSelect() {
   if (!profileSelect) return;
   profileSelect.value = state.profile;
+  window.syncControlMenuKnob?.(profileSelect);
 }
 
 function updateFollowButton() {

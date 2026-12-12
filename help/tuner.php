@@ -74,7 +74,7 @@
   </svg>
   <div class="justify">
     <h1>Controls <span class="object">module</span></h1>
-    Contains profile menu, follow and sound toggles, fields for detected and target values, tone type menu, and volume slider.
+    Contains Profile and Tone knobs and menus, follow and sound toggles, fields for detected and target values, and a volume slider.
   </div>
 </div>
 
@@ -96,6 +96,16 @@
       <li>Banjo: G4 D3 G3 B3 D4, using five-string open G tuning.</li>
     </ul>
     Reset clears the selected target for every profile. <span class="default">Default: Guitar.</span>
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help">
+    <use href="/icons.svg#knob"></use>
+  </svg>
+  <div class="justify">
+    <h1>Profile <span class="object">knob</span></h1>
+    Steps through the tuning profiles available in the Profile menu.
   </div>
 </div>
 

@@ -273,8 +273,9 @@ maintain the toolbar order and shared screen saver in the shared component.
 Standalone introductions, notices and summary counts can use the shared
 `.content-frame` class for a 4px `--grey1` border. Don't frame structural
 wrappers or elements whose cards or tables already own their borders.
-Place homepage prose in `.site-intro` inside a `.site-intro-frame`. Justify
-when the frame’s content area is under 1280px and center otherwise. Measure
+Place homepage prose in `.site-intro` inside a `.site-intro-frame` for a
+`--grey1` background, 4px border and standard text padding. Justify when the
+frame’s content area is under 1280px and center otherwise. Measure
 usable width after sidebars, not viewport width. Keep headings and standalone
 calls to action centered.
 

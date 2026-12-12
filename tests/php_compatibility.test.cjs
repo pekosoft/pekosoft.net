@@ -631,18 +631,18 @@ test('official controls and global Sound and Rulers have matching contextual Hel
   }
 });
 
-test('About headings show the tool name, version and parenthesized date', () => {
-  for (const [slug, name, versionPeriod] of [
-    ['metronome', 'Metronome', ''],
-    ['tap_pad', 'Tap Pad', ''],
-    ['tuner', 'Tuner', ''],
-    ['index', 'Pekosoft', '.']
+test('About headings show the name, version and parenthesized date without a trailing version period', () => {
+  for (const [slug, name] of [
+    ['metronome', 'Metronome'],
+    ['tap_pad', 'Tap Pad'],
+    ['tuner', 'Tuner'],
+    ['index', 'Pekosoft']
   ]) {
     const [, , version, date] = fs.readFileSync(path.join(root, 'about', `${slug}.txt`), 'utf8').trim().split(/\r?\n/);
     const result = renderPhp('about.php', `t=${slug}`);
     assert.equal(result.status, 200, slug);
     assert.equal(result.diagnostics, '', slug);
-    assert.equal(result.body.match(/<h1 class="release-header">([^<]+)<\/h1>/)?.[1], `${name} ${version}${versionPeriod} (${date})`, slug);
+    assert.equal(result.body.match(/<h1 class="release-header">([^<]+)<\/h1>/)?.[1], `${name} ${version} (${date})`, slug);
   }
 });
 

@@ -1367,7 +1367,7 @@ document.addEventListener("DOMContentLoaded", () => {
 // Expose applyFontSize globally for user.js
 window.applyFontSize = function (size) {
   const fontSizeValue =
-    size === "small" ? "12px" :
+    size === "small" ? "18px" :
       size === "large" ? "26px" :
         "22px";
   document.documentElement.style.setProperty("--font-size", fontSizeValue);

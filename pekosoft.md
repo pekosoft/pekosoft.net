@@ -355,7 +355,7 @@ The main shared `:root` variables currently defined in `css/index.css` are:
 ```
 
 These variables define the main Pekosoft palette, typography scale, and layout sizing.
-Settings Font uses Small (12px), Medium (22px, the default), and Large (26px).
+Settings Font uses Small (18px), Medium (22px, the default), and Large (26px).
 The homepage intro inherits this setting; Medium matches the 22px text on
 other sites.
 Settings Max width uses the horizontal Reverse icon and is off by default,

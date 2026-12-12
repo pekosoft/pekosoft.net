@@ -44,7 +44,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // FONT SIZE
 
     const fontSize = localStorage.getItem("global.font_size") || "medium";
-    applyFontSize(fontSize);
+    window.applyFontSize?.(fontSize);
 
     // BUTTON TEXT TOGGLE
 
@@ -125,14 +125,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const heading = document.querySelector(".top-heading");
     const layoutTopPadding = heading ? Math.ceil(heading.getBoundingClientRect().bottom + 16) : 64;
     document.body.style.paddingTop = `${layoutTopPadding}px`;
-  }
-
-  function applyFontSize(size) {
-    const fontSizeValue =
-      size === "small" ? "12px" :
-        size === "medium" ? "18px" :
-          "22px";
-    document.documentElement.style.setProperty("--font-size", fontSizeValue);
   }
 });
 

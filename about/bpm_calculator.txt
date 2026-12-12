@@ -1,4 +1,4 @@
 Pekosoft
 BPM Calculator
 3.0
-12-12-2026
+13-12-2026

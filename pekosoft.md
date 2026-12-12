@@ -442,7 +442,7 @@ To recover from an incomplete deployment, run Deploy site manually on `main` wit
 - Describe correlation cursors by the values they represent: current, minimum and maximum. Do not list their colors or the color of the readout.
 - Keep information needed to use a feature: interactions, units, ranges, defaults, signal meanings and the behavior of named controls such as Color, Bright, Alpha and Font. Actual data measurements such as System's screen dimensions and pixel ratio, or an adjustable Icons grid size, retain their relevant units. These are functional values, not descriptions of cosmetic styling.
 - Implementation documentation may specify CSS sizes, palette values and rendering details. Keep those details out of user-facing prose.
-- Format About headings as `Pekosoft Metronome 1.0. (17-11-2026)`, using the saved release metadata. Show the name only once on the site-wide About page.
+- Format tool About headings as `Metronome 1.0 (17-11-2026)`, using the saved release metadata. Keep the site-wide heading as `Pekosoft 2.0. (17-11-2026)`.
 - Apply this convention before adding or changing any user-facing text. Check related entries for the same issue and centralize shared behavior in General Help rather than repeating it in every tool's Help.
 
 ## Code naming convention

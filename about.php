@@ -62,8 +62,8 @@ if (file_exists($textFile)) {
         </svg>
       </a>
       <?php if (count($lines) >= 4): ?>
-        <?php $releaseHeading = $lines[0] === $lines[1] ? $lines[0] : $lines[0] . ' ' . $lines[1]; ?>
-        <h1 class="release-header"><?php echo htmlspecialchars("$releaseHeading {$lines[2]}. ({$lines[3]})"); ?></h1>
+        <?php $releaseHeading = $lines[0] === $lines[1] ? "{$lines[0]} {$lines[2]}." : "{$lines[1]} {$lines[2]}"; ?>
+        <h1 class="release-header"><?php echo htmlspecialchars("$releaseHeading ({$lines[3]})"); ?></h1>
       <?php endif; ?>
     </div>
 

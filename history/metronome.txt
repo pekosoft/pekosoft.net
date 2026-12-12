@@ -1,4 +1,4 @@
 <h1>1.0
-12-12-2026
+13-12-2026
 </h1>
 Introducing: Pekosoft Metronome. An emulated timekeeper with click sounds, blinking background, signatures, accent, tempo and volume sliders and Italian tempi. Initial release. Released with the launch of pekosoft.net.

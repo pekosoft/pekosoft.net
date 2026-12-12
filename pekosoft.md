@@ -216,7 +216,9 @@ Use `icons.svg#weight` for file size in bytes and `icons.svg#resize` for resizin
 
 All tables use 4px `--grey1` borders, `--black` body and header backgrounds and
 `--grey1` hovered-row backgrounds. Table-view icons are 16px square; landscape
-wordmarks retain their proportions at 16px high. Cards, photos and cover artwork
+wordmarks retain their proportions at 16px high. Square preview photos use
+`data-table-photo-column` on the heading and `data-table-photo` on cells. Photos
+fill the cell without padding; fallback icons keep their original size. Cards, photos and cover artwork
 keep their existing sizes. Every column supports header-edge resizing with a 4px
 `--color1` guide drawn continuously above horizontal borders and double-click or
 double-tap to restore its default width. Drag the body of a header, or

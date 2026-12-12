@@ -374,6 +374,43 @@ table:not(.table-cards) :is(.icons, .icons-small, .icon-small, .entry-metadata-i
   height: var(--table-icon-size);
 }
 
+/* Photos fill their thumbnail cells. Fallback icons keep their existing padding. */
+table:has(th[data-table-photo-column]) { --table-photo-size: 32px; }
+table:has(th[data-table-photo-column="medium"]) { --table-photo-size: 40px; }
+table:has(th[data-table-photo-column="large"]) { --table-photo-size: 50px; }
+
+table:not(.table-cards) th[data-table-photo-column] {
+  width: calc(var(--table-photo-size) + 4px);
+}
+
+table:not(.table-cards) td[data-table-photo]:has(> img, > a > img) {
+  padding: 0;
+  position: relative;
+}
+
+table:not(.table-cards) td[data-table-photo]:has(> img, > a > img)::before {
+  aspect-ratio: 1;
+  content: "";
+  display: block;
+}
+
+table:not(.table-cards) td[data-table-photo] > :is(img, a:has(> img)) {
+  display: block;
+  inset: 0;
+  position: absolute;
+}
+
+table:not(.table-cards) td[data-table-photo] img {
+  display: block;
+  height: 100%;
+  margin: 0;
+  max-height: none;
+  max-width: none;
+  object-fit: cover;
+  width: 100%;
+  border-radius: 0;
+}
+
 /* Overview view links are controls, not visited page indicators. */
 a[data-view-control] > .icons {
   fill: var(--white);

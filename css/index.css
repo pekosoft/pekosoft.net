@@ -3245,7 +3245,7 @@ body.module-order-dragging .module-maximized .module-header {
 }
 
 .module-title {
-  font: var(--heading-weight) var(--section-heading-size)/var(--heading-line-height) var(--heading-family);
+  font: var(--navigation-font);
   overflow-wrap: anywhere;
   user-select: none;
 }

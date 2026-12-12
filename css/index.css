@@ -2375,7 +2375,7 @@ body.settings-sidebar-open #toggle-settings-panel-button {
 }
 
 .index-site-info {
-  background-color: var(--black);
+  background-color: var(--grey1);
   max-width: var(--maxwidth);
   margin: 16px auto 0;
   padding: 24px 8px;

@@ -66,6 +66,7 @@ html.modules-page.module-view-maximized body {
 }
 
 body {
+  --navigation-font: bold 22px/30px Arial, sans-serif;
   color: var(--white);
   margin: 0;
   position: relative;
@@ -2420,7 +2421,7 @@ body.settings-sidebar-open #toggle-settings-panel-button {
   gap: 16px;
   align-self: stretch;
   min-height: 42px;
-  font-size: 24px;
+  font-size: 22px;
   font-weight: bold;
   padding: 0 10px;
   color: var(--white);
@@ -3131,7 +3132,7 @@ nav.help-section-links > a {
   top: 50%;
   transform: translate(-50%, -50%);
   color: var(--black);
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 900;
   font-family: Arial, sans-serif;
   pointer-events: none;
@@ -3169,7 +3170,6 @@ nav.help-section-links > a {
 
 #beat-volume-slider::after,
 #tone-volume-slider::after {
-  font-size: 24px;
   max-width: calc(100% - 12px);
   overflow: hidden;
 }

@@ -187,6 +187,8 @@
 }
 
 .demo-controls {
+  /* Seven equal-width buttons, including More, share six gaps. */
+  --demo-control-gap: max(4px, calc((100vw - 16px - 7 * var(--size2)) / 6));
   position: fixed;
   top: 8px;
   right: 8px;
@@ -195,7 +197,7 @@
   display: flex;
   flex-direction: row-reverse;
   align-items: flex-start;
-  gap: max(8px, calc((100vw - 428px) / 8));
+  gap: var(--demo-control-gap);
   max-width: calc(100vw - 16px);
 }
 
@@ -203,8 +205,7 @@
   display: flex;
   flex: 1;
   flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px;
+  gap: var(--demo-control-gap);
   min-width: 0;
 }
 
@@ -238,12 +239,3 @@
   line-height: 1.25;
 }
 
-@media (max-width: 600px) {
-  .demo-controls {
-    gap: 16px;
-  }
-
-  .demo-playback {
-    gap: 4px;
-  }
-}

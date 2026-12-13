@@ -261,6 +261,7 @@ const SOUND_CONTROL_KEYS = [
   'circle_of_fifths:sound-master-button',
   'clock:clock-sound-button',
   'drum_machine:toggle-sound-button',
+  'guitar:sound-master-button',
   'metronome:toggle-sound-button',
   'piano:sound-master-button',
   'player:toggle-sound-button',

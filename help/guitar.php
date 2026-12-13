@@ -79,6 +79,30 @@
   </div>
 </div>
 
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#sound"></use></svg>
+  <div class="justify">
+    <h1>Sound <span class="object">button</span></h1>
+    Mutes or enables Guitar output without changing Volume or interrupting Meters.
+  </div>
+</div>
+
+<div class="feature-row module">
+  <svg class="standard-image-help"><use href="/icons.svg#timeline"></use></svg>
+  <div class="justify">
+    <h1>Timeline <span class="object">module</span></h1>
+    Shows the notes you play, with pitch on the left and time across the top.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#record"></use></svg>
+  <div class="justify">
+    <h1>Record <span class="object">button</span></h1>
+    Starts a new take with the first note you play. Select Stop, then Play to hear it back. The take stays in this tab until you record another or reload. Record captures Guitar notes, not microphone audio.
+  </div>
+</div>
+
 <div class="feature-row module">
   <svg class="standard-image-help"><use href="/icons.svg#meter"></use></svg>
   <div class="justify">

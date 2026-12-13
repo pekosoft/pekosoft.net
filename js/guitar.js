@@ -26,6 +26,19 @@
   const tuning = document.getElementById('guitar-tuning');
   const direction = document.getElementById('guitar-direction');
   const volume = document.getElementById('volume-slider');
+  const sound = document.getElementById('sound-master-button');
+  const timeline = window.createGuitarTimeline({
+    noteName: midi => theory.names[midi % 12] + (Math.floor(midi / 12) - 1),
+    useAudio,
+    getAudioTime: () => audio.currentTime,
+    playNote: pluck
+  });
+  sound.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey) return;
+    const enabled = sound.classList.toggle('button-on');
+    sound.setAttribute('aria-pressed', String(enabled));
+    applySound();
+  });
   const panel = document.getElementById('guitar-panel');
   const saved = document.getElementById('guitar-saved');
   const recall = document.getElementById('guitar-recall');
@@ -197,7 +210,7 @@
   function applySound() {
     if (!output) return;
     volumeGain.gain.setTargetAtTime(Number(volume.value) / 100, audio.currentTime, .01);
-    output.gain.setTargetAtTime(localStorage.getItem('global.sound') === 'false' ? 0 : 1, audio.currentTime, .01);
+    output.gain.setTargetAtTime(localStorage.getItem('global.sound') !== 'false' && sound.classList.contains('button-on') ? 1 : 0, audio.currentTime, .01);
   }
 
   function useAudio() {
@@ -207,7 +220,7 @@
       audio = new Context();
       output = audio.createGain();
       volumeGain = audio.createGain();
-      output.gain.value = localStorage.getItem("global.sound") === "false" ? 0 : 1;
+      output.gain.value = localStorage.getItem('global.sound') !== 'false' && sound.classList.contains('button-on') ? 1 : 0;
       volumeGain.gain.value = Number(volume.value) / 100;
       pre = audio.createAnalyser();
       const post = audio.createAnalyser();
@@ -259,6 +272,12 @@
     voices.add(source);
     source.addEventListener('ended', () => { voices.delete(source); source.disconnect(); }, { once: true });
     source.start(when);
+    return source;
+  }
+
+  function playLiveNote(midi, when) {
+    pluck(midi, when);
+    timeline.note(midi, when);
   }
 
   function select(button) {
@@ -277,7 +296,7 @@
     clearShapes();
     describe();
     const fret = Number(button.dataset.fret);
-    if (fret >= 0 && useAudio()) pluck(openStrings()[Number(button.dataset.string)] + fret + capo(), audio.currentTime);
+    if (fret >= 0 && useAudio()) playLiveNote(openStrings()[Number(button.dataset.string)] + fret + capo(), audio.currentTime);
   });
 
   function playShape(event, spacing) {
@@ -286,7 +305,7 @@
     const shape = frets(), strings = openStrings();
     const order = direction.value === 'up' ? [0,1,2,3,4,5] : [5,4,3,2,1,0];
     order.filter(string => shape[string] >= 0).forEach((string, index) => {
-      pluck(strings[string] + shape[string] + capo(), start + index * spacing);
+      playLiveNote(strings[string] + shape[string] + capo(), start + index * spacing);
     });
   }
   document.getElementById('guitar-strum').addEventListener('click', event => playShape(event, .024));
@@ -294,6 +313,7 @@
 
   document.getElementById('reset-button').addEventListener('click', event => {
     if (event.ctrlKey || event.metaKey) return;
+    timeline.stop();
     [...voices].forEach(source => source.stop());
     grid.querySelectorAll('[data-fret="0"]').forEach(select);
     capoControl.value = '0';

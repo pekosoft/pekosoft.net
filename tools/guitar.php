@@ -6,7 +6,7 @@
   $release = "guitar";
   $releaseName = "Guitar";
   $releasePage = "";
-  $availableModules = ["tool", "controls", "meters", "panel"];
+  $availableModules = ["tool", "controls", "timeline", "meters", "panel"];
   $strings = ['E4', 'B3', 'G3', 'D3', 'A2', 'E2'];
   ?>
   <link rel="stylesheet" href="/css/guitar.css?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/css/guitar.css'); ?>">
@@ -49,6 +49,7 @@
         <button id="guitar-find" type="button" class="square" title="Find chord" aria-label="Find chord"><svg class="icons" aria-hidden="true"><use href="/icons.svg#search" /></svg><span class="button-text">Find chord</span></button>
         <button id="guitar-prev-shape" type="button" class="square" title="Previous shape" aria-label="Previous shape" disabled><svg class="icons" aria-hidden="true"><use href="/icons.svg#arrow_left" /></svg><span class="button-text">Previous</span></button>
         <button id="guitar-next-shape" type="button" class="square" title="Next shape" aria-label="Next shape" disabled><svg class="icons" aria-hidden="true"><use href="/icons.svg#arrow_right" /></svg><span class="button-text">Next</span></button>
+        <button id="sound-master-button" class="square button-on" type="button" title="Toggle all sounds" aria-pressed="true"><svg class="icons" aria-hidden="true"><use href="/icons.svg#sound" /></svg><span class="button-text">Sound</span></button>
         <button id="reset-button" class="square" type="button" title="Reset to default" aria-label="Reset"><svg class="icons" aria-hidden="true"><use href="/icons.svg#reset" /></svg><span class="button-text">Reset</span></button>
       </div>
       <div class="controls-values wrapper">
@@ -80,6 +81,25 @@
     </div>
   </div>
 
+  <div id="timeline-container" class="container">
+    <div class="module-body canvas-container border">
+      <div class="timeline-ruler-layout">
+        <div class="timeline-ruler-corner" aria-hidden="true"><svg id="guitar-timeline-corner"></svg></div>
+        <div class="timeline-horizontal-ruler" aria-hidden="true"><svg id="guitar-timeline-time"></svg></div>
+        <div class="timeline-vertical-ruler" aria-hidden="true"><svg id="guitar-timeline-pitch"></svg></div>
+        <div id="guitar-timeline-roll" class="timeline-scroll" tabindex="0" role="region" aria-label="Guitar note timeline">
+          <svg class="timeline-svg" id="guitar-timeline-plot" aria-hidden="true" preserveAspectRatio="none"></svg>
+        </div>
+      </div>
+    </div>
+    <div class="module-footer wrapper colored">
+      <button id="guitar-record" class="square" type="button" title="Record guitar notes" aria-pressed="false"><svg class="icons" aria-hidden="true"><use href="/icons.svg#record" /></svg><span class="button-text">Record</span></button>
+      <button id="guitar-timeline-play" class="square" type="button" title="Play recorded guitar notes" disabled><svg class="icons" aria-hidden="true"><use href="/icons.svg#play" /></svg><span class="button-text">Play</span></button>
+      <button id="guitar-timeline-stop" class="square" type="button" title="Stop guitar recording or playback" disabled><svg class="icons" aria-hidden="true"><use href="/icons.svg#stop" /></svg><span class="button-text">Stop</span></button>
+      <button id="rulers-button" class="square" type="button" title="Toggle rulers"><svg class="icons" aria-hidden="true"><use href="/icons.svg#ruler" /></svg><span class="button-text">Rulers</span></button>
+    </div>
+  </div>
+
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/meters.php"); ?>
 
   <div id="panel-container" class="container">
@@ -101,6 +121,7 @@
   <script src="/js/modules.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/modules.js'); ?>"></script>
   <script src="/js/drag.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/drag.js'); ?>"></script>
   <script src="/js/guitar_chords.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/guitar_chords.js'); ?>"></script>
+  <script src="/js/guitar_timeline.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/guitar_timeline.js'); ?>"></script>
   <script src="/js/guitar.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/guitar.js'); ?>"></script>
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/elements/beta_footer.php"); ?>
 </body>

@@ -107,3 +107,17 @@
   background: var(--color1);
   pointer-events: none;
 }
+
+#timeline-container .canvas-container:has(#guitar-timeline-roll) {
+  height: 256px;
+  flex: 1 1 256px;
+}
+
+#guitar-timeline-plot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  border: 0;
+}

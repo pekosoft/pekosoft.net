@@ -30,15 +30,6 @@
   </div>
 </div>
 
-<div class="feature-row border">
-  <svg class="standard-image-help"><use href="/icons.svg#reset"></use></svg>
-  <div class="justify">
-    <h1>Reset <span class="object">button</span></h1>
-    Stops playing notes and restores the open strings and default controls. Keeps your saved chords.
-  </div>
-</div>
-
-
 <div class="feature-row module">
   <svg class="standard-image-help"><use href="/icons.svg#controls"></use></svg>
   <div class="justify">
@@ -60,6 +51,23 @@
   <div class="justify">
     <h1>Capo <span class="object">menu</span></h1>
     Raises playback by the selected number of semitones and shows the sounding chord alongside the shape name.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#reset"></use></svg>
+  <div class="justify">
+    <h1>Reset <span class="object">button</span></h1>
+    Stops playing notes and restores the open strings and default controls. Keeps your saved chords.
+  </div>
+</div>
+
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#slider"></use></svg>
+  <div class="justify">
+    <h1>Volume <span class="object">slider</span></h1>
+    Sets Guitar volume. Use the number field, drag the slider, or press and hold its decrease or increase buttons.
   </div>
 </div>
 

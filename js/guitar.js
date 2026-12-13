@@ -25,7 +25,7 @@
   const capo = () => Number(capoControl.value) || 0;
   const tuning = document.getElementById('guitar-tuning');
   const direction = document.getElementById('guitar-direction');
-  const volume = document.getElementById('guitar-volume');
+  const volume = document.getElementById('volume-slider');
   const panel = document.getElementById('guitar-panel');
   const saved = document.getElementById('guitar-saved');
   const recall = document.getElementById('guitar-recall');
@@ -103,14 +103,14 @@
     });
     prev.disabled = shapeIndex <= 0;
     next.disabled = shapeIndex >= shapes.length - 1;
-    count.textContent = shape ? (shapeIndex + 1) + ' / ' + shapes.length : 'No shape in this fret range';
+    count.value = shape ? (shapeIndex + 1) + ' / ' + shapes.length : 'None';
     describe();
   }
 
   function clearShapes() {
     shapes = [];
     shapeIndex = 0;
-    count.textContent = '';
+    count.value = '—';
     prev.disabled = next.disabled = true;
   }
 
@@ -129,6 +129,35 @@
   });
   direction.addEventListener('change', () => localStorage.setItem('guitar.direction', direction.value));
   volume.addEventListener('input', () => { localStorage.setItem('guitar.volume', volume.value); applySound(); });
+  function bindVolumeStep(id, delta) {
+    const button = document.getElementById(id);
+    let timer = null;
+    let pointer = null;
+    const adjust = () => {
+      volume.value = String(Math.max(0, Math.min(100, Number(volume.value) + delta)));
+      volume.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    const stop = () => {
+      window.clearTimeout(timer);
+      timer = pointer = null;
+    };
+    button.addEventListener('pointerdown', event => {
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || pointer !== null) return;
+      pointer = event.pointerId;
+      button.setPointerCapture(pointer);
+      timer = window.setTimeout(function repeat() {
+        if (pointer === null) return;
+        adjust();
+        timer = window.setTimeout(repeat, 100);
+      }, 350);
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => button.addEventListener(type, stop));
+    window.addEventListener('blur', stop);
+    button.addEventListener('click', event => { if (!event.ctrlKey && !event.metaKey) adjust(); });
+  }
+  bindVolumeStep('volume-decrease-button', -1);
+  bindVolumeStep('volume-increase-button', 1);
+
   document.getElementById('guitar-save').addEventListener('click', () => {
     const shape = frets();
     if (shape.every(n => n < 0)) { status.textContent = 'Select a string first.'; return; }
@@ -262,7 +291,7 @@
   document.getElementById('guitar-strum').addEventListener('click', event => playShape(event, .024));
   document.getElementById('guitar-arpeggio').addEventListener('click', event => playShape(event, .16));
 
-  document.getElementById('guitar-reset').addEventListener('click', event => {
+  document.getElementById('reset-button').addEventListener('click', event => {
     if (event.ctrlKey || event.metaKey) return;
     [...voices].forEach(source => source.stop());
     grid.querySelectorAll('[data-fret="0"]').forEach(select);
@@ -270,6 +299,7 @@
     tuning.value = 'standard';
     direction.value = 'down';
     volume.value = '100';
+    window.syncLinkedRangeField?.(volume);
     for (const key of ['capo', 'tuning', 'volume', 'direction']) localStorage.removeItem('guitar.' + key);
     updateTuningLabels(); applySound();
     clearShapes();

@@ -1,0 +1,109 @@
+.guitar-readout {
+  justify-content: center;
+  gap: .4em;
+  padding-block: 8px;
+}
+
+.guitar-neck-scroll {
+  overflow-x: auto;
+  padding: 4px 8px 12px;
+}
+
+.guitar-neck {
+  --fret-tracks: 44px 32px 32px minmax(47px, 1.58fr) minmax(45px, 1.47fr) minmax(43px, 1.37fr) minmax(41px, 1.29fr) minmax(39px, 1.21fr) minmax(37px, 1.14fr) minmax(36px, 1.07fr) minmax(35px, 1fr) minmax(34px, .94fr) minmax(33px, .88fr) minmax(32px, .82fr) minmax(32px, .77fr);
+  min-width: 583px;
+  padding: 0 4px;
+  user-select: none;
+}
+
+.guitar-fret-numbers,
+.guitar-string {
+  display: grid;
+  grid-template-columns: var(--fret-tracks);
+  text-align: center;
+  align-items: stretch;
+}
+
+.guitar-fret-numbers {
+  padding-block: 0 4px;
+}
+
+.guitar-string {
+  --string-weight: 1px;
+  min-height: 34px;
+}
+
+.guitar-string:nth-child(n + 5) { --string-weight: 2px; }
+.guitar-string:last-child { --string-weight: 3px; }
+
+.guitar-string-name {
+  align-self: center;
+  white-space: nowrap;
+}
+
+.guitar-string > :is(.guitar-mute, .guitar-open) {
+  height: auto;
+  min-width: 0;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  color: var(--white);
+  background: var(--black);
+}
+
+.guitar-string > :is(.guitar-mute, .guitar-open).button-on { color: var(--color1); }
+
+.guitar-neck .guitar-string .guitar-fret {
+  display: grid;
+  place-items: center;
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  min-height: 34px;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-inline-end: 2px solid var(--grey2);
+  border-radius: 0;
+  background: var(--grey1);
+  color: var(--white);
+  cursor: pointer;
+  touch-action: pan-x pan-y;
+}
+
+.guitar-neck .guitar-string .guitar-fret[data-fret="1"] { border-inline-start: 4px solid var(--white); }
+.guitar-neck .guitar-string:nth-child(2) .guitar-fret { border-block-start: 2px solid var(--grey2); }
+.guitar-neck .guitar-string:last-child .guitar-fret { border-block-end: 2px solid var(--grey2); }
+.guitar-fret:focus-visible { z-index: 2; }
+.guitar-neck .guitar-string .guitar-fret:hover { background: var(--grey2); }
+
+.guitar-fret::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0 -2px;
+  height: var(--string-weight);
+  background: var(--white);
+  opacity: .46;
+  pointer-events: none;
+}
+
+.guitar-inlay {
+  position: absolute;
+  top: calc(100% - .6em);
+  z-index: 1;
+  opacity: .55;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.guitar-fret[aria-pressed="true"]::after {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--color1);
+  pointer-events: none;
+}

@@ -9,54 +9,68 @@
   $availableModules = ["tool", "controls", "meters", "panel"];
   $strings = ['E4', 'B3', 'G3', 'D3', 'A2', 'E2'];
   ?>
+  <link rel="stylesheet" href="/css/guitar.css?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/css/guitar.css'); ?>">
 </head>
 <body>
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/elements/toc.php"); ?>
   <div id="tool-container" class="container">
     <div class="module-body standard border no-swipe">
-      <div class="wrapper" aria-live="polite" aria-atomic="true"><strong id="guitar-chord-name"></strong><span id="guitar-chord-notes"></span></div>
-      <div class="table-scroll" tabindex="0" role="region" aria-label="Guitar fretboard">
-        <table class="over guitar-fretboard">
-          <thead>
-            <tr><th scope="col">String</th><th scope="col">Mute</th><?php for ($fret = 0; $fret <= 12; $fret++): ?><th scope="col"><?php echo $fret === 0 ? 'Open' : $fret; ?></th><?php endfor; ?></tr>
-          </thead>
-          <tbody id="guitar-strings">
-            <?php foreach ($strings as $string => $name): ?>
-              <tr>
-                <th scope="row" data-guitar-string-name="<?php echo $string; ?>"><?php echo $name; ?></th>
-                <td><button type="button" class="square" data-string="<?php echo $string; ?>" data-fret="-1" aria-pressed="false" aria-label="Mute <?php echo $name; ?>">×</button></td>
-                <?php for ($fret = 0; $fret <= 12; $fret++): ?>
-                  <td><button type="button" class="square<?php if ($fret === 0) echo ' button-on'; ?>" data-string="<?php echo $string; ?>" data-fret="<?php echo $fret; ?>" aria-pressed="<?php echo $fret === 0 ? 'true' : 'false'; ?>" aria-label="<?php echo $name; ?> <?php echo $fret === 0 ? 'open' : 'fret ' . $fret; ?>"><?php echo $fret; ?></button></td>
-                <?php endfor; ?>
-              </tr>
-            <?php endforeach; ?>
-          </tbody>
-        </table>
+      <div class="wrapper guitar-readout" aria-live="polite" aria-atomic="true"><strong id="guitar-chord-name"></strong><span id="guitar-chord-notes"></span></div>
+      <div class="guitar-neck-scroll" tabindex="0" role="region" aria-label="Guitar fretboard">
+        <div id="guitar-strings" class="guitar-neck">
+          <div class="guitar-fret-numbers" aria-hidden="true">
+            <span></span><span></span><span>0</span>
+            <?php for ($fret = 1; $fret <= 12; $fret++): ?><span><?php echo $fret; ?></span><?php endfor; ?>
+          </div>
+          <?php foreach ($strings as $string => $name): ?>
+            <div class="guitar-string" role="group" aria-labelledby="guitar-string-<?php echo $string; ?>">
+              <span id="guitar-string-<?php echo $string; ?>" class="guitar-string-name" data-guitar-string-name="<?php echo $string; ?>"><?php echo $name; ?></span>
+              <button type="button" class="square guitar-mute" data-string="<?php echo $string; ?>" data-fret="-1" aria-pressed="false" aria-label="Mute <?php echo $name; ?>">×</button>
+              <button type="button" class="square guitar-open button-on" data-string="<?php echo $string; ?>" data-fret="0" aria-pressed="true" aria-label="<?php echo $name; ?> open">0</button>
+              <?php for ($fret = 1; $fret <= 12; $fret++): ?>
+                <button type="button" class="guitar-fret" data-string="<?php echo $string; ?>" data-fret="<?php echo $fret; ?>" aria-pressed="false" aria-label="<?php echo $name; ?> fret <?php echo $fret; ?>">
+                  <?php if ($string === 2 && in_array($fret, [3, 5, 7, 9, 12], true)): ?><span class="guitar-inlay" aria-hidden="true"><?php echo $fret === 12 ? '••' : '•'; ?></span><?php endif; ?>
+                </button>
+              <?php endfor; ?>
+            </div>
+          <?php endforeach; ?>
+        </div>
       </div>
     </div>
     <div class="module-footer wrapper colored">
       <button id="guitar-strum" class="square" type="button" title="Strum"><svg class="icons" aria-hidden="true"><use href="/icons.svg#play" /></svg><span class="button-text">Strum</span></button>
       <button id="guitar-arpeggio" class="square" type="button" title="Arpeggio"><svg class="icons" aria-hidden="true"><use href="/icons.svg#timeline" /></svg><span class="button-text">Arpeggio</span></button>
-      <button id="guitar-reset" class="square" type="button" title="Reset"><svg class="icons" aria-hidden="true"><use href="/icons.svg#reset" /></svg><span class="button-text">Reset</span></button>
     </div>
   </div>
 
   <div id="controls-container" class="container">
     <div class="module-body controls border">
-      <div class="controls-buttons wrapper" role="group" aria-label="Chord finder">
-        <label>Root <select id="guitar-root" aria-label="Chord root"></select></label>
-        <label>Type <select id="guitar-type" aria-label="Chord type"></select></label>
-        <button id="guitar-find" type="button" class="square">Find chord</button>
-        <button id="guitar-prev-shape" type="button" class="square" title="Previous shape" aria-label="Previous shape" disabled><svg class="icons" aria-hidden="true"><use href="/icons.svg#arrow_left" /></svg></button>
-        <span id="guitar-shape-count" aria-live="polite"></span>
-        <button id="guitar-next-shape" type="button" class="square" title="Next shape" aria-label="Next shape" disabled><svg class="icons" aria-hidden="true"><use href="/icons.svg#arrow_right" /></svg></button>
-        <label>Capo <select id="guitar-capo"><?php for ($capo = 0; $capo <= 12; $capo++): ?><option value="<?php echo $capo; ?>"><?php echo $capo; ?></option><?php endfor; ?></select></label>
-        <label>Tuning <select id="guitar-tuning">
+      <div class="controls-buttons wrapper">
+        <button id="guitar-find" type="button" class="square" title="Find chord" aria-label="Find chord"><svg class="icons" aria-hidden="true"><use href="/icons.svg#search" /></svg><span class="button-text">Find chord</span></button>
+        <button id="guitar-prev-shape" type="button" class="square" title="Previous shape" aria-label="Previous shape" disabled><svg class="icons" aria-hidden="true"><use href="/icons.svg#arrow_left" /></svg><span class="button-text">Previous</span></button>
+        <button id="guitar-next-shape" type="button" class="square" title="Next shape" aria-label="Next shape" disabled><svg class="icons" aria-hidden="true"><use href="/icons.svg#arrow_right" /></svg><span class="button-text">Next</span></button>
+        <button id="reset-button" class="square" type="button" title="Reset to default" aria-label="Reset"><svg class="icons" aria-hidden="true"><use href="/icons.svg#reset" /></svg><span class="button-text">Reset</span></button>
+      </div>
+      <div class="controls-values wrapper">
+        <div class="pair"><label for="guitar-root">Root:</label><select id="guitar-root"></select></div>
+        <div class="pair"><label for="guitar-type">Type:</label><select id="guitar-type"></select></div>
+        <div class="pair"><label for="guitar-capo">Capo:</label><select id="guitar-capo"><?php for ($capo = 0; $capo <= 12; $capo++): ?><option value="<?php echo $capo; ?>"><?php echo $capo; ?></option><?php endfor; ?></select></div>
+        <div class="pair"><label for="guitar-tuning">Tuning:</label><select id="guitar-tuning">
           <option value="standard">Standard</option><option value="drop-d">Drop D</option><option value="dadgad">DADGAD</option>
           <option value="open-d">Open D</option><option value="open-g">Open G</option><option value="half-down">Half step down</option>
-        </select></label>
-        <label>Strum <select id="guitar-direction"><option value="down">Down</option><option value="up">Up</option></select></label>
-        <label>Volume <input type="range" id="guitar-volume" min="0" max="100" value="100"></label>
+        </select></div>
+        <div class="pair"><label for="guitar-direction">Strum:</label><select id="guitar-direction"><option value="down">Down</option><option value="up">Up</option></select></div>
+        <div class="pair"><label for="guitar-shape-count">Shape:</label><input id="guitar-shape-count" type="text" value="—" readonly></div>
+        <div class="pair"><label for="volume-value" title="Set volume" data-help-kind="slider">Volume:</label><input type="number" id="volume-value" data-range-value="volume-slider" value="100" min="0" max="100" step="1" data-help-kind="slider"></div>
+      </div>
+      <div class="controls-sliders">
+        <div class="controls-slider-block">
+          <div class="range-input-wrapper">
+            <button id="volume-decrease-button" class="square icon-only colored" type="button" title="Decrease volume" aria-label="Decrease volume"><svg class="icons" aria-hidden="true"><use href="/icons.svg#chevron_left" /></svg></button>
+            <input type="range" id="volume-slider" min="0" max="100" value="100" aria-label="Volume" data-help-kind="slider">
+            <button id="volume-increase-button" class="square icon-only colored" type="button" title="Increase volume" aria-label="Increase volume"><svg class="icons" aria-hidden="true"><use href="/icons.svg#chevron_right" /></svg></button>
+          </div>
+        </div>
       </div>
     </div>
   </div>

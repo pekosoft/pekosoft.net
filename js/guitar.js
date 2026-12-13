@@ -26,6 +26,9 @@
   const capo = () => Number(capoControl.value) || 0;
   const tuning = document.getElementById('guitar-tuning');
   const direction = document.getElementById('guitar-direction');
+  const speed = document.getElementById('guitar-strum-speed');
+  const swipe = document.getElementById('guitar-swipe');
+  const leftHanded = document.getElementById('guitar-left-handed');
   const volume = document.getElementById('volume-slider');
   const sound = document.getElementById('sound-master-button');
   const timeline = window.createGuitarTimeline({
@@ -53,6 +56,21 @@
   direction.value = localStorage.getItem('guitar.direction') === 'up' ? 'up' : 'down';
   capoControl.value = String(Math.min(12, Math.max(0, Math.round(Number(localStorage.getItem('guitar.capo')) || 0))));
   volume.value = localStorage.getItem('guitar.volume') ?? '100';
+  const storedSpeed = localStorage.getItem('guitar.strumSpeed');
+  speed.value = [...speed.options].some(option => option.value === storedSpeed) ? storedSpeed : '24';
+  speed.addEventListener('change', () => localStorage.setItem('guitar.strumSpeed', speed.value));
+  function setToggle(button, key, className, enabled) {
+    button.classList.toggle('button-on', enabled);
+    button.setAttribute('aria-pressed', String(enabled));
+    grid.classList.toggle(className, enabled);
+    localStorage.setItem('guitar.' + key, String(enabled));
+  }
+  for (const [button, key, className] of [[swipe, 'swipe', 'swipe-enabled'], [leftHanded, 'leftHanded', 'left-handed']]) {
+    setToggle(button, key, className, localStorage.getItem('guitar.' + key) === 'true');
+    button.addEventListener('click', event => {
+      if (!event.ctrlKey && !event.metaKey) setToggle(button, key, className, !button.classList.contains('button-on'));
+    });
+  }
   let savedChords = [];
   try {
     const records = JSON.parse(localStorage.getItem('guitar.chords') || '[]');
@@ -312,7 +330,47 @@
     button.setAttribute('aria-pressed', 'true');
   }
 
+  let gesture = null;
+  let suppressClick = false;
+  function swipeString(string) {
+    const fret = Number(selected[string].dataset.fret);
+    if (fret >= 0 && useAudio()) playLiveNote(openStrings()[string] + fret + capo(), audio.currentTime, string);
+  }
+  grid.addEventListener('pointerdown', event => {
+    if (!grid.classList.contains('swipe-enabled') || event.button !== 0 || event.ctrlKey || event.metaKey || gesture) return;
+    const row = event.target.closest('.guitar-string');
+    if (!row || !event.target.closest('.guitar-fret')) return;
+    suppressClick = false;
+    gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, last: Number(row.querySelector('[data-string]').dataset.string), active: false };
+  });
+  window.addEventListener('pointermove', event => {
+    if (!gesture || gesture.id !== event.pointerId) return;
+    if (!gesture.active && Math.abs(event.clientY - gesture.y) < 8) return;
+    if (!gesture.active) {
+      gesture.active = true;
+      suppressClick = true;
+      swipeString(gesture.last);
+    }
+    const row = document.elementFromPoint(event.clientX, event.clientY)?.closest('.guitar-string');
+    if (!row || !grid.contains(row)) return;
+    const string = Number(row.querySelector('[data-string]').dataset.string);
+    if (string === gesture.last) return;
+    const step = Math.sign(string - gesture.last);
+    for (let i = gesture.last + step; ; i += step) {
+      swipeString(i);
+      if (i === string) break;
+    }
+    gesture.last = string;
+  });
+  function endSwipe(event) {
+    if (gesture?.id !== event.pointerId) return;
+    gesture = null;
+    window.setTimeout(() => { suppressClick = false; }, 0);
+  }
+  window.addEventListener('pointerup', endSwipe);
+  window.addEventListener('pointercancel', endSwipe);
   grid.addEventListener('click', event => {
+    if (suppressClick) { event.preventDefault(); return; }
     const button = event.target.closest('[data-string][data-fret]');
     if (!button || event.ctrlKey || event.metaKey) return;
     select(button);
@@ -331,7 +389,7 @@
       playLiveNote(strings[string] + shape[string] + capo(), start + index * spacing, string);
     });
   }
-  document.getElementById('guitar-strum').addEventListener('click', event => playShape(event, .024));
+  document.getElementById('guitar-strum').addEventListener('click', event => playShape(event, Number(speed.value) / 1000));
   document.getElementById('guitar-arpeggio').addEventListener('click', event => playShape(event, .16));
 
   document.getElementById('reset-button').addEventListener('click', event => {
@@ -344,9 +402,13 @@
     [root, type, capoControl].forEach(menu => window.syncControlMenuKnob?.(menu));
     tuning.value = 'standard';
     direction.value = 'down';
+    speed.value = '24';
+    window.syncControlMenuKnob?.(speed);
+    setToggle(swipe, 'swipe', 'swipe-enabled', false);
+    setToggle(leftHanded, 'leftHanded', 'left-handed', false);
     volume.value = '100';
     window.syncLinkedRangeField?.(volume);
-    for (const key of ['capo', 'tuning', 'volume', 'direction']) localStorage.removeItem('guitar.' + key);
+    for (const key of ['capo', 'tuning', 'volume', 'direction', 'strumSpeed', 'swipe', 'leftHanded']) localStorage.removeItem('guitar.' + key);
     updateTuningLabels(); applySound();
     clearShapes();
     describe();

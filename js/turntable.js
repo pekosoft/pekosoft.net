@@ -292,7 +292,8 @@ function moveTowards(value, target, maxDelta) {
   return Math.max(value - maxDelta, target);
 }
 
-// One compositor animation drives the platter, independently of timeline redraws.
+// Let the compositor handle steady rotation. During a Torque ramp, update
+// the angle directly instead of asking the compositor to retime every frame.
 const PLATTER_PERIOD = 60000;
 let platterSpin = null;
 let platterRPM = 0;
@@ -306,37 +307,34 @@ function freezePlatter() {
   if (!platterSpin) return;
   const time = platterSpin.currentTime;
   if (typeof time === 'number') {
-    const phase = ((time % PLATTER_PERIOD) + PLATTER_PERIOD) % PLATTER_PERIOD;
-    setPlatterAngle(Math.sign(platterRPM) * phase * 360 / PLATTER_PERIOD);
+    setPlatterAngle((time * rpmToDegreesPerMs(platterRPM)) % 360);
   }
   platterSpin.cancel();
   platterSpin = null;
   platterRPM = 0;
 }
 
-function renderPlatter(rpm, deltaTime) {
-  if (!rpm) {
+function renderPlatter(rpm, deltaTime, atTargetSpeed) {
+  const steady = atTargetSpeed && Math.abs(rpm) >= 0.01 && typeof turntable.animate === 'function';
+  if (steady && platterSpin && platterRPM === rpm) return;
+
+  if (platterSpin) {
+    // Its time already includes the elapsed frame; don't count it twice.
     freezePlatter();
-    return;
-  }
-  if (typeof turntable.animate !== 'function') {
+  } else if (rpm) {
     setPlatterAngle((rotationAngle + rpmToDegreesPerMs(rpm) * deltaTime) % 360);
-    return;
   }
-  const spinDirection = Math.sign(rpm);
-  if (platterSpin && Math.sign(platterRPM) !== spinDirection) freezePlatter();
-  if (!platterSpin) {
-    const phase = ((rotationAngle * spinDirection % 360) + 360) % 360;
-    platterSpin = turntable.animate(
-      [{ transform: 'rotate(0deg)' }, { transform: `rotate(${spinDirection * 360}deg)` }],
-      { duration: PLATTER_PERIOD, iterations: Infinity }
-    );
-    platterSpin.currentTime = phase * PLATTER_PERIOD / 360;
-  }
-  if (platterRPM !== rpm) {
-    platterSpin.updatePlaybackRate(Math.abs(rpm));
-    platterRPM = rpm;
-  }
+  if (!steady) return;
+
+  const direction = Math.sign(rpm);
+  const duration = PLATTER_PERIOD / Math.abs(rpm);
+  const phase = ((rotationAngle * direction % 360) + 360) % 360;
+  platterSpin = turntable.animate(
+    [{ transform: 'rotate(0deg)' }, { transform: `rotate(${direction * 360}deg)` }],
+    { duration, iterations: Infinity }
+  );
+  platterSpin.currentTime = phase * duration / 360;
+  platterRPM = rpm;
 }
 
 function startAnimation() {
@@ -786,7 +784,7 @@ function animateTurntable(timestamp) {
     startTone();
   }
 
-  if (!isScratching) renderPlatter(currentSpeed, deltaTime);
+  if (!isScratching) renderPlatter(currentSpeed, deltaTime, currentSpeed === motorTargetSpeed);
 
   recordTimelineSample(timestamp);
   logRPM(timestamp);

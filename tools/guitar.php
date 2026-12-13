@@ -53,8 +53,8 @@
         <button id="guitar-prev-shape" type="button" class="square" title="Previous shape" aria-label="Previous shape" disabled><svg class="icons" aria-hidden="true"><use href="/icons.svg#arrow_left" /></svg><span class="button-text">Previous</span></button>
         <button id="guitar-next-shape" type="button" class="square" title="Next shape" aria-label="Next shape" disabled><svg class="icons" aria-hidden="true"><use href="/icons.svg#arrow_right" /></svg><span class="button-text">Next</span></button>
         <button id="sound-master-button" class="square button-on" type="button" title="Toggle all sounds" aria-pressed="true"><svg class="icons" aria-hidden="true"><use href="/icons.svg#sound" /></svg><span class="button-text">Sound</span></button>
-        <button id="guitar-swipe" type="button" class="square" aria-pressed="false" title="Swipe to strum">Swipe</button>
-        <button id="guitar-left-handed" type="button" class="square" aria-pressed="false" title="Left-handed mode">Left-handed</button>
+        <button id="guitar-swipe" type="button" class="square" aria-pressed="false" title="Swipe to strum" aria-label="Swipe"><svg class="icons" aria-hidden="true"><use href="/icons.svg#touch" /></svg><span class="button-text">Swipe</span></button>
+        <button id="guitar-left-handed" type="button" class="square" aria-pressed="false" title="Left-handed mode" aria-label="Left-handed"><svg class="icons" aria-hidden="true"><use href="/icons.svg#reverse" /></svg><span class="button-text">Left-handed</span></button>
         <button id="reset-button" class="square" type="button" title="Reset to default" aria-label="Reset"><svg class="icons" aria-hidden="true"><use href="/icons.svg#reset" /></svg><span class="button-text">Reset</span></button>
       </div>
       <div class="controls-values wrapper">

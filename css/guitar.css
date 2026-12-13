@@ -95,28 +95,26 @@
   padding: 0;
   overflow: visible;
   border: 0;
-  border-inline-end: 2px solid #000;
   border-radius: 0;
-  background: var(--grey1);
+  background: linear-gradient(to var(--fret-divider-direction, left), #000 2px, transparent 2px), var(--grey1);
   color: var(--white);
   cursor: pointer;
   touch-action: pan-x pan-y;
 }
 
-.guitar-neck .guitar-string .guitar-fret.is-last-fret { border-inline-end: 0; }
+.guitar-neck.left-handed { --fret-divider-direction: right; }
+.guitar-neck .guitar-string .guitar-fret.is-last-fret { background-image: none; }
 .guitar-fret:focus-visible { z-index: 2; }
-.guitar-neck .guitar-string .guitar-fret:hover { background: var(--grey2); }
+.guitar-neck .guitar-string .guitar-fret:hover { background-color: var(--grey2); }
 
 .guitar-fret::before {
   content: "";
   position: absolute;
-  inset-inline: 0 -2px;
+  inset-inline: 0;
   height: var(--string-weight);
   background: #fff;
   pointer-events: none;
 }
-
-.guitar-fret.is-last-fret::before { inset-inline-end: 0; }
 
 .guitar-inlay {
   position: absolute;

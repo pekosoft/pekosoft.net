@@ -14,6 +14,8 @@
   </div>
 </div>
 
+<div class="feature-row border"><svg class="standard-image-help"><use href="/icons.svg#record"></use></svg><div class="justify"><h1>Record audio <span class="object">button</span></h1>In Controls, select Record audio to capture the Guitar sound. Select it again to stop and download a mono WAV. Recording follows Volume, works with Sound off, and does not use your microphone. Timeline still records notes separately. Recording stops and downloads automatically after 15 minutes.</div></div>
+
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#play"></use></svg>
   <div class="justify">

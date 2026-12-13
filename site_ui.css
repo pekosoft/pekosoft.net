@@ -636,6 +636,5 @@ a[data-view-control] > .icons {
 }
 
 a:has(.external-link-icon):not(:has(img, svg:not(.external-link-icon))):hover {
-  color: var(--black);
   background: var(--white);
 }

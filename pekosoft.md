@@ -245,6 +245,9 @@ runtime copies with `tests/sync_site_ui.ps1`. Keep site-specific background
 choices in `data/site_ui.json`, not conditional branches in the component.
 The loader versions styles, scripts, shared icons and the configured image with `filemtime`.
 
+External text links retain each site's standard link colors on hover. The
+decorative external-link marker must not introduce a separate text color.
+
 TOC and Settings use opaque `--grey1` surfaces with 4px `--grey1` borders and
 `--grey2` row hovers. Settings buttons keep the grey panel background, while
 the equal-width label/value cells and knobs use `--black` faces. Keep the knob next to each value and separate cells by 4px,

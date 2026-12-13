@@ -75,7 +75,7 @@
         <div class="pair"><label for="guitar-sustain">Sustain:</label><select id="guitar-sustain"><?php foreach ([0.2, 0.4, 0.8, 1.2, 1.6, 2, 3, 4, 6, 8] as $seconds): ?><option value="<?php echo $seconds; ?>"<?php echo $seconds === 1.6 ? ' selected' : ''; ?>><?php echo $seconds; ?> s</option><?php endforeach; ?></select></div>
         <div class="pair"><label for="guitar-string-sound">String sound:</label><select id="guitar-string-sound"><option value="acoustic">Acoustic</option><option value="classical">Classical</option><option value="electric">Electric</option></select></div>
         <div class="pair"><label for="guitar-fret-count">Fret count:</label><select id="guitar-fret-count"><option value="12">12</option><option value="22">22</option><option value="24">24</option></select></div>
-        <div class="pair"><label for="guitar-tremolo-value" data-help-entry="Tremolo">Tremolo:</label><input type="number" id="guitar-tremolo-value" value="0" min="-200" max="200" step="1" aria-label="Tremolo in cents" data-help-entry="Tremolo"></div>
+        <div class="pair"><label for="guitar-bend-value" data-help-entry="Bend">Bend:</label><input type="number" id="guitar-bend-value" value="0" min="-200" max="200" step="1" aria-label="Bend in cents" data-help-entry="Bend"></div>
         <div class="pair"><label for="guitar-shape-count">Shape:</label><input id="guitar-shape-count" type="text" value="—" readonly></div>
         <div class="pair"><label for="volume-value" title="Set volume" data-help-kind="slider">Volume:</label><input type="number" id="volume-value" data-range-value="volume-slider" value="100" min="0" max="100" step="1" data-help-kind="slider"></div>
       </div>
@@ -95,7 +95,7 @@
         <div class="controls-knob"><button id="guitar-strum-speed-knob" class="knob-control" type="button" title="Set speed" aria-label="Speed" aria-controls="guitar-strum-speed" data-control-menu-knob></button><span>Speed</span></div>
         <div class="controls-knob"><button id="guitar-root-knob" class="knob-control" type="button" title="Choose chord root" aria-label="Root" aria-controls="guitar-root" data-control-menu-knob></button><span>Root</span></div>
         <div class="controls-knob"><button id="guitar-type-knob" class="knob-control" type="button" title="Choose chord type" aria-label="Type" aria-controls="guitar-type" data-control-menu-knob></button><span>Type</span></div>
-        <div class="controls-knob"><button id="guitar-tremolo-knob" class="knob-control" type="button" role="slider" title="Set tremolo" aria-label="Tremolo" aria-controls="guitar-tremolo-value" aria-valuemin="-200" aria-valuemax="200" aria-valuenow="0" data-help-entry="Tremolo"></button><span>Tremolo</span></div>
+        <div class="controls-knob"><button id="guitar-bend-knob" class="knob-control" type="button" role="slider" title="Bend pitch; release to return to neutral" aria-label="Bend" aria-controls="guitar-bend-value" aria-valuemin="-200" aria-valuemax="200" aria-valuenow="0" data-help-entry="Bend"></button><span>Bend</span></div>
         <div class="controls-knob"><button id="guitar-capo-knob" class="knob-control" type="button" title="Set capo" aria-label="Capo" aria-controls="guitar-capo" data-control-menu-knob></button><span>Capo</span></div>
       </div>
     </div>

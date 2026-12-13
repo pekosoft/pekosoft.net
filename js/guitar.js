@@ -14,33 +14,68 @@
   const selected = [...grid.querySelectorAll('[data-fret="0"]')];
   const voices = new Set();
   let audio, output, pre, volumeGain, sampledA4;
-  const tremoloKnob = document.getElementById('guitar-tremolo-knob');
-  const tremoloValue = document.getElementById('guitar-tremolo-value');
-  let tremoloCents = 0;
-  function setTremolo(cents, updateField = true) {
-    tremoloCents = Number.isFinite(cents) ? Math.round(Math.max(-200, Math.min(200, cents))) : 0;
-    if (updateField) tremoloValue.value = String(tremoloCents);
-    tremoloKnob.style.setProperty('--knob-angle', (tremoloCents * .675) + 'deg');
-    tremoloKnob.setAttribute('aria-valuenow', String(tremoloCents));
-    tremoloKnob.setAttribute('aria-valuetext', tremoloCents ? tremoloCents + ' cents' : 'Neutral');
+  const bendKnob = document.getElementById('guitar-bend-knob');
+  const bendValue = document.getElementById('guitar-bend-value');
+  let bendCents = 0;
+  function setBend(cents, updateField = true) {
+    bendCents = Number.isFinite(cents) ? Math.round(Math.max(-200, Math.min(200, cents))) : 0;
+    if (updateField) bendValue.value = String(bendCents);
+    bendKnob.style.setProperty('--knob-angle', (bendCents * .675) + 'deg');
+    bendKnob.setAttribute('aria-valuenow', String(bendCents));
+    bendKnob.setAttribute('aria-valuetext', bendCents ? bendCents + ' cents' : 'Neutral');
     if (audio) for (const source of voices) {
-      source.detune.setTargetAtTime(tremoloCents, audio.currentTime, .012);
+      source.detune.setTargetAtTime(bendCents, audio.currentTime, .012);
     }
   }
-  setTremolo(0);
-  tremoloValue.addEventListener('input', () => {
-    const value = tremoloValue.valueAsNumber;
-    if (Number.isFinite(value) && value >= -200 && value <= 200) setTremolo(value, false);
+  setBend(0);
+  bendValue.addEventListener('input', () => {
+    const value = bendValue.valueAsNumber;
+    if (Number.isFinite(value) && value >= -200 && value <= 200) setBend(value, false);
   });
-  tremoloValue.addEventListener('change', () => setTremolo(tremoloValue.valueAsNumber));
+  bendValue.addEventListener('change', () => setBend(bendValue.valueAsNumber));
+  let bendPointer = null;
+  let bendWheelTimer = null;
+  const bendKey = key => ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(key);
+  function releaseBend() {
+    window.clearTimeout(bendWheelTimer);
+    bendWheelTimer = null;
+    setBend(0);
+  }
+  bendValue.addEventListener('blur', releaseBend);
+  bendKnob.addEventListener('pointerdown', event => {
+    if (event.isPrimary && event.button === 0) {
+      window.clearTimeout(bendWheelTimer);
+      bendPointer = event.pointerId;
+    }
+  });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    bendKnob.addEventListener(type, event => {
+      if (event.pointerId !== bendPointer) return;
+      bendPointer = null;
+      releaseBend();
+    });
+  }
+  bendKnob.addEventListener('keydown', event => {
+    if (bendKey(event.key)) window.clearTimeout(bendWheelTimer);
+  });
+  bendKnob.addEventListener('keyup', event => {
+    if (bendKey(event.key)) releaseBend();
+  });
+  bendKnob.addEventListener('wheel', event => {
+    if (!event.deltaY || bendPointer !== null) return;
+    window.clearTimeout(bendWheelTimer);
+    bendWheelTimer = window.setTimeout(releaseBend, 180);
+  }, { passive: true });
+  bendKnob.addEventListener('blur', releaseBend);
+  window.addEventListener('blur', releaseBend);
   document.addEventListener('DOMContentLoaded', () => {
-    window.bindKnobControl?.(tremoloKnob, {
-      get: () => tremoloCents,
-      nudge: direction => setTremolo(tremoloCents + direction),
-      drag: (start, pixels) => setTremolo(start + pixels * 4),
-      home: () => setTremolo(-200),
-      end: () => setTremolo(200),
-      reset: () => setTremolo(0)
+    window.bindKnobControl?.(bendKnob, {
+      get: () => bendCents,
+      nudge: direction => setBend(bendCents + direction),
+      drag: (start, pixels) => setBend(start + pixels * 4),
+      home: () => setBend(-200),
+      end: () => setBend(200),
+      reset: () => setBend(0)
     });
   }, { once: true });
   const samples = new Map();
@@ -430,7 +465,7 @@
     }
     const source = audio.createBufferSource();
     source.buffer = buffer;
-    source.detune.value = tremoloCents;
+    source.detune.value = bendCents;
     source.connect(pre);
     voices.add(source);
     source.addEventListener('ended', () => { voices.delete(source); source.disconnect(); }, { once: true });
@@ -648,7 +683,7 @@
     if (event.ctrlKey || event.metaKey) return;
     timeline.stop();
     setLoop(false);
-    setTremolo(0);
+    releaseBend();
     stopPendingStrum();
     [...voices].forEach(source => source.stop());
     selectDefaultChord();

@@ -77,8 +77,9 @@
   margin: 0;
   padding: 0;
   color: var(--white);
-  background: var(--black);
 }
+
+#guitar-strings .guitar-string > :is(.guitar-mute, .guitar-open) { background: var(--black); }
 
 .guitar-string > :is(.guitar-mute, .guitar-open).button-on { color: var(--color1); }
 
@@ -96,16 +97,19 @@
   overflow: visible;
   border: 0;
   border-radius: 0;
-  background: linear-gradient(to var(--fret-divider-direction, left), #000 2px, transparent 2px), var(--grey1);
   color: var(--white);
   cursor: pointer;
   touch-action: pan-x pan-y;
 }
 
+#guitar-strings .guitar-string .guitar-fret {
+  background: linear-gradient(to var(--fret-divider-direction, left), #000 2px, transparent 2px), var(--grey1);
+}
+
 .guitar-neck.left-handed { --fret-divider-direction: right; }
-.guitar-neck .guitar-string .guitar-fret.is-last-fret { background-image: none; }
+#guitar-strings .guitar-string .guitar-fret.is-last-fret { background-image: none; }
 .guitar-fret:focus-visible { z-index: 2; }
-.guitar-neck .guitar-string .guitar-fret:hover { background-color: var(--grey2); }
+#guitar-strings .guitar-string .guitar-fret:hover { background-color: var(--grey2); }
 
 .guitar-fret::before {
   content: "";

@@ -41,8 +41,8 @@
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#tremolo"></use></svg>
   <div class="justify">
-    <h1>Tremolo <span class="object">knob</span></h1>
-    Bends all sounding strings from −200 to 200 cents. Drag the knob, scroll over it, use the arrow keys, or enter a value. Double-click the knob or select Reset to return to 0.
+    <h1>Bend <span class="object">knob</span></h1>
+    Bends all sounding strings from −200 to 200 cents while you drag the knob or hold an arrow key. Release to return to 0. You can also scroll over the knob or enter a value to preview a bend.
   </div>
 </div>
 
@@ -50,7 +50,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#loop"></use></svg>
   <div class="justify">
     <h1>Loop <span class="object">button</span></h1>
-    Repeats the selected chord so you can adjust Tremolo while it plays. Turn Loop off or select Reset to stop repeating.
+    Repeats the selected chord so you can use Bend while it plays. Turn Loop off or select Reset to stop repeating.
   </div>
 </div>
 

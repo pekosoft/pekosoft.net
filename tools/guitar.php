@@ -15,7 +15,6 @@
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/elements/toc.php"); ?>
   <div id="tool-container" class="container">
     <div class="module-body standard border no-swipe">
-      <div class="wrapper guitar-readout" aria-live="polite" aria-atomic="true"><strong id="guitar-chord-name"></strong><span id="guitar-chord-notes"></span></div>
       <div class="guitar-neck-scroll" tabindex="0" role="region" aria-label="Guitar fretboard">
         <div id="guitar-strings" class="guitar-neck">
           <div class="guitar-fret-numbers" aria-hidden="true">
@@ -39,6 +38,7 @@
           </div>
         </div>
       </div>
+      <div class="wrapper guitar-readout" aria-live="polite" aria-atomic="true"><strong id="guitar-chord-name"></strong><span id="guitar-chord-notes"></span></div>
     </div>
     <div class="module-footer wrapper colored">
       <button id="guitar-strum" class="square" type="button" title="Strum"><svg class="icons" aria-hidden="true"><use href="/icons.svg#play" /></svg><span class="button-text">Strum</span></button>

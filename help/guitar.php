@@ -10,7 +10,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#tool"></use></svg>
   <div class="justify">
     <h1>Instrument <span class="object">module</span></h1>
-    Click or tap a fret to play that note and select it for strumming. Fret 0 is the open string. The × button mutes a string. The readout shows the chord name, equivalent names, and fret numbers from lowest to highest string. The highest string is at the top. On narrow screens, scroll sideways for higher frets.
+    Click or tap a fret to play that note and select it for strumming. Fret 0 is the open string. The × button mutes a string. The Panel shows the chord name, equivalent names, and fret numbers from lowest to highest string. On narrow screens, scroll sideways for higher frets.
   </div>
 </div>
 
@@ -148,5 +148,6 @@
 <div class="feature-row border"><svg class="standard-image-help"><use href="/icons.svg#ruler"></use></svg><div class="justify"><h1>Instrument rulers <span class="object">button</span></h1>Shows or hides the string names and fret numbers. Off by default.</div></div>
 <div class="feature-row border"><svg class="standard-image-help"><use href="/icons.svg#sun"></use></svg><div class="justify"><h1>Instrument bright <span class="object">button</span></h1>Changes the instrument rulers from dark grey to white.</div></div>
 
+<div class="feature-row border"><svg class="standard-image-help"><use href="/icons.svg#reverse"></use></svg><div class="justify"><h1>Invert <span class="object">button</span></h1>Mirrors the fretboard for left-handed playing. The open strings still appear at the top in portrait mode.</div></div>
 <div class="feature-row border"><svg class="standard-image-help"><use href="/icons.svg#touch"></use></svg><div class="justify"><h1>Swipe <span class="object">button</span></h1>Turn on Swipe to drag across strings and strum the selected chord, or drag along one string to play the frets you pass and leave the last fret selected. Both directions follow the neck when you rotate it.</div></div>
 <div class="feature-row border"><svg class="standard-image-help"><use href="/icons.svg#rotate"></use></svg><div class="justify"><h1>Instrument rotate <span class="object">button</span></h1>The guitar is vertical by default (90 degrees clockwise). Select Rotate to switch to the horizontal layout and back. String names, fret numbers and control labels remain upright. Swipe follows the rotated string direction.</div></div>

@@ -40,7 +40,6 @@
         </div>
         </div>
       </div>
-      <div class="wrapper guitar-readout" aria-live="polite" aria-atomic="true"><strong id="guitar-chord-name"></strong><span id="guitar-chord-notes"></span></div>
     </div>
     <div class="module-footer wrapper colored">
       <button id="guitar-strum" class="square" type="button" title="Strum"><svg class="icons" aria-hidden="true"><use href="/icons.svg#play" /></svg><span class="button-text">Strum</span></button>
@@ -59,7 +58,7 @@
         <button id="guitar-loop" class="square" type="button" title="Loop selected chord" aria-pressed="false"><svg class="icons" aria-hidden="true"><use href="/icons.svg#loop" /></svg><span class="button-text">Loop</span></button>
         <button id="sound-master-button" class="square button-on" type="button" title="Toggle all sounds" aria-pressed="true"><svg class="icons" aria-hidden="true"><use href="/icons.svg#sound" /></svg><span class="button-text">Sound</span></button>
         <button id="guitar-swipe" type="button" class="square" aria-pressed="false" title="Swipe across strings to strum or along one string to slide" aria-label="Swipe"><svg class="icons" aria-hidden="true"><use href="/icons.svg#touch" /></svg><span class="button-text">Swipe</span></button>
-        <button id="guitar-left-handed" type="button" class="square" aria-pressed="false" title="Left-handed mode" aria-label="Left-handed"><svg class="icons" aria-hidden="true"><use href="/icons.svg#reverse" /></svg><span class="button-text">Left-handed</span></button>
+        <button id="guitar-left-handed" type="button" class="square" aria-pressed="false" title="Invert guitar orientation" aria-label="Invert" data-help-entry="Invert"><svg class="icons" aria-hidden="true"><use href="/icons.svg#reverse" /></svg><span class="button-text">Invert</span></button>
         <button id="reset-button" class="square" type="button" title="Reset to default" aria-label="Reset"><svg class="icons" aria-hidden="true"><use href="/icons.svg#reset" /></svg><span class="button-text">Reset</span></button>
       </div>
       <div class="controls-values wrapper">

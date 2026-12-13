@@ -85,8 +85,7 @@
   const prev = document.getElementById('guitar-prev-shape');
   const next = document.getElementById('guitar-next-shape');
   const count = document.getElementById('guitar-shape-count');
-  const title = document.getElementById('guitar-chord-name');
-  const detail = document.getElementById('guitar-chord-notes');
+  let chordName = '';
   const capo = () => Number(capoControl.value) || 0;
   const tuning = document.getElementById('guitar-tuning');
   const direction = document.getElementById('guitar-direction');
@@ -242,14 +241,11 @@
     const notes = theory.pitches(shape, openStrings()).sort((a, b) => a - b);
     const top = matches[0];
     const names = notes.map(n => theory.names[(n + capo()) % 12]);
-    title.textContent = top
+    chordName = top
       ? theory.label(top) + (capo() ? ' shape · Sounds ' + theory.label(top, capo()) : '')
       : (notes.length > 1 ? 'No exact chord match' : notes.length ? theory.names[(notes[0] + capo()) % 12] : 'No strings selected');
     const alternatives = matches.slice(1, 4).map(result => theory.label(result, capo()));
-    detail.textContent = ' · ' + [...shape].reverse().map(n => n < 0 ? '×' : n).join(' ') +
-      (names.length ? ' · ' + names.join(' ') : '') +
-      (alternatives.length ? ' · Also: ' + alternatives.join(', ') : '');
-    panel.value = [title.textContent, 'Frets (low to high): ' + [...shape].reverse().map(n => n < 0 ? '×' : n).join(' '),
+    panel.value = [chordName, 'Frets (low to high): ' + [...shape].reverse().map(n => n < 0 ? '×' : n).join(' '),
       'Tuning: ' + tuning.selectedOptions[0].text, 'Capo: ' + capo(), 'Notes: ' + (names.join(' ') || 'None'),
       alternatives.length ? 'Also: ' + alternatives.join(', ') : ''].filter(Boolean).join('\n');
   }
@@ -344,7 +340,7 @@
     const shape = frets();
     if (shape.every(n => n < 0)) { status.textContent = 'Select a string first.'; return; }
     if (savedChords.length >= 100) { status.textContent = 'Remove a saved chord first.'; return; }
-    savedChords.push({ name: title.textContent, tuning: tuning.value, capo: capo(), frets: shape });
+    savedChords.push({ name: chordName, tuning: tuning.value, capo: capo(), frets: shape });
     const persisted = storeChords();
     showSaved(savedChords.length - 1);
     if (persisted) status.textContent = 'Chord saved.';

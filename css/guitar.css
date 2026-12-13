@@ -1,14 +1,3 @@
-#guitar-chord-name {
-  color: #0080ff;
-  font-weight: normal;
-}
-
-.guitar-readout {
-  justify-content: center;
-  gap: .4em;
-  padding-block: 8px;
-}
-
 .guitar-neck-scroll {
   overflow-x: auto;
   padding: 4px 0 8px;
@@ -16,6 +5,7 @@
 
 .guitar-neck {
   --ruler-width: 44px;
+  --guitar-dot-size: 16px;
   --fret-tracks: var(--horizontal-fret-tracks, var(--ruler-width) 32px 32px minmax(47px, 1.58fr) minmax(45px, 1.47fr) minmax(43px, 1.37fr) minmax(41px, 1.29fr) minmax(39px, 1.21fr) minmax(37px, 1.14fr) minmax(36px, 1.07fr) minmax(35px, 1fr) minmax(34px, .94fr) minmax(33px, .88fr) minmax(32px, .82fr) minmax(32px, .77fr));
   min-width: var(--horizontal-neck-min, 583px);
   user-select: none;
@@ -120,8 +110,8 @@
   position: absolute;
   top: 100%;
   z-index: 1;
-  width: 16px;
-  height: 16px;
+  width: var(--guitar-dot-size);
+  height: var(--guitar-dot-size);
   transform: translateY(-50%);
   border-radius: 50%;
   background: #000;
@@ -132,8 +122,8 @@
   content: "";
   position: relative;
   z-index: 2;
-  width: 12px;
-  height: 12px;
+  width: var(--guitar-dot-size);
+  height: var(--guitar-dot-size);
   border-radius: 50%;
   background: var(--color1);
   pointer-events: none;

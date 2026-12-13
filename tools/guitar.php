@@ -53,6 +53,8 @@
         <button id="guitar-prev-shape" type="button" class="square" title="Previous shape" aria-label="Previous shape" disabled><svg class="icons" aria-hidden="true"><use href="/icons.svg#arrow_left" /></svg><span class="button-text">Previous</span></button>
         <button id="guitar-next-shape" type="button" class="square" title="Next shape" aria-label="Next shape" disabled><svg class="icons" aria-hidden="true"><use href="/icons.svg#arrow_right" /></svg><span class="button-text">Next</span></button>
         <button id="sound-master-button" class="square button-on" type="button" title="Toggle all sounds" aria-pressed="true"><svg class="icons" aria-hidden="true"><use href="/icons.svg#sound" /></svg><span class="button-text">Sound</span></button>
+        <button id="guitar-swipe" type="button" class="square" aria-pressed="false" title="Swipe to strum">Swipe</button>
+        <button id="guitar-left-handed" type="button" class="square" aria-pressed="false" title="Left-handed mode">Left-handed</button>
         <button id="reset-button" class="square" type="button" title="Reset to default" aria-label="Reset"><svg class="icons" aria-hidden="true"><use href="/icons.svg#reset" /></svg><span class="button-text">Reset</span></button>
       </div>
       <div class="controls-values wrapper">
@@ -64,6 +66,7 @@
           <option value="open-d">Open D</option><option value="open-g">Open G</option><option value="half-down">Half step down</option>
         </select></div>
         <div class="pair"><label for="guitar-direction">Strum:</label><select id="guitar-direction"><option value="down">Down</option><option value="up">Up</option></select></div>
+        <div class="pair"><label for="guitar-strum-speed">Strum speed:</label><select id="guitar-strum-speed"><?php foreach ([200, 160, 120, 100, 80, 60, 48, 36, 24, 16, 12, 8, 4, 0] as $ms): ?><option value="<?php echo $ms; ?>"<?php echo $ms === 24 ? ' selected' : ''; ?>><?php echo $ms; ?> ms</option><?php endforeach; ?></select></div>
         <div class="pair"><label for="guitar-shape-count">Shape:</label><input id="guitar-shape-count" type="text" value="—" readonly></div>
         <div class="pair"><label for="volume-value" title="Set volume" data-help-kind="slider">Volume:</label><input type="number" id="volume-value" data-range-value="volume-slider" value="100" min="0" max="100" step="1" data-help-kind="slider"></div>
       </div>
@@ -77,6 +80,7 @@
         </div>
       </div>
       <div class="controls-knobs wrapper">
+        <div class="controls-knob"><button id="guitar-strum-speed-knob" class="knob-control" type="button" title="Set strum speed" aria-label="Strum speed" aria-controls="guitar-strum-speed" data-control-menu-knob></button><span>Strum speed</span></div>
         <div class="controls-knob"><button id="guitar-root-knob" class="knob-control" type="button" title="Choose chord root" aria-label="Root" aria-controls="guitar-root" data-control-menu-knob></button><span>Root</span></div>
         <div class="controls-knob"><button id="guitar-type-knob" class="knob-control" type="button" title="Choose chord type" aria-label="Type" aria-controls="guitar-type" data-control-menu-knob></button><span>Type</span></div>
         <div class="controls-knob"><button id="guitar-capo-knob" class="knob-control" type="button" title="Set capo" aria-label="Capo" aria-controls="guitar-capo" data-control-menu-knob></button><span>Capo</span></div>

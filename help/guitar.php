@@ -131,3 +131,5 @@
 
 <div class="feature-row border"><svg class="standard-image-help"><use href="/icons.svg#ruler"></use></svg><div class="justify"><h1>Instrument rulers <span class="object">button</span></h1>Shows or hides the string names and fret numbers. Off by default.</div></div>
 <div class="feature-row border"><svg class="standard-image-help"><use href="/icons.svg#sun"></use></svg><div class="justify"><h1>Instrument bright <span class="object">button</span></h1>Changes the instrument rulers from dark grey to white.</div></div>
+
+<div class="feature-row border"><svg class="standard-image-help"><use href="/icons.svg#rotate"></use></svg><div class="justify"><h1>Instrument rotate <span class="object">button</span></h1>Rotates the guitar fretboard 90 degrees clockwise. Select again to restore the horizontal layout. Swipe follows the rotated string direction.</div></div>

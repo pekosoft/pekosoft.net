@@ -133,3 +133,5 @@
 <div class="feature-row border"><svg class="standard-image-help"><use href="/icons.svg#sun"></use></svg><div class="justify"><h1>Instrument bright <span class="object">button</span></h1>Changes the instrument rulers from dark grey to white.</div></div>
 
 <div class="feature-row border"><svg class="standard-image-help"><use href="/icons.svg#rotate"></use></svg><div class="justify"><h1>Instrument rotate <span class="object">button</span></h1>The guitar is vertical by default (90 degrees clockwise). Select Rotate to switch to the horizontal layout and back. String names, fret numbers and control labels remain upright. Swipe follows the rotated string direction.</div></div>
+
+<div class="feature-row border"><svg class="standard-image-help"><use href="/icons.svg#bend"></use></svg><div class="justify"><h1>Tremolo bar</h1>Drag the bar up or down to bend all sounding strings by up to two semitones in either direction. Release to return to standard pitch. Arrow Up and Arrow Down also bend the pitch while held.</div></div>

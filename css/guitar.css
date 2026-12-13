@@ -163,8 +163,8 @@
 
 .guitar-neck [hidden] { display: none !important; }
 
-.guitar-neck .guitar-fret-numbers,
-.guitar-neck .guitar-string-name { color: var(--grey2); }
+#guitar-strings .guitar-fret-numbers,
+#guitar-strings .guitar-string-name { color: var(--grey2, #444); }
 .guitar-neck.bright-rulers .guitar-fret-numbers,
 .guitar-neck.bright-rulers .guitar-string-name { color: var(--white); }
 .guitar-neck:not(.show-rulers) .guitar-fret-numbers,

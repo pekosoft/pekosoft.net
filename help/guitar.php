@@ -145,7 +145,7 @@
   </div>
 </div>
 
-<div class="feature-row border"><svg class="standard-image-help"><use href="/icons.svg#knob"></use></svg><div class="justify"><h1>Sustain / Instrument / Frets <span class="object">knobs</span></h1>Adjust resonance duration (0.2–8 seconds), select synthesized acoustic, classical or electric string timbre, and choose 12, 22 or 24 frets. Reducing fret count resets any selected notes beyond the visible range to open strings.</div></div>
+<div class="feature-row border"><svg class="standard-image-help"><use href="/icons.svg#knob"></use></svg><div class="justify"><h1>Sustain / Strings / Frets <span class="object">knobs</span></h1>Adjust resonance duration (0.2–8 seconds), select synthesized acoustic, classical or electric string timbre, and choose 12, 22 or 24 frets. Reducing fret count resets any selected notes beyond the visible range to open strings.</div></div>
 
 <div class="feature-row border"><svg class="standard-image-help"><use href="/icons.svg#ruler"></use></svg><div class="justify"><h1>Instrument rulers <span class="object">button</span></h1>Shows or hides the string names and fret numbers. Off by default.</div></div>
 <div class="feature-row border"><svg class="standard-image-help"><use href="/icons.svg#sun"></use></svg><div class="justify"><h1>Instrument bright <span class="object">button</span></h1>Changes the instrument rulers from dark grey to white.</div></div>

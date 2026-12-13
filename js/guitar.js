@@ -96,10 +96,10 @@
   }
   function updateFretCount() {
     const max = Number(fretCount.value);
-    const base = '44px 32px 32px ' + Array.from({length: max}, (_, i) =>
+    const base = 'var(--ruler-width) 32px 32px ' + Array.from({length: max}, (_, i) =>
       'minmax(' + Math.max(22, Math.round(47 * 2 ** (-i / 12))) + 'px, ' + (1.58 * 2 ** (-i / 12)).toFixed(3) + 'fr)').join(' ');
     grid.style.setProperty('--fret-tracks', base);
-    grid.style.minWidth = (116 + Array.from({length: max}, (_, i) => Math.max(22, Math.round(47 * 2 ** (-i / 12)))).reduce((a,b) => a+b, 0)) + 'px';
+    grid.style.minWidth = 'calc(var(--ruler-width) + ' + (72 + Array.from({length: max}, (_, i) => Math.max(22, Math.round(47 * 2 ** (-i / 12)))).reduce((a,b) => a+b, 0)) + 'px)';
     grid.querySelectorAll('[data-fret-number], .guitar-fret').forEach(el => {
       el.hidden = Number(el.dataset.fretNumber ?? el.dataset.fret) > max;
     });

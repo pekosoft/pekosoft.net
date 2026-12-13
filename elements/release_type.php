@@ -13,6 +13,7 @@ function isBetaRelease($release)
     'notepad',
     'speech',
     'piano',
+    'guitar',
     'audio_player',
     'reference',
     'system',

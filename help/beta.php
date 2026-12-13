@@ -19,6 +19,6 @@
     <a href="/notepad">Notepad</a>,
     <a href="/speech">Speech</a>,
     <a href="/audio_calculator">Audio Calculator</a>,
-    <a href="/piano">Piano</a> and <a href="/icons">Icons</a>. Not ready for real use!
+    <a href="/piano">Piano</a>, <a href="/guitar">Guitar</a> and <a href="/icons">Icons</a>. Not ready for real use!
   </div>
 </div>

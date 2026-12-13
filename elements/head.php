@@ -1,7 +1,7 @@
 <?php
 $currentScript = basename($_SERVER['SCRIPT_NAME']);
 $requestPath = trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?? '', '/');
-$toolPages = ["metronome.php", "bpm_calculator.php", "tap_pad.php", "turntable.php", "clock.php", "system.php", "bpm_circle.php", "bpm_curve.php", "circle_of_fifths.php", "drum_machine.php", "audio_player.php", "video_player.php", "piano.php", "audio_calculator.php", "icons.php", "tuner.php", "visualizer.php", "reference.php", "notepad.php", "speech.php"];
+$toolPages = ["metronome.php", "bpm_calculator.php", "tap_pad.php", "turntable.php", "clock.php", "system.php", "bpm_circle.php", "bpm_curve.php", "circle_of_fifths.php", "drum_machine.php", "audio_player.php", "video_player.php", "piano.php", "guitar.php", "audio_calculator.php", "icons.php", "tuner.php", "visualizer.php", "reference.php", "notepad.php", "speech.php"];
 $toolSlugs = array_map(function ($toolPage) {
 	return pathinfo($toolPage, PATHINFO_FILENAME);
 }, $toolPages);
@@ -33,6 +33,8 @@ $releaseTitleMap = [
 	'video_player.php' => 'Video Player',
 	'piano' => 'Piano',
 	'piano.php' => 'Piano',
+	'guitar' => 'Guitar',
+	'guitar.php' => 'Guitar',
 	'audio_calculator' => 'Audio Calculator',
 	'audio_calculator.php' => 'Audio Calculator',
 	'icons' => 'Icons',

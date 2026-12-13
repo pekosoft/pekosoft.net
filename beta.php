@@ -121,6 +121,13 @@
       <p>For playing piano.</p>
     </div>
     <div class="item">
+      <a href="/guitar" title="Guitar">
+        <svg class="large-icon" aria-hidden="true"><use href="/icons.svg#guitar" /></svg>
+        <h1>Guitar</h1>
+      </a>
+      <p>For playing guitar.</p>
+    </div>
+    <div class="item">
       <a href="/icons" title="Icons">
         <svg class="large-icon" aria-hidden="true"><use href="/icons.svg#icons" /></svg>
         <h1>Icons</h1>

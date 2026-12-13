@@ -896,6 +896,11 @@
 </rect><rect x="224" y="0" width="32" height="512" transform="translate(32 0) translate(-16 0)"></rect>
 </symbol>
 
+<symbol id="guitar" viewBox="0 0 512 512">
+  <path d="M234 16h44l10 16v82h-64V32ZM202 36h22v12h-22ZM202 58h22v12h-22ZM202 80h22v12h-22ZM288 36h22v12h-22ZM288 58h22v12h-22ZM288 80h22v12h-22ZM238 114h36v160h-36Z"/>
+  <path fill-rule="evenodd" d="M229 238c-41 6-63 27-63 65 0 22-16 33-27 56-26 57 2 129 117 129s143-72 117-129c-11-23-27-34-27-56 0-38-22-59-63-65v57h-54Zm27 71a34 34 0 1 0 0 68 34 34 0 1 0 0-68Zm-47 102h94v17h-94Z"/>
+</symbol>
+
 <symbol id="guitar_amplifier" viewBox="0 0 512 512">
   <path d="M192 96V48h128v48h-32V80h-64v16Z" />
   <path fill-rule="evenodd" d="M16 96h480v368H16ZM48 128v72h416v-72ZM48 224v208h416V224Z" />

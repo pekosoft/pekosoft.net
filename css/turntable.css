@@ -130,12 +130,17 @@
 }
 
 #turntable-label-art {
+  background: transparent;
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   pointer-events: none;
+}
+
+#turntable-label-art[hidden] {
+  display: none;
 }
 
 .turntable-wrapper:has(#turntable-label-art:not([hidden])) .diameter-overlay .label-overlay {

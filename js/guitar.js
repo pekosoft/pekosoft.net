@@ -521,7 +521,8 @@
       const profile = {
         acoustic: { harmonics: 10, position: .18, falloff: 1.5, decay: 2.1, damping: .65, attack: .003 },
         classical: { harmonics: 7, position: .24, falloff: 2.0, decay: 2.5, damping: .85, attack: .008 },
-        electric: { harmonics: 14, position: .09, falloff: 1.2, decay: 1.3, damping: .32, attack: .002 }
+        electric: { harmonics: 14, position: .09, falloff: 1.2, decay: 1.3, damping: .32, attack: .002 },
+        fuzz: { harmonics: 10, position: .14, falloff: 1.25, decay: 1.1, damping: .4, attack: .004 }
       }[stringSound.value];
       const sample = audio.createBuffer(1, Math.ceil(audio.sampleRate * duration), audio.sampleRate);
       const data = sample.getChannelData(0);
@@ -543,9 +544,23 @@
           current = next;
         }
       }
+      const fuzz = stringSound.value === 'fuzz';
+      const dcRate = fuzz ? 1 - Math.exp(-2 * Math.PI * 35 / audio.sampleRate) : 0;
+      const speakerRate = fuzz ? 1 - Math.exp(-2 * Math.PI * 3100 / audio.sampleRate) : 0;
+      let dc = fuzz ? .14 / 1.14 : 0, speaker = 0;
       for (let i = 0; i < data.length; i++) {
         const time = i / audio.sampleRate;
-        data[i] *= .21 * Math.min(1, time / profile.attack, (duration - time) / .03);
+        const envelope = Math.min(1, time / profile.attack, (duration - time) / .03);
+        if (fuzz) {
+          // Drive the pluck into an asymmetric clipper and roll off the harsh top end.
+          const drive = data[i] * 11 + .14;
+          const clipped = drive / (1 + Math.abs(drive));
+          dc += dcRate * (clipped - dc);
+          speaker += speakerRate * (clipped - dc - speaker);
+          data[i] = .14 * speaker * envelope;
+        } else {
+          data[i] *= .21 * envelope;
+        }
       }
       samples.set(midi, sample);
     }

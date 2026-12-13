@@ -176,3 +176,15 @@
 .guitar-neck:not(.show-rulers) .guitar-string-name { visibility: hidden; overflow: hidden; min-width: 0; }
 .guitar-neck:not(.show-rulers) .guitar-string,
 .guitar-neck:not(.show-rulers) .guitar-string .guitar-fret { min-height: 39px; }
+
+.guitar-neck-stage { position: relative; }
+.guitar-neck-stage.rotated { margin-inline: auto; }
+.guitar-neck-stage.rotated .guitar-neck {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--rotate-source-width, 583px);
+  box-sizing: border-box;
+  transform-origin: top left;
+  transform: translateX(var(--rotate-cross-size, 234px)) rotate(90deg);
+}

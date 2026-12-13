@@ -172,6 +172,7 @@
     if (!chart) return;
     tuning.value = chart.tuning;
     capoControl.value = String(chart.capo);
+    window.syncControlMenuKnob?.(capoControl);
     localStorage.setItem('guitar.tuning', chart.tuning);
     localStorage.setItem('guitar.capo', chart.capo);
     updateTuningLabels();
@@ -296,6 +297,8 @@
     [...voices].forEach(source => source.stop());
     grid.querySelectorAll('[data-fret="0"]').forEach(select);
     capoControl.value = '0';
+    root.selectedIndex = type.selectedIndex = 0;
+    [root, type, capoControl].forEach(menu => window.syncControlMenuKnob?.(menu));
     tuning.value = 'standard';
     direction.value = 'down';
     volume.value = '100';

@@ -69,6 +69,14 @@
     button.classList.toggle('button-on', enabled);
     button.setAttribute('aria-pressed', String(enabled));
     grid.classList.toggle(className, enabled);
+    if (key === 'rulers' || key === 'bright') {
+      const visible = grid.classList.contains('show-rulers');
+      const color = grid.classList.contains('bright-rulers') ? 'var(--white, #fff)' : 'var(--grey2, #444)';
+      grid.querySelectorAll('.guitar-fret-numbers, .guitar-string-name').forEach(label => {
+        label.style.setProperty('visibility', visible ? 'visible' : 'hidden', 'important');
+        label.style.setProperty('color', color, 'important');
+      });
+    }
     localStorage.setItem('guitar.' + key, String(enabled));
   }
   for (const [button, key, className] of [[swipe, 'swipe', 'swipe-enabled'], [leftHanded, 'leftHanded', 'left-handed'], [rulers, 'rulers', 'show-rulers'], [bright, 'bright', 'bright-rulers']]) {

@@ -283,6 +283,53 @@ function moveTowards(value, target, maxDelta) {
   return Math.max(value - maxDelta, target);
 }
 
+// One compositor animation drives the platter, independently of timeline redraws.
+const PLATTER_PERIOD = 60000;
+let platterSpin = null;
+let platterRPM = 0;
+
+function setPlatterAngle(angle) {
+  rotationAngle = angle;
+  turntable.style.transform = `rotate(${angle}deg)`;
+}
+
+function freezePlatter() {
+  if (!platterSpin) return;
+  const time = platterSpin.currentTime;
+  if (typeof time === 'number') {
+    const phase = ((time % PLATTER_PERIOD) + PLATTER_PERIOD) % PLATTER_PERIOD;
+    setPlatterAngle(Math.sign(platterRPM) * phase * 360 / PLATTER_PERIOD);
+  }
+  platterSpin.cancel();
+  platterSpin = null;
+  platterRPM = 0;
+}
+
+function renderPlatter(rpm, deltaTime) {
+  if (!rpm) {
+    freezePlatter();
+    return;
+  }
+  if (typeof turntable.animate !== 'function') {
+    setPlatterAngle((rotationAngle + rpmToDegreesPerMs(rpm) * deltaTime) % 360);
+    return;
+  }
+  const spinDirection = Math.sign(rpm);
+  if (platterSpin && Math.sign(platterRPM) !== spinDirection) freezePlatter();
+  if (!platterSpin) {
+    const phase = ((rotationAngle * spinDirection % 360) + 360) % 360;
+    platterSpin = turntable.animate(
+      [{ transform: 'rotate(0deg)' }, { transform: `rotate(${spinDirection * 360}deg)` }],
+      { duration: PLATTER_PERIOD, iterations: Infinity }
+    );
+    platterSpin.currentTime = phase * PLATTER_PERIOD / 360;
+  }
+  if (platterRPM !== rpm) {
+    platterSpin.updatePlaybackRate(Math.abs(rpm));
+    platterRPM = rpm;
+  }
+}
+
 function startAnimation() {
   if (isAnimating) return;
   isAnimating = true;
@@ -376,8 +423,10 @@ function updateStateFromRPM(rpm) {
 }
 
 function updateActualSpeed(speed) {
-  actualSpeedField.value = Math.abs(speed).toFixed(3);
-  hzField.value = rpmToReferenceHz(speed).toFixed(3);
+  const displayedSpeed = Math.abs(speed).toFixed(3);
+  const displayedHz = rpmToReferenceHz(speed).toFixed(3);
+  if (actualSpeedField.value !== displayedSpeed) actualSpeedField.value = displayedSpeed;
+  if (hzField.value !== displayedHz) hzField.value = displayedHz;
 }
 
 function rpmToDegreesPerMs(rpm) {
@@ -702,6 +751,7 @@ function animateTurntable(timestamp) {
       stopTone();
     }
 
+    freezePlatter();
     isAnimating = false;
     return;
   }
@@ -727,9 +777,7 @@ function animateTurntable(timestamp) {
     startTone();
   }
 
-  const degreesPerMs = rpmToDegreesPerMs(currentSpeed);
-  rotationAngle = (rotationAngle + degreesPerMs * deltaTime) % 360;
-  turntable.style.transform = `rotate(${rotationAngle}deg)`;
+  if (!isScratching) renderPlatter(currentSpeed, deltaTime);
 
   recordTimelineSample(timestamp);
   logRPM(timestamp);
@@ -760,8 +808,8 @@ btnStop.addEventListener('click', () => {
   isPlaying = false;
   isAnimating = false;
   currentSpeed = 0;
-  rotationAngle = 0;
-  turntable.style.transform = `rotate(0deg)`;
+  freezePlatter();
+  setPlatterAngle(0);
   updateActualSpeed(0);
   togglePlayButton.classList.remove('button-on');
   if (toneVoice) {
@@ -903,8 +951,8 @@ resetButton.addEventListener('click', () => {
   updateStateFromRPM(targetSpeed);
   currentSpeed = 0;
   updateActualSpeed(0);
-  rotationAngle = 0;
-  turntable.style.transform = `rotate(0deg)`;
+  freezePlatter();
+  setPlatterAngle(0);
   currentSpeedButton = btn33;
   updateButtonHighlight();
 
@@ -1096,6 +1144,7 @@ rpmSlider.addEventListener('input', () => {
 // Scratch
 function startScratch(x, y) {
   if (!isPointInsidePlatter(x, y)) return;
+  freezePlatter();
   wasPlaying = isPlaying;
   isPlaying = false;
   isScratching = true;
@@ -1118,8 +1167,7 @@ function moveScratch(x, y) {
   let delta = currentAngle - scratchLastAngle;
   if (delta > 180) delta -= 360;
   if (delta < -180) delta += 360;
-  rotationAngle = (rotationAngle + delta + 360) % 360;
-  turntable.style.transform = `rotate(${rotationAngle}deg)`;
+  setPlatterAngle((rotationAngle + delta + 360) % 360);
   const now = performance.now();
   const elapsedMs = Math.max(1, now - scratchLastMoveTime);
   const scratchSpeed = Math.sign(delta) * Math.min(maxRPM, (Math.abs(delta) / 360) * (60000 / elapsedMs));

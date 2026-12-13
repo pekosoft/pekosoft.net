@@ -118,10 +118,13 @@
 
 .guitar-inlay {
   position: absolute;
-  top: calc(100% - .6em);
+  top: 100%;
   z-index: 1;
-  color: #000;
-  line-height: 1;
+  width: 16px;
+  height: 16px;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: #000;
   pointer-events: none;
 }
 

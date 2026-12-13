@@ -30,7 +30,7 @@
                 <button type="button" class="square guitar-open button-on" data-string="<?php echo $string; ?>" data-fret="0" aria-pressed="true" aria-label="<?php echo $name; ?> open"><span class="guitar-control-label">0</span></button>
                 <?php for ($fret = 1; $fret <= 24; $fret++): ?>
                   <button type="button" class="guitar-fret" data-string="<?php echo $string; ?>" data-fret="<?php echo $fret; ?>" aria-pressed="false" aria-label="<?php echo $name; ?> fret <?php echo $fret; ?>">
-                    <?php if (($string === 2 && in_array($fret, [3, 5, 7, 9, 15, 17, 19, 21], true)) || (in_array($fret, [12, 24], true) && ($string === 1 || $string === 3))): ?><span class="guitar-inlay" aria-hidden="true">•</span><?php endif; ?>
+                    <?php if (($string === 2 && in_array($fret, [3, 5, 7, 9, 15, 17, 19, 21], true)) || (in_array($fret, [12, 24], true) && ($string === 1 || $string === 3))): ?><span class="guitar-inlay" aria-hidden="true"></span><?php endif; ?>
                   </button>
                 <?php endfor; ?>
               </div>

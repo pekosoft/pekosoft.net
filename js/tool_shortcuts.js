@@ -72,10 +72,13 @@
         }
 
         const modules = entries.length ? [...document.querySelectorAll('body > .container[id$="-container"]')] : [];
-        const addedTabStops = new Set();
         for (const module of modules) {
             module.dataset.toolShortcutScope = '';
-            if (!module.hasAttribute('tabindex')) addedTabStops.add(module);
+            const title = module.querySelector(':scope > .module-header .module-title')?.textContent?.trim();
+            if (title && !module.hasAttribute('role')) {
+                module.setAttribute('role', 'group');
+                module.setAttribute('aria-label', title);
+            }
         }
 
         function sync() {
@@ -83,16 +86,6 @@
             if (toggle) {
                 toggle.setAttribute('aria-pressed', String(enabled));
                 toggle.classList.toggle('button-on', enabled);
-            }
-            for (const module of addedTabStops) {
-                if (enabled) {
-                    module.tabIndex = 0;
-                    const title = module.querySelector(':scope > .module-header .module-title')?.textContent?.trim();
-                    if (title && !module.hasAttribute('role')) {
-                        module.setAttribute('role', 'group');
-                        module.setAttribute('aria-label', title);
-                    }
-                } else module.removeAttribute('tabindex');
             }
             for (const [button, { active, always, previous }] of controls) {
                 const keys = [...(previous?.split(/\s+/) ?? []), ...(enabled ? active : []), ...always];

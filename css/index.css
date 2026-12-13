@@ -3740,10 +3740,9 @@ body > #panel-container.module-maximized > .module-body {
 
 /* END OF FILE */
 
-/* Show which module owns focus for tool keyboard shortcuts. */
-.container[data-tool-shortcut-scope]:focus-visible {
-  outline: 1px solid var(--color1);
-  outline-offset: -1px;
+/* Focus belongs on the controls, not on the module frame. */
+.container[data-tool-shortcut-scope]:focus {
+  outline: none;
 }
 
 .tool-shortcut-list {

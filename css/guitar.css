@@ -188,3 +188,12 @@
   transform-origin: top left;
   transform: translateX(var(--rotate-cross-size, 234px)) rotate(90deg);
 }
+
+/* Keep labels readable in the vertical orientation without rotating their hit areas. */
+.guitar-neck.rotated .guitar-fret-numbers > span,
+.guitar-neck.rotated .guitar-string-name,
+.guitar-neck.rotated .guitar-control-label {
+  display: inline-block;
+  transform: rotate(-90deg);
+  transform-origin: center;
+}

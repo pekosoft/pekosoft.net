@@ -88,6 +88,12 @@
       [["K", "4"], "Play percussion"]
     ]
   },
+  "guitar": {
+    "bindings": [
+      ["P", "#guitar-strum", "Strum selected strings", ["Instrument|Strum"]],
+      ["X", "#guitar-reset", "Stop and reset strings", ["Instrument|Reset"]]
+    ]
+  },
   "icons": {
     "bindings": [
       ["P", "#play-button", "Start or pause preview cycling", ["Controls|Play"]],

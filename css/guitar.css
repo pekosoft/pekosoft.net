@@ -57,6 +57,7 @@
 
 .guitar-string-bed {
   position: relative;
+  isolation: isolate;
 }
 
 .guitar-capo-guide:not([hidden]) {
@@ -105,7 +106,6 @@
   display: grid;
   place-items: center;
   position: relative;
-  isolation: isolate;
   width: 100%;
   min-width: 0;
   height: auto;
@@ -141,7 +141,7 @@
 .guitar-inlay {
   position: absolute;
   top: 100%;
-  z-index: 1;
+  z-index: 3;
   width: var(--guitar-dot-size);
   height: var(--guitar-dot-size);
   transform: translateY(-50%);
@@ -213,6 +213,17 @@
   box-sizing: border-box;
   transform-origin: top left;
   transform: translateX(var(--rotate-cross-size, 234px)) rotate(90deg);
+}
+
+/* Portrait rotates the top edge to the right by default. Put fret numbers
+   after the strings so the separate ruler stays on the left in either orientation. */
+.guitar-neck-stage.rotated .guitar-neck:not(.left-handed) {
+  display: flex;
+  flex-direction: column;
+}
+
+.guitar-neck-stage.rotated .guitar-neck:not(.left-handed) .guitar-fret-numbers {
+  order: 1;
 }
 
 .guitar-neck-stage.rotated .guitar-neck.left-handed {

@@ -23,7 +23,7 @@
       <div class="turntable-wrapper">
         <div class="turntable">
           <div class="rotation-line"></div>
-          <img id="turntable-label-art" alt="" hidden>
+          <canvas id="turntable-label-art" width="1" height="1" aria-hidden="true" hidden></canvas>
         </div>
         <div class="diameter-overlay">
           <div class="center-hole"></div>

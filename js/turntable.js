@@ -31,16 +31,29 @@ const labelArt = document.getElementById('turntable-label-art');
 const labelFile = document.getElementById('turntable-label-file');
 const labelImport = document.getElementById('turntable-label-import');
 const labelClear = document.getElementById('turntable-label-clear');
-let labelArtUrl = '';
+const MAX_RECORD_ART_SIZE = 2048;
 let labelArtSelection = 0;
+
+function drawRecordArtwork(canvas, image) {
+  const sourceSize = Math.min(image.naturalWidth, image.naturalHeight);
+  const ctx = canvas.getContext('2d');
+  if (!sourceSize || !ctx) return false;
+
+  const previewSize = Math.min(sourceSize, MAX_RECORD_ART_SIZE);
+  canvas.width = canvas.height = previewSize;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(
+    image, (image.naturalWidth - sourceSize) / 2, (image.naturalHeight - sourceSize) / 2,
+    sourceSize, sourceSize, 0, 0, previewSize, previewSize
+  );
+  return true;
+}
 
 function clearLabelArt() {
   if (!labelArt) return;
   labelArtSelection++;
   labelArt.hidden = true;
-  labelArt.removeAttribute('src');
-  if (labelArtUrl) URL.revokeObjectURL(labelArtUrl);
-  labelArtUrl = '';
+  labelArt.width = labelArt.height = 1;
   labelClear.disabled = true;
 }
 
@@ -50,25 +63,21 @@ labelFile?.addEventListener('change', async () => {
   const file = labelFile.files[0];
   labelFile.value = '';
   if (!file || !/\.(png|jpe?g|webp|bmp)$/i.test(file.name)) return;
+
   const selection = ++labelArtSelection;
   const url = URL.createObjectURL(file);
-  const image = new Image();
-  image.src = url;
   try {
+    const image = new Image();
+    image.src = url;
     await image.decode();
+    if (selection !== labelArtSelection || !drawRecordArtwork(labelArt, image)) return;
+    labelArt.hidden = false;
+    labelClear.disabled = false;
   } catch {
+    // Keep the previous preview if the file could not be decoded.
+  } finally {
     URL.revokeObjectURL(url);
-    return;
   }
-  if (selection !== labelArtSelection) {
-    URL.revokeObjectURL(url);
-    return;
-  }
-  if (labelArtUrl) URL.revokeObjectURL(labelArtUrl);
-  labelArtUrl = url;
-  labelArt.src = url;
-  labelArt.hidden = false;
-  labelClear.disabled = false;
 });
 const btnGuides = document.getElementById("guides-button");
 const rulersButton = document.getElementById('rulers-button');

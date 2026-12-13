@@ -66,7 +66,11 @@
         const elapsed = getAudioTime() - playback;
         while (index < take.length && take[index].time <= elapsed + .1) {
           const hit = take[index++];
-          const source = playNote(hit.midi, Math.max(getAudioTime(), playback + hit.time));
+          const when = Math.max(getAudioTime(), playback + hit.time);
+          const source = playNote(hit.midi, when);
+          for (const point of hit.slide ?? []) {
+            source.playbackRate.setTargetAtTime(2 ** ((point.midi - hit.midi) / 12), when + point.offset, .012);
+          }
           playbackSources.add(source);
           source.addEventListener('ended', () => playbackSources.delete(source), { once: true });
         }
@@ -83,18 +87,23 @@
       if (!recording) showRecording = false;
       const time = now() + Math.max(0, when - getAudioTime());
       recent = recent.filter(hit => hit.time >= time - LIVE_SECONDS).slice(-599);
-      recent.push({ midi, time });
+      const slide = [];
+      recent.push({ midi, time, slide });
       if (recording) {
         if (startTime === null) {
           startTime = time;
           take = [];
         }
         if (time - startTime < MAX_SECONDS && take.length < MAX_NOTES) {
-          take.push({ midi, time: Math.max(0, time - startTime) });
+          take.push({ midi, time: Math.max(0, time - startTime), slide });
           take.sort((a, b) => a.time - b.time);
         } else stop();
       }
       animate();
+      return (pitch, offset) => {
+        if (slide.length < 512) slide.push({ midi: pitch, offset });
+        animate();
+      };
     }
 
     function draw() {
@@ -115,7 +124,9 @@
         return;
       }
       lastPlot = position !== null ? key : '';
-      const hits = (showTake ? take : recent).filter(hit => hit.time + NOTE_WIDTH_SECONDS >= start && hit.time <= start + span);
+      const hits = (showTake ? take : recent).flatMap(hit => [
+        hit, ...hit.slide.map(point => ({ midi: point.midi, time: hit.time + point.offset }))
+      ]).filter(hit => hit.time + NOTE_WIDTH_SECONDS >= start && hit.time <= start + span);
       const min = hits.length ? Math.min(52, ...hits.map(hit => hit.midi)) : 52;
       const max = hits.length ? Math.max(64, ...hits.map(hit => hit.midi)) : 64;
       const row = height / (max - min + 1);

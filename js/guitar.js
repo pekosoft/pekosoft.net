@@ -510,17 +510,26 @@
     if (fret >= 0 && useAudio()) playLiveNote(openStrings()[string] + fret + capo(), audio.currentTime, string);
   }
 
-  function slideFrets(string, from, to) {
-    const last = grid.querySelector('[data-string="' + string + '"][data-fret="' + to + '"]');
-    if (!last || last.hidden || !useAudio()) return;
-    const note = openStrings()[string] + capo();
-    const start = audio.currentTime;
-    const step = from > to ? -1 : 1;
-    for (let fret = from, i = 0; ; fret += step, i++) {
-      playLiveNote(note + fret, start + i * .012, string);
-      if (fret === to) break;
+  function startSlide(drag) {
+    if (!useAudio()) return;
+    drag.startMidi = openStrings()[drag.string] + capo() + drag.lastFret;
+    drag.slideTime = audio.currentTime;
+    drag.source = pluck(drag.startMidi, drag.slideTime, drag.string);
+    drag.recordPitch = timeline.note(drag.startMidi, drag.slideTime);
+  }
+
+  function slideTo(drag, button) {
+    const fret = Number(button.dataset.fret);
+    if (button.hidden || fret === drag.lastFret) return;
+    if (drag.source && voices.has(drag.source)) {
+      const midi = drag.startMidi + fret - drag.startFret;
+      const now = audio.currentTime;
+      // Change the pitch of the same pluck. Bend still uses the separate detune control.
+      drag.source.playbackRate.setTargetAtTime(2 ** ((midi - drag.startMidi) / 12), now, .012);
+      drag.recordPitch(midi, now - drag.slideTime);
     }
-    select(last);
+    drag.lastFret = fret;
+    select(button);
     clearShapes();
     describe();
   }
@@ -550,7 +559,10 @@
       drag.mode = along ? 'slide' : 'strum';
       suppressClick = true;
       try { grid.setPointerCapture(event.pointerId); } catch (_) {}
-      if (along) slideFrets(drag.string, drag.lastFret, drag.lastFret);
+      if (along) {
+        drag.startFret = drag.lastFret;
+        startSlide(drag);
+      }
       else swipeString(drag.lastString);
     }
     if (event.cancelable) event.preventDefault();
@@ -562,10 +574,7 @@
       const y = drag.rotated ? event.clientY : bounds.top + bounds.height / 2;
       const hit = document.elementFromPoint(x, y)?.closest('[data-string][data-fret]');
       if (!hit || !grid.contains(hit) || Number(hit.dataset.string) !== drag.string) return;
-      const fret = Number(hit.dataset.fret);
-      if (fret < 0 || fret === drag.lastFret) return;
-      slideFrets(drag.string, drag.lastFret + Math.sign(fret - drag.lastFret), fret);
-      drag.lastFret = fret;
+      if (Number(hit.dataset.fret) >= 0) slideTo(drag, hit);
       return;
     }
 

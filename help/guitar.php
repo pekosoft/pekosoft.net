@@ -15,6 +15,39 @@
 </div>
 
 <div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#play"></use></svg>
+  <div class="justify">
+    <h1>Strum <span class="object">button</span></h1>
+    Plays the selected frets from the lowest to the highest string.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#timeline"></use></svg>
+  <div class="justify">
+    <h1>Arpeggio <span class="object">button</span></h1>
+    Plays the selected strings one at a time, following the Strum direction.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#reset"></use></svg>
+  <div class="justify">
+    <h1>Reset <span class="object">button</span></h1>
+    Stops playing notes and restores the open strings and default controls. Keeps your saved chords.
+  </div>
+</div>
+
+
+<div class="feature-row module">
+  <svg class="standard-image-help"><use href="/icons.svg#controls"></use></svg>
+  <div class="justify">
+    <h1>Controls <span class="object">module</span></h1>
+    Find chord shapes, set capo or alternate tuning, change strum direction and adjust Guitar volume.
+  </div>
+</div>
+
+<div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#search"></use></svg>
   <div class="justify">
     <h1>Find chord <span class="object">button</span></h1>
@@ -30,18 +63,26 @@
   </div>
 </div>
 
-<div class="feature-row border">
-  <svg class="standard-image-help"><use href="/icons.svg#play"></use></svg>
+<div class="feature-row module">
+  <svg class="standard-image-help"><use href="/icons.svg#meter"></use></svg>
   <div class="justify">
-    <h1>Strum <span class="object">button</span></h1>
-    Plays the selected frets from the lowest to the highest string.
+    <h1>Meters <span class="object">module</span></h1>
+    Displays the guitar signal. Use Pre to view the signal before Guitar volume. Turning Sound off mutes the speakers without interrupting the meters.
+  </div>
+</div>
+
+<div class="feature-row module">
+  <svg class="standard-image-help"><use href="/icons.svg#panel"></use></svg>
+  <div class="justify">
+    <h1>Panel <span class="object">module</span></h1>
+    Shows the current chord, fret numbers, notes, tuning and capo. Save a shape with its tuning and capo to recall later, remove unused shapes, or copy the chord details as text. Saved chords stay in this browser.
   </div>
 </div>
 
 <div class="feature-row border">
-  <svg class="standard-image-help"><use href="/icons.svg#reset"></use></svg>
+  <svg class="standard-image-help"><use href="/icons.svg#copy"></use></svg>
   <div class="justify">
-    <h1>Reset <span class="object">button</span></h1>
-    Stops playing notes and selects all six open strings, with no capo.
+    <h1>Copy <span class="object">button</span></h1>
+    Copies the current chord details.
   </div>
 </div>

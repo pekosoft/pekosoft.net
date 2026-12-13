@@ -22,3 +22,15 @@ test('chord picker returns in-range, chord-correct shapes', () => {
     }
   }
 });
+
+test('Drop D uses the new bass note for recognition and generated shapes', () => {
+  const dropD = [64, 59, 55, 50, 45, 38];
+  const fifth = [-1, -1, -1, 0, 0, 0];
+  assert.equal(guitar.label(guitar.analyze(fifth, dropD)[0]), 'D5');
+  const type = guitar.definitions.findIndex(x => x.suffix === 'm7');
+  const shapes = guitar.voicings(2, type, 36, dropD);
+  assert.ok(shapes.length);
+  for (const shape of shapes) {
+    assert.ok(guitar.analyze(shape, dropD).some(result => result.root === 2 && result.suffix === 'm7'));
+  }
+});

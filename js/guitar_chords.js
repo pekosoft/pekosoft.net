@@ -31,7 +31,7 @@ const GuitarChords = (() => {
   ];
   const pc = n => ((n % 12) + 12) % 12;
   const mask = notes => notes.reduce((m, n) => m | (1 << pc(n)), 0);
-  const pitches = shape => shape.flatMap((fret, i) => fret >= 0 ? [strings[i] + fret] : []);
+  const pitches = (shape, tuning = strings) => shape.flatMap((fret, i) => fret >= 0 ? [tuning[i] + fret] : []);
   const definitions = types.map(([suffix, label, notes, extras]) => {
     const optional = extras || (notes.length >= 4 && notes.includes(7) && !suffix.includes('sus') ? [7] : []);
     return {
@@ -44,8 +44,8 @@ const GuitarChords = (() => {
     };
   });
 
-  function analyze(shape) {
-    const notes = pitches(shape);
+  function analyze(shape, tuning = strings) {
+    const notes = pitches(shape, tuning);
     if (notes.length < 2) return [];
     const bass = pc(Math.min(...notes));
     const set = new Set(notes.map(pc));
@@ -67,16 +67,16 @@ const GuitarChords = (() => {
       (result.root === result.bass ? '' : '/' + spelling[pc(result.bass + capo)]);
   }
 
-  function voicings(root, type, limit = 36) {
+  function voicings(root, type, limit = 36, tuning = strings) {
     const def = definitions[type];
     if (!def) return [];
-    const options = strings.map(note => [-1, ...Array.from({length: 13}, (_, fret) => fret)
+    const options = tuning.map(note => [-1, ...Array.from({length: 13}, (_, fret) => fret)
       .filter(fret => def.all & (1 << pc(note + fret - root)))]);
     const found = [];
     function walk(frets, low = Infinity, high = -1, bits = 0) {
       if (frets.length === strings.length) {
         if ((bits & def.required) !== def.required) return;
-        const sounded = pitches(frets);
+        const sounded = pitches(frets, tuning);
         const first = frets.findIndex(n => n >= 0);
         const last = frets.findLastIndex(n => n >= 0);
         const innerMutes = frets.slice(first, last).filter(n => n < 0).length;
@@ -95,7 +95,7 @@ const GuitarChords = (() => {
         const nextLow = fret > 0 ? Math.min(low, fret) : low;
         const nextHigh = fret > 0 ? Math.max(high, fret) : high;
         if (nextHigh - nextLow > 3) continue;
-        walk([...frets, fret], nextLow, nextHigh, fret < 0 ? bits : bits | (1 << pc(strings[idx] + fret - root)));
+        walk([...frets, fret], nextLow, nextHigh, fret < 0 ? bits : bits | (1 << pc(tuning[idx] + fret - root)));
       }
     }
     walk([]);

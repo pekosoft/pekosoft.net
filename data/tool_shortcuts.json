@@ -91,7 +91,9 @@
   "guitar": {
     "bindings": [
       ["P", "#guitar-strum", "Strum selected strings", ["Instrument|Strum"]],
-      ["X", "#guitar-reset", "Stop and reset strings", ["Instrument|Reset"]]
+      ["A", "#guitar-arpeggio", "Play strings one at a time", ["Instrument|Arpeggio"]],
+      ["X", "#guitar-reset", "Stop and reset strings", ["Instrument|Reset"]],
+      ["C", "#guitar-copy", "Copy chord details", ["Panel|Copy"]]
     ]
   },
   "icons": {

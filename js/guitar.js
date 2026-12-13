@@ -247,7 +247,7 @@
     return true;
   }
 
-  function pluck(midi, when) {
+  function pluck(midi, when, string) {
     const a4 = Number(localStorage.getItem('global.a4_hz')) || 440;
     if (a4 !== sampledA4) { samples.clear(); sampledA4 = a4; }
     if (!samples.has(midi)) {
@@ -278,12 +278,28 @@
     source.connect(pre);
     voices.add(source);
     source.addEventListener('ended', () => { voices.delete(source); source.disconnect(); }, { once: true });
+    const row = Number.isInteger(string) ? selected[string]?.closest('.guitar-string') : null;
+    if (row) {
+      let active = false;
+      const timer = window.setTimeout(() => {
+        active = true;
+        row.dataset.playing = String(Number(row.dataset.playing || 0) + 1);
+      }, Math.max(0, (when - audio.currentTime) * 1000));
+      source.addEventListener('ended', () => {
+        window.clearTimeout(timer);
+        if (active) {
+          const count = Number(row.dataset.playing || 0) - 1;
+          if (count > 0) row.dataset.playing = String(count);
+          else delete row.dataset.playing;
+        }
+      }, { once: true });
+    }
     source.start(when);
     return source;
   }
 
-  function playLiveNote(midi, when) {
-    pluck(midi, when);
+  function playLiveNote(midi, when, string) {
+    pluck(midi, when, string);
     timeline.note(midi, when);
   }
 
@@ -303,7 +319,7 @@
     clearShapes();
     describe();
     const fret = Number(button.dataset.fret);
-    if (fret >= 0 && useAudio()) playLiveNote(openStrings()[Number(button.dataset.string)] + fret + capo(), audio.currentTime);
+    if (fret >= 0 && useAudio()) playLiveNote(openStrings()[Number(button.dataset.string)] + fret + capo(), audio.currentTime, Number(button.dataset.string));
   });
 
   function playShape(event, spacing) {
@@ -312,7 +328,7 @@
     const shape = frets(), strings = openStrings();
     const order = direction.value === 'up' ? [0,1,2,3,4,5] : [5,4,3,2,1,0];
     order.filter(string => shape[string] >= 0).forEach((string, index) => {
-      playLiveNote(strings[string] + shape[string] + capo(), start + index * spacing);
+      playLiveNote(strings[string] + shape[string] + capo(), start + index * spacing, string);
     });
   }
   document.getElementById('guitar-strum').addEventListener('click', event => playShape(event, .024));

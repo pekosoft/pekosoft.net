@@ -411,7 +411,7 @@
     return true;
   }
 
-  function pluck(midi, when, string) {
+  function getStringSample(midi) {
     const a4 = Number(localStorage.getItem('global.a4_hz')) || 440;
     if (a4 !== sampledA4) { samples.clear(); sampledA4 = a4; }
     if (!samples.has(midi)) {
@@ -425,25 +425,41 @@
       const sample = audio.createBuffer(1, Math.ceil(audio.sampleRate * duration), audio.sampleRate);
       const data = sample.getChannelData(0);
       const harmonics = Math.min(profile.harmonics, Math.floor(audio.sampleRate / (2 * frequency)));
-      const angular = 2 * Math.PI * frequency;
+      const angular = 2 * Math.PI * frequency / audio.sampleRate;
+      // Advance each damped oscillator by recurrence rather than recalculating sine
+      // and exponential for every sample. The timbre and decay remain unchanged.
+      for (let h = 1; h <= harmonics; h++) {
+        const phase = angular * h;
+        const decay = Math.exp(-(profile.decay + profile.damping * h) * 1.6 / (duration * audio.sampleRate));
+        const factor = 2 * decay * Math.cos(phase);
+        const decaySquared = decay * decay;
+        let previous = 0;
+        let current = Math.sin(phase) * decay * Math.sin(h * Math.PI * profile.position) / h ** profile.falloff;
+        for (let i = 1; i < data.length; i++) {
+          data[i] += current;
+          const next = factor * current - decaySquared * previous;
+          previous = current;
+          current = next;
+        }
+      }
       for (let i = 0; i < data.length; i++) {
         const time = i / audio.sampleRate;
-        let value = 0;
-        for (let h = 1; h <= harmonics; h++) {
-          value += Math.sin(angular * h * time) * Math.sin(h * Math.PI * profile.position) / h ** profile.falloff * Math.exp(-time * (profile.decay + profile.damping * h) * 1.6 / duration);
-        }
-        data[i] = value * .21 * Math.min(1, time / profile.attack, (duration - time) / .03);
+        data[i] *= .21 * Math.min(1, time / profile.attack, (duration - time) / .03);
       }
       samples.set(midi, sample);
     }
+    return samples.get(midi);
+  }
 
+  function pluck(midi, when, string) {
+    const buffer = getStringSample(midi);
     if (voices.size >= 24) {
       const oldest = voices.values().next().value;
       voices.delete(oldest);
       oldest.stop();
     }
     const source = audio.createBufferSource();
-    source.buffer = samples.get(midi);
+    source.buffer = buffer;
     source.detune.value = tremoloCents;
     source.connect(pre);
     voices.add(source);
@@ -642,6 +658,8 @@
       queueLoop();
       return;
     }
+    // Load the selected sounds before the first hit so a new sound cannot slow the strum.
+    notes.forEach(({ midi }) => getStringSample(midi));
     pendingStrum = { notes, last: -Infinity };
     scheduleNextString();
   }

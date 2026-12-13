@@ -16,6 +16,7 @@
   <div id="tool-container" class="container">
     <div class="module-body standard border no-swipe">
       <div class="guitar-neck-scroll" tabindex="0" role="region" aria-label="Guitar fretboard">
+        <div class="guitar-neck-stage">
         <div id="guitar-strings" class="guitar-neck">
           <div class="guitar-fret-numbers" aria-hidden="true">
             <span></span><span></span><span>0</span>
@@ -37,6 +38,7 @@
             <span class="guitar-capo-guide" aria-hidden="true" hidden></span>
           </div>
         </div>
+        </div>
       </div>
       <div class="wrapper guitar-readout" aria-live="polite" aria-atomic="true"><strong id="guitar-chord-name"></strong><span id="guitar-chord-notes"></span></div>
     </div>
@@ -44,6 +46,7 @@
       <button id="guitar-strum" class="square" type="button" title="Strum"><svg class="icons" aria-hidden="true"><use href="/icons.svg#play" /></svg><span class="button-text">Strum</span></button>
       <button id="guitar-rulers" data-help-entry="Instrument rulers" class="square" type="button" title="Toggle instrument rulers" aria-pressed="false"><svg class="icons" aria-hidden="true"><use href="/icons.svg#ruler" /></svg><span class="button-text">Rulers</span></button>
       <button id="guitar-bright" data-help-entry="Instrument bright" class="square" type="button" title="Toggle bright instrument rulers" aria-pressed="false"><svg class="icons" aria-hidden="true"><use href="/icons.svg#sun" /></svg><span class="button-text">Bright</span></button>
+      <button id="guitar-rotate" data-help-entry="Instrument rotate" class="square" type="button" title="Rotate guitar 90 degrees" aria-pressed="false"><svg class="icons" aria-hidden="true"><use href="/icons.svg#rotate" /></svg><span class="button-text">Rotate</span></button>
     </div>
   </div>
 

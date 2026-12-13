@@ -165,7 +165,7 @@
 .guitar-neck [hidden] { display: none !important; }
 
 #guitar-strings .guitar-fret-numbers,
-#guitar-strings .guitar-string-name { color: var(--grey2, #444); }
+#guitar-strings .guitar-string-name { color: var(--grey1, #222); }
 .guitar-neck.bright-rulers .guitar-fret-numbers,
 .guitar-neck.bright-rulers .guitar-string-name { color: var(--white); }
 .guitar-neck:not(.show-rulers) { --ruler-width: 0px; }

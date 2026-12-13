@@ -85,7 +85,12 @@
   volume.value = localStorage.getItem('guitar.volume') ?? '100';
   const storedSpeed = localStorage.getItem('guitar.strumSpeed');
   speed.value = [...speed.options].some(option => option.value === storedSpeed) ? storedSpeed : '24';
-  speed.addEventListener('change', () => localStorage.setItem('guitar.strumSpeed', speed.value));
+  let pendingStrum = null;
+  let strumTimer = null;
+  speed.addEventListener('change', () => {
+    localStorage.setItem('guitar.strumSpeed', speed.value);
+    scheduleNextString();
+  });
   function setToggle(button, key, className, enabled) {
     button.classList.toggle('button-on', enabled);
     button.setAttribute('aria-pressed', String(enabled));
@@ -458,20 +463,49 @@
     if (fret >= 0 && useAudio()) playLiveNote(openStrings()[Number(button.dataset.string)] + fret + capo(), audio.currentTime, Number(button.dataset.string));
   });
 
-  function playShape(event, spacing) {
-    if (event.ctrlKey || event.metaKey || !useAudio()) return;
-    const start = audio.currentTime + .006;
-    const shape = frets(), strings = openStrings();
-    const order = direction.value === 'up' ? [0,1,2,3,4,5] : [5,4,3,2,1,0];
-    order.filter(string => shape[string] >= 0).forEach((string, index) => {
-      playLiveNote(strings[string] + shape[string] + capo(), start + index * spacing, string);
-    });
+  function stopPendingStrum() {
+    window.clearTimeout(strumTimer);
+    strumTimer = null;
+    pendingStrum = null;
   }
-  document.getElementById('guitar-strum').addEventListener('click', event => playShape(event, Number(speed.value) / 1000));
+
+  function scheduleNextString() {
+    window.clearTimeout(strumTimer);
+    strumTimer = null;
+    if (!pendingStrum) return;
+    const spacing = Number(speed.value) / 1000;
+    const remaining = pendingStrum.last + spacing - audio.currentTime;
+    if (spacing > 0 && remaining > .001) {
+      strumTimer = window.setTimeout(scheduleNextString, remaining * 1000);
+      return;
+    }
+    const start = audio.currentTime + .006;
+    do {
+      const note = pendingStrum.notes.shift();
+      playLiveNote(note.midi, start, note.string);
+      pendingStrum.last = start;
+    } while (spacing === 0 && pendingStrum.notes.length);
+    if (pendingStrum.notes.length) scheduleNextString();
+    else stopPendingStrum();
+  }
+
+  function playShape(event) {
+    if (event.ctrlKey || event.metaKey || !useAudio()) return;
+    stopPendingStrum();
+    const shape = frets(), strings = openStrings(), capoFret = capo();
+    const order = direction.value === 'up' ? [0,1,2,3,4,5] : [5,4,3,2,1,0];
+    const notes = order.filter(string => shape[string] >= 0)
+      .map(string => ({ string, midi: strings[string] + shape[string] + capoFret }));
+    if (!notes.length) return;
+    pendingStrum = { notes, last: -Infinity };
+    scheduleNextString();
+  }
+  document.getElementById('guitar-strum').addEventListener('click', playShape);
 
   document.getElementById('reset-button').addEventListener('click', event => {
     if (event.ctrlKey || event.metaKey) return;
     timeline.stop();
+    stopPendingStrum();
     [...voices].forEach(source => source.stop());
     selectDefaultChord();
     capoControl.value = '0';

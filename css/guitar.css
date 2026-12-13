@@ -16,8 +16,8 @@
 
 .guitar-neck {
   --ruler-width: 44px;
-  --fret-tracks: var(--ruler-width) 32px 32px minmax(47px, 1.58fr) minmax(45px, 1.47fr) minmax(43px, 1.37fr) minmax(41px, 1.29fr) minmax(39px, 1.21fr) minmax(37px, 1.14fr) minmax(36px, 1.07fr) minmax(35px, 1fr) minmax(34px, .94fr) minmax(33px, .88fr) minmax(32px, .82fr) minmax(32px, .77fr);
-  min-width: 583px;
+  --fret-tracks: var(--horizontal-fret-tracks, var(--ruler-width) 32px 32px minmax(47px, 1.58fr) minmax(45px, 1.47fr) minmax(43px, 1.37fr) minmax(41px, 1.29fr) minmax(39px, 1.21fr) minmax(37px, 1.14fr) minmax(36px, 1.07fr) minmax(35px, 1fr) minmax(34px, .94fr) minmax(33px, .88fr) minmax(32px, .82fr) minmax(32px, .77fr));
+  min-width: var(--horizontal-neck-min, 583px);
   user-select: none;
 }
 
@@ -101,12 +101,7 @@
   touch-action: pan-x pan-y;
 }
 
-.guitar-neck .guitar-string .guitar-fret[data-fret="1"] { border-inline-start: 0; }
-.guitar-neck .guitar-string .guitar-fret[data-fret="1"] { box-shadow: inset 4px 0 0 var(--white); }
-.guitar-neck.left-handed .guitar-string .guitar-fret[data-fret="1"] { box-shadow: inset -4px 0 0 var(--white); }
-.guitar-neck .guitar-string .guitar-fret.is-last-fret { border-inline-end-color: var(--white); }
-.guitar-neck .guitar-string:first-child .guitar-fret { border-block-start: 2px solid var(--white); }
-.guitar-neck .guitar-string:last-of-type .guitar-fret { border-block-end: 2px solid var(--white); }
+.guitar-neck .guitar-string .guitar-fret.is-last-fret { border-inline-end: 0; }
 .guitar-fret:focus-visible { z-index: 2; }
 .guitar-neck .guitar-string .guitar-fret:hover { background: var(--grey2); }
 
@@ -187,6 +182,8 @@
   position: absolute;
   top: 0;
   left: 0;
+  --fret-tracks: var(--vertical-fret-tracks);
+  min-width: 0;
   width: var(--rotate-source-width, 583px);
   box-sizing: border-box;
   transform-origin: top left;

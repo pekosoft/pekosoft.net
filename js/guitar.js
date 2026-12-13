@@ -107,7 +107,17 @@
     const rulerHeight = grid.querySelector('.guitar-fret-numbers').offsetHeight;
     const rowHeight = Math.max(34, Math.min(84, Math.floor((available * .94 - rulerHeight) / 6)));
     grid.style.setProperty('--rotated-string-height', rowHeight + 'px');
-    grid.style.setProperty('--rotate-source-width', available + 'px');
+    // The rotated neck's length depends on the visible height, not the panel width.
+    const viewportHeight = neckScroll.clientHeight || 320;
+    const labelLength = grid.classList.contains('show-rulers') ? 44 : 0;
+    const controlsLength = 64 + labelLength;
+    const counts = Array.from({ length: Number(fretCount.value) || 12 }, (_, i) => 2 ** (-i / 12));
+    const initialSpan = counts.slice(0, 6).reduce((sum, weight) => sum + weight, 0);
+    const firstFret = Math.max(24, Math.min(52, Math.floor((viewportHeight - controlsLength - 16) / initialSpan)));
+    const lengths = counts.map(weight => Math.max(16, Math.round(firstFret * weight)));
+    const length = controlsLength + lengths.reduce((sum, fretLength) => sum + fretLength, 0);
+    grid.style.setProperty('--vertical-fret-tracks', 'var(--ruler-width) 32px 32px ' + lengths.map(size => size + 'px').join(' '));
+    grid.style.setProperty('--rotate-source-width', length + 'px');
     const width = grid.offsetWidth, height = grid.offsetHeight;
     grid.style.setProperty('--rotate-cross-size', height + 'px');
     neckStage.style.width = height + 'px';
@@ -189,8 +199,8 @@
     const max = Number(fretCount.value);
     const base = 'var(--ruler-width) 32px 32px ' + Array.from({length: max}, (_, i) =>
       'minmax(' + Math.max(22, Math.round(47 * 2 ** (-i / 12))) + 'px, ' + (1.58 * 2 ** (-i / 12)).toFixed(3) + 'fr)').join(' ');
-    grid.style.setProperty('--fret-tracks', base);
-    grid.style.minWidth = 'calc(var(--ruler-width) + ' + (72 + Array.from({length: max}, (_, i) => Math.max(22, Math.round(47 * 2 ** (-i / 12)))).reduce((a,b) => a+b, 0)) + 'px)';
+    grid.style.setProperty('--horizontal-fret-tracks', base);
+    grid.style.setProperty('--horizontal-neck-min', 'calc(var(--ruler-width) + ' + (72 + Array.from({length: max}, (_, i) => Math.max(22, Math.round(47 * 2 ** (-i / 12)))).reduce((a,b) => a+b, 0)) + 'px)');
     grid.querySelectorAll('[data-fret-number], .guitar-fret').forEach(el => {
       el.hidden = Number(el.dataset.fretNumber ?? el.dataset.fret) > max;
       if (el.classList.contains('guitar-fret')) el.classList.toggle('is-last-fret', Number(el.dataset.fret) === max);

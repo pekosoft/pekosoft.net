@@ -52,7 +52,7 @@
   <div id="controls-container" class="container">
     <div class="module-body controls border">
       <div class="controls-buttons wrapper">
-        <button id="guitar-find" type="button" class="square" title="Find chord" aria-label="Find chord"><svg class="icons" aria-hidden="true"><use href="/icons.svg#search" /></svg><span class="button-text">Find chord</span></button>
+        <button id="guitar-find" type="button" class="square" title="Find chord" aria-label="Find" data-help-entry="Find chord"><svg class="icons" aria-hidden="true"><use href="/icons.svg#search" /></svg><span class="button-text">Find</span></button>
         <button id="guitar-prev-shape" type="button" class="square" title="Previous shape" aria-label="Previous shape" disabled><svg class="icons" aria-hidden="true"><use href="/icons.svg#arrow_left" /></svg><span class="button-text">Previous</span></button>
         <button id="guitar-next-shape" type="button" class="square" title="Next shape" aria-label="Next shape" disabled><svg class="icons" aria-hidden="true"><use href="/icons.svg#arrow_right" /></svg><span class="button-text">Next</span></button>
         <button id="guitar-loop" class="square" type="button" title="Loop selected chord" aria-pressed="false"><svg class="icons" aria-hidden="true"><use href="/icons.svg#loop" /></svg><span class="button-text">Loop</span></button>

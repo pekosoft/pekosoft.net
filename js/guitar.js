@@ -14,64 +14,35 @@
   const selected = [...grid.querySelectorAll('[data-fret="0"]')];
   const voices = new Set();
   let audio, output, pre, volumeGain, sampledA4;
-  const tremoloPanel = document.getElementById('guitar-tremolo-panel');
-  const tremoloToggle = document.getElementById('guitar-tremolo-toggle');
-  const tremoloBar = document.getElementById('guitar-tremolo-bar');
+  const tremoloKnob = document.getElementById('guitar-tremolo-knob');
+  const tremoloValue = document.getElementById('guitar-tremolo-value');
   let tremoloCents = 0;
-  let tremoloGesture = null;
-  function setTremolo(cents) {
-    tremoloCents = Math.round(Math.max(-200, Math.min(200, cents)));
-    tremoloBar.style.setProperty('--tremolo-angle', (-tremoloCents / 10) + 'deg');
-    tremoloBar.classList.toggle('button-on', tremoloCents !== 0);
-    tremoloBar.setAttribute('aria-valuenow', String(tremoloCents));
-    const label = (tremoloCents > 0 ? '+' : '') + tremoloCents + ' cents';
-    tremoloBar.setAttribute('aria-valuetext', tremoloCents ? label : 'Neutral');
+  function setTremolo(cents, updateField = true) {
+    tremoloCents = Number.isFinite(cents) ? Math.round(Math.max(-200, Math.min(200, cents))) : 0;
+    if (updateField) tremoloValue.value = String(tremoloCents);
+    tremoloKnob.style.setProperty('--knob-angle', (tremoloCents * .675) + 'deg');
+    tremoloKnob.setAttribute('aria-valuenow', String(tremoloCents));
+    tremoloKnob.setAttribute('aria-valuetext', tremoloCents ? tremoloCents + ' cents' : 'Neutral');
     if (audio) for (const source of voices) {
       source.detune.setTargetAtTime(tremoloCents, audio.currentTime, .012);
     }
   }
-  tremoloBar.addEventListener('pointerdown', event => {
-    if (event.button !== 0 || event.ctrlKey || event.metaKey || tremoloGesture) return;
-    tremoloGesture = { id: event.pointerId, y: event.clientY };
-    tremoloBar.setPointerCapture(event.pointerId);
-    event.preventDefault();
+  setTremolo(0);
+  tremoloValue.addEventListener('input', () => {
+    const value = tremoloValue.valueAsNumber;
+    if (Number.isFinite(value) && value >= -200 && value <= 200) setTremolo(value, false);
   });
-  tremoloBar.addEventListener('pointermove', event => {
-    if (tremoloGesture?.id !== event.pointerId) return;
-    setTremolo((tremoloGesture.y - event.clientY) * 4);
-  });
-  function releaseTremolo(event) {
-    if (event && tremoloGesture?.id !== event.pointerId) return;
-    const pointerId = tremoloGesture?.id;
-    tremoloGesture = null;
-    if (pointerId !== undefined && tremoloBar.hasPointerCapture(pointerId)) {
-      tremoloBar.releasePointerCapture(pointerId);
-    }
-    setTremolo(0);
-  }
-  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) tremoloBar.addEventListener(type, releaseTremolo);
-  tremoloBar.addEventListener('keydown', event => {
-    if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
-      event.preventDefault();
-      setTremolo(tremoloCents + (event.key === 'ArrowUp' ? 25 : -25));
-    }
-  });
-  tremoloBar.addEventListener('keyup', event => {
-    if (event.key === 'ArrowUp' || event.key === 'ArrowDown') releaseTremolo();
-  });
-  tremoloBar.addEventListener('blur', () => releaseTremolo());
-  window.addEventListener('blur', () => releaseTremolo());
-  function showTremolo(visible) {
-    if (!visible) releaseTremolo();
-    tremoloPanel.hidden = !visible;
-    tremoloToggle.classList.toggle('button-on', visible);
-    tremoloToggle.setAttribute('aria-pressed', String(visible));
-    localStorage.setItem('guitar.tremolo', String(visible));
-  }
-  showTremolo(localStorage.getItem('guitar.tremolo') !== 'false');
-  tremoloToggle.addEventListener('click', event => {
-    if (!event.ctrlKey && !event.metaKey) showTremolo(tremoloPanel.hidden);
-  });
+  tremoloValue.addEventListener('change', () => setTremolo(tremoloValue.valueAsNumber));
+  document.addEventListener('DOMContentLoaded', () => {
+    window.bindKnobControl?.(tremoloKnob, {
+      get: () => tremoloCents,
+      nudge: direction => setTremolo(tremoloCents + direction),
+      drag: (start, pixels) => setTremolo(start + pixels * 4),
+      home: () => setTremolo(-200),
+      end: () => setTremolo(200),
+      reset: () => setTremolo(0)
+    });
+  }, { once: true });
   const samples = new Map();
   const capoControl = document.getElementById('guitar-capo');
   const root = document.getElementById('guitar-root');
@@ -677,8 +648,7 @@
     if (event.ctrlKey || event.metaKey) return;
     timeline.stop();
     setLoop(false);
-    releaseTremolo();
-    showTremolo(true);
+    setTremolo(0);
     stopPendingStrum();
     [...voices].forEach(source => source.stop());
     selectDefaultChord();

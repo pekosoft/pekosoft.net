@@ -68,7 +68,7 @@
   for (const [button, key, className] of [[swipe, 'swipe', 'swipe-enabled'], [leftHanded, 'leftHanded', 'left-handed']]) {
     setToggle(button, key, className, localStorage.getItem('guitar.' + key) === 'true');
     button.addEventListener('click', event => {
-      if (!event.ctrlKey && !event.metaKey) setToggle(button, key, className, !button.classList.contains('button-on'));
+      if (!event.ctrlKey && !event.metaKey) setToggle(button, key, className, !grid.classList.contains(className));
     });
   }
   let savedChords = [];
@@ -339,18 +339,20 @@
   grid.addEventListener('pointerdown', event => {
     if (!grid.classList.contains('swipe-enabled') || event.button !== 0 || event.ctrlKey || event.metaKey || gesture) return;
     const row = event.target.closest('.guitar-string');
-    if (!row || !event.target.closest('.guitar-fret')) return;
+    if (!row) return;
     suppressClick = false;
     gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, last: Number(row.querySelector('[data-string]').dataset.string), active: false };
   });
-  window.addEventListener('pointermove', event => {
+  document.addEventListener('pointermove', event => {
     if (!gesture || gesture.id !== event.pointerId) return;
     if (!gesture.active && Math.abs(event.clientY - gesture.y) < 8) return;
     if (!gesture.active) {
       gesture.active = true;
       suppressClick = true;
+      try { grid.setPointerCapture(event.pointerId); } catch (_) {}
       swipeString(gesture.last);
     }
+    if (event.cancelable) event.preventDefault();
     const row = document.elementFromPoint(event.clientX, event.clientY)?.closest('.guitar-string');
     if (!row || !grid.contains(row)) return;
     const string = Number(row.querySelector('[data-string]').dataset.string);
@@ -361,16 +363,17 @@
       if (i === string) break;
     }
     gesture.last = string;
-  });
+  }, { capture: true, passive: false });
   function endSwipe(event) {
     if (gesture?.id !== event.pointerId) return;
     gesture = null;
-    window.setTimeout(() => { suppressClick = false; }, 0);
+    if (grid.hasPointerCapture?.(event.pointerId)) grid.releasePointerCapture(event.pointerId);
+    window.setTimeout(() => { suppressClick = false; }, 300);
   }
   window.addEventListener('pointerup', endSwipe);
   window.addEventListener('pointercancel', endSwipe);
   grid.addEventListener('click', event => {
-    if (suppressClick) { event.preventDefault(); return; }
+    if (suppressClick && event.detail !== 0) { suppressClick = false; event.preventDefault(); return; }
     const button = event.target.closest('[data-string][data-fret]');
     if (!button || event.ctrlKey || event.metaKey) return;
     select(button);

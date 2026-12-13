@@ -40,6 +40,13 @@
         </div>
         </div>
       </div>
+      <div class="guitar-tremolo">
+        <label for="guitar-tremolo-bar">Tremolo bar</label>
+        <div class="guitar-tremolo-track">
+          <button id="guitar-tremolo-bar" type="button" role="slider" aria-label="Tremolo bar" aria-valuemin="-200" aria-valuemax="200" aria-valuenow="0" aria-valuetext="Neutral" title="Drag to bend pitch; release to return to neutral"><svg viewBox="0 0 160 48" aria-hidden="true"><path d="M20 24 H112 L140 10" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="square" stroke-linejoin="miter"/><circle cx="20" cy="24" r="9" fill="currentColor"/></svg></button>
+          <output id="guitar-tremolo-value" for="guitar-tremolo-bar">0 cents</output>
+        </div>
+      </div>
       <div class="wrapper guitar-readout" aria-live="polite" aria-atomic="true"><strong id="guitar-chord-name"></strong><span id="guitar-chord-notes"></span></div>
     </div>
     <div class="module-footer wrapper colored">

@@ -162,3 +162,10 @@
 .guitar-neck.swipe-enabled button { touch-action: none; }
 
 .guitar-neck [hidden] { display: none !important; }
+
+.guitar-neck .guitar-fret-numbers,
+.guitar-neck .guitar-string-name { color: var(--grey2); }
+.guitar-neck.bright-rulers .guitar-fret-numbers,
+.guitar-neck.bright-rulers .guitar-string-name { color: var(--white); }
+.guitar-neck:not(.show-rulers) .guitar-fret-numbers,
+.guitar-neck:not(.show-rulers) .guitar-string-name { visibility: hidden; }

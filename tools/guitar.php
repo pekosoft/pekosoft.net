@@ -41,17 +41,15 @@
         </div>
       </div>
       <div id="guitar-tremolo-panel" class="guitar-tremolo">
-        <label for="guitar-tremolo-bar">Tremolo bar</label>
         <div class="guitar-tremolo-track">
           <button id="guitar-tremolo-bar" type="button" role="slider" aria-label="Tremolo bar" aria-valuemin="-200" aria-valuemax="200" aria-valuenow="0" aria-valuetext="Neutral" title="Drag to bend pitch; release to return to neutral"><svg viewBox="0 0 160 120" aria-hidden="true"><g><path d="M20 60 H112 L140 46" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="square" stroke-linejoin="miter"/><circle cx="20" cy="60" r="9" fill="currentColor"/></g></svg></button>
-          <output id="guitar-tremolo-value" for="guitar-tremolo-bar">0 cents</output>
         </div>
       </div>
       <div class="wrapper guitar-readout" aria-live="polite" aria-atomic="true"><strong id="guitar-chord-name"></strong><span id="guitar-chord-notes"></span></div>
     </div>
     <div class="module-footer wrapper colored">
       <button id="guitar-strum" class="square" type="button" title="Strum"><svg class="icons" aria-hidden="true"><use href="/icons.svg#play" /></svg><span class="button-text">Strum</span></button>
-      <button id="guitar-tremolo-toggle" data-help-entry="Show tremolo bar" class="square button-on" type="button" title="Show or hide tremolo bar" aria-pressed="true" aria-controls="guitar-tremolo-panel"><svg class="icons" aria-hidden="true"><use href="/icons.svg#bend" /></svg><span class="button-text">Tremolo bar</span></button>
+      <button id="guitar-tremolo-toggle" data-help-entry="Show tremolo bar" class="square button-on" type="button" title="Show or hide tremolo bar" aria-pressed="true" aria-controls="guitar-tremolo-panel"><svg class="icons" aria-hidden="true"><use href="/icons.svg#tremolo" /></svg><span class="button-text">Tremolo bar</span></button>
       <button id="guitar-rulers" data-help-entry="Instrument rulers" class="square" type="button" title="Toggle instrument rulers" aria-pressed="false"><svg class="icons" aria-hidden="true"><use href="/icons.svg#ruler" /></svg><span class="button-text">Rulers</span></button>
       <button id="guitar-bright" data-help-entry="Instrument bright" class="square" type="button" title="Toggle bright instrument rulers" aria-pressed="false"><svg class="icons" aria-hidden="true"><use href="/icons.svg#sun" /></svg><span class="button-text">Bright</span></button>
       <button id="guitar-rotate" data-help-entry="Instrument rotate" class="square button-on" type="button" title="Rotate guitar 90 degrees" aria-pressed="true"><svg class="icons" aria-hidden="true"><use href="/icons.svg#rotate" /></svg><span class="button-text">Rotate</span></button>

@@ -16,7 +16,6 @@
   const tremoloPanel = document.getElementById('guitar-tremolo-panel');
   const tremoloToggle = document.getElementById('guitar-tremolo-toggle');
   const tremoloBar = document.getElementById('guitar-tremolo-bar');
-  const tremoloValue = document.getElementById('guitar-tremolo-value');
   let tremoloCents = 0;
   let tremoloGesture = null;
   function setTremolo(cents) {
@@ -26,7 +25,6 @@
     tremoloBar.setAttribute('aria-valuenow', String(tremoloCents));
     const label = (tremoloCents > 0 ? '+' : '') + tremoloCents + ' cents';
     tremoloBar.setAttribute('aria-valuetext', tremoloCents ? label : 'Neutral');
-    tremoloValue.textContent = label;
     if (audio) for (const source of voices) {
       source.detune.setTargetAtTime(tremoloCents, audio.currentTime, .012);
     }
@@ -95,6 +93,7 @@
   const neckStage = grid.closest('.guitar-neck-stage');
   const neckScroll = grid.closest('.guitar-neck-scroll');
   function updateRotation() {
+    const available = neckScroll.clientWidth;
     if (!grid.classList.contains('rotated')) {
       neckStage.classList.remove('rotated');
       neckStage.style.removeProperty('width');
@@ -104,12 +103,13 @@
       return;
     }
     neckStage.classList.add('rotated');
-    const padding = getComputedStyle(neckScroll);
-    const available = Math.max(0, neckScroll.clientWidth - parseFloat(padding.paddingLeft) - parseFloat(padding.paddingRight));
     const rulerHeight = grid.querySelector('.guitar-fret-numbers').offsetHeight;
-    const rowHeight = Math.max(34, Math.min(84, Math.floor((available * .94 - rulerHeight) / 6)));
+    const rowHeight = Math.max(1, Math.min(84, Math.floor((available - rulerHeight) / 6)));
     grid.style.setProperty('--rotated-string-height', rowHeight + 'px');
-    grid.style.setProperty('--rotate-source-width', available + 'px');
+    const frets = Number(fretCount.value);
+    const neckLength = 72 + Array.from({length: frets}, (_, i) =>
+      Math.max(22, Math.round(47 * 2 ** (-i / 12)))).reduce((sum, width) => sum + width, 0);
+    grid.style.setProperty('--rotate-source-width', Math.max(available, neckLength) + 'px');
     const width = grid.offsetWidth, height = grid.offsetHeight;
     grid.style.setProperty('--rotate-cross-size', height + 'px');
     neckStage.style.width = height + 'px';
@@ -189,10 +189,10 @@
   }
   function updateFretCount() {
     const max = Number(fretCount.value);
-    const base = 'var(--ruler-width) 32px 32px ' + Array.from({length: max}, (_, i) =>
-      'minmax(' + Math.max(22, Math.round(47 * 2 ** (-i / 12))) + 'px, ' + (1.58 * 2 ** (-i / 12)).toFixed(3) + 'fr)').join(' ');
+    const base = 'var(--ruler-width) repeat(2, var(--string-control-width)) ' + Array.from({length: max}, (_, i) =>
+      'minmax(0, ' + (1.58 * 2 ** (-i / 12)).toFixed(3) + 'fr)').join(' ');
     grid.style.setProperty('--fret-tracks', base);
-    grid.style.minWidth = 'calc(var(--ruler-width) + ' + (72 + Array.from({length: max}, (_, i) => Math.max(22, Math.round(47 * 2 ** (-i / 12)))).reduce((a,b) => a+b, 0)) + 'px)';
+    grid.style.setProperty('--fret-count', max);
     grid.querySelectorAll('[data-fret-number], .guitar-fret').forEach(el => {
       el.hidden = Number(el.dataset.fretNumber ?? el.dataset.fret) > max;
       if (el.classList.contains('guitar-fret')) el.classList.toggle('is-last-fret', Number(el.dataset.fret) === max);

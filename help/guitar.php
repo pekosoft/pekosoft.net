@@ -10,7 +10,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#tool"></use></svg>
   <div class="justify">
     <h1>Instrument <span class="object">module</span></h1>
-    Click or tap a fret to play that note and select it for strumming. Fret 0 is the open string. The × button mutes a string. The readout shows the chord name, equivalent names, and fret numbers from lowest to highest string. The highest string is at the top. On narrow screens, scroll sideways for higher frets.
+    Click or tap a fret to play that note and select it for strumming. Fret 0 is the open string. The × button mutes a string. The readout shows the chord name, equivalent names, and fret numbers from lowest to highest string. The highest string is at the top. The full neck fits the Instrument width in either orientation.
   </div>
 </div>
 
@@ -142,6 +142,6 @@
 
 <div class="feature-row border"><svg class="standard-image-help"><use href="/icons.svg#rotate"></use></svg><div class="justify"><h1>Instrument rotate <span class="object">button</span></h1>The guitar is vertical by default (90 degrees clockwise). Select Rotate to switch to the horizontal layout and back. String names, fret numbers and control labels remain upright. Swipe follows the rotated string direction.</div></div>
 
-<div class="feature-row border"><svg class="standard-image-help"><use href="/icons.svg#bend"></use></svg><div class="justify"><h1>Tremolo bar</h1>Drag the bar up or down to bend all sounding strings by up to two semitones in either direction. Release to return to standard pitch. Arrow Up and Arrow Down also bend the pitch while held.</div></div>
+<div class="feature-row border"><svg class="standard-image-help"><use href="/icons.svg#tremolo"></use></svg><div class="justify"><h1>Tremolo bar</h1>Drag the bar up or down to bend all sounding strings by up to two semitones in either direction. Release to return to standard pitch. Arrow Up and Arrow Down also bend the pitch while held.</div></div>
 
-<div class="feature-row border"><svg class="standard-image-help"><use href="/icons.svg#bend"></use></svg><div class="justify"><h1>Show tremolo bar <span class="object">button</span></h1>Shows or hides the tremolo bar in Instrument. Hiding it returns the pitch to neutral.</div></div>
+<div class="feature-row border"><svg class="standard-image-help"><use href="/icons.svg#tremolo"></use></svg><div class="justify"><h1>Show tremolo bar <span class="object">button</span></h1>Shows or hides the tremolo bar in Instrument. Hiding it returns the pitch to neutral.</div></div>

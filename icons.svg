@@ -2073,6 +2073,10 @@
     <polygon points="384 288 384 160 352 160 352 288 312 288 368 352 424 288 384 288"/>
 </symbol>
 
+<symbol id="tremolo" viewBox="0 0 512 512">
+  <path d="M149 260H325L426 203L450 245L338 308H149A64 64 0 1 1 149 260Z"/>
+</symbol>
+
 <symbol id="triangle_down" viewBox="0 0 512 512">
   <path d="M256 384l-224-192h448z" />
 </symbol>

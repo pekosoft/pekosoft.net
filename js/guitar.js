@@ -393,7 +393,6 @@
     });
   }
   document.getElementById('guitar-strum').addEventListener('click', event => playShape(event, Number(speed.value) / 1000));
-  document.getElementById('guitar-arpeggio').addEventListener('click', event => playShape(event, .16));
 
   document.getElementById('reset-button').addEventListener('click', event => {
     if (event.ctrlKey || event.metaKey) return;

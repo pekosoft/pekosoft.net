@@ -227,11 +227,10 @@
 
   function describe() {
     const capoFret = capo();
-    capoGuide.hidden = capoFret === 0;
-    if (capoFret > 0) {
-      // The string name, mute button and open string precede fret 1.
-      capoGuide.style.setProperty('--capo-column', String(capoFret + 3));
-    }
+    capoGuide.hidden = false;
+    capoGuide.toggleAttribute('data-open', capoFret === 0);
+    // Column 3 is the open-string position, immediately before fret 1.
+    capoGuide.style.setProperty('--capo-column', String(capoFret + 3));
     const shape = frets();
     const matches = theory.analyze(shape, openStrings());
     const notes = theory.pitches(shape, openStrings()).sort((a, b) => a - b);

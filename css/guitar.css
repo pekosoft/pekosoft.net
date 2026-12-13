@@ -55,6 +55,8 @@
   background: var(--color1);
 }
 
+.guitar-capo-guide[data-open]::before { margin-inline-end: 0; }
+
 .guitar-string {
   --string-weight: 1px;
   min-height: 34px;

@@ -18,15 +18,15 @@
   <svg class="standard-image-help"><use href="/icons.svg#play"></use></svg>
   <div class="justify">
     <h1>Strum <span class="object">button</span></h1>
-    Plays the selected frets from the lowest to the highest string.
+    Plays the selected strings following the Strum direction and Speed setting.
   </div>
 </div>
 
 <div class="feature-row border">
-  <svg class="standard-image-help"><use href="/icons.svg#timeline"></use></svg>
+  <svg class="standard-image-help"><use href="/icons.svg#knob"></use></svg>
   <div class="justify">
-    <h1>Arpeggio <span class="object">button</span></h1>
-    Plays the selected strings one at a time, following the Strum direction.
+    <h1>Speed <span class="object">knob</span></h1>
+    Sets the delay between strings from 0 to 400 ms. At 0 ms all selected strings play simultaneously; longer delays produce an arpeggio-like effect. Default: 24 ms. Swipe timing is independent.
   </div>
 </div>
 

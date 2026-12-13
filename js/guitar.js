@@ -10,6 +10,7 @@
   };
   const grid = document.getElementById('guitar-strings');
   if (!grid) return;
+  const capoGuide = grid.querySelector('.guitar-capo-guide');
   const selected = [...grid.querySelectorAll('[data-fret="0"]')];
   const voices = new Set();
   const samples = new Map();
@@ -68,6 +69,12 @@
   }
 
   function describe() {
+    const capoFret = capo();
+    capoGuide.hidden = capoFret === 0;
+    if (capoFret > 0) {
+      // The string name, mute button and open string precede fret 1.
+      capoGuide.style.setProperty('--capo-column', String(capoFret + 3));
+    }
     const shape = frets();
     const matches = theory.analyze(shape, openStrings());
     const notes = theory.pitches(shape, openStrings()).sort((a, b) => a - b);

@@ -28,13 +28,35 @@
   padding-block: 0 4px;
 }
 
+.guitar-string-bed {
+  position: relative;
+}
+
+.guitar-capo-guide:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: var(--fret-tracks);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.guitar-capo-guide::before {
+  content: "";
+  grid-column: var(--capo-column);
+  justify-self: end;
+  width: 4px;
+  margin-inline-end: 5px;
+  background: var(--color1);
+}
+
 .guitar-string {
   --string-weight: 1px;
   min-height: 34px;
 }
 
-.guitar-string:nth-child(n + 5) { --string-weight: 2px; }
-.guitar-string:last-child { --string-weight: 3px; }
+.guitar-string:nth-child(n + 4) { --string-weight: 2px; }
+.guitar-string:last-of-type { --string-weight: 3px; }
 
 .guitar-string-name {
   align-self: center;
@@ -75,8 +97,8 @@
 }
 
 .guitar-neck .guitar-string .guitar-fret[data-fret="1"] { border-inline-start: 4px solid var(--white); }
-.guitar-neck .guitar-string:nth-child(2) .guitar-fret { border-block-start: 2px solid var(--grey2); }
-.guitar-neck .guitar-string:last-child .guitar-fret { border-block-end: 2px solid var(--grey2); }
+.guitar-neck .guitar-string:first-child .guitar-fret { border-block-start: 2px solid var(--grey2); }
+.guitar-neck .guitar-string:last-of-type .guitar-fret { border-block-end: 2px solid var(--grey2); }
 .guitar-fret:focus-visible { z-index: 2; }
 .guitar-neck .guitar-string .guitar-fret:hover { background: var(--grey2); }
 

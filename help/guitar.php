@@ -58,7 +58,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#field"></use></svg>
   <div class="justify">
     <h1>Capo <span class="object">menu</span></h1>
-    Raises playback by the selected number of semitones and shows the sounding chord alongside the shape name.
+    Raises playback by the selected number of semitones and shows the sounding chord alongside the shape name. A blue line on the neck marks the selected capo fret.
   </div>
 </div>
 

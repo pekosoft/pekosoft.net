@@ -16,25 +16,18 @@
 
   <div class="releases">
     <div class="item">
+      <a href="/audio_calculator" title="Audio Calculator">
+        <svg class="large-icon" aria-hidden="true"><use href="/icons.svg#audio_calculator" /></svg>
+        <h1>Audio Calculator</h1>
+      </a>
+      <p>For calculating audio values.</p>
+    </div>
+    <div class="item">
       <a href="/audio_player" title="Audio Player">
         <svg class="large-icon" aria-hidden="true"><use href="/icons.svg#player" /></svg>
         <h1>Audio Player</h1>
       </a>
       <p>For playing, recording and editing audio.</p>
-    </div>
-    <div class="item">
-      <a href="/video_player" title="Video Player">
-        <svg class="large-icon" aria-hidden="true"><use href="/icons.svg#film" /></svg>
-        <h1>Video Player</h1>
-      </a>
-      <p>For playing, recording and editing video.</p>
-    </div>
-    <div class="item">
-      <a href="/visualizer" title="Visualizer">
-        <svg class="large-icon" aria-hidden="true"><use href="/icons.svg#visualizer" /></svg>
-        <h1>Visualizer</h1>
-      </a>
-      <p>For visualizing tempo.</p>
     </div>
     <div class="item">
       <a href="/bpm_circle" title="BPM Circle">
@@ -51,18 +44,18 @@
       <p>For creating tempo curves.</p>
     </div>
     <div class="item">
-      <a href="/clock" title="Clock">
-        <svg class="large-icon" aria-hidden="true"><use href="/icons.svg#clock" /></svg>
-        <h1>Clock</h1>
-      </a>
-      <p>For viewing local time and date.</p>
-    </div>
-    <div class="item">
       <a href="/circle_of_fifths" title="Circle Of Fifths">
         <svg class="large-icon" aria-hidden="true"><use href="/icons.svg#circle_of_fifths" /></svg>
         <h1>Circle Of Fifths</h1>
       </a>
       <p>For exploring harmony.</p>
+    </div>
+    <div class="item">
+      <a href="/clock" title="Clock">
+        <svg class="large-icon" aria-hidden="true"><use href="/icons.svg#clock" /></svg>
+        <h1>Clock</h1>
+      </a>
+      <p>For viewing local time and date.</p>
     </div>
     <div class="item">
       <a href="/drum_machine" title="Drum Machine">
@@ -72,11 +65,46 @@
       <p>For making beats.</p>
     </div>
     <div class="item">
+      <a href="/guitar" title="Guitar">
+        <svg class="large-icon" aria-hidden="true"><use href="/icons.svg#guitar" /></svg>
+        <h1>Guitar</h1>
+      </a>
+      <p>For playing guitar.</p>
+    </div>
+    <div class="item">
+      <a href="/icons" title="Icons">
+        <svg class="large-icon" aria-hidden="true"><use href="/icons.svg#icons" /></svg>
+        <h1>Icons</h1>
+      </a>
+      <p>For previewing and editing icons.</p>
+    </div>
+    <div class="item">
+      <a href="/notepad" title="Notepad">
+        <svg class="large-icon" aria-hidden="true"><use href="/icons.svg#notepad" /></svg>
+        <h1>Notepad</h1>
+      </a>
+      <p>For writing notes.</p>
+    </div>
+    <div class="item">
+      <a href="/piano" title="Piano">
+        <svg class="large-icon" aria-hidden="true"><use href="/icons.svg#piano" /></svg>
+        <h1>Piano</h1>
+      </a>
+      <p>For playing piano.</p>
+    </div>
+    <div class="item">
       <a href="/reference" title="Reference">
         <svg class="large-icon" aria-hidden="true"><use href="/icons.svg#reference" /></svg>
         <h1>Reference</h1>
       </a>
       <p>For looking up musical references.</p>
+    </div>
+    <div class="item">
+      <a href="/speech" title="Speech">
+        <svg class="large-icon" aria-hidden="true"><use href="/icons.svg#speech" /></svg>
+        <h1>Speech</h1>
+      </a>
+      <p>For turning text into speech.</p>
     </div>
     <div class="item">
       <a href="/system" title="System">
@@ -93,46 +121,18 @@
       <p>For tuning instruments.</p>
     </div>
     <div class="item">
-      <a href="/notepad" title="Notepad">
-        <svg class="large-icon" aria-hidden="true"><use href="/icons.svg#notepad" /></svg>
-        <h1>Notepad</h1>
+      <a href="/video_player" title="Video Player">
+        <svg class="large-icon" aria-hidden="true"><use href="/icons.svg#film" /></svg>
+        <h1>Video Player</h1>
       </a>
-      <p>For writing notes.</p>
+      <p>For playing, recording and editing video.</p>
     </div>
     <div class="item">
-      <a href="/speech" title="Speech">
-        <svg class="large-icon" aria-hidden="true"><use href="/icons.svg#speech" /></svg>
-        <h1>Speech</h1>
+      <a href="/visualizer" title="Visualizer">
+        <svg class="large-icon" aria-hidden="true"><use href="/icons.svg#visualizer" /></svg>
+        <h1>Visualizer</h1>
       </a>
-      <p>For turning text into speech.</p>
-    </div>
-    <div class="item">
-      <a href="/audio_calculator" title="Audio Calculator">
-        <svg class="large-icon" aria-hidden="true"><use href="/icons.svg#audio_calculator" /></svg>
-        <h1>Audio Calculator</h1>
-      </a>
-      <p>For calculating audio values.</p>
-    </div>
-    <div class="item">
-      <a href="/piano" title="Piano">
-        <svg class="large-icon" aria-hidden="true"><use href="/icons.svg#piano" /></svg>
-        <h1>Piano</h1>
-      </a>
-      <p>For playing piano.</p>
-    </div>
-    <div class="item">
-      <a href="/guitar" title="Guitar">
-        <svg class="large-icon" aria-hidden="true"><use href="/icons.svg#guitar" /></svg>
-        <h1>Guitar</h1>
-      </a>
-      <p>For playing guitar.</p>
-    </div>
-    <div class="item">
-      <a href="/icons" title="Icons">
-        <svg class="large-icon" aria-hidden="true"><use href="/icons.svg#icons" /></svg>
-        <h1>Icons</h1>
-      </a>
-      <p>For previewing and editing icons.</p>
+      <p>For visualizing tempo.</p>
     </div>
   </div>
 

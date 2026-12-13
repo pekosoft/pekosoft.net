@@ -1,6 +1,6 @@
 <?php
 $release = isset($release) ? $release : '';
-$betaReleases = ['beta', 'audio_player', 'video_player', 'visualizer', 'bpm_circle', 'bpm_curve', 'clock', 'circle_of_fifths', 'drum_machine', 'reference', 'system', 'tuner', 'notepad', 'speech', 'audio_calculator', 'piano', 'guitar', 'icons'];
+$betaReleases = ['beta', 'audio_calculator', 'audio_player', 'bpm_circle', 'bpm_curve', 'circle_of_fifths', 'clock', 'drum_machine', 'guitar', 'icons', 'notepad', 'piano', 'reference', 'speech', 'system', 'tuner', 'video_player', 'visualizer'];
 $isBetaRelease = in_array($release, $betaReleases, true);
 $currentFile = basename($_SERVER['SCRIPT_NAME']);
 $requestPath = trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?? '', '/');
@@ -42,23 +42,23 @@ $hasPlaylistModule = in_array('playlist', $availableModules, true);
       <div class="toc-column" data-toc-tools>
 
     <?php if ($isBetaRelease): ?>
+      <button class="toc-button" data-href="/audio_calculator" title="Audio Calculator" aria-label="Audio Calculator"><svg class="icons" role="img"><use href="/icons.svg#audio_calculator"></use></svg>Audio Calculator</button>
       <button class="toc-button" data-href="/audio_player" title="Audio Player" aria-label="Audio Player"><svg class="icons" role="img"><use href="/icons.svg#player"></use></svg>Audio Player</button>
-      <button class="toc-button" data-href="/video_player" title="Video Player" aria-label="Video Player"><svg class="icons" role="img"><use href="/icons.svg#film"></use></svg>Video Player</button>
-      <button class="toc-button" data-href="/visualizer" title="Visualizer" aria-label="Visualizer"><svg class="icons" role="img"><use href="/icons.svg#visualizer"></use></svg>Visualizer</button>
       <button class="toc-button" data-href="/bpm_circle" title="BPM Circle" aria-label="BPM Circle"><svg class="icons" role="img"><use href="/icons.svg#bpm_circle"></use></svg>BPM Circle</button>
       <button class="toc-button" data-href="/bpm_curve" title="BPM Curve" aria-label="BPM Curve"><svg class="icons" role="img"><use href="/icons.svg#bpm_curve"></use></svg>BPM Curve</button>
-      <button class="toc-button" data-href="/clock" title="Clock" aria-label="Clock"><svg class="icons" role="img"><use href="/icons.svg#clock"></use></svg>Clock</button>
       <button class="toc-button" data-href="/circle_of_fifths" title="Circle Of Fifths" aria-label="Circle Of Fifths"><svg class="icons" role="img"><use href="/icons.svg#circle_of_fifths"></use></svg>Circle Of Fifths</button>
+      <button class="toc-button" data-href="/clock" title="Clock" aria-label="Clock"><svg class="icons" role="img"><use href="/icons.svg#clock"></use></svg>Clock</button>
       <button class="toc-button" data-href="/drum_machine" title="Drum Machine" aria-label="Drum Machine"><svg class="icons" role="img"><use href="/icons.svg#drum_machine"></use></svg>Drum Machine</button>
-      <button class="toc-button" data-href="/reference" title="Reference" aria-label="Reference"><svg class="icons" role="img"><use href="/icons.svg#reference"></use></svg>Reference</button>
-      <button class="toc-button" data-href="/system" title="System" aria-label="System"><svg class="icons" role="img"><use href="/icons.svg#system"></use></svg>System</button>
-      <button class="toc-button" data-href="/tuner" title="Tuner" aria-label="Tuner"><svg class="icons" role="img"><use href="/icons.svg#tuner"></use></svg>Tuner</button>
-      <button class="toc-button" data-href="/notepad" title="Notepad" aria-label="Notepad"><svg class="icons" role="img"><use href="/icons.svg#notepad"></use></svg>Notepad</button>
-      <button class="toc-button" data-href="/speech" title="Speech" aria-label="Speech"><svg class="icons" role="img"><use href="/icons.svg#speech"></use></svg>Speech</button>
-      <button class="toc-button" data-href="/audio_calculator" title="Audio Calculator" aria-label="Audio Calculator"><svg class="icons" role="img"><use href="/icons.svg#audio_calculator"></use></svg>Audio Calculator</button>
-      <button class="toc-button" data-href="/piano" title="Piano" aria-label="Piano"><svg class="icons" role="img"><use href="/icons.svg#piano"></use></svg>Piano</button>
       <button class="toc-button" data-href="/guitar" title="Guitar" aria-label="Guitar"><svg class="icons" role="img"><use href="/icons.svg#guitar"></use></svg>Guitar</button>
       <button class="toc-button" data-href="/icons" title="Icons" aria-label="Icons"><svg class="icons" role="img"><use href="/icons.svg#icons"></use></svg>Icons</button>
+      <button class="toc-button" data-href="/notepad" title="Notepad" aria-label="Notepad"><svg class="icons" role="img"><use href="/icons.svg#notepad"></use></svg>Notepad</button>
+      <button class="toc-button" data-href="/piano" title="Piano" aria-label="Piano"><svg class="icons" role="img"><use href="/icons.svg#piano"></use></svg>Piano</button>
+      <button class="toc-button" data-href="/reference" title="Reference" aria-label="Reference"><svg class="icons" role="img"><use href="/icons.svg#reference"></use></svg>Reference</button>
+      <button class="toc-button" data-href="/speech" title="Speech" aria-label="Speech"><svg class="icons" role="img"><use href="/icons.svg#speech"></use></svg>Speech</button>
+      <button class="toc-button" data-href="/system" title="System" aria-label="System"><svg class="icons" role="img"><use href="/icons.svg#system"></use></svg>System</button>
+      <button class="toc-button" data-href="/tuner" title="Tuner" aria-label="Tuner"><svg class="icons" role="img"><use href="/icons.svg#tuner"></use></svg>Tuner</button>
+      <button class="toc-button" data-href="/video_player" title="Video Player" aria-label="Video Player"><svg class="icons" role="img"><use href="/icons.svg#film"></use></svg>Video Player</button>
+      <button class="toc-button" data-href="/visualizer" title="Visualizer" aria-label="Visualizer"><svg class="icons" role="img"><use href="/icons.svg#visualizer"></use></svg>Visualizer</button>
     <?php else: ?>
       <button class="toc-button" data-href="/metronome" title="Metronome" aria-label="Metronome">
         <svg class="icons" role="img">

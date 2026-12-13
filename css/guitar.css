@@ -15,10 +15,9 @@
 }
 
 .guitar-neck {
-  --ruler-width: min(44px, 12%);
-  --string-control-width: min(32px, 9%);
-  --fret-tracks: var(--ruler-width) repeat(2, var(--string-control-width)) repeat(12, minmax(0, 1fr));
-  container-type: inline-size;
+  --ruler-width: 44px;
+  --fret-tracks: var(--ruler-width) 32px 32px minmax(47px, 1.58fr) minmax(45px, 1.47fr) minmax(43px, 1.37fr) minmax(41px, 1.29fr) minmax(39px, 1.21fr) minmax(37px, 1.14fr) minmax(36px, 1.07fr) minmax(35px, 1fr) minmax(34px, .94fr) minmax(33px, .88fr) minmax(32px, .82fr) minmax(32px, .77fr);
+  min-width: 583px;
   user-select: none;
 }
 
@@ -28,10 +27,6 @@
   grid-template-columns: var(--fret-tracks);
   text-align: center;
   align-items: stretch;
-}
-
-.guitar-neck:not(.rotated) [data-fret-number] {
-  font-size: min(1em, max(5px, calc(30cqw / var(--fret-count, 12))));
 }
 
 .guitar-fret-numbers {
@@ -139,8 +134,8 @@
   content: "";
   position: relative;
   z-index: 2;
-  width: min(12px, 90%);
-  aspect-ratio: 1;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   background: var(--color1);
   pointer-events: none;
@@ -185,7 +180,7 @@
 .guitar-neck:not(.show-rulers) .guitar-string .guitar-fret { min-height: 39px; }
 
 .guitar-neck-stage { position: relative; }
-.guitar-neck-stage.rotated { margin-inline: auto; overflow: clip; }
+.guitar-neck-stage.rotated { margin-inline: auto; }
 .guitar-neck-stage.rotated .guitar-neck .guitar-string,
 .guitar-neck-stage.rotated .guitar-neck .guitar-fret { min-height: var(--rotated-string-height, 39px); }
 .guitar-neck-stage.rotated .guitar-neck {
@@ -208,7 +203,7 @@
 }
 
 .guitar-tremolo:not([hidden]) { display: grid; justify-items: center; gap: 4px; padding: 8px; }
-.guitar-tremolo-track { display: flex; justify-content: center; }
+.guitar-tremolo-track { display: flex; align-items: center; justify-content: center; }
 #guitar-tremolo-bar { width: 160px; max-width: 45vw; height: 120px; padding: 0; margin: 0; touch-action: none; user-select: none; background: var(--black); color: var(--white); cursor: ns-resize; }
 #guitar-tremolo-bar svg { display: block; width: 100%; height: 100%; pointer-events: none; }
 #guitar-tremolo-bar svg g { transform-origin: 20px 60px; transform: rotate(var(--tremolo-angle, 0deg)); }

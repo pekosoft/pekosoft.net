@@ -10,7 +10,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#tool"></use></svg>
   <div class="justify">
     <h1>Instrument <span class="object">module</span></h1>
-    Click or tap a fret to play that note and select it for strumming. Fret 0 is the open string. The × button mutes a string. The readout shows the chord name, equivalent names, and fret numbers from lowest to highest string. The highest string is at the top. The full neck fits the Instrument width in either orientation.
+    Click or tap a fret to play that note and select it for strumming. Fret 0 is the open string. The × button mutes a string. The readout shows the chord name, equivalent names, and fret numbers from lowest to highest string. The highest string is at the top. On narrow screens, scroll sideways for higher frets.
   </div>
 </div>
 

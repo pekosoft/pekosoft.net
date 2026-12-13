@@ -31,6 +31,8 @@
   const stringSound = document.getElementById('guitar-string-sound');
   const fretCount = document.getElementById('guitar-fret-count');
   const guitarSettings = [[sustain, 'sustain', '1.6'], [stringSound, 'stringSound', 'acoustic'], [fretCount, 'fretCount', '12']];
+  const rulers = document.getElementById('guitar-rulers');
+  const bright = document.getElementById('guitar-bright');
   const swipe = document.getElementById('guitar-swipe');
   const leftHanded = document.getElementById('guitar-left-handed');
   const volume = document.getElementById('volume-slider');
@@ -69,8 +71,8 @@
     grid.classList.toggle(className, enabled);
     localStorage.setItem('guitar.' + key, String(enabled));
   }
-  for (const [button, key, className] of [[swipe, 'swipe', 'swipe-enabled'], [leftHanded, 'leftHanded', 'left-handed']]) {
-    setToggle(button, key, className, localStorage.getItem('guitar.' + key) === 'true');
+  for (const [button, key, className] of [[swipe, 'swipe', 'swipe-enabled'], [leftHanded, 'leftHanded', 'left-handed'], [rulers, 'rulers', 'show-rulers'], [bright, 'bright', 'bright-rulers']]) {
+    setToggle(button, key, className, (localStorage.getItem('guitar.' + key) ?? String(key === 'rulers')) === 'true');
     button.addEventListener('click', event => {
       if (!event.ctrlKey && !event.metaKey) setToggle(button, key, className, !grid.classList.contains(className));
     });
@@ -453,9 +455,11 @@
     window.syncControlMenuKnob?.(speed);
     setToggle(swipe, 'swipe', 'swipe-enabled', false);
     setToggle(leftHanded, 'leftHanded', 'left-handed', false);
+    setToggle(rulers, 'rulers', 'show-rulers', true);
+    setToggle(bright, 'bright', 'bright-rulers', false);
     volume.value = '100';
     window.syncLinkedRangeField?.(volume);
-    for (const key of ['capo', 'tuning', 'volume', 'direction', 'strumSpeed', 'swipe', 'leftHanded']) localStorage.removeItem('guitar.' + key);
+    for (const key of ['capo', 'tuning', 'volume', 'direction', 'strumSpeed', 'swipe', 'leftHanded', 'rulers', 'bright']) localStorage.removeItem('guitar.' + key);
     updateTuningLabels(); applySound();
     clearShapes();
     describe();

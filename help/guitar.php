@@ -126,3 +126,5 @@
     Copies the current chord details.
   </div>
 </div>
+
+<div class="feature-row border"><svg class="standard-image-help"><use href="/icons.svg#knob"></use></svg><div class="justify"><h1>Sustain / String sound / Fret count <span class="object">knobs</span></h1>Adjust resonance duration (0.2–8 seconds), select synthesized acoustic, classical or electric string timbre, and choose 12, 22 or 24 frets. Reducing fret count resets any selected notes beyond the visible range to open strings.</div></div>

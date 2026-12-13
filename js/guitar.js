@@ -102,7 +102,7 @@
     if (key === 'rotate' || key === 'rulers') updateRotation();
   }
   for (const [button, key, className] of [[swipe, 'swipe', 'swipe-enabled'], [leftHanded, 'leftHanded', 'left-handed'], [rulers, 'rulers', 'show-rulers'], [bright, 'bright', 'bright-rulers'], [rotate, 'rotate', 'rotated']]) {
-    setToggle(button, key, className, (localStorage.getItem('guitar.' + key) ?? 'false') === 'true');
+    setToggle(button, key, className, (localStorage.getItem('guitar.' + key) ?? String(key === 'rotate')) === 'true');
     button.addEventListener('click', event => {
       if (!event.ctrlKey && !event.metaKey) setToggle(button, key, className, !grid.classList.contains(className));
     });
@@ -492,7 +492,7 @@
     setToggle(leftHanded, 'leftHanded', 'left-handed', false);
     setToggle(rulers, 'rulers', 'show-rulers', false);
     setToggle(bright, 'bright', 'bright-rulers', false);
-    setToggle(rotate, 'rotate', 'rotated', false);
+    setToggle(rotate, 'rotate', 'rotated', true);
     volume.value = '100';
     window.syncLinkedRangeField?.(volume);
     for (const key of ['capo', 'tuning', 'volume', 'direction', 'strumSpeed', 'swipe', 'leftHanded', 'rulers', 'bright', 'rotate']) localStorage.removeItem('guitar.' + key);

@@ -197,3 +197,10 @@
   transform: rotate(-90deg);
   transform-origin: center;
 }
+
+.guitar-tremolo { display: grid; justify-items: center; gap: 4px; padding: 8px; }
+.guitar-tremolo-track { display: flex; align-items: center; justify-content: center; gap: 12px; }
+#guitar-tremolo-bar { width: 160px; max-width: 45vw; height: 64px; padding: 0; margin: 0; touch-action: none; user-select: none; background: var(--black); color: var(--white); cursor: ns-resize; }
+#guitar-tremolo-bar svg { width: 100%; height: 48px; transform-origin: 12.5% 50%; transform: rotate(var(--tremolo-angle, 0deg)); pointer-events: none; }
+#guitar-tremolo-bar.button-on { color: #0080ff; }
+#guitar-tremolo-value { min-width: 100px; text-align: center; font-variant-numeric: tabular-nums; }

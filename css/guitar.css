@@ -143,3 +143,8 @@
   margin: 0;
   border: 0;
 }
+
+.guitar-string[data-playing] .guitar-fret::before {
+  background: #0080ff;
+  opacity: 1;
+}

@@ -1,3 +1,8 @@
+#guitar-chord-name {
+  color: #0080ff;
+  font-weight: normal;
+}
+
 .guitar-readout {
   justify-content: center;
   gap: .4em;

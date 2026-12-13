@@ -615,7 +615,7 @@
     window.clearTimeout(loopTimer);
     loopTimer = null;
     if (loopEnabled()) {
-      loopTimer = window.setTimeout(playShape, Math.max(450, Number(sustain.value) * 750));
+      loopTimer = window.setTimeout(playShape, 1200);
     }
   }
 

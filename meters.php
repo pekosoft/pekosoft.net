@@ -168,6 +168,12 @@
       </svg>
       <span class="button-text">All</span>
     </button>
+    <button id="meters-titles-button" class="square button-on" title="Toggle titles" aria-label="Titles" aria-pressed="true" data-help-release="index" data-help-entry="Titles">
+      <svg class="icons">
+        <use href="/icons.svg?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg'); ?>#text" />
+      </svg>
+      <span class="button-text">Titles</span>
+    </button>
     <button id="meters-mono-button" class="square" title="Toggle mono visuals" aria-label="Mono" aria-pressed="false" data-help-release="index" data-help-entry="Mono">
       <svg class="icons">
         <use href="/icons.svg?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg'); ?>#mono" />

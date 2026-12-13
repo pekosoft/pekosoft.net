@@ -515,7 +515,7 @@ test('meter contextual Help targets the matching General Help entries', () => {
     ['tool-oscilloscope-button', 'Oscilloscope'], ['tool-wavescope-button', 'Wavescope'],
     ['tool-phasescope-button', 'Phasescope'], ['tool-bit-meter-button', 'Bit'],
     ['meters-play-button', 'Play', 'Meters play'], ['meters-next-button', 'Next'],
-    ['meters-all-button', 'All'], ['meters-mono-button', 'Mono'], ['meters-freeze-button', 'Freeze'],
+    ['meters-all-button', 'All'], ['meters-titles-button', 'Titles'], ['meters-mono-button', 'Mono'], ['meters-freeze-button', 'Freeze'],
     ['meters-crosshair-button', 'Crosshair'], ['tool-guides-button', 'Guides'],
     ['tool-bright-button', 'Bright'], ['tool-rulers-button', 'Rulers'],
     ['tool-color-button', 'Color'], ['meters-save-button', 'Save Bitmap'],

@@ -947,6 +947,10 @@ body:not(.hide-module-footers) .container > .module-body:has(+ .module-footer) {
   user-select: none;
 }
 
+#meters-container.meters-all-mode.meters-titles-off .meter-mode-label {
+  display: none;
+}
+
 #meters-container.meters-all-mode .meter-frame .meters-ruler-layout {
   flex: 1;
   min-height: 0;

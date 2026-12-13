@@ -976,6 +976,35 @@ test('All exports compose the visible plots and titles in grid order for Save an
   assert.deepEqual(meter.draws.at(-1), { args: [0, 0, 400, 220], color: '#000', composite: 'destination-over' });
 });
 
+test('Titles hides All titles from the view and exports until Reset', () => {
+  const meter = createMeter({ 'meters.player.visible.level': 'off', 'meters.player.visible.phasescope': 'off',
+    'meters.player.visible.bit_meter': 'off', 'meters.player.visible.loudness': 'off',
+    'meters.player.visible.oscilloscope': 'off', 'meters.player.visible.wavescope': 'off' });
+  const titles = meter.element('meters-titles-button');
+  const plots = [180, 200].map(height => ({ width: 400, height, getContext: () => meter.context2d }));
+  for (const [index, mode] of ['spectroscope', 'spectrogram'].entries()) {
+    const label = { textContent: mode, getBoundingClientRect: () => ({ height: 30 }) };
+    meter.frameByMode[mode].querySelector = selector => selector === '.meter-mode-label' ? label : null;
+    meter.frameByMode[mode].getBoundingClientRect = () => ({ top: 80 });
+    meter.meterPlotByMode[mode] = { bitmap: plots[index], classList: { toggle() {} } };
+  }
+  assert.equal(titles.disabled, true);
+  meter.applyAllMetersMode(true);
+  assert.equal(titles.disabled, false);
+  titles.click();
+  assert.equal(titles.getAttribute('aria-pressed'), 'false');
+  assert.equal(meter.storage.get('meters.player.titles'), 'off');
+  meter.bitmapDraws.length = 0;
+  meter.draws.length = 0;
+  meter.element('meters-save-button').click();
+  assert.deepEqual(meter.bitmapDraws, [[plots[0], 0, 0], [plots[1], 404, 0]]);
+  assert.deepEqual(meter.draws.filter(draw => draw.text), []);
+  assert.deepEqual(Array.from(meter.draws.at(-1).args), [0, 0, 804, 200]);
+  meter.element('reset-button').click();
+  assert.equal(meter.storage.has('meters.player.titles'), false);
+  assert.equal(titles.getAttribute('aria-pressed'), 'true');
+});
+
 test('crosshair reports cached bit percentages and overload instead of time or decibels', () => {
   const meter = createMeter();
   setSource(meter, [0.5], [0]);

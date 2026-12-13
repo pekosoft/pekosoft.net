@@ -35,6 +35,7 @@
   const colorButton = document.getElementById('tool-color-button');
   const rulersButton = document.getElementById('tool-rulers-button');
   const allMetersButton = document.getElementById('meters-all-button');
+  const titlesButton = document.getElementById('meters-titles-button');
   const preButton = document.getElementById('meters-pre-button');
   const monoButton = document.getElementById('meters-mono-button');
   const freezeButton = document.getElementById('meters-freeze-button');
@@ -245,7 +246,7 @@
       const label = frame.querySelector('.meter-mode-label');
       rows.at(-1).tiles.push({
         label,
-        labelHeight: Math.round(label.getBoundingClientRect().height * dpr),
+        labelHeight: titlesOn ? Math.round(label.getBoundingClientRect().height * dpr) : 0,
         plot: buildMeterPlotBitmap(mode)
       });
     }
@@ -267,6 +268,11 @@
     rows.forEach(({ tiles }, row) => {
       let x = 0;
       tiles.forEach(({ label, labelHeight, plot }, column) => {
+        if (!labelHeight) {
+          ctx.drawImage(plot, x, y);
+          x += columnWidths[column] + columnGap;
+          return;
+        }
         const style = getComputedStyle(label);
         const inset = parseFloat(style.paddingLeft) * dpr;
         const divider = Math.round(parseFloat(style.borderBottomWidth) * dpr);
@@ -923,6 +929,7 @@
   let plotsFullscreen = false;
   const wasMeterActiveByMode = Object.fromEntries(availableModes.map((mode) => [mode, false]));
   let allMetersOn = getSavedAllMetersMode();
+  let titlesOn = localStorage.getItem(`${storagePrefix}.titles`) !== 'off';
   const enabledModes = new Set(visibleModes.filter((mode) =>
     localStorage.getItem(`${storagePrefix}.visible.${mode}`) !== 'off'
   ));
@@ -1279,6 +1286,10 @@
       button.disabled = allMetersOn;
       button.classList.toggle('grey', allMetersOn);
     });
+    if (titlesButton) {
+      titlesButton.disabled = !allMetersOn;
+      titlesButton.classList.toggle('grey', !allMetersOn);
+    }
     [saveButton, copyButton].forEach((button) => {
       button.disabled = !hasDisplayedMeters;
       button.classList.toggle('grey', !hasDisplayedMeters);
@@ -1310,6 +1321,19 @@
     updateMeterControls();
     meterNeedsRedraw = true;
     requestAnimationFrame(redrawMeterFrame);
+  }
+
+  function applyTitles(nextState, persist = true) {
+    titlesOn = !!nextState;
+    if (persist) {
+      localStorage.setItem(`${storagePrefix}.titles`, titlesOn ? 'on' : 'off');
+    }
+    metersContainer.classList.toggle('meters-titles-off', !titlesOn);
+    if (titlesButton) {
+      titlesButton.classList.toggle('button-on', titlesOn);
+      titlesButton.setAttribute('aria-pressed', String(titlesOn));
+    }
+    meterNeedsRedraw = true;
   }
 
   function applyGuides(nextState) {
@@ -2778,6 +2802,7 @@
   window.addEventListener('pagehide', () => applyMeterPlay(false));
 
   allMetersButton.addEventListener('click', () => applyAllMetersMode(!allMetersOn));
+  titlesButton?.addEventListener('click', () => applyTitles(!titlesOn));
 
   if (guidesButton) {
     guidesButton.addEventListener('click', () => applyGuides(!guidesOn));
@@ -2882,6 +2907,8 @@
         enabledModes.add(mode);
       });
       applyAllMetersMode(false, false);
+      localStorage.removeItem(`${storagePrefix}.titles`);
+      applyTitles(true, false);
       localStorage.removeItem(`${storagePrefix}.mono`);
       applyMono(false, false);
       localStorage.removeItem(`${storagePrefix}.pre`);
@@ -2899,6 +2926,7 @@
 
   applyMode(activeMode);
   applyAllMetersMode(allMetersOn, false);
+  applyTitles(titlesOn, false);
   applyGuides(guidesOn);
   applyBright(brightGuides);
   applyRulers(rulersOn, false);

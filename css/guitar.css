@@ -15,7 +15,8 @@
 }
 
 .guitar-neck {
-  --fret-tracks: 44px 32px 32px minmax(47px, 1.58fr) minmax(45px, 1.47fr) minmax(43px, 1.37fr) minmax(41px, 1.29fr) minmax(39px, 1.21fr) minmax(37px, 1.14fr) minmax(36px, 1.07fr) minmax(35px, 1fr) minmax(34px, .94fr) minmax(33px, .88fr) minmax(32px, .82fr) minmax(32px, .77fr);
+  --ruler-width: 44px;
+  --fret-tracks: var(--ruler-width) 32px 32px minmax(47px, 1.58fr) minmax(45px, 1.47fr) minmax(43px, 1.37fr) minmax(41px, 1.29fr) minmax(39px, 1.21fr) minmax(37px, 1.14fr) minmax(36px, 1.07fr) minmax(35px, 1fr) minmax(34px, .94fr) minmax(33px, .88fr) minmax(32px, .82fr) minmax(32px, .77fr);
   min-width: 583px;
   padding: 0 4px;
   user-select: none;
@@ -167,5 +168,8 @@
 #guitar-strings .guitar-string-name { color: var(--grey2, #444); }
 .guitar-neck.bright-rulers .guitar-fret-numbers,
 .guitar-neck.bright-rulers .guitar-string-name { color: var(--white); }
-.guitar-neck:not(.show-rulers) .guitar-fret-numbers,
-.guitar-neck:not(.show-rulers) .guitar-string-name { visibility: hidden; }
+.guitar-neck:not(.show-rulers) { --ruler-width: 0px; }
+.guitar-neck:not(.show-rulers) .guitar-fret-numbers { display: none; }
+.guitar-neck:not(.show-rulers) .guitar-string-name { visibility: hidden; overflow: hidden; min-width: 0; }
+.guitar-neck:not(.show-rulers) .guitar-string,
+.guitar-neck:not(.show-rulers) .guitar-string .guitar-fret { min-height: 39px; }

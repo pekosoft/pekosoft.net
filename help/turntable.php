@@ -18,6 +18,93 @@
   </div>
 </div>
 
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#more"></use></svg>
+  <div class="justify">
+    <h1>More <span class="object">button</span></h1>
+    Opens the Instrument menu for Diameters, Labels, Artwork and Holes.
+  </div>
+</div>
+
+<div class="feature-row border"><svg class="standard-image-help">
+    <use href="/icons.svg#vinyl_7"></use>
+  </svg>
+  <div class="justify">
+    <h1>7&quot; <span class="object">button</span></h1>
+    Toggles diameter outline for 7&quot; records. <span class="default">Default: off.</span>
+  </div>
+</div>
+
+<div class="feature-row border"><svg class="standard-image-help">
+    <use href="/icons.svg#vinyl_10"></use>
+  </svg>
+  <div class="justify">
+    <h1>10&quot; <span class="object">button</span></h1>
+    Toggles diameter outline for 10&quot; records. <span class="default">Default: off.</span>
+  </div>
+</div>
+
+<div class="feature-row border"><svg class="standard-image-help">
+    <use href="/icons.svg#vinyl_12"></use>
+  </svg>
+  <div class="justify">
+    <h1>12&quot; <span class="object">button</span></h1>
+    Toggles diameter outline for 12&quot; records. <span class="default">Default: on.</span>
+  </div>
+</div>
+
+<div class="feature-row border"><svg class="standard-image-help">
+    <use href="/icons.svg#label_s"></use>
+  </svg>
+  <div class="justify">
+    <h1>Label S <span class="object">button</span></h1>
+    Toggles small label. These are used on 7" records. <span class="default">Default: off.</span>
+  </div>
+</div>
+
+<div class="feature-row border"><svg class="standard-image-help">
+    <use href="/icons.svg#label_l"></use>
+  </svg>
+  <div class="justify">
+    <h1>Label L <span class="object">button</span></h1>
+    Toggles large label. These are used on 10" and 12" records. <span class="default">Default: off.</span>
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#open"></use></svg>
+  <div class="justify">
+    <h1>Import <span class="object">button</span></h1>
+    In Instrument &gt; More &gt; Artwork, use Import to open a photo from your device. Supports PNG, JPEG, WebP and BMP. The photo is cropped from the center to fill the entire record and spins with it. Import again to replace it. The photo stays on your device.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#delete"></use></svg>
+  <div class="justify">
+    <h1>Remove <span class="object">button</span></h1>
+    Removes the imported artwork from the record without deleting the original photo.
+  </div>
+</div>
+
+<div class="feature-row border"><svg class="standard-image-help">
+    <use href="/icons.svg#radio_button"></use>
+  </svg>
+  <div class="justify">
+    <h1>Standard <span class="object">button</span></h1>
+    Toggles the standard spindle hole. Selecting Standard turns off Jukebox. Pressing the active Standard button hides the hole. <span class="default">Default: on.</span>
+  </div>
+</div>
+
+<div class="feature-row border"><svg class="standard-image-help">
+    <use href="/icons.svg#jukebox"></use>
+  </svg>
+  <div class="justify">
+    <h1>Jukebox <span class="object">button</span></h1>
+    Toggles large spindle hole. These are used mainly for jukebox releases on 7" records. Selecting Jukebox replaces the standard spindle hole. <span class="default">Default: off.</span>
+  </div>
+</div>
+
 <div class="feature-row module">
   <svg class="standard-image-help">
     <use href="/icons.svg#controls"></use>
@@ -174,69 +261,6 @@
   <div class="justify">
     <h1>Reset <span class="object">button</span></h1>
     Resets session data and tool-specific settings without changing Settings preferences.
-  </div>
-</div>
-
-<div class="feature-row border"><svg class="standard-image-help">
-    <use href="/icons.svg#vinyl_7"></use>
-  </svg>
-  <div class="justify">
-    <h1>7&quot; <span class="object">button</span></h1>
-    Toggles diameter outline for 7&quot; records. <span class="default">Default: off.</span>
-  </div>
-</div>
-
-<div class="feature-row border"><svg class="standard-image-help">
-    <use href="/icons.svg#vinyl_10"></use>
-  </svg>
-  <div class="justify">
-    <h1>10&quot; <span class="object">button</span></h1>
-    Toggles diameter outline for 10&quot; records. <span class="default">Default: off.</span>
-  </div>
-</div>
-
-<div class="feature-row border"><svg class="standard-image-help">
-    <use href="/icons.svg#vinyl_12"></use>
-  </svg>
-  <div class="justify">
-    <h1>12&quot; <span class="object">button</span></h1>
-    Toggles diameter outline for 12&quot; records. <span class="default">Default: on.</span>
-  </div>
-</div>
-
-<div class="feature-row border"><svg class="standard-image-help">
-    <use href="/icons.svg#label_s"></use>
-  </svg>
-  <div class="justify">
-    <h1>Label S <span class="object">button</span></h1>
-    Toggles small label. These are used on 7" records. <span class="default">Default: off.</span>
-  </div>
-</div>
-
-<div class="feature-row border"><svg class="standard-image-help">
-    <use href="/icons.svg#label_l"></use>
-  </svg>
-  <div class="justify">
-    <h1>Label L <span class="object">button</span></h1>
-    Toggles large label. These are used on 10" and 12" records. <span class="default">Default: off.</span>
-  </div>
-</div>
-
-<div class="feature-row border"><svg class="standard-image-help">
-    <use href="/icons.svg#radio_button"></use>
-  </svg>
-  <div class="justify">
-    <h1>Standard <span class="object">button</span></h1>
-    Toggles the standard spindle hole. Selecting Standard turns off Jukebox. Pressing the active Standard button hides the hole. <span class="default">Default: on.</span>
-  </div>
-</div>
-
-<div class="feature-row border"><svg class="standard-image-help">
-    <use href="/icons.svg#jukebox"></use>
-  </svg>
-  <div class="justify">
-    <h1>Jukebox <span class="object">button</span></h1>
-    Toggles large spindle hole. These are used mainly for jukebox releases on 7" records. Selecting Jukebox replaces the standard spindle hole. <span class="default">Default: off.</span>
   </div>
 </div>
 

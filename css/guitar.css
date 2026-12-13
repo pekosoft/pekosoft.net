@@ -113,8 +113,7 @@
   position: absolute;
   inset-inline: 0 -2px;
   height: var(--string-weight);
-  background: var(--white);
-  opacity: .46;
+  background: var(--grey2, #444);
   pointer-events: none;
 }
 

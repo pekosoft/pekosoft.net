@@ -97,6 +97,7 @@
   const rotate = document.getElementById('guitar-rotate');
   const neckStage = grid.closest('.guitar-neck-stage');
   const neckScroll = grid.closest('.guitar-neck-scroll');
+  const instrument = grid.closest('#tool-container');
   function updateRotation() {
     if (!grid.classList.contains('rotated')) {
       neckStage.classList.remove('rotated');
@@ -110,15 +111,20 @@
     const padding = getComputedStyle(neckScroll);
     const available = Math.max(0, neckScroll.clientWidth - parseFloat(padding.paddingLeft) - parseFloat(padding.paddingRight));
     const rulerHeight = grid.querySelector('.guitar-fret-numbers').offsetHeight;
-    const rowHeight = Math.max(34, Math.min(84, Math.floor((available * .94 - rulerHeight) / 6)));
-    grid.style.setProperty('--rotated-string-height', rowHeight + 'px');
-    // The rotated neck's length depends on the visible height, not the panel width.
+    const expanded = instrument.matches('.module-maximized, :fullscreen');
     const viewportHeight = neckScroll.clientHeight || 320;
+    const usableHeight = viewportHeight - parseFloat(padding.paddingTop) - parseFloat(padding.paddingBottom);
+    const crossSize = expanded ? Math.min(available * .94, usableHeight * .72) : available * .94;
+    const rowHeight = Math.max(expanded ? 24 : 34, Math.min(expanded ? 120 : 84, Math.floor((crossSize - rulerHeight) / 6)));
+    grid.style.setProperty('--rotated-string-height', rowHeight + 'px');
+    // Expanded view uses the available height; normal view keeps its usual fret spacing.
     const labelLength = grid.classList.contains('show-rulers') ? 44 : 0;
     const controlsLength = 64 + labelLength;
     const counts = Array.from({ length: Number(fretCount.value) || 12 }, (_, i) => 2 ** (-i / 12));
-    const initialSpan = counts.slice(0, 6).reduce((sum, weight) => sum + weight, 0);
-    const firstFret = Math.max(24, Math.min(52, Math.floor((viewportHeight - controlsLength - 16) / initialSpan)));
+    const span = (expanded ? counts : counts.slice(0, 6)).reduce((sum, weight) => sum + weight, 0);
+    const firstFret = expanded
+      ? Math.max(24, Math.floor((usableHeight - controlsLength - counts.length / 2) / span))
+      : Math.max(24, Math.min(52, Math.floor((viewportHeight - controlsLength - 16) / span)));
     const lengths = counts.map(weight => Math.max(16, Math.round(firstFret * weight)));
     const length = controlsLength + lengths.reduce((sum, fretLength) => sum + fretLength, 0);
     grid.style.setProperty('--vertical-fret-tracks', 'var(--ruler-width) 32px 32px ' + lengths.map(size => size + 'px').join(' '));
@@ -820,6 +826,7 @@
     rotationObserver.observe(neckScroll);
   }
   window.addEventListener('resize', updateRotation);
+  document.addEventListener('fullscreenchange', updateRotation);
   window.addEventListener('pekosoft:global-sound-change', applySound);
   window.addEventListener('pekosoft:global-defaults-change', applySound);
 })();

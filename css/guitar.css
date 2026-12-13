@@ -3,6 +3,38 @@
   padding: 4px 0 8px;
 }
 
+#tool-container:is(.module-maximized, :fullscreen) > .module-body:has(> .guitar-neck-scroll) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+#tool-container:fullscreen:has(.guitar-neck-scroll) {
+  display: flex;
+  flex-direction: column;
+}
+
+#tool-container:fullscreen > .module-body:has(> .guitar-neck-scroll) {
+  flex: 1;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+#tool-container:is(.module-maximized, :fullscreen) .guitar-neck-scroll {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+#tool-container:is(.module-maximized, :fullscreen) .guitar-neck-stage.rotated {
+  overflow-x: clip;
+}
+
+#tool-container:is(.module-maximized, :fullscreen) .guitar-neck-stage:not(.rotated) :is(.guitar-string, .guitar-fret) {
+  min-height: clamp(39px, 10vh, 120px);
+}
+
 .guitar-neck {
   --ruler-width: 44px;
   --guitar-dot-size: 16px;

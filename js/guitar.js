@@ -27,6 +27,10 @@
   const tuning = document.getElementById('guitar-tuning');
   const direction = document.getElementById('guitar-direction');
   const speed = document.getElementById('guitar-strum-speed');
+  const sustain = document.getElementById('guitar-sustain');
+  const stringSound = document.getElementById('guitar-string-sound');
+  const fretCount = document.getElementById('guitar-fret-count');
+  const guitarSettings = [[sustain, 'sustain', '1.6'], [stringSound, 'stringSound', 'acoustic'], [fretCount, 'fretCount', '12']];
   const swipe = document.getElementById('guitar-swipe');
   const leftHanded = document.getElementById('guitar-left-handed');
   const volume = document.getElementById('volume-slider');
@@ -71,13 +75,35 @@
       if (!event.ctrlKey && !event.metaKey) setToggle(button, key, className, !grid.classList.contains(className));
     });
   }
+  for (const [menu, key, fallback] of guitarSettings) {
+    const stored = localStorage.getItem('guitar.' + key);
+    menu.value = [...menu.options].some(option => option.value === stored) ? stored : fallback;
+    menu.addEventListener('change', () => {
+      localStorage.setItem('guitar.' + key, menu.value);
+      if (menu === fretCount) { updateFretCount(); clearShapes(); describe(); }
+      else samples.clear();
+    });
+  }
+  function updateFretCount() {
+    const max = Number(fretCount.value);
+    const base = '44px 32px 32px ' + Array.from({length: max}, (_, i) =>
+      'minmax(' + Math.max(22, Math.round(47 * 2 ** (-i / 12))) + 'px, ' + (1.58 * 2 ** (-i / 12)).toFixed(3) + 'fr)').join(' ');
+    grid.style.setProperty('--fret-tracks', base);
+    grid.style.minWidth = (116 + Array.from({length: max}, (_, i) => Math.max(22, Math.round(47 * 2 ** (-i / 12)))).reduce((a,b) => a+b, 0)) + 'px';
+    grid.querySelectorAll('[data-fret-number], .guitar-fret').forEach(el => {
+      el.hidden = Number(el.dataset.fretNumber ?? el.dataset.fret) > max;
+    });
+    selected.forEach((button, string) => {
+      if (Number(button.dataset.fret) > max) select(grid.querySelector('[data-string="' + string + '"][data-fret="0"]'));
+    });
+  }
   let savedChords = [];
   try {
     const records = JSON.parse(localStorage.getItem('guitar.chords') || '[]');
     if (Array.isArray(records)) {
       savedChords = records.filter(chart => chart && typeof chart.name === 'string' && validTuning(chart.tuning) &&
         Number.isInteger(chart.capo) && chart.capo >= 0 && chart.capo <= 12 &&
-        Array.isArray(chart.frets) && chart.frets.length === 6 && chart.frets.every(n => Number.isInteger(n) && n >= -1 && n <= 12)).slice(0, 100);
+        Array.isArray(chart.frets) && chart.frets.length === 6 && chart.frets.every(n => Number.isInteger(n) && n >= -1 && n <= 24)).slice(0, 100);
     }
   } catch (_) {}
   let shapes = [], shapeIndex = 0;
@@ -154,7 +180,7 @@
 
   document.getElementById('guitar-find').addEventListener('click', event => {
     if (event.ctrlKey || event.metaKey) return;
-    shapes = theory.voicings(Number(root.value), Number(type.value), 36, openStrings());
+    shapes = theory.voicings(Number(root.value), Number(type.value), 36, openStrings(), Number(fretCount.value));
     shapeIndex = 0;
     showShape();
   });
@@ -214,6 +240,13 @@
     localStorage.setItem('guitar.tuning', chart.tuning);
     localStorage.setItem('guitar.capo', chart.capo);
     updateTuningLabels();
+    const highest = Math.max(...chart.frets);
+    if (highest > Number(fretCount.value)) {
+      fretCount.value = highest > 22 ? '24' : '22';
+      localStorage.setItem('guitar.fretCount', fretCount.value);
+      window.syncControlMenuKnob?.(fretCount);
+      updateFretCount();
+    }
     chart.frets.forEach((fret, string) => select(grid.querySelector('[data-string="' + string + '"][data-fret="' + fret + '"]')));
     clearShapes(); describe();
     status.textContent = 'Chord recalled.';
@@ -270,18 +303,23 @@
     if (a4 !== sampledA4) { samples.clear(); sampledA4 = a4; }
     if (!samples.has(midi)) {
       const frequency = a4 * 2 ** ((midi - 69) / 12);
-      const duration = 1.6;
+      const duration = Number(sustain.value);
+      const profile = {
+        acoustic: { harmonics: 10, position: .18, falloff: 1.5, decay: 2.1, damping: .65, attack: .003 },
+        classical: { harmonics: 7, position: .24, falloff: 2.0, decay: 2.5, damping: .85, attack: .008 },
+        electric: { harmonics: 14, position: .09, falloff: 1.2, decay: 1.3, damping: .32, attack: .002 }
+      }[stringSound.value];
       const sample = audio.createBuffer(1, Math.ceil(audio.sampleRate * duration), audio.sampleRate);
       const data = sample.getChannelData(0);
-      const harmonics = Math.min(10, Math.floor(audio.sampleRate / (2 * frequency)));
+      const harmonics = Math.min(profile.harmonics, Math.floor(audio.sampleRate / (2 * frequency)));
       const angular = 2 * Math.PI * frequency;
       for (let i = 0; i < data.length; i++) {
         const time = i / audio.sampleRate;
         let value = 0;
         for (let h = 1; h <= harmonics; h++) {
-          value += Math.sin(angular * h * time) * Math.sin(h * Math.PI * .18) / h ** 1.5 * Math.exp(-time * (2.1 + .65 * h));
+          value += Math.sin(angular * h * time) * Math.sin(h * Math.PI * profile.position) / h ** profile.falloff * Math.exp(-time * (profile.decay + profile.damping * h) * 1.6 / duration);
         }
-        data[i] = value * .21 * Math.min(1, time / .003, (duration - time) / .03);
+        data[i] = value * .21 * Math.min(1, time / profile.attack, (duration - time) / .03);
       }
       samples.set(midi, sample);
     }
@@ -404,6 +442,13 @@
     [root, type, capoControl].forEach(menu => window.syncControlMenuKnob?.(menu));
     tuning.value = 'standard';
     direction.value = 'down';
+    for (const [menu, key, fallback] of guitarSettings) {
+      menu.value = fallback;
+      localStorage.removeItem('guitar.' + key);
+      window.syncControlMenuKnob?.(menu);
+    }
+    samples.clear();
+    updateFretCount();
     speed.value = '24';
     window.syncControlMenuKnob?.(speed);
     setToggle(swipe, 'swipe', 'swipe-enabled', false);
@@ -416,7 +461,7 @@
     describe();
   });
 
-  updateTuningLabels(); showSaved(); describe();
+  updateFretCount(); updateTuningLabels(); showSaved(); describe();
   window.addEventListener('pekosoft:global-sound-change', applySound);
   window.addEventListener('pekosoft:global-defaults-change', applySound);
 })();

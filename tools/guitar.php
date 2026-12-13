@@ -26,8 +26,8 @@
             <?php foreach ($strings as $string => $name): ?>
               <div class="guitar-string" role="group" aria-labelledby="guitar-string-<?php echo $string; ?>">
                 <span id="guitar-string-<?php echo $string; ?>" class="guitar-string-name" data-guitar-string-name="<?php echo $string; ?>"><?php echo $name; ?></span>
-                <button type="button" class="square guitar-mute" data-string="<?php echo $string; ?>" data-fret="-1" aria-pressed="false" aria-label="Mute <?php echo $name; ?>">×</button>
-                <button type="button" class="square guitar-open button-on" data-string="<?php echo $string; ?>" data-fret="0" aria-pressed="true" aria-label="<?php echo $name; ?> open">0</button>
+                <button type="button" class="square guitar-mute" data-string="<?php echo $string; ?>" data-fret="-1" aria-pressed="false" aria-label="Mute <?php echo $name; ?>"><span class="guitar-control-label">×</span></button>
+                <button type="button" class="square guitar-open button-on" data-string="<?php echo $string; ?>" data-fret="0" aria-pressed="true" aria-label="<?php echo $name; ?> open"><span class="guitar-control-label">0</span></button>
                 <?php for ($fret = 1; $fret <= 24; $fret++): ?>
                   <button type="button" class="guitar-fret" data-string="<?php echo $string; ?>" data-fret="<?php echo $fret; ?>" aria-pressed="false" aria-label="<?php echo $name; ?> fret <?php echo $fret; ?>">
                     <?php if (($string === 2 && in_array($fret, [3, 5, 7, 9, 15, 17, 19, 21], true)) || (in_array($fret, [12, 24], true) && ($string === 1 || $string === 3))): ?><span class="guitar-inlay" aria-hidden="true">•</span><?php endif; ?>
@@ -46,7 +46,7 @@
       <button id="guitar-strum" class="square" type="button" title="Strum"><svg class="icons" aria-hidden="true"><use href="/icons.svg#play" /></svg><span class="button-text">Strum</span></button>
       <button id="guitar-rulers" data-help-entry="Instrument rulers" class="square" type="button" title="Toggle instrument rulers" aria-pressed="false"><svg class="icons" aria-hidden="true"><use href="/icons.svg#ruler" /></svg><span class="button-text">Rulers</span></button>
       <button id="guitar-bright" data-help-entry="Instrument bright" class="square" type="button" title="Toggle bright instrument rulers" aria-pressed="false"><svg class="icons" aria-hidden="true"><use href="/icons.svg#sun" /></svg><span class="button-text">Bright</span></button>
-      <button id="guitar-rotate" data-help-entry="Instrument rotate" class="square" type="button" title="Rotate guitar 90 degrees" aria-pressed="false"><svg class="icons" aria-hidden="true"><use href="/icons.svg#rotate" /></svg><span class="button-text">Rotate</span></button>
+      <button id="guitar-rotate" data-help-entry="Instrument rotate" class="square button-on" type="button" title="Rotate guitar 90 degrees" aria-pressed="true"><svg class="icons" aria-hidden="true"><use href="/icons.svg#rotate" /></svg><span class="button-text">Rotate</span></button>
     </div>
   </div>
 

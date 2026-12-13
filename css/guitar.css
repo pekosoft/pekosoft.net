@@ -58,12 +58,8 @@
 .guitar-capo-guide[data-open]::before { margin-inline-end: 0; }
 
 .guitar-string {
-  --string-weight: 1px;
   min-height: 34px;
 }
-
-.guitar-string:nth-child(n + 4) { --string-weight: 2px; }
-.guitar-string:last-of-type { --string-weight: 3px; }
 
 .guitar-string-name {
   align-self: center;
@@ -115,7 +111,7 @@
   content: "";
   position: absolute;
   inset-inline: 0;
-  height: var(--string-weight);
+  height: 2px;
   background: #fff;
   pointer-events: none;
 }
@@ -194,11 +190,16 @@
   transform: translateX(var(--rotate-cross-size, 234px)) rotate(90deg);
 }
 
+.guitar-neck-stage.rotated .guitar-neck.left-handed {
+  --guitar-label-rotation: 90deg;
+  transform: translateY(var(--rotate-source-width, 583px)) rotate(-90deg);
+}
+
 /* Keep labels readable in the vertical orientation without rotating their hit areas. */
 .guitar-neck.rotated .guitar-fret-numbers > span,
 .guitar-neck.rotated .guitar-string-name,
 .guitar-neck.rotated .guitar-control-label {
   display: inline-block;
-  transform: rotate(-90deg);
+  transform: rotate(var(--guitar-label-rotation, -90deg));
   transform-origin: center;
 }

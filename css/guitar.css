@@ -102,7 +102,11 @@
   touch-action: pan-x pan-y;
 }
 
-.guitar-neck .guitar-string .guitar-fret[data-fret="1"] { border-inline-start: 4px solid var(--white); }
+.guitar-neck .guitar-string .guitar-fret[data-fret="1"] { border-inline-start: 0; }
+.guitar-neck .guitar-string .guitar-fret[data-fret="1"] { box-shadow: inset 4px 0 0 var(--white); }
+.guitar-neck.left-handed .guitar-string .guitar-fret[data-fret="1"] { box-shadow: inset -4px 0 0 var(--white); }
+.guitar-neck .guitar-string:first-child .guitar-fret[data-fret="1"]::after,
+.guitar-neck .guitar-string:last-of-type .guitar-fret[data-fret="1"]::after { z-index: 1; }
 .guitar-neck .guitar-string:first-child .guitar-fret { border-block-start: 2px solid var(--grey2); }
 .guitar-neck .guitar-string:last-of-type .guitar-fret { border-block-end: 2px solid var(--grey2); }
 .guitar-fret:focus-visible { z-index: 2; }

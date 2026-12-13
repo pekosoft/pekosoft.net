@@ -40,10 +40,10 @@
         </div>
         </div>
       </div>
-      <div class="guitar-tremolo">
+      <div id="guitar-tremolo-panel" class="guitar-tremolo">
         <label for="guitar-tremolo-bar">Tremolo bar</label>
         <div class="guitar-tremolo-track">
-          <button id="guitar-tremolo-bar" type="button" role="slider" aria-label="Tremolo bar" aria-valuemin="-200" aria-valuemax="200" aria-valuenow="0" aria-valuetext="Neutral" title="Drag to bend pitch; release to return to neutral"><svg viewBox="0 0 160 48" aria-hidden="true"><path d="M20 24 H112 L140 10" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="square" stroke-linejoin="miter"/><circle cx="20" cy="24" r="9" fill="currentColor"/></svg></button>
+          <button id="guitar-tremolo-bar" type="button" role="slider" aria-label="Tremolo bar" aria-valuemin="-200" aria-valuemax="200" aria-valuenow="0" aria-valuetext="Neutral" title="Drag to bend pitch; release to return to neutral"><svg viewBox="0 0 160 120" aria-hidden="true"><g><path d="M20 60 H112 L140 46" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="square" stroke-linejoin="miter"/><circle cx="20" cy="60" r="9" fill="currentColor"/></g></svg></button>
           <output id="guitar-tremolo-value" for="guitar-tremolo-bar">0 cents</output>
         </div>
       </div>
@@ -51,6 +51,7 @@
     </div>
     <div class="module-footer wrapper colored">
       <button id="guitar-strum" class="square" type="button" title="Strum"><svg class="icons" aria-hidden="true"><use href="/icons.svg#play" /></svg><span class="button-text">Strum</span></button>
+      <button id="guitar-tremolo-toggle" data-help-entry="Show tremolo bar" class="square button-on" type="button" title="Show or hide tremolo bar" aria-pressed="true" aria-controls="guitar-tremolo-panel"><svg class="icons" aria-hidden="true"><use href="/icons.svg#bend" /></svg><span class="button-text">Tremolo bar</span></button>
       <button id="guitar-rulers" data-help-entry="Instrument rulers" class="square" type="button" title="Toggle instrument rulers" aria-pressed="false"><svg class="icons" aria-hidden="true"><use href="/icons.svg#ruler" /></svg><span class="button-text">Rulers</span></button>
       <button id="guitar-bright" data-help-entry="Instrument bright" class="square" type="button" title="Toggle bright instrument rulers" aria-pressed="false"><svg class="icons" aria-hidden="true"><use href="/icons.svg#sun" /></svg><span class="button-text">Bright</span></button>
       <button id="guitar-rotate" data-help-entry="Instrument rotate" class="square button-on" type="button" title="Rotate guitar 90 degrees" aria-pressed="true"><svg class="icons" aria-hidden="true"><use href="/icons.svg#rotate" /></svg><span class="button-text">Rotate</span></button>
@@ -63,6 +64,7 @@
         <button id="guitar-find" type="button" class="square" title="Find chord" aria-label="Find chord"><svg class="icons" aria-hidden="true"><use href="/icons.svg#search" /></svg><span class="button-text">Find chord</span></button>
         <button id="guitar-prev-shape" type="button" class="square" title="Previous shape" aria-label="Previous shape" disabled><svg class="icons" aria-hidden="true"><use href="/icons.svg#arrow_left" /></svg><span class="button-text">Previous</span></button>
         <button id="guitar-next-shape" type="button" class="square" title="Next shape" aria-label="Next shape" disabled><svg class="icons" aria-hidden="true"><use href="/icons.svg#arrow_right" /></svg><span class="button-text">Next</span></button>
+        <button id="guitar-loop" class="square" type="button" title="Loop selected chord" aria-pressed="false"><svg class="icons" aria-hidden="true"><use href="/icons.svg#loop" /></svg><span class="button-text">Loop</span></button>
         <button id="sound-master-button" class="square button-on" type="button" title="Toggle all sounds" aria-pressed="true"><svg class="icons" aria-hidden="true"><use href="/icons.svg#sound" /></svg><span class="button-text">Sound</span></button>
         <button id="guitar-swipe" type="button" class="square" aria-pressed="false" title="Swipe to strum" aria-label="Swipe"><svg class="icons" aria-hidden="true"><use href="/icons.svg#touch" /></svg><span class="button-text">Swipe</span></button>
         <button id="guitar-left-handed" type="button" class="square" aria-pressed="false" title="Left-handed mode" aria-label="Left-handed"><svg class="icons" aria-hidden="true"><use href="/icons.svg#reverse" /></svg><span class="button-text">Left-handed</span></button>

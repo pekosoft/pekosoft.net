@@ -13,6 +13,8 @@
   const capoGuide = grid.querySelector('.guitar-capo-guide');
   const selected = [...grid.querySelectorAll('[data-fret="0"]')];
   const voices = new Set();
+  const tremoloPanel = document.getElementById('guitar-tremolo-panel');
+  const tremoloToggle = document.getElementById('guitar-tremolo-toggle');
   const tremoloBar = document.getElementById('guitar-tremolo-bar');
   const tremoloValue = document.getElementById('guitar-tremolo-value');
   let tremoloCents = 0;
@@ -41,7 +43,11 @@
   });
   function releaseTremolo(event) {
     if (event && tremoloGesture?.id !== event.pointerId) return;
+    const pointerId = tremoloGesture?.id;
     tremoloGesture = null;
+    if (pointerId !== undefined && tremoloBar.hasPointerCapture(pointerId)) {
+      tremoloBar.releasePointerCapture(pointerId);
+    }
     setTremolo(0);
   }
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) tremoloBar.addEventListener(type, releaseTremolo);
@@ -56,6 +62,17 @@
   });
   tremoloBar.addEventListener('blur', () => releaseTremolo());
   window.addEventListener('blur', () => releaseTremolo());
+  function showTremolo(visible) {
+    if (!visible) releaseTremolo();
+    tremoloPanel.hidden = !visible;
+    tremoloToggle.classList.toggle('button-on', visible);
+    tremoloToggle.setAttribute('aria-pressed', String(visible));
+    localStorage.setItem('guitar.tremolo', String(visible));
+  }
+  showTremolo(localStorage.getItem('guitar.tremolo') !== 'false');
+  tremoloToggle.addEventListener('click', event => {
+    if (!event.ctrlKey && !event.metaKey) showTremolo(tremoloPanel.hidden);
+  });
   const samples = new Map();
   let audio, output, pre, volumeGain, sampledA4;
   const capoControl = document.getElementById('guitar-capo');
@@ -89,6 +106,9 @@
     neckStage.classList.add('rotated');
     const padding = getComputedStyle(neckScroll);
     const available = Math.max(0, neckScroll.clientWidth - parseFloat(padding.paddingLeft) - parseFloat(padding.paddingRight));
+    const rulerHeight = grid.querySelector('.guitar-fret-numbers').offsetHeight;
+    const rowHeight = Math.max(34, Math.min(84, Math.floor((available * .94 - rulerHeight) / 6)));
+    grid.style.setProperty('--rotated-string-height', rowHeight + 'px');
     grid.style.setProperty('--rotate-source-width', available + 'px');
     const width = grid.offsetWidth, height = grid.offsetHeight;
     grid.style.setProperty('--rotate-cross-size', height + 'px');
@@ -130,6 +150,9 @@
   speed.value = [...speed.options].some(option => option.value === storedSpeed) ? storedSpeed : '24';
   let pendingStrum = null;
   let strumTimer = null;
+  let loopTimer = null;
+  const loop = document.getElementById('guitar-loop');
+  const loopEnabled = () => loop.getAttribute('aria-pressed') === 'true';
   speed.addEventListener('change', () => {
     localStorage.setItem('guitar.strumSpeed', speed.value);
     scheduleNextString();
@@ -172,6 +195,7 @@
     grid.style.minWidth = 'calc(var(--ruler-width) + ' + (72 + Array.from({length: max}, (_, i) => Math.max(22, Math.round(47 * 2 ** (-i / 12)))).reduce((a,b) => a+b, 0)) + 'px)';
     grid.querySelectorAll('[data-fret-number], .guitar-fret').forEach(el => {
       el.hidden = Number(el.dataset.fretNumber ?? el.dataset.fret) > max;
+      if (el.classList.contains('guitar-fret')) el.classList.toggle('is-last-fret', Number(el.dataset.fret) === max);
     });
     updateRotation();
     selected.forEach((button, string) => {
@@ -530,26 +554,63 @@
       pendingStrum.last = start;
     } while (spacing === 0 && pendingStrum.notes.length);
     if (pendingStrum.notes.length) scheduleNextString();
-    else stopPendingStrum();
+    else {
+      stopPendingStrum();
+      queueLoop();
+    }
+  }
+
+  function queueLoop() {
+    window.clearTimeout(loopTimer);
+    loopTimer = null;
+    if (loopEnabled()) {
+      loopTimer = window.setTimeout(playShape, Math.max(450, Number(sustain.value) * 750));
+    }
+  }
+
+  function setLoop(enabled) {
+    loop.classList.toggle('button-on', enabled);
+    loop.setAttribute('aria-pressed', String(enabled));
+    if (enabled) playShape();
+    else {
+      window.clearTimeout(loopTimer);
+      loopTimer = null;
+    }
   }
 
   function playShape(event) {
-    if (event.ctrlKey || event.metaKey || !useAudio()) return;
+    if (event?.ctrlKey || event?.metaKey || !useAudio()) return;
+    window.clearTimeout(loopTimer);
+    loopTimer = null;
     stopPendingStrum();
     const shape = frets(), strings = openStrings(), capoFret = capo();
     const order = direction.value === 'up' ? [0,1,2,3,4,5] : [5,4,3,2,1,0];
     const notes = order.filter(string => shape[string] >= 0)
       .map(string => ({ string, midi: strings[string] + shape[string] + capoFret }));
-    if (!notes.length) return;
+    if (!notes.length) {
+      queueLoop();
+      return;
+    }
     pendingStrum = { notes, last: -Infinity };
     scheduleNextString();
   }
   document.getElementById('guitar-strum').addEventListener('click', playShape);
+  loop.addEventListener('click', event => {
+    if (!event.ctrlKey && !event.metaKey) setLoop(!loopEnabled());
+  });
+  document.getElementById('guitar-timeline-play').addEventListener('click', event => {
+    if (!event.ctrlKey && !event.metaKey && loopEnabled()) {
+      setLoop(false);
+      stopPendingStrum();
+    }
+  });
 
   document.getElementById('reset-button').addEventListener('click', event => {
     if (event.ctrlKey || event.metaKey) return;
     timeline.stop();
+    setLoop(false);
     releaseTremolo();
+    showTremolo(true);
     stopPendingStrum();
     [...voices].forEach(source => source.stop());
     selectDefaultChord();

@@ -149,7 +149,9 @@
   opacity: 1;
 }
 
-.guitar-neck.left-handed { direction: rtl; }
+.guitar-neck.left-handed .guitar-fret-numbers,
+.guitar-neck.left-handed .guitar-string,
+.guitar-neck.left-handed .guitar-capo-guide { direction: rtl; }
 .guitar-neck.left-handed .guitar-string-name { direction: ltr; }
 .guitar-neck.swipe-enabled, .guitar-neck.swipe-enabled .guitar-fret,
 .guitar-neck.swipe-enabled button { touch-action: none; }

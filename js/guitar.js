@@ -492,42 +492,85 @@
     const fret = Number(selected[string].dataset.fret);
     if (fret >= 0 && useAudio()) playLiveNote(openStrings()[string] + fret + capo(), audio.currentTime, string);
   }
+
+  function slideFrets(string, from, to) {
+    const last = grid.querySelector('[data-string="' + string + '"][data-fret="' + to + '"]');
+    if (!last || last.hidden || !useAudio()) return;
+    const note = openStrings()[string] + capo();
+    const start = audio.currentTime;
+    const step = from > to ? -1 : 1;
+    for (let fret = from, i = 0; ; fret += step, i++) {
+      playLiveNote(note + fret, start + i * .012, string);
+      if (fret === to) break;
+    }
+    select(last);
+    clearShapes();
+    describe();
+  }
+
   grid.addEventListener('pointerdown', event => {
     if (!grid.classList.contains('swipe-enabled') || event.button !== 0 || event.ctrlKey || event.metaKey || gesture) return;
     const row = event.target.closest('.guitar-string');
     if (!row) return;
+    const hit = event.target.closest('[data-string][data-fret]');
+    const string = Number(row.querySelector('[data-string]').dataset.string);
     suppressClick = false;
-    gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, last: Number(row.querySelector('[data-string]').dataset.string), active: false };
+    gesture = {
+      id: event.pointerId, x: event.clientX, y: event.clientY,
+      rotated: grid.classList.contains('rotated'), row, string, lastString: string,
+      lastFret: hit ? Number(hit.dataset.fret) : -1, mode: null
+    };
   });
+
   document.addEventListener('pointermove', event => {
-    if (!gesture || gesture.id !== event.pointerId) return;
-    if (!gesture.active && Math.abs(grid.classList.contains('rotated') ? event.clientX - gesture.x : event.clientY - gesture.y) < 8) return;
-    if (!gesture.active) {
-      gesture.active = true;
+    const drag = gesture;
+    if (!drag || drag.id !== event.pointerId) return;
+    if (!drag.mode) {
+      const x = Math.abs(event.clientX - drag.x), y = Math.abs(event.clientY - drag.y);
+      if (Math.max(x, y) < 8) return;
+      const along = drag.rotated ? y > x : x > y;
+      if (along && drag.lastFret < 0) return;
+      drag.mode = along ? 'slide' : 'strum';
       suppressClick = true;
       try { grid.setPointerCapture(event.pointerId); } catch (_) {}
-      swipeString(gesture.last);
+      if (along) slideFrets(drag.string, drag.lastFret, drag.lastFret);
+      else swipeString(drag.lastString);
     }
     if (event.cancelable) event.preventDefault();
+
+    if (drag.mode === 'slide') {
+      // Follow one string even if a finger drifts slightly toward a neighboring string.
+      const bounds = drag.row.getBoundingClientRect();
+      const x = drag.rotated ? bounds.left + bounds.width / 2 : event.clientX;
+      const y = drag.rotated ? event.clientY : bounds.top + bounds.height / 2;
+      const hit = document.elementFromPoint(x, y)?.closest('[data-string][data-fret]');
+      if (!hit || !grid.contains(hit) || Number(hit.dataset.string) !== drag.string) return;
+      const fret = Number(hit.dataset.fret);
+      if (fret < 0 || fret === drag.lastFret) return;
+      slideFrets(drag.string, drag.lastFret + Math.sign(fret - drag.lastFret), fret);
+      drag.lastFret = fret;
+      return;
+    }
+
     const row = document.elementFromPoint(event.clientX, event.clientY)?.closest('.guitar-string');
     if (!row || !grid.contains(row)) return;
     const string = Number(row.querySelector('[data-string]').dataset.string);
-    if (string === gesture.last) return;
-    const step = Math.sign(string - gesture.last);
-    for (let i = gesture.last + step; ; i += step) {
+    if (string === drag.lastString) return;
+    const step = Math.sign(string - drag.lastString);
+    for (let i = drag.lastString + step; ; i += step) {
       swipeString(i);
       if (i === string) break;
     }
-    gesture.last = string;
+    drag.lastString = string;
   }, { capture: true, passive: false });
   function endSwipe(event) {
     if (gesture?.id !== event.pointerId) return;
     gesture = null;
     if (grid.hasPointerCapture?.(event.pointerId)) grid.releasePointerCapture(event.pointerId);
-    window.setTimeout(() => { suppressClick = false; }, 300);
   }
   window.addEventListener('pointerup', endSwipe);
   window.addEventListener('pointercancel', endSwipe);
+  grid.addEventListener('lostpointercapture', event => { if (event.target === grid) endSwipe(event); });
   grid.addEventListener('click', event => {
     if (suppressClick && event.detail !== 0) { suppressClick = false; event.preventDefault(); return; }
     const button = event.target.closest('[data-string][data-fret]');

@@ -93,7 +93,7 @@
   padding: 0;
   overflow: visible;
   border: 0;
-  border-inline-end: 2px solid var(--grey2);
+  border-inline-end: 2px solid #000;
   border-radius: 0;
   background: var(--grey1);
   color: var(--white);

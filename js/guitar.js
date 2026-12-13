@@ -202,7 +202,11 @@
     menu.value = [...menu.options].some(option => option.value === stored) ? stored : fallback;
     menu.addEventListener('change', () => {
       localStorage.setItem('guitar.' + key, menu.value);
-      if (menu === fretCount) { updateFretCount(); clearShapes(); describe(); }
+      if (menu === fretCount) {
+        updateFretCount();
+        if (lookupActive) updateShapes(true);
+        else describe();
+      }
       else samples.clear();
     });
   }
@@ -230,7 +234,7 @@
         Array.isArray(chart.frets) && chart.frets.length === 6 && chart.frets.every(n => Number.isInteger(n) && n >= -1 && n <= 24)).slice(0, 100);
     }
   } catch (_) {}
-  let shapes = [], shapeIndex = 0;
+  let shapes = [], shapeIndex = 0, lookupActive = false;
   for (const [id, name] of theory.names.entries()) root.add(new Option(name, id));
   for (const [id, def] of theory.definitions.entries()) {
     type.add(new Option(def.suffix ? def.label + ' (' + def.suffix + ')' : def.label, id));
@@ -292,24 +296,29 @@
   }
 
   function clearShapes() {
+    lookupActive = false;
     shapes = [];
     shapeIndex = 0;
     count.value = '—';
     prev.disabled = next.disabled = true;
   }
 
-  document.getElementById('guitar-find').addEventListener('click', event => {
-    if (event.ctrlKey || event.metaKey) return;
+  function updateShapes(keepCurrent = false) {
+    lookupActive = true;
+    const current = keepCurrent ? frets() : null;
     shapes = theory.voicings(Number(root.value), Number(type.value), 36, openStrings(), Number(fretCount.value));
-    shapeIndex = 0;
+    shapeIndex = current ? Math.max(0, shapes.findIndex(shape => shape.every((fret, string) => fret === current[string]))) : 0;
     showShape();
-  });
+  }
+  [root, type].forEach(menu => menu.addEventListener('change', () => updateShapes()));
   prev.addEventListener('click', () => { if (shapeIndex > 0) { shapeIndex--; showShape(); } });
   next.addEventListener('click', () => { if (shapeIndex < shapes.length - 1) { shapeIndex++; showShape(); } });
   capoControl.addEventListener('change', () => { localStorage.setItem('guitar.capo', capo()); describe(); });
   tuning.addEventListener('change', () => {
     localStorage.setItem('guitar.tuning', tuning.value);
-    clearShapes(); updateTuningLabels(); describe();
+    updateTuningLabels();
+    if (lookupActive) updateShapes(true);
+    else describe();
   });
   direction.addEventListener('change', () => localStorage.setItem('guitar.direction', direction.value));
   volume.addEventListener('input', () => { localStorage.setItem('guitar.volume', volume.value); applySound(); });
@@ -830,11 +839,10 @@
     window.syncLinkedRangeField?.(volume);
     for (const key of ['capo', 'tuning', 'volume', 'direction', 'strumSpeed', 'swipe', 'leftHanded', 'rulers', 'bright', 'rotate']) localStorage.removeItem('guitar.' + key);
     updateTuningLabels(); applySound();
-    clearShapes();
-    describe();
+    updateShapes(true);
   });
 
-  updateFretCount(); selectDefaultChord(); updateTuningLabels(); showSaved(); describe();
+  updateFretCount(); selectDefaultChord(); updateTuningLabels(); showSaved(); updateShapes(true);
   if (typeof ResizeObserver !== 'undefined') {
     const rotationObserver = new ResizeObserver(updateRotation);
     rotationObserver.observe(grid);

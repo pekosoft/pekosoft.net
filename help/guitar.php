@@ -60,15 +60,15 @@
   <svg class="standard-image-help"><use href="/icons.svg#knob"></use></svg>
   <div class="justify">
     <h1>Root / Type / Capo <span class="object">knobs</span></h1>
-    Set the same values as the Root, Type and Capo menus. Drag, scroll or use the arrow keys to change a value. Double-click to restore C, Major or capo 0. Use Find chord to load the selected Root and Type.
+    Set the same values as the Root, Type and Capo menus. Drag, scroll or use the arrow keys to change a value. Double-click to restore C, Major or capo 0. Changing Root or Type immediately shows a matching shape without playing it.
   </div>
 </div>
 
 <div class="feature-row border">
-  <svg class="standard-image-help"><use href="/icons.svg#search"></use></svg>
+  <svg class="standard-image-help"><use href="/icons.svg#arrow_right"></use></svg>
   <div class="justify">
-    <h1>Find chord <span class="object">button</span></h1>
-    Choose a root and chord type, then select Find chord. Use the arrows to step through shapes that fit the displayed fret range. Chord names depend on the notes present and which note is in the bass.
+    <h1>Previous / Next <span class="object">buttons</span></h1>
+    Step through fingerings for the selected Root and Type that fit the displayed fret range. You can still select frets by hand; the Panel identifies the notes you select.
   </div>
 </div>
 

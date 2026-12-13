@@ -31,6 +31,27 @@
   const stringSound = document.getElementById('guitar-string-sound');
   const fretCount = document.getElementById('guitar-fret-count');
   const guitarSettings = [[sustain, 'sustain', '1.6'], [stringSound, 'stringSound', 'acoustic'], [fretCount, 'fretCount', '12']];
+  const rotate = document.getElementById('guitar-rotate');
+  const neckStage = grid.closest('.guitar-neck-stage');
+  const neckScroll = grid.closest('.guitar-neck-scroll');
+  function updateRotation() {
+    if (!grid.classList.contains('rotated')) {
+      neckStage.classList.remove('rotated');
+      neckStage.style.removeProperty('width');
+      neckStage.style.removeProperty('height');
+      grid.style.removeProperty('--rotate-source-width');
+      grid.style.removeProperty('--rotate-cross-size');
+      return;
+    }
+    neckStage.classList.add('rotated');
+    const padding = getComputedStyle(neckScroll);
+    const available = Math.max(0, neckScroll.clientWidth - parseFloat(padding.paddingLeft) - parseFloat(padding.paddingRight));
+    grid.style.setProperty('--rotate-source-width', available + 'px');
+    const width = grid.offsetWidth, height = grid.offsetHeight;
+    grid.style.setProperty('--rotate-cross-size', height + 'px');
+    neckStage.style.width = height + 'px';
+    neckStage.style.height = width + 'px';
+  }
   const rulers = document.getElementById('guitar-rulers');
   const bright = document.getElementById('guitar-bright');
   const swipe = document.getElementById('guitar-swipe');
@@ -78,8 +99,9 @@
       });
     }
     localStorage.setItem('guitar.' + key, String(enabled));
+    if (key === 'rotate' || key === 'rulers') updateRotation();
   }
-  for (const [button, key, className] of [[swipe, 'swipe', 'swipe-enabled'], [leftHanded, 'leftHanded', 'left-handed'], [rulers, 'rulers', 'show-rulers'], [bright, 'bright', 'bright-rulers']]) {
+  for (const [button, key, className] of [[swipe, 'swipe', 'swipe-enabled'], [leftHanded, 'leftHanded', 'left-handed'], [rulers, 'rulers', 'show-rulers'], [bright, 'bright', 'bright-rulers'], [rotate, 'rotate', 'rotated']]) {
     setToggle(button, key, className, (localStorage.getItem('guitar.' + key) ?? 'false') === 'true');
     button.addEventListener('click', event => {
       if (!event.ctrlKey && !event.metaKey) setToggle(button, key, className, !grid.classList.contains(className));
@@ -103,6 +125,7 @@
     grid.querySelectorAll('[data-fret-number], .guitar-fret').forEach(el => {
       el.hidden = Number(el.dataset.fretNumber ?? el.dataset.fret) > max;
     });
+    updateRotation();
     selected.forEach((button, string) => {
       if (Number(button.dataset.fret) > max) select(grid.querySelector('[data-string="' + string + '"][data-fret="0"]'));
     });
@@ -397,7 +420,7 @@
   });
   document.addEventListener('pointermove', event => {
     if (!gesture || gesture.id !== event.pointerId) return;
-    if (!gesture.active && Math.abs(event.clientY - gesture.y) < 8) return;
+    if (!gesture.active && Math.abs(grid.classList.contains('rotated') ? event.clientX - gesture.x : event.clientY - gesture.y) < 8) return;
     if (!gesture.active) {
       gesture.active = true;
       suppressClick = true;
@@ -469,15 +492,22 @@
     setToggle(leftHanded, 'leftHanded', 'left-handed', false);
     setToggle(rulers, 'rulers', 'show-rulers', false);
     setToggle(bright, 'bright', 'bright-rulers', false);
+    setToggle(rotate, 'rotate', 'rotated', false);
     volume.value = '100';
     window.syncLinkedRangeField?.(volume);
-    for (const key of ['capo', 'tuning', 'volume', 'direction', 'strumSpeed', 'swipe', 'leftHanded', 'rulers', 'bright']) localStorage.removeItem('guitar.' + key);
+    for (const key of ['capo', 'tuning', 'volume', 'direction', 'strumSpeed', 'swipe', 'leftHanded', 'rulers', 'bright', 'rotate']) localStorage.removeItem('guitar.' + key);
     updateTuningLabels(); applySound();
     clearShapes();
     describe();
   });
 
   updateFretCount(); selectDefaultChord(); updateTuningLabels(); showSaved(); describe();
+  if (typeof ResizeObserver !== 'undefined') {
+    const rotationObserver = new ResizeObserver(updateRotation);
+    rotationObserver.observe(grid);
+    rotationObserver.observe(neckScroll);
+  }
+  window.addEventListener('resize', updateRotation);
   window.addEventListener('pekosoft:global-sound-change', applySound);
   window.addEventListener('pekosoft:global-defaults-change', applySound);
 })();

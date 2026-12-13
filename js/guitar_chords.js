@@ -67,10 +67,10 @@ const GuitarChords = (() => {
       (result.root === result.bass ? '' : '/' + spelling[pc(result.bass + capo)]);
   }
 
-  function voicings(root, type, limit = 36, tuning = strings) {
+  function voicings(root, type, limit = 36, tuning = strings, maxFret = 12) {
     const def = definitions[type];
     if (!def) return [];
-    const options = tuning.map(note => [-1, ...Array.from({length: 13}, (_, fret) => fret)
+    const options = tuning.map(note => [-1, ...Array.from({length: maxFret + 1}, (_, fret) => fret)
       .filter(fret => def.all & (1 << pc(note + fret - root)))]);
     const found = [];
     function walk(frets, low = Infinity, high = -1, bits = 0) {

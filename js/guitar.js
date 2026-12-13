@@ -13,6 +13,7 @@
   const capoGuide = grid.querySelector('.guitar-capo-guide');
   const selected = [...grid.querySelectorAll('[data-fret="0"]')];
   const voices = new Set();
+  let audio, output, pre, volumeGain, sampledA4;
   const tremoloPanel = document.getElementById('guitar-tremolo-panel');
   const tremoloToggle = document.getElementById('guitar-tremolo-toggle');
   const tremoloBar = document.getElementById('guitar-tremolo-bar');
@@ -72,7 +73,6 @@
     if (!event.ctrlKey && !event.metaKey) showTremolo(tremoloPanel.hidden);
   });
   const samples = new Map();
-  let audio, output, pre, volumeGain, sampledA4;
   const capoControl = document.getElementById('guitar-capo');
   const root = document.getElementById('guitar-root');
   const type = document.getElementById('guitar-type');

@@ -80,7 +80,7 @@
     localStorage.setItem('guitar.' + key, String(enabled));
   }
   for (const [button, key, className] of [[swipe, 'swipe', 'swipe-enabled'], [leftHanded, 'leftHanded', 'left-handed'], [rulers, 'rulers', 'show-rulers'], [bright, 'bright', 'bright-rulers']]) {
-    setToggle(button, key, className, (localStorage.getItem('guitar.' + key) ?? String(key === 'rulers')) === 'true');
+    setToggle(button, key, className, (localStorage.getItem('guitar.' + key) ?? 'false') === 'true');
     button.addEventListener('click', event => {
       if (!event.ctrlKey && !event.metaKey) setToggle(button, key, className, !grid.classList.contains(className));
     });
@@ -369,6 +369,10 @@
     timeline.note(midi, when);
   }
 
+  function selectDefaultChord() {
+    [0, 1, 0, 2, 3, -1].forEach((fret, string) => select(grid.querySelector('[data-string="' + string + '"][data-fret="' + fret + '"]')));
+  }
+
   function select(button) {
     const string = Number(button.dataset.string);
     selected[string]?.classList.remove('button-on');
@@ -446,7 +450,7 @@
     if (event.ctrlKey || event.metaKey) return;
     timeline.stop();
     [...voices].forEach(source => source.stop());
-    grid.querySelectorAll('[data-fret="0"]').forEach(select);
+    selectDefaultChord();
     capoControl.value = '0';
     root.selectedIndex = type.selectedIndex = 0;
     [root, type, capoControl].forEach(menu => window.syncControlMenuKnob?.(menu));
@@ -463,7 +467,7 @@
     window.syncControlMenuKnob?.(speed);
     setToggle(swipe, 'swipe', 'swipe-enabled', false);
     setToggle(leftHanded, 'leftHanded', 'left-handed', false);
-    setToggle(rulers, 'rulers', 'show-rulers', true);
+    setToggle(rulers, 'rulers', 'show-rulers', false);
     setToggle(bright, 'bright', 'bright-rulers', false);
     volume.value = '100';
     window.syncLinkedRangeField?.(volume);
@@ -473,7 +477,7 @@
     describe();
   });
 
-  updateFretCount(); updateTuningLabels(); showSaved(); describe();
+  updateFretCount(); selectDefaultChord(); updateTuningLabels(); showSaved(); describe();
   window.addEventListener('pekosoft:global-sound-change', applySound);
   window.addEventListener('pekosoft:global-defaults-change', applySound);
 })();

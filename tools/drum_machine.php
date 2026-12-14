@@ -109,7 +109,7 @@
 
       <div class="controls-values wrapper">
         <div class="pair">
-          <label for="count-in-select" title="Count beats before recording">Count-in:</label>
+          <label for="count-in-select" title="Beats before recording">Count-in:</label>
           <select id="count-in-select">
             <option value="0">Off</option>
             <option value="1" selected>One bar</option>
@@ -154,7 +154,7 @@
           </select>
         </div>
         <div class="pair">
-          <label for="length-select" title="Set pattern and recording length in steps">Length:</label>
+          <label for="length-select" title="Pattern and recording length in steps">Length:</label>
           <select id="length-select">
             <option value="custom" hidden disabled>Recorded length</option>
             <option value="4">4</option>
@@ -236,15 +236,15 @@
         </div>
       </div>
       <div class="controls-knobs wrapper">
-        <div class="controls-knob"><button id="count-in-knob" class="knob-control" type="button" title="Select recording count-in" aria-label="Count-in" aria-controls="count-in-select" data-control-menu-knob></button><span>Count-in</span></div>
-        <div class="controls-knob"><button id="length-knob" class="knob-control" type="button" title="Select length in steps" aria-label="Length" aria-controls="length-select" data-control-menu-knob></button><span>Length</span></div>
+        <div class="controls-knob"><button id="count-in-knob" class="knob-control" type="button" title="Beats before recording" aria-label="Count-in" aria-controls="count-in-select" data-control-menu-knob></button><span title="Beats before recording">Count-in</span></div>
+        <div class="controls-knob"><button id="length-knob" class="knob-control" type="button" title="Pattern and recording length in steps" aria-label="Length" aria-controls="length-select" data-control-menu-knob></button><span title="Pattern and recording length in steps">Length</span></div>
       </div>
       <div class="controls-knobs wrapper">
-        <div class="controls-knob"><button id="pitch-knob" class="knob-control" type="button" title="Adjust pitch" aria-label="Pitch"></button><span>Pitch</span></div>
-        <div class="controls-knob"><button id="decay-knob" class="knob-control" type="button" title="Adjust decay" aria-label="Decay"></button><span>Decay</span></div>
-        <div class="controls-knob"><button id="tone-knob" class="knob-control" type="button" title="Adjust tone" aria-label="Tone"></button><span>Tone</span></div>
-        <div class="controls-knob"><button id="level-knob" class="knob-control" type="button" title="Adjust level" aria-label="Level"></button><span>Level</span></div>
-        <div class="controls-knob"><button id="pan-knob" class="knob-control" type="button" title="Adjust pan" aria-label="Pan"></button><span>Pan</span></div>
+        <div class="controls-knob"><button id="pitch-knob" class="knob-control" type="button" title="Voice pitch" aria-label="Pitch"></button><span title="Voice pitch">Pitch</span></div>
+        <div class="controls-knob"><button id="decay-knob" class="knob-control" type="button" title="Voice decay in milliseconds" aria-label="Decay"></button><span title="Voice decay in milliseconds">Decay</span></div>
+        <div class="controls-knob"><button id="tone-knob" class="knob-control" type="button" title="Voice tone" aria-label="Tone"></button><span title="Voice tone">Tone</span></div>
+        <div class="controls-knob"><button id="level-knob" class="knob-control" type="button" title="Voice level" aria-label="Level"></button><span title="Voice level">Level</span></div>
+        <div class="controls-knob"><button id="pan-knob" class="knob-control" type="button" title="Voice pan" aria-label="Pan"></button><span title="Voice pan">Pan</span></div>
       </div>
       <output id="recording-status" class="recording-status-announcement" role="status" aria-live="polite"></output>
     </div>

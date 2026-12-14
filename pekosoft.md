@@ -573,7 +573,8 @@ This rule applies to button tooltips and any other hover text that describes a s
 
 Tooltip placement rule:
 
-- Tooltips are allowed on labels.
+- Put concise tooltips on visible control labels so hover and the shared status bar explain the field or menu.
+- A knob, its caption, and the corresponding field or menu label use the same tooltip. Use a short description such as “Beat sound” or “Time between strings”, without “Choose”, “Set”, “Select”, or “Adjust”. Keep changing values in the status bar or accessible value, not the tooltip.
 - Do not put `title` attributes on `input`, `select`, or `textarea` fields.
 - Do not duplicate the same tooltip on both label and field/menu.
 

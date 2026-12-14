@@ -49,19 +49,19 @@
         ?>
       </div>
       <div class="controls-values wrapper speech-wide-field">
-        <div class="pair"><label for="speech-voice">Voice:</label><select id="speech-voice" disabled><option>Loading voices…</option></select></div>
+        <div class="pair"><label for="speech-voice" title="English voice">Voice:</label><select id="speech-voice" disabled><option>Loading voices…</option></select></div>
       </div>
       <div class="controls-values wrapper speech-number-fields">
         <?php foreach ([
-          ['speed', 'Speed', 0.5, 2, 0.05, 1],
-          ['pitch', 'Pitch', 0, 2, 0.05, 1],
-          ['volume', 'Volume', 0, 100, 1, 100],
-        ] as [$id, $label, $min, $max, $step, $default]): ?>
-          <div class="pair"><label for="speech-<?= $id ?>"><?= $label ?>:</label><input type="number" id="speech-<?= $id ?>" min="<?= $min ?>" max="<?= $max ?>" step="<?= $step ?>" value="<?= $default ?>"<?= $id === 'volume' ? ' data-range-value="volume-slider" data-help-kind="slider"' : '' ?>></div>
+          ['speed', 'Speed', 'Speech speed', 0.5, 2, 0.05, 1],
+          ['pitch', 'Pitch', 'Speech pitch', 0, 2, 0.05, 1],
+          ['volume', 'Volume', 'Set volume', 0, 100, 1, 100],
+        ] as [$id, $label, $tooltip, $min, $max, $step, $default]): ?>
+          <div class="pair"><label for="speech-<?= $id ?>" title="<?= $tooltip ?>"><?= $label ?>:</label><input type="number" id="speech-<?= $id ?>" min="<?= $min ?>" max="<?= $max ?>" step="<?= $step ?>" value="<?= $default ?>"<?= $id === 'volume' ? ' data-range-value="volume-slider" data-help-kind="slider"' : '' ?>></div>
         <?php endforeach; ?>
       </div>
       <div class="controls-values wrapper speech-wide-field">
-        <div class="pair"><label for="speech-name">Name:</label><input id="speech-name" type="text" maxlength="120"></div>
+        <div class="pair"><label for="speech-name" title="Name the playlist entry">Name:</label><input id="speech-name" type="text" maxlength="120"></div>
       </div>
       <div class="controls-sliders">
         <div class="controls-slider-block">
@@ -78,10 +78,10 @@
       </div>
       <div class="controls-knobs wrapper">
         <div class="controls-knob">
-          <button class="knob-control" type="button" id="speech-voice-knob" title="Choose an English voice" role="slider" aria-label="Voice" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" data-help-entry="Voice" data-help-kind="menu" disabled></button><span>Voice</span>
+          <button class="knob-control" type="button" id="speech-voice-knob" title="English voice" role="slider" aria-label="Voice" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" data-help-entry="Voice" data-help-kind="menu" disabled></button><span title="English voice">Voice</span>
         </div>
-        <?php foreach (['speed' => 'Speed', 'pitch' => 'Pitch'] as $id => $label): ?>
-          <div class="controls-knob"><button class="knob-control" type="button" id="speech-<?= $id ?>-knob" title="<?= $label ?>" aria-label="<?= $label ?>"></button><span><?= $label ?></span></div>
+        <?php foreach (['speed' => ['Speed', 'Speech speed'], 'pitch' => ['Pitch', 'Speech pitch']] as $id => [$label, $tooltip]): ?>
+          <div class="controls-knob"><button class="knob-control" type="button" id="speech-<?= $id ?>-knob" title="<?= $tooltip ?>" aria-label="<?= $label ?>"></button><span title="<?= $tooltip ?>"><?= $label ?></span></div>
         <?php endforeach; ?>
       </div>
       <p id="speech-online" class="speech-note" hidden>Text you play may be sent to the voice provider. Pekosoft doesn’t receive it.</p>

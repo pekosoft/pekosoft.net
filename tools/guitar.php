@@ -62,20 +62,20 @@
         <button id="reset-button" class="square" type="button" title="Reset to default" aria-label="Reset"><svg class="icons" aria-hidden="true"><use href="/icons.svg#reset" /></svg><span class="button-text">Reset</span></button>
       </div>
       <div class="controls-values wrapper">
-        <div class="pair"><label for="guitar-root">Root:</label><select id="guitar-root"></select></div>
-        <div class="pair"><label for="guitar-type">Type:</label><select id="guitar-type"></select></div>
-        <div class="pair"><label for="guitar-capo">Capo:</label><select id="guitar-capo"><?php for ($capo = 0; $capo <= 12; $capo++): ?><option value="<?php echo $capo; ?>"><?php echo $capo; ?></option><?php endfor; ?></select></div>
-        <div class="pair"><label for="guitar-tuning">Tuning:</label><select id="guitar-tuning">
+        <div class="pair"><label for="guitar-root" title="Chord root">Root:</label><select id="guitar-root"></select></div>
+        <div class="pair"><label for="guitar-type" title="Chord type">Type:</label><select id="guitar-type"></select></div>
+        <div class="pair"><label for="guitar-capo" title="Capo fret">Capo:</label><select id="guitar-capo"><?php for ($capo = 0; $capo <= 12; $capo++): ?><option value="<?php echo $capo; ?>"><?php echo $capo; ?></option><?php endfor; ?></select></div>
+        <div class="pair"><label for="guitar-tuning" title="Choose string tuning">Tuning:</label><select id="guitar-tuning">
           <option value="standard">Standard</option><option value="drop-d">Drop D</option><option value="dadgad">DADGAD</option>
           <option value="open-d">Open D</option><option value="open-g">Open G</option><option value="half-down">Half step down</option>
         </select></div>
-        <div class="pair"><label for="guitar-direction">Strum:</label><select id="guitar-direction"><option value="down">Down</option><option value="up">Up</option></select></div>
-        <div class="pair"><label for="guitar-strum-speed">Speed:</label><select id="guitar-strum-speed"><?php foreach ([0, 4, 8, 12, 16, 24, 36, 48, 60, 80, 100, 120, 160, 200, 240, 280, 320, 360, 400] as $ms): ?><option value="<?php echo $ms; ?>"<?php echo $ms === 24 ? ' selected' : ''; ?>><?php echo $ms; ?> ms</option><?php endforeach; ?></select></div>
-        <div class="pair"><label for="guitar-sustain">Sustain:</label><select id="guitar-sustain"><?php foreach ([0.2, 0.4, 0.8, 1.2, 1.6, 2, 3, 4, 6, 8] as $seconds): ?><option value="<?php echo $seconds; ?>"<?php echo $seconds === 1.6 ? ' selected' : ''; ?>><?php echo $seconds; ?> s</option><?php endforeach; ?></select></div>
-        <div class="pair"><label for="guitar-string-sound">Strings:</label><select id="guitar-string-sound"><option value="acoustic">Acoustic</option><option value="classical">Classical</option><option value="electric">Electric</option><option value="fuzz">Fuzz guitar</option></select></div>
-        <div class="pair"><label for="guitar-fret-count">Frets:</label><select id="guitar-fret-count"><option value="12">12</option><option value="22">22</option><option value="24">24</option></select></div>
-        <div class="pair"><label for="guitar-bend-value" data-help-entry="Bend">Bend:</label><input type="number" id="guitar-bend-value" value="0" min="-200" max="200" step="1" aria-label="Bend in cents" data-help-entry="Bend"></div>
-        <div class="pair"><label for="guitar-shape-count">Shape:</label><select id="guitar-shape-count" disabled><option value="">—</option></select></div>
+        <div class="pair"><label for="guitar-direction" title="Choose strum direction">Strum:</label><select id="guitar-direction"><option value="down">Down</option><option value="up">Up</option></select></div>
+        <div class="pair"><label for="guitar-strum-speed" title="Time between strings">Speed:</label><select id="guitar-strum-speed"><?php foreach ([0, 4, 8, 12, 16, 24, 36, 48, 60, 80, 100, 120, 160, 200, 240, 280, 320, 360, 400] as $ms): ?><option value="<?php echo $ms; ?>"<?php echo $ms === 24 ? ' selected' : ''; ?>><?php echo $ms; ?> ms</option><?php endforeach; ?></select></div>
+        <div class="pair"><label for="guitar-sustain" title="How long notes ring">Sustain:</label><select id="guitar-sustain"><?php foreach ([0.2, 0.4, 0.8, 1.2, 1.6, 2, 3, 4, 6, 8] as $seconds): ?><option value="<?php echo $seconds; ?>"<?php echo $seconds === 1.6 ? ' selected' : ''; ?>><?php echo $seconds; ?> s</option><?php endforeach; ?></select></div>
+        <div class="pair"><label for="guitar-string-sound" title="String sound">Strings:</label><select id="guitar-string-sound"><option value="acoustic">Acoustic</option><option value="classical">Classical</option><option value="electric">Electric</option><option value="fuzz">Fuzz guitar</option></select></div>
+        <div class="pair"><label for="guitar-fret-count" title="Number of frets">Frets:</label><select id="guitar-fret-count"><option value="12">12</option><option value="22">22</option><option value="24">24</option></select></div>
+        <div class="pair"><label for="guitar-bend-value" title="Momentary pitch bend in cents" data-help-entry="Bend">Bend:</label><input type="number" id="guitar-bend-value" value="0" min="-200" max="200" step="1" aria-label="Bend in cents" data-help-entry="Bend"></div>
+        <div class="pair"><label for="guitar-shape-count" title="Chord shape">Shape:</label><select id="guitar-shape-count" disabled><option value="">—</option></select></div>
         <div class="pair"><label for="volume-value" title="Set volume" data-help-kind="slider">Volume:</label><input type="number" id="volume-value" data-range-value="volume-slider" value="100" min="0" max="100" step="1" data-help-kind="slider"></div>
       </div>
       <div class="controls-sliders">
@@ -88,15 +88,15 @@
         </div>
       </div>
       <div class="controls-knobs wrapper">
-        <div class="controls-knob"><button id="guitar-sustain-knob" class="knob-control" type="button" title="Set sustain" aria-label="Sustain" aria-controls="guitar-sustain" data-control-menu-knob></button><span>Sustain</span></div>
-        <div class="controls-knob"><button id="guitar-string-sound-knob" class="knob-control" type="button" title="Choose string sound" aria-label="Strings" aria-controls="guitar-string-sound" data-control-menu-knob></button><span>Strings</span></div>
-        <div class="controls-knob"><button id="guitar-fret-count-knob" class="knob-control" type="button" title="Set number of frets" aria-label="Frets" aria-controls="guitar-fret-count" data-control-menu-knob></button><span>Frets</span></div>
-        <div class="controls-knob"><button id="guitar-strum-speed-knob" class="knob-control" type="button" title="Set speed" aria-label="Speed" aria-controls="guitar-strum-speed" data-control-menu-knob></button><span>Speed</span></div>
-        <div class="controls-knob"><button id="guitar-root-knob" class="knob-control" type="button" title="Choose chord root" aria-label="Root" aria-controls="guitar-root" data-control-menu-knob></button><span>Root</span></div>
-        <div class="controls-knob"><button id="guitar-type-knob" class="knob-control" type="button" title="Choose chord type" aria-label="Type" aria-controls="guitar-type" data-control-menu-knob></button><span>Type</span></div>
-        <div class="controls-knob"><button id="guitar-shape-knob" class="knob-control" type="button" title="Choose chord shape" aria-label="Shape" aria-controls="guitar-shape-count" data-control-menu-knob data-control-menu-wrap disabled></button><span>Shape</span></div>
-        <div class="controls-knob"><button id="guitar-bend-knob" class="knob-control" type="button" role="slider" title="Bend pitch; release to return to neutral" aria-label="Bend" aria-controls="guitar-bend-value" aria-valuemin="-200" aria-valuemax="200" aria-valuenow="0" data-help-entry="Bend"></button><span>Bend</span></div>
-        <div class="controls-knob"><button id="guitar-capo-knob" class="knob-control" type="button" title="Set capo" aria-label="Capo" aria-controls="guitar-capo" data-control-menu-knob></button><span>Capo</span></div>
+        <div class="controls-knob"><button id="guitar-sustain-knob" class="knob-control" type="button" title="How long notes ring" aria-label="Sustain" aria-controls="guitar-sustain" data-control-menu-knob></button><span title="How long notes ring">Sustain</span></div>
+        <div class="controls-knob"><button id="guitar-string-sound-knob" class="knob-control" type="button" title="String sound" aria-label="Strings" aria-controls="guitar-string-sound" data-control-menu-knob></button><span title="String sound">Strings</span></div>
+        <div class="controls-knob"><button id="guitar-fret-count-knob" class="knob-control" type="button" title="Number of frets" aria-label="Frets" aria-controls="guitar-fret-count" data-control-menu-knob></button><span title="Number of frets">Frets</span></div>
+        <div class="controls-knob"><button id="guitar-strum-speed-knob" class="knob-control" type="button" title="Time between strings" aria-label="Speed" aria-controls="guitar-strum-speed" data-control-menu-knob></button><span title="Time between strings">Speed</span></div>
+        <div class="controls-knob"><button id="guitar-root-knob" class="knob-control" type="button" title="Chord root" aria-label="Root" aria-controls="guitar-root" data-control-menu-knob></button><span title="Chord root">Root</span></div>
+        <div class="controls-knob"><button id="guitar-type-knob" class="knob-control" type="button" title="Chord type" aria-label="Type" aria-controls="guitar-type" data-control-menu-knob></button><span title="Chord type">Type</span></div>
+        <div class="controls-knob"><button id="guitar-shape-knob" class="knob-control" type="button" title="Chord shape" aria-label="Shape" aria-controls="guitar-shape-count" data-control-menu-knob data-control-menu-wrap disabled></button><span title="Chord shape">Shape</span></div>
+        <div class="controls-knob"><button id="guitar-bend-knob" class="knob-control" type="button" role="slider" title="Momentary pitch bend in cents" aria-label="Bend" aria-controls="guitar-bend-value" aria-valuemin="-200" aria-valuemax="200" aria-valuenow="0" data-help-entry="Bend"></button><span title="Momentary pitch bend in cents">Bend</span></div>
+        <div class="controls-knob"><button id="guitar-capo-knob" class="knob-control" type="button" title="Capo fret" aria-label="Capo" aria-controls="guitar-capo" data-control-menu-knob></button><span title="Capo fret">Capo</span></div>
       </div>
     </div>
   </div>
@@ -127,7 +127,7 @@
     <div class="module-body standard border">
       <textarea id="guitar-panel" aria-label="Chord details" readonly></textarea>
       <div class="controls-buttons wrapper">
-        <label>Saved chords <select id="guitar-saved"><option value="">No saved chords</option></select></label>
+        <div><label for="guitar-saved" title="Choose a saved chord">Saved chords</label> <select id="guitar-saved"><option value="">No saved chords</option></select></div>
         <button id="guitar-recall" type="button" class="square" title="Recall chord" disabled>Recall</button>
         <button id="guitar-remove" type="button" class="square" title="Remove saved chord" disabled>Remove</button>
       </div>

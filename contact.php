@@ -167,15 +167,15 @@ if ($method === 'POST') {
       </div>
       <div class="contact-fields">
         <div class="pair">
-          <label for="contact-name">Name:</label>
+          <label for="contact-name" title="Enter your name">Name:</label>
           <input type="text" id="contact-name" name="name" required maxlength="100" autocomplete="name" value="<?php echo htmlspecialchars($values['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"<?php if (isset($errors['name'])): ?> aria-invalid="true" aria-describedby="contact-errors"<?php endif; ?>>
         </div>
         <div class="pair">
-          <label for="contact-email">Email:</label>
+          <label for="contact-email" title="Enter an email address for replies">Email:</label>
           <input type="email" id="contact-email" name="email" required maxlength="254" autocomplete="email" value="<?php echo htmlspecialchars($values['email'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"<?php if (isset($errors['email'])): ?> aria-invalid="true" aria-describedby="contact-errors"<?php endif; ?>>
         </div>
         <div class="pair">
-          <label for="contact-category">Category:</label>
+          <label for="contact-category" title="Choose a topic for your message">Category:</label>
           <select id="contact-category" name="category"<?php if (isset($errors['category'])): ?> aria-invalid="true" aria-describedby="contact-errors"<?php endif; ?>>
             <?php foreach ($categories as $value => $label): ?>
               <option value="<?php echo $value; ?>"<?php if ($values['category'] === $value): ?> selected<?php endif; ?>><?php echo $label; ?></option>

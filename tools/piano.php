@@ -55,7 +55,7 @@
 
       <div class="controls-values wrapper">
         <div class="pair">
-          <label for="count-in-select" title="Count beats before recording">Count-in:</label>
+          <label for="count-in-select" title="Beats before recording">Count-in:</label>
           <select id="count-in-select">
             <option value="0">Off</option>
             <option value="1" selected>One bar</option>
@@ -122,8 +122,8 @@
       </div>
 
       <div class="controls-knobs wrapper">
-        <div class="controls-knob"><button id="count-in-knob" class="knob-control" type="button" title="Select recording count-in" aria-label="Count-in" aria-controls="count-in-select" data-control-menu-knob></button><span>Count-in</span></div>
-        <div class="controls-knob"><button id="tone-knob" class="knob-control" type="button" title="Choose tone" aria-label="Tone" aria-controls="tone-type" data-control-menu-knob></button><span>Tone</span></div>
+        <div class="controls-knob"><button id="count-in-knob" class="knob-control" type="button" title="Beats before recording" aria-label="Count-in" aria-controls="count-in-select" data-control-menu-knob></button><span title="Beats before recording">Count-in</span></div>
+        <div class="controls-knob"><button id="tone-knob" class="knob-control" type="button" title="Tone waveform" aria-label="Tone" aria-controls="tone-type" data-control-menu-knob></button><span title="Tone waveform">Tone</span></div>
       </div>
 
       <input type="file" id="file-input" accept=".txt" style="display: none;">

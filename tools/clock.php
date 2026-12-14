@@ -84,22 +84,22 @@
         <div id="countdown-display" class="time-display" role="timer" aria-label="Remaining time">00:01:00</div>
         <div class="countdown-fields controls-values wrapper">
           <div class="pair">
-            <label for="countdown-hours">Hours:</label>
+            <label for="countdown-hours" title="Countdown hours">Hours:</label>
             <input id="countdown-hours" type="number" min="0" max="99" step="1" value="0" inputmode="numeric" data-help-entry="Countdown" data-help-kind="display">
           </div>
           <div class="pair">
-            <label for="countdown-minutes">Minutes:</label>
+            <label for="countdown-minutes" title="Countdown minutes">Minutes:</label>
             <input id="countdown-minutes" type="number" min="0" max="59" step="1" value="1" inputmode="numeric" data-help-entry="Countdown" data-help-kind="display">
           </div>
           <div class="pair">
-            <label for="countdown-seconds">Seconds:</label>
+            <label for="countdown-seconds" title="Countdown seconds">Seconds:</label>
             <input id="countdown-seconds" type="number" min="0" max="59" step="1" value="0" inputmode="numeric" data-help-entry="Countdown" data-help-kind="display">
           </div>
         </div>
         <div class="controls-knobs wrapper">
-          <div class="controls-knob"><button id="countdown-hours-knob" class="knob-control" type="button" title="Adjust hours" aria-label="Hours" data-help-entry="Countdown" data-help-kind="display"></button><span>Hours</span></div>
-          <div class="controls-knob"><button id="countdown-minutes-knob" class="knob-control" type="button" title="Adjust minutes" aria-label="Minutes" data-help-entry="Countdown" data-help-kind="display"></button><span>Minutes</span></div>
-          <div class="controls-knob"><button id="countdown-seconds-knob" class="knob-control" type="button" title="Adjust seconds" aria-label="Seconds" data-help-entry="Countdown" data-help-kind="display"></button><span>Seconds</span></div>
+          <div class="controls-knob"><button id="countdown-hours-knob" class="knob-control" type="button" title="Countdown hours" aria-label="Hours" data-help-entry="Countdown" data-help-kind="display"></button><span title="Countdown hours">Hours</span></div>
+          <div class="controls-knob"><button id="countdown-minutes-knob" class="knob-control" type="button" title="Countdown minutes" aria-label="Minutes" data-help-entry="Countdown" data-help-kind="display"></button><span title="Countdown minutes">Minutes</span></div>
+          <div class="controls-knob"><button id="countdown-seconds-knob" class="knob-control" type="button" title="Countdown seconds" aria-label="Seconds" data-help-entry="Countdown" data-help-kind="display"></button><span title="Countdown seconds">Seconds</span></div>
         </div>
       </section>
       </div>

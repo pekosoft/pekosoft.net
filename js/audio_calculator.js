@@ -521,7 +521,6 @@ window.addEventListener('DOMContentLoaded', () => {
         ? `${control.stateKey === 'signalAmplitude' ? formatAmplitudePercent(signalAmplitude) : (getCurrentValues()[control.stateKey] * control.scale).toFixed(control.decimals)} ${control.unit}`
         : field.options[index].textContent;
       knob.style.setProperty('--knob-angle', `${angle}deg`);
-      knob.title = `${label}: ${value}`;
       knob.dataset.statusLabel = `${label}: ${value}.`;
       if (control.stateKey) {
         knob.setAttribute('role', 'slider');

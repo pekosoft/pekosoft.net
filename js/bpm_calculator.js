@@ -428,8 +428,7 @@ function syncNoteControls() {
   noteKnob.setAttribute('aria-valuemax', String(rows.length));
   noteKnob.setAttribute('aria-valuenow', String(index));
   noteKnob.setAttribute('aria-valuetext', label);
-  noteKnob.title = `Note: ${label}`;
-  noteKnob.dataset.statusLabel = noteKnob.title;
+  noteKnob.dataset.statusLabel = `Note: ${label}`;
 }
 
 function setSelectedNote(rowId) {

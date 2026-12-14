@@ -164,12 +164,12 @@
       </div>
 
       <div class="controls-knobs wrapper">
-        <div class="controls-knob"><button id="bit-depth-knob" class="knob-control" type="button" title="Bit depth" aria-label="Bit depth"></button><span>Bit depth</span></div>
-        <div class="controls-knob"><button id="sample-rate-knob" class="knob-control" type="button" title="Sample rate" aria-label="Sam. rate"></button><span>Sam. rate</span></div>
-        <div class="controls-knob"><button id="channels-knob" class="knob-control" type="button" title="Channels" aria-label="Channels"></button><span>Channels</span></div>
-        <div class="controls-knob"><button id="window-knob" class="knob-control" type="button" title="Window" aria-label="Window"></button><span>Window</span></div>
-        <div class="controls-knob"><button id="frequency-knob" class="knob-control" type="button" title="Frequency" aria-label="Frequency"></button><span>Frequency</span></div>
-        <div class="controls-knob"><button id="amplitude-knob" class="knob-control" type="button" title="Amplitude" aria-label="Amplitude"></button><span>Amplitude</span></div>
+        <div class="controls-knob"><button id="bit-depth-knob" class="knob-control" type="button" title="Bit depth" aria-label="Bit depth"></button><span title="Bit depth">Bit depth</span></div>
+        <div class="controls-knob"><button id="sample-rate-knob" class="knob-control" type="button" title="Sample rate in kHz" aria-label="Sam. rate"></button><span title="Sample rate in kHz">Sam. rate</span></div>
+        <div class="controls-knob"><button id="channels-knob" class="knob-control" type="button" title="Number of audio channels" aria-label="Channels"></button><span title="Number of audio channels">Channels</span></div>
+        <div class="controls-knob"><button id="window-knob" class="knob-control" type="button" title="Illustration time window in milliseconds. Independent of file Duration" aria-label="Window"></button><span title="Illustration time window in milliseconds. Independent of file Duration">Window</span></div>
+        <div class="controls-knob"><button id="frequency-knob" class="knob-control" type="button" title="Illustration frequency in Hz" aria-label="Frequency"></button><span title="Illustration frequency in Hz">Frequency</span></div>
+        <div class="controls-knob"><button id="amplitude-knob" class="knob-control" type="button" title="Illustration peak amplitude in percent of full scale" aria-label="Amplitude"></button><span title="Illustration peak amplitude in percent of full scale">Amplitude</span></div>
       </div>
     </div>
     <div class="module-footer wrapper colored">

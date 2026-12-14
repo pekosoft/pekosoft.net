@@ -303,8 +303,8 @@
     </div>
 
     <div class="controls-knobs wrapper">
-      <div class="controls-knob"><button id="icons-grid-size-knob" class="knob-control" type="button" title="Grid size: 16 px" aria-label="Grid size"></button><span>Grid size</span></div>
-      <div class="controls-knob"><button id="speed-knob" class="knob-control" type="button" title="Speed: 100%" aria-label="Playback speed 100 percent"></button><span>Speed</span></div>
+      <div class="controls-knob"><button id="icons-grid-size-knob" class="knob-control" type="button" title="Preview grid size" aria-label="Grid size"></button><span title="Preview grid size">Grid size</span></div>
+      <div class="controls-knob"><button id="speed-knob" class="knob-control" type="button" title="Playback speed" aria-label="Playback speed 100 percent"></button><span title="Playback speed">Speed</span></div>
     </div>
 
     </div>

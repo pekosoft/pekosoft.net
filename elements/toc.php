@@ -86,25 +86,25 @@
           <div class="knob-wrap"><select id="font_size_selector"><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select><button id="font-size-knob" class="knob-control" type="button" title="Default font size" aria-label="Font"></button></div>
         </div>
         <div class="setting-row settings-native-menu">
-          <label for="interface-color-selector" title="Set interface color" class="settings-control-label" data-help-entry="Color" data-help-kind="menu" data-help-release="index">Color:</label>
+          <label for="interface-color-selector" title="Interface color" class="settings-control-label" data-help-entry="Color" data-help-kind="menu" data-help-release="index">Color:</label>
           <div class="knob-wrap">
             <select id="interface-color-selector">
               <option value="grey">Grey</option>
               <option value="purple">Pink</option>
               <option value="blue">Purple</option>
             </select>
-            <button id="interface-color-knob" class="knob-control" type="button" role="slider" aria-label="Color" title="Adjust interface color" data-help-entry="Color" data-help-kind="menu" data-help-release="index"></button>
+            <button id="interface-color-knob" class="knob-control" type="button" role="slider" aria-label="Color" title="Interface color" data-help-entry="Color" data-help-kind="menu" data-help-release="index"></button>
           </div>
         </div>
         <div class="setting-row">
-          <label for="output-volume" title="Set output volume" class="settings-control-label" data-help-entry="Volume" data-help-kind="field" data-help-release="index">Volume:</label>
+          <label for="output-volume" title="Output volume" class="settings-control-label" data-help-entry="Volume" data-help-kind="field" data-help-release="index">Volume:</label>
           <div class="knob-wrap">
             <input type="number" id="output-volume" value="100" min="0" max="100" step="1" data-help-entry="Volume" data-help-kind="field" data-help-release="index" inputmode="none">
-            <button id="output-volume-knob" class="knob-control" type="button" role="slider" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" title="Adjust output volume" data-help-entry="Volume" data-help-kind="field" data-help-release="index"></button>
+            <button id="output-volume-knob" class="knob-control" type="button" role="slider" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" title="Output volume" data-help-entry="Volume" data-help-kind="field" data-help-release="index"></button>
           </div>
         </div>
         <div class="setting-row settings-native-menu">
-          <label for="default-beat" title="Set beat sound" class="settings-control-label" data-help-entry="Beat" data-help-kind="menu" data-help-release="index">Beat:</label>
+          <label for="default-beat" title="Beat sound" class="settings-control-label" data-help-entry="Beat" data-help-kind="menu" data-help-release="index">Beat:</label>
           <div class="knob-wrap">
             <select id="default-beat" data-help-entry="Beat" data-help-kind="menu" data-help-release="index">
               <?php
@@ -113,7 +113,7 @@
               })();
               ?>
             </select>
-            <button id="default-beat-knob" class="knob-control" type="button" role="slider" aria-label="Beat" title="Choose beat sound" data-help-entry="Beat" data-help-kind="menu" data-help-release="index"></button>
+            <button id="default-beat-knob" class="knob-control" type="button" role="slider" aria-label="Beat" title="Beat sound" data-help-entry="Beat" data-help-kind="menu" data-help-release="index"></button>
           </div>
         </div>
         <div class="setting-row">

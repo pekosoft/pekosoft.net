@@ -1117,7 +1117,7 @@ function syncGridSizeKnobAngle() {
   const ratio = safeIndex / (gridSizeSteps.length - 1);
   const angle = -135 + ratio * 270;
   gridSizeKnob.style.setProperty("--knob-angle", `${angle}deg`);
-  gridSizeKnob.title = `Grid size: ${previewGridSize} px`;
+  gridSizeKnob.dataset.statusLabel = `Grid size: ${previewGridSize} px.`;
   gridSizeKnob.setAttribute("aria-label", `Grid size ${previewGridSize} pixels`);
 }
 
@@ -1171,7 +1171,7 @@ function syncSpeedKnobAngle() {
   const ratio = safeIndex / Math.max(1, speedSteps.length - 1);
   const angle = -135 + ratio * 270;
   speedKnob.style.setProperty("--knob-angle", `${angle}deg`);
-  speedKnob.title = `Speed: ${playSpeed}%`;
+  speedKnob.dataset.statusLabel = `Speed: ${playSpeed}%.`;
   speedKnob.setAttribute("aria-label", `Playback speed ${playSpeed} percent`);
 
   if (speedField) {

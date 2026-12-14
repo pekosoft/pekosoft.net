@@ -314,18 +314,18 @@
       </div>
 
       <div class="controls-knobs wrapper">
-        <div class="controls-knob"><button id="bass-knob" class="knob-control" type="button" title="Bass" aria-label="Bass"></button><span>Bass</span></div>
-        <div class="controls-knob"><button id="treble-knob" class="knob-control" type="button" title="Treble" aria-label="Treble"></button><span>Treble</span></div>
-        <div class="controls-knob"><button id="balance-knob" class="knob-control" type="button" title="Balance" aria-label="Balance"></button><span>Balance</span></div>
-        <div class="controls-knob"><button id="speed-knob" class="knob-control" type="button" title="Speed" aria-label="Speed"></button><span>Speed</span></div>
+        <div class="controls-knob"><button id="bass-knob" class="knob-control" type="button" title="Bass" aria-label="Bass"></button><span title="Bass">Bass</span></div>
+        <div class="controls-knob"><button id="treble-knob" class="knob-control" type="button" title="Treble" aria-label="Treble"></button><span title="Treble">Treble</span></div>
+        <div class="controls-knob"><button id="balance-knob" class="knob-control" type="button" title="Stereo balance" aria-label="Balance"></button><span title="Stereo balance">Balance</span></div>
+        <div class="controls-knob"><button id="speed-knob" class="knob-control" type="button" title="Playback speed" aria-label="Speed"></button><span title="Playback speed">Speed</span></div>
         <?php if ($isVideoPlayer): ?>
         <div class="controls-knob">
-          <button id="video-preview-zoom" class="knob-control" type="button" title="Zoom preview" aria-label="Zoom" data-help-entry="Zoom preview"></button>
-          <span>Zoom</span>
+          <button id="video-preview-zoom" class="knob-control" type="button" title="Preview zoom" aria-label="Zoom" data-help-entry="Zoom preview"></button>
+          <span title="Preview zoom">Zoom</span>
         </div>
         <div class="controls-knob">
-          <button id="video-preview-brightness" class="knob-control" type="button" title="Adjust picture brightness" aria-label="Brightness" data-help-entry="Brightness"></button>
-          <span>Brightness</span>
+          <button id="video-preview-brightness" class="knob-control" type="button" title="Picture brightness" aria-label="Brightness" data-help-entry="Brightness"></button>
+          <span title="Picture brightness">Brightness</span>
         </div>
         <?php endif; ?>
       </div>

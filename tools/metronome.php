@@ -251,8 +251,8 @@
       </div>
 
       <div class="controls-knobs wrapper">
-        <div class="controls-knob"><button id="beat-knob" class="knob-control" type="button" title="Choose beat sound" aria-label="Beat" aria-controls="beat-sound-type" data-control-menu-knob></button><span>Beat</span></div>
-        <div class="controls-knob"><button id="signature-knob" class="knob-control" type="button" title="Select time signature" aria-label="Signature" aria-controls="signature-type" data-control-menu-knob></button><span>Signature</span></div>
+        <div class="controls-knob"><button id="beat-knob" class="knob-control" type="button" title="Beat sound" aria-label="Beat" aria-controls="beat-sound-type" data-control-menu-knob></button><span title="Beat sound">Beat</span></div>
+        <div class="controls-knob"><button id="signature-knob" class="knob-control" type="button" title="Time signature" aria-label="Signature" aria-controls="signature-type" data-control-menu-knob></button><span title="Time signature">Signature</span></div>
       </div>
 
     </div>

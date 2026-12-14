@@ -351,6 +351,8 @@
   function syncHistoryButtons() {
     undo.disabled = !undoStates.length;
     redo.disabled = !redoStates.length;
+    undo.classList.toggle('grey', undo.disabled);
+    redo.classList.toggle('grey', redo.disabled);
   }
 
   function resetFretHistory() {

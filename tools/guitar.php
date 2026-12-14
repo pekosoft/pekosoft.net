@@ -43,8 +43,8 @@
     </div>
     <div class="module-footer wrapper colored">
       <button id="guitar-strum" class="square" type="button" title="Strum"><svg class="icons" aria-hidden="true"><use href="/icons.svg#play" /></svg><span class="button-text">Strum</span></button>
-      <button id="guitar-undo" class="square" type="button" title="Undo fretboard edit" aria-label="Undo" data-help-entry="Undo" disabled><svg class="icons" aria-hidden="true"><use href="/icons.svg#undo" /></svg><span class="button-text">Undo</span></button>
-      <button id="guitar-redo" class="square" type="button" title="Redo fretboard edit" aria-label="Redo" data-help-entry="Redo" disabled><svg class="icons" aria-hidden="true"><use href="/icons.svg#redo" /></svg><span class="button-text">Redo</span></button>
+      <button id="guitar-undo" class="square grey" type="button" title="Undo fretboard edit" aria-label="Undo" data-help-entry="Undo" disabled><svg class="icons" aria-hidden="true"><use href="/icons.svg#undo" /></svg><span class="button-text">Undo</span></button>
+      <button id="guitar-redo" class="square grey" type="button" title="Redo fretboard edit" aria-label="Redo" data-help-entry="Redo" disabled><svg class="icons" aria-hidden="true"><use href="/icons.svg#redo" /></svg><span class="button-text">Redo</span></button>
       <button id="guitar-rulers" data-help-entry="Instrument rulers" class="square" type="button" title="Toggle rulers" aria-pressed="false"><svg class="icons" aria-hidden="true"><use href="/icons.svg#ruler" /></svg><span class="button-text">Rulers</span></button>
       <button id="guitar-bright" data-help-entry="Instrument bright" class="square" type="button" title="Toggle brightness" aria-pressed="false"><svg class="icons" aria-hidden="true"><use href="/icons.svg#sun" /></svg><span class="button-text">Bright</span></button>
       <button id="guitar-rotate" data-help-entry="Instrument rotate" class="square button-on" type="button" title="Rotate guitar 90 degrees" aria-pressed="true"><svg class="icons" aria-hidden="true"><use href="/icons.svg#rotate" /></svg><span class="button-text">Rotate</span></button>

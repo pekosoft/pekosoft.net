@@ -78,10 +78,13 @@ function drawDiameterGuides() {
   }
 
   instrumentGuides.setAttribute('viewBox', `0 0 ${bounds.width} ${bounds.height}`);
-  const guides = svg.createElement('g');
-  guides.setAttribute('transform', `translate(${left} ${top})`);
-  timeline.drawTickExtensions(guides, { width, height, horizontal, vertical, color });
-  instrumentGuides.replaceChildren(guides);
+  instrumentGuides.replaceChildren();
+  if (instrumentGuides.classList.contains('show-guides')) {
+    const guides = svg.createElement('g');
+    guides.setAttribute('transform', `translate(${left} ${top})`);
+    timeline.drawTickExtensions(guides, { width, height, horizontal, vertical, color });
+    instrumentGuides.appendChild(guides);
+  }
   if (!rulers) return;
 
   const makeRuler = (x, y, width, height) => {
@@ -106,10 +109,12 @@ function updateInstrumentGuides() {
     const enabled = window.PekoGuides.getModuleState(key, fallback());
     button.classList.toggle('button-on', enabled);
     button.setAttribute('aria-pressed', String(enabled));
-    if (name === 'guides') instrumentGuides.toggleAttribute('hidden', !enabled);
+    if (name === 'guides') instrumentGuides.classList.toggle('show-guides', enabled);
     if (name === 'rulers') instrumentGuides.classList.toggle('show-rulers', enabled);
     if (name === 'bright') instrumentGuides.classList.toggle('bright-guides', enabled);
   }
+  instrumentGuides.toggleAttribute('hidden',
+    !instrumentGuides.classList.contains('show-guides') && !instrumentGuides.classList.contains('show-rulers'));
   drawDiameterGuides();
 }
 

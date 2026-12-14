@@ -638,28 +638,34 @@
     describe();
   }
 
+  function swipeFretAt(target) {
+    const fret = target?.closest('.guitar-fret[data-string][data-fret]');
+    return fret && grid.contains(fret) && !fret.hidden ? fret : null;
+  }
+
   grid.addEventListener('pointerdown', event => {
     if (!grid.classList.contains('swipe-enabled') || event.button !== 0 || event.ctrlKey || event.metaKey || gesture) return;
-    const row = event.target.closest('.guitar-string');
-    if (!row) return;
-    const hit = event.target.closest('[data-string][data-fret]');
-    const string = Number(row.querySelector('[data-string]').dataset.string);
+    const hit = swipeFretAt(event.target);
+    if (!hit) return;
+    const row = hit.closest('.guitar-string');
+    const string = Number(hit.dataset.string);
     suppressClick = false;
     gesture = {
       id: event.pointerId, x: event.clientX, y: event.clientY,
       rotated: grid.classList.contains('rotated'), row, string, lastString: string,
-      lastFret: hit ? Number(hit.dataset.fret) : -1, mode: null
+      lastFret: Number(hit.dataset.fret), mode: null
     };
   });
 
   document.addEventListener('pointermove', event => {
     const drag = gesture;
     if (!drag || drag.id !== event.pointerId) return;
+    const currentFret = swipeFretAt(document.elementFromPoint(event.clientX, event.clientY));
+    if (!currentFret) return;
     if (!drag.mode) {
       const x = Math.abs(event.clientX - drag.x), y = Math.abs(event.clientY - drag.y);
       if (Math.max(x, y) < 8) return;
       const along = drag.rotated ? y > x : x > y;
-      if (along && drag.lastFret < 0) return;
       drag.mode = along ? 'slide' : 'strum';
       suppressClick = true;
       try { grid.setPointerCapture(event.pointerId); } catch (_) {}
@@ -676,15 +682,12 @@
       const bounds = drag.row.getBoundingClientRect();
       const x = drag.rotated ? bounds.left + bounds.width / 2 : event.clientX;
       const y = drag.rotated ? event.clientY : bounds.top + bounds.height / 2;
-      const hit = document.elementFromPoint(x, y)?.closest('[data-string][data-fret]');
-      if (!hit || !grid.contains(hit) || Number(hit.dataset.string) !== drag.string) return;
-      if (Number(hit.dataset.fret) >= 0) slideTo(drag, hit);
+      const hit = swipeFretAt(document.elementFromPoint(x, y));
+      if (hit && Number(hit.dataset.string) === drag.string) slideTo(drag, hit);
       return;
     }
 
-    const row = document.elementFromPoint(event.clientX, event.clientY)?.closest('.guitar-string');
-    if (!row || !grid.contains(row)) return;
-    const string = Number(row.querySelector('[data-string]').dataset.string);
+    const string = Number(currentFret.dataset.string);
     if (string === drag.lastString) return;
     const step = Math.sign(string - drag.lastString);
     for (let i = drag.lastString + step; ; i += step) {

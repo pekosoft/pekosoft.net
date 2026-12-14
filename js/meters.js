@@ -632,7 +632,7 @@
     const state = spectrogramState;
     const stereo = source?.channelCount > 1;
     const unavailable = stereo && missingStereoChannels('spectrogram', source);
-    const left = (unavailable ? null : stereo ? source.analyserLeft : source?.analyser) ?? null;
+    const left = (unavailable ? null : stereo ? source.analyserLeft : (source?.frequencyAnalyser ?? source?.analyser)) ?? null;
     const right = stereo && !unavailable ? source.analyserRight : null;
     const sampleRate = source?.sampleRate ?? 0;
     const analysers = left ? (right ? [left, right] : [left]) : [];
@@ -793,7 +793,7 @@
   function syncSpectrumSource(source) {
     const stereo = source?.channelCount > 1;
     const unavailable = missingStereoChannels('spectroscope', source);
-    const left = (unavailable ? null : stereo ? source.analyserLeft : source?.analyser) ?? null;
+    const left = (unavailable ? null : stereo ? source.analyserLeft : (source?.frequencyAnalyser ?? source?.analyser)) ?? null;
     const right = stereo && !unavailable ? source.analyserRight : null;
     const sampleRate = source?.sampleRate ?? 0;
     const keepHistory = isMeterPointSwitch(spectrumSource, source)
@@ -1528,6 +1528,7 @@
       isPre: tap !== source,
       mediaKey: source.mediaElement?.currentSrc || '',
       analyser,
+      frequencyAnalyser: tap.frequencyAnalyser || analyser,
       analyserLeft,
       analyserRight,
       channelCount,

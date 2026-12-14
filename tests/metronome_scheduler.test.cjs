@@ -63,3 +63,33 @@ test('interrupted audio leaves one timer and schedules no clicks until it return
   at(1);
   assert.deepEqual(clicks.map(click => click[0]), [1.006]);
 });
+
+test('frequency meters retain short transients without changing audio or time-domain taps', () => {
+  const connectTo = node => ({ connect(target) { node.outputs.push(target); } });
+  const makeTap = () => {
+    const node = { outputs: [] };
+    return Object.assign(node, connectTo(node));
+  };
+  for (const sampleRate of [44100, 48000, 96000]) {
+    const output = makeTap();
+    const window = {};
+    const ctx = {
+      window, audioContext: { sampleRate, createAnalyser: makeTap },
+      metersAnalyserNode: null, preMetersAnalyser: null,
+      metersFrequencyAnalyser: null, preMetersFrequencyAnalyser: null,
+      ensureMasterMuteGainNode: () => output
+    };
+    const start = source.indexOf('function ensureMetersAnalyserNode()');
+    const end = source.indexOf('const signatureOptions', start);
+    vm.runInNewContext(source.slice(start, end) + '\nupdateMetersSourceBridge();', ctx);
+    const post = window.__pekosoftMetersSource;
+    for (const tap of [post, post.pre]) {
+      assert.equal(tap.analyser.fftSize, 2048);
+      assert.ok(tap.frequencyAnalyser.fftSize / sampleRate >= 0.075);
+      assert.ok(tap.analyser.outputs.includes(tap.frequencyAnalyser));
+      assert.deepEqual(tap.frequencyAnalyser.outputs, []);
+    }
+    assert.ok(post.analyser.outputs.includes(output));
+    assert.ok(!post.pre.analyser.outputs.includes(output));
+  }
+});

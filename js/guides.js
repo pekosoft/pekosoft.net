@@ -48,6 +48,7 @@
     "bpm_curve.instrument_rulers",
     "metronome.rulers",
     "piano.rulers",
+    "guitar.timeline_rulers",
     "drum_machine.rulers",
     "player.rulers",
     "tap_pad.rulers",

@@ -117,6 +117,7 @@
       <button id="guitar-timeline-play" class="square" type="button" title="Play recorded guitar notes" disabled><svg class="icons" aria-hidden="true"><use href="/icons.svg#play" /></svg><span class="button-text">Play</span></button>
       <button id="guitar-timeline-stop" class="square" type="button" title="Stop guitar recording or playback" disabled><svg class="icons" aria-hidden="true"><use href="/icons.svg#stop" /></svg><span class="button-text">Stop</span></button>
       <button id="rulers-button" class="square" type="button" title="Toggle rulers"><svg class="icons" aria-hidden="true"><use href="/icons.svg#ruler" /></svg><span class="button-text">Rulers</span></button>
+      <button id="timeline-bright-button" data-shared-timeline-bright class="square" type="button" title="Toggle brightness" aria-pressed="false"><svg class="icons" aria-hidden="true"><use href="/icons.svg#sun" /></svg><span class="button-text">Bright</span></button>
     </div>
   </div>
 

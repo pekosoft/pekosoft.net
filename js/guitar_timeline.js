@@ -18,7 +18,7 @@
       cornerRuler: document.getElementById('guitar-timeline-corner'),
       verticalRuler: document.getElementById('guitar-timeline-pitch'),
       horizontalRuler: document.getElementById('guitar-timeline-time'),
-      button: document.getElementById('rulers-button'), storageKey: 'guitar.rulers',
+      button: document.getElementById('rulers-button'), storageKey: 'guitar.timeline_rulers',
       onVisibilityChange: () => draw()
     });
 
@@ -116,7 +116,9 @@
       const position = playback === null ? null : Math.max(0, getAudioTime() - playback);
       const span = showTake ? Math.max(4, (take.at(-1)?.time ?? 0) + 1.6, position ?? 0) : LIVE_SECONDS;
       const timeX = value => (value - start) / span * width;
-      const key = `${width}:${height}:${span}:${rulers.getVisible()}:${localStorage.getItem('global.guides')}`;
+      const guides = window.PekoGuides.getGlobal();
+      const bright = window.PekoBrightGuides.getTimelineBright();
+      const key = `${width}:${height}:${span}:${rulers.getVisible()}:${guides}:${bright}`;
       if (position !== null && lastPlot === key && playhead) {
         const x = timeX(position);
         playhead.setAttribute('x1', x);
@@ -131,7 +133,7 @@
       const max = hits.length ? Math.max(64, ...hits.map(hit => hit.midi)) : 64;
       const row = height / (max - min + 1);
       const pitchY = midi => (max - midi + .5) * row;
-      const color = 'var(--grey1)';
+      const color = bright ? 'var(--white)' : 'var(--grey1)';
       const timeTicks = [], pitchTicks = [], labels = [];
       const step = [1, 2, 5, 10, 15, 30, 60].find(n => n / span * width >= 48) ?? 60;
       for (let i = 0; i < span; i += step) {
@@ -143,13 +145,13 @@
         labels.push({ position: pitchY(midi), label: noteName(midi) });
       }
       rulers.render({
-        width, height, color, cornerTitle: 'Note',
+        width, height, color, bright, cornerTitle: 'Note',
         drawVertical: (svg, options) => utils.drawVerticalRuler(svg, { ...options, color, ticks: pitchTicks, labels }),
         drawHorizontal: (svg, options) => utils.drawHorizontalRuler(svg, { ...options, color, ticks: timeTicks })
       });
       plot.setAttribute('viewBox', `0 0 ${width} ${height}`);
       plot.replaceChildren();
-      if (localStorage.getItem('global.guides') !== 'false') {
+      if (guides) {
         utils.drawTickExtensions(plot, { width, height, color, horizontal: timeTicks, vertical: pitchTicks });
       }
       const content = document.createDocumentFragment();
@@ -190,6 +192,7 @@
     play.addEventListener('click', startPlayback);
     stopButton.addEventListener('click', event => { if (!isHelp(event)) stop(); });
     window.addEventListener('pekosoft:guides-global-change', draw);
+    window.addEventListener('pekosoft:timeline-bright-change', draw);
     new ResizeObserver(draw).observe(roll);
     updateButtons();
     return { note, stop };

@@ -119,7 +119,8 @@
       ["C", "#guitar-copy", "Copy chord details", ["Panel|Copy"]],
       ["Q", "#guitar-rulers", "Toggle rulers", ["Instrument|Instrument rulers"]],
       ["H", "#guitar-bright", "Toggle brightness", ["Instrument|Instrument bright"]],
-      ["Q", "#rulers-button", "Toggle rulers", []]
+      ["Q", "#rulers-button", "Toggle rulers", ["Timeline|Rulers"]],
+      ["H", "#timeline-bright-button", "Toggle brightness", ["Timeline|Bright"]]
     ]
   },
   "icons": {

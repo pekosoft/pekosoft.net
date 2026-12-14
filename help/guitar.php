@@ -127,6 +127,22 @@
   </div>
 </div>
 
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#ruler"></use></svg>
+  <div class="justify">
+    <h1>Rulers <span class="object">button</span></h1>
+    Shows or hides the Timeline pitch and time scales without changing the fretboard rulers.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#sun"></use></svg>
+  <div class="justify">
+    <h1>Bright <span class="object">button</span></h1>
+    Increases the contrast of Timeline guides and rulers without turning them on.
+  </div>
+</div>
+
 <div class="feature-row module">
   <svg class="standard-image-help"><use href="/icons.svg#meter"></use></svg>
   <div class="justify">

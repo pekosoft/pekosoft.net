@@ -628,12 +628,32 @@
       levels: new Uint8Array(spectrogramColumns * spectrogramRows) };
   }
 
+  const frequencyTaps = new WeakMap();
+
+  function getFrequencyTap(analyser) {
+    const context = analyser?.context;
+    if (!context || !Number.isFinite(context.sampleRate)) return analyser ?? null;
+
+    const fftSize = Math.min(32768, 2 ** Math.ceil(Math.log2(context.sampleRate * 0.075)));
+    if (analyser.fftSize >= fftSize) return analyser;
+    let tap = frequencyTaps.get(analyser);
+    if (!tap) {
+      // Keep short attacks in view without changing the waveform or playback path.
+      tap = context.createAnalyser();
+      tap.fftSize = fftSize;
+      tap.smoothingTimeConstant = analyser.smoothingTimeConstant;
+      analyser.connect(tap);
+      frequencyTaps.set(analyser, tap);
+    }
+    return tap;
+  }
+
   function syncSpectrogramSource(source) {
     const state = spectrogramState;
     const stereo = source?.channelCount > 1;
     const unavailable = stereo && missingStereoChannels('spectrogram', source);
-    const left = (unavailable ? null : stereo ? source.analyserLeft : (source?.frequencyAnalyser ?? source?.analyser)) ?? null;
-    const right = stereo && !unavailable ? source.analyserRight : null;
+    const left = unavailable ? null : getFrequencyTap(stereo ? source.analyserLeft : source?.analyser);
+    const right = stereo && !unavailable ? getFrequencyTap(source.analyserRight) : null;
     const sampleRate = source?.sampleRate ?? 0;
     const analysers = left ? (right ? [left, right] : [left]) : [];
     const keepHistory = isMeterPointSwitch(state.source, source) && state.channels.length === analysers.length;
@@ -793,8 +813,8 @@
   function syncSpectrumSource(source) {
     const stereo = source?.channelCount > 1;
     const unavailable = missingStereoChannels('spectroscope', source);
-    const left = (unavailable ? null : stereo ? source.analyserLeft : (source?.frequencyAnalyser ?? source?.analyser)) ?? null;
-    const right = stereo && !unavailable ? source.analyserRight : null;
+    const left = unavailable ? null : getFrequencyTap(stereo ? source.analyserLeft : source?.analyser);
+    const right = stereo && !unavailable ? getFrequencyTap(source.analyserRight) : null;
     const sampleRate = source?.sampleRate ?? 0;
     const keepHistory = isMeterPointSwitch(spectrumSource, source)
       && Boolean(spectrumChannels[0].analyser) === Boolean(left)
@@ -1528,7 +1548,6 @@
       isPre: tap !== source,
       mediaKey: source.mediaElement?.currentSrc || '',
       analyser,
-      frequencyAnalyser: tap.frequencyAnalyser || analyser,
       analyserLeft,
       analyserRight,
       channelCount,

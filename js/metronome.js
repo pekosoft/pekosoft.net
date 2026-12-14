@@ -49,8 +49,6 @@ const instrumentBrightButton = document.getElementById('instrument-bright-button
 let audioContext = new AudioContext();
 let metersAnalyserNode = null;
 let preMetersAnalyser = null;
-let metersFrequencyAnalyser = null;
-let preMetersFrequencyAnalyser = null;
 let masterMuteGainNode = null;
 let metersLastActiveSec = 0;
 let isPlaying = false;
@@ -139,14 +137,6 @@ function ensureMetersAnalyserNode() {
     preMetersAnalyser.fftSize = 2048;
     metersAnalyserNode.fftSize = 2048;
     metersAnalyserNode.connect(ensureMasterMuteGainNode());
-    // Keep enough recent audio for short attacks to reach the frequency displays.
-    const frequencyFftSize = 2 ** Math.ceil(Math.log2(audioContext.sampleRate * 0.075));
-    metersFrequencyAnalyser = audioContext.createAnalyser();
-    preMetersFrequencyAnalyser = audioContext.createAnalyser();
-    metersFrequencyAnalyser.fftSize = frequencyFftSize;
-    preMetersFrequencyAnalyser.fftSize = frequencyFftSize;
-    metersAnalyserNode.connect(metersFrequencyAnalyser);
-    preMetersAnalyser.connect(preMetersFrequencyAnalyser);
   }
   return metersAnalyserNode;
 }
@@ -166,8 +156,7 @@ function updateMetersSourceBridge() {
 
   window.__pekosoftMetersSource = {
     analyser,
-    frequencyAnalyser: metersFrequencyAnalyser,
-    pre: { analyser: preMetersAnalyser, frequencyAnalyser: preMetersFrequencyAnalyser, channelCount: 1 },
+    pre: { analyser: preMetersAnalyser, channelCount: 1 },
     channelCount: 1,
     sampleRate: audioContext.sampleRate,
     isActive: () => isPlaying || ((audioContext.currentTime - metersLastActiveSec) < 0.20),

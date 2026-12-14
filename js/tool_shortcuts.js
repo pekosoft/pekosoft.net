@@ -29,7 +29,12 @@
         const toggle = document.getElementById('toggle-tool-shortcuts');
         const config = document.getElementById('tool-shortcut-config');
         const entries = config ? JSON.parse(config.textContent) : [];
-        const bindings = new Map(entries.map(([key, selector]) => [key, selector]));
+        const bindings = new Map();
+        const sharedDisplayBindings = [
+            ['G', '#tool-guides-button', '[data-setting-toggle="guides"]'],
+            ['Q', '#tool-rulers-button', '[data-setting-toggle="rulers"]'],
+            ['H', '#tool-bright-button', '[data-setting-toggle="bright-guides"]']
+        ];
         const controls = new Map();
         const legacy = document.getElementById('legacy-shortcut-tooltips');
 
@@ -44,7 +49,22 @@
             });
             controls.get(button)[always ? 'always' : 'active'].push(...keys);
         }
-        for (const [key, selector, caption] of entries) addTooltip(selector, [key], caption, false);
+        function addBinding(key, selector, caption, scopeSelector = shortcutScope, scopedOnly = false) {
+            const button = document.querySelector(selector);
+            if (!button) return;
+            if (!bindings.has(key)) bindings.set(key, []);
+            bindings.get(key).push({ button, scopeSelector, scopedOnly });
+            addTooltip(selector, [key], caption, false);
+        }
+
+        const localDisplayActions = new Set(['Toggle guides', 'Toggle rulers', 'Toggle brightness']);
+        for (const [key, selector, caption] of entries) {
+            addBinding(key, selector, caption, shortcutScope, localDisplayActions.has(caption));
+        }
+        for (const [key, meter, setting] of sharedDisplayBindings) {
+            addBinding(key, meter, null, shortcutScope, true);
+            addBinding(key, setting, null, '#settings-panel', true);
+        }
         for (const [keys, selector, caption, always] of legacy ? JSON.parse(legacy.textContent) : []) {
             addTooltip(selector, keys, caption, always);
         }
@@ -117,13 +137,19 @@
         document.addEventListener('keydown', event => {
             if (disabled()) return;
             const focused = event.target;
-            if (!(focused instanceof Element) || !focused.closest(shortcutScope) || focused.closest(editor) ||
-                focused.isContentEditable || focused.closest('[inert], [hidden], .hidden, [aria-hidden="true"]')) return;
-            const key = eventKey(event);
-            const selector = bindings.get(key);
-            if (!selector) return;
-            const button = document.querySelector(selector);
-            if (!available(button)) return;
+            if (!(focused instanceof Element) || focused.closest(editor) || focused.isContentEditable ||
+                focused.closest('[inert], [hidden], .hidden, [aria-hidden="true"]')) return;
+            const module = focused.closest(shortcutScope);
+            const settings = focused.closest('#settings-panel');
+            if (!module && !settings) return;
+            const candidates = bindings.get(eventKey(event));
+            if (!candidates) return;
+            const scope = settings || module;
+            const local = candidates.filter(({ button, scopeSelector }) => button.closest(scopeSelector) === scope);
+            // If this module has the shortcut, never send it to another module even when disabled.
+            const eligible = local.length || settings ? local : candidates.filter(({ scopedOnly }) => !scopedOnly);
+            const button = eligible.find(entry => available(entry.button))?.button;
+            if (!button) return;
             event.preventDefault();
             button.click();
         });

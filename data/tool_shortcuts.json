@@ -1,9 +1,12 @@
 {
   "audio_calculator": {
     "bindings": [
-      ["G", "#instrument-guides-button", "Toggle Guides", ["Instrument|Guides"]],
-      ["Q", "#instrument-rulers-button", "Toggle Rulers", ["Instrument|Rulers"]],
-      ["H", "#instrument-bright-button", "Toggle Bright", ["Instrument|Bright"]]
+      ["G", "#instrument-guides-button", "Toggle guides", ["Instrument|Guides"]],
+      ["Q", "#instrument-rulers-button", "Toggle rulers", ["Instrument|Rulers"]],
+      ["H", "#instrument-bright-button", "Toggle brightness", ["Instrument|Bright"]],
+      ["G", "#timeline-guides-button", "Toggle guides", ["Timeline|Guides"]],
+      ["Q", "#rulers-button", "Toggle rulers", ["Timeline|Rulers"]],
+      ["H", "#timeline-bright-button", "Toggle brightness", ["Timeline|Bright"]]
     ]
   },
   "audio_player": {
@@ -20,7 +23,11 @@
       ["Y", "#redo-button", "Redo waveform edit", ["Timeline|Redo"]],
       ["C", "#copy-audio-button", "Copy audio", ["Timeline|Copy"]],
       ["A", "#add-playlist-snapshot-button", "Add edited audio to Playlist", ["Controls|Add"]],
-      ["S", "#download-button", "Download audio", ["Controls|Download"]]
+      ["S", "#download-button", "Download audio", ["Controls|Download"]],
+      ["G", "#guides-button", "Toggle guides", ["Timeline|Guides"]],
+      ["Q", "#rulers-button", "Toggle rulers", ["Timeline|Rulers"]],
+      ["H", "#timeline-bright-button", "Toggle brightness", ["Timeline|Bright"]],
+      ["H", "#instrument-bright-button", "Toggle brightness", ["Instrument|Bright"]]
     ]
   },
   "bpm_calculator": {
@@ -29,7 +36,10 @@
       ["X", "#stop-button", "Stop playback", ["Instrument|Stop"]],
       ["L", "#toggle-loop-button", "Toggle Loop", ["Instrument|Loop"]],
       ["V", "#table-view-button", "Switch between Table and Grid", ["Instrument|View"]],
-      ["C", "#tool-copy-button", "Copy calculator results", ["Instrument|Copy"]]
+      ["C", "#tool-copy-button", "Copy calculator results", ["Instrument|Copy"]],
+      ["G", "#guides-button", "Toggle guides", ["Timeline|Guides"]],
+      ["Q", "#rulers-button", "Toggle rulers", ["Timeline|Rulers"]],
+      ["H", "#timeline-bright-button", "Toggle brightness", ["Timeline|Bright"]]
     ]
   },
   "bpm_circle": {
@@ -50,14 +60,23 @@
       ["B", "#prev-point-button", "Previous point", ["Controls|Prev"]],
       ["N", "#next-point-button", "Next point", ["Controls|Next"]],
       ["U", "#undo-button", "Undo", ["Controls|Undo"]],
-      ["Y", "#redo-button", "Redo", ["Controls|Redo"]]
+      ["Y", "#redo-button", "Redo", ["Controls|Redo"]],
+      ["G", "#guides-button", "Toggle guides", ["Instrument|Guides"]],
+      ["Q", "#instrument-rulers-button", "Toggle rulers", ["Instrument|Rulers"]],
+      ["H", "#instrument-bright-button", "Toggle brightness", ["Instrument|Bright"]],
+      ["G", "#timeline-guides-button", "Toggle guides", []],
+      ["Q", "#rulers-button", "Toggle rulers", ["Timeline|Rulers"]],
+      ["H", "#timeline-bright-button", "Toggle brightness", []]
     ]
   },
   "circle_of_fifths": {
     "bindings": [
       ["P", "#play-scale-button", "Play selected scale", ["Controls|Scale"]],
       ["X", "#stop-button", "Stop playback", ["Controls|Stop"]],
-      ["D", "#play-triad-button", "Play selected triad", ["Controls|Triad"]]
+      ["D", "#play-triad-button", "Play selected triad", ["Controls|Triad"]],
+      ["G", "#timeline-guides-button", "Toggle guides", ["Timeline|Guides"]],
+      ["Q", "#timeline-rulers-button", "Toggle rulers", ["Timeline|Rulers"]],
+      ["H", "#timeline-bright-button", "Toggle brightness", []]
     ]
   },
   "clock": {
@@ -78,7 +97,10 @@
       ["V", "#mode-button", "Switch between Grid and Pad", ["Instrument|Mode"]],
       ["T", "#tap-button", "Tap tempo", ["Controls|Tap"]],
       ["A", "#add-to-playlist-button", "Add to Playlist", ["Controls|Add to Playlist"]],
-      ["S", "#save-wav-button", "Save WAV", ["Controls|Save"]]
+      ["S", "#save-wav-button", "Save WAV", ["Controls|Save"]],
+      ["G", "#timeline-guides-button", "Toggle guides", ["Timeline|Guides"]],
+      ["Q", "#rulers-button", "Toggle rulers", ["Timeline|Rulers"]],
+      ["H", "#timeline-bright-button", "Toggle brightness", []]
     ],
     "legacy": [
       [["Space"], "Play or pause when no button or field has focus", "#play-button", ["Controls|Play"], false],
@@ -94,7 +116,10 @@
       ["U", "#guitar-undo", "Undo fretboard edit", ["Instrument|Undo"]],
       ["Y", "#guitar-redo", "Redo fretboard edit", ["Instrument|Redo"]],
       ["X", "#reset-button", "Stop and reset strings", ["Controls|Reset"]],
-      ["C", "#guitar-copy", "Copy chord details", ["Panel|Copy"]]
+      ["C", "#guitar-copy", "Copy chord details", ["Panel|Copy"]],
+      ["Q", "#guitar-rulers", "Toggle rulers", ["Instrument|Instrument rulers"]],
+      ["H", "#guitar-bright", "Toggle brightness", ["Instrument|Instrument bright"]],
+      ["Q", "#rulers-button", "Toggle rulers", []]
     ]
   },
   "icons": {
@@ -103,8 +128,9 @@
       ["B", "#prev-button", "Previous icon", ["Controls|Prev"]],
       ["N", "#next-button", "Next icon", ["Controls|Next"]],
       ["G", "#grid-button", "Toggle preview grid", ["Instrument|Grid"]],
-      ["Q", "#rulers-button", "Toggle Rulers", ["Instrument|Rulers"]],
-      ["O", "#open-button", "Open an icon", ["Controls|Open"]]
+      ["O", "#open-button", "Open an icon", ["Controls|Open"]],
+      ["Q", "#rulers-button", "Toggle rulers", ["Instrument|Rulers"]],
+      ["H", "#preview-bright-button", "Toggle brightness", ["Instrument|Bright"]]
     ],
     "legacy": [
       [["Ctrl+Z"], "Undo edit", "#undo-button", ["Controls|Undo"], true],
@@ -119,8 +145,11 @@
     "bindings": [
       ["P", "#toggle-play-button", "Play or pause", ["Controls|Play"]],
       ["X", "#stop-button", "Stop playback", ["Controls|Stop"]],
-      ["G", "#instrument-guides-button", "Toggle Guides", ["Instrument|Instrument guides"]],
-      ["H", "#instrument-bright-button", "Toggle Bright", ["Instrument|Instrument bright"]]
+      ["G", "#instrument-guides-button", "Toggle guides", ["Instrument|Instrument guides"]],
+      ["H", "#instrument-bright-button", "Toggle brightness", ["Instrument|Instrument bright"]],
+      ["G", "#guides-button", "Toggle guides", ["Timeline|Guides"]],
+      ["Q", "#rulers-button", "Toggle rulers", ["Timeline|Rulers"]],
+      ["H", "#timeline-bright-button", "Toggle brightness", ["Timeline|Bright"]]
     ]
   },
   "notepad": {
@@ -134,7 +163,10 @@
       ["P", "#play-button", "Play or pause a recording", ["Controls|Play"]],
       ["R", "#record-button", "Start or stop recording", ["Controls|Record"]],
       ["L", "#loop-button", "Toggle Loop", ["Controls|Loop"]],
-      ["S", "#save-controls-button", "Save WAV", ["Controls|Save"]]
+      ["S", "#save-controls-button", "Save WAV", ["Controls|Save"]],
+      ["G", "#timeline-guides-button", "Toggle guides", ["Timeline|Guides"]],
+      ["Q", "#rulers-button", "Toggle rulers", ["Timeline|Rulers"]],
+      ["H", "#timeline-bright-button", "Toggle brightness", []]
     ]
   },
   "reference": {
@@ -161,22 +193,33 @@
     "bindings": [
       ["T", "#tap-button", "Tap tempo", ["Instrument|Tap"]],
       ["P", "#tap-play-button", "Play or pause the beat", ["Instrument|Play"]],
-      ["C", "#tap-copy-button", "Copy the tempo", ["Instrument|Copy"]]
+      ["C", "#tap-copy-button", "Copy the tempo", ["Instrument|Copy"]],
+      ["G", "#guides-button", "Toggle guides", ["Timeline|Guides"]],
+      ["Q", "#rulers-button", "Toggle rulers", ["Timeline|Rulers"]],
+      ["H", "#timeline-bright-button", "Toggle brightness", ["Timeline|Bright"]],
+      ["H", "#tap-bright-button", "Toggle brightness", ["Instrument|Bright"]]
     ]
   },
   "tuner": {
     "bindings": [
       ["P", "#target-play-button", "Toggle automatic note advance", ["Instrument|Play"]],
       ["N", "#target-next-button", "Next note", ["Instrument|Next"]],
-      ["I", "#listen-button", "Toggle microphone input", ["Instrument|Listen"]]
+      ["I", "#listen-button", "Toggle microphone input", ["Instrument|Listen"]],
+      ["G", "#guides-button", "Toggle guides", ["Timeline|Guides"]],
+      ["H", "#timeline-bright-button", "Toggle brightness", []]
     ]
   },
   "turntable": {
     "bindings": [
       ["P", "#toggle-play-button", "Play or pause", ["Controls|Play"]],
       ["X", "#stop-button", "Stop playback", ["Controls|Stop"]],
-      ["Q", "#rulers-button", "Toggle Timeline Rulers", ["Timeline|Rulers"]],
-      ["W", "#reverse-button", "Toggle reverse rotation", ["Controls|Reverse"]]
+      ["W", "#reverse-button", "Toggle reverse rotation", ["Controls|Reverse"]],
+      ["G", "#guides-button", "Toggle guides", ["Timeline|Guides"]],
+      ["Q", "#rulers-button", "Toggle rulers", ["Timeline|Rulers"]],
+      ["H", "#timeline-bright-button", "Toggle brightness", ["Timeline|Bright"]],
+      ["G", "#instrument-guides-button", "Toggle guides", ["Instrument|Instrument guides"]],
+      ["Q", "#instrument-rulers-button", "Toggle rulers", ["Instrument|Instrument rulers"]],
+      ["H", "#instrument-bright-button", "Toggle brightness", ["Instrument|Instrument bright"]]
     ]
   },
   "video_player": {
@@ -193,7 +236,10 @@
       ["Y", "#redo-button", "Redo waveform edit", ["Timeline|Undo / Redo"]],
       ["C", "#copy-audio-button", "Copy audio", ["Timeline|Copy / Cut / Paste / Delete"]],
       ["I", "#video-preview-camera", "Toggle camera preview", ["Instrument|Preview camera"]],
-      ["S", "#download-button", "Export video", ["Controls|Export"]]
+      ["S", "#download-button", "Export video", ["Controls|Export"]],
+      ["G", "#guides-button", "Toggle guides", []],
+      ["Q", "#rulers-button", "Toggle rulers", []],
+      ["H", "#timeline-bright-button", "Toggle brightness", []]
     ]
   },
   "visualizer": {

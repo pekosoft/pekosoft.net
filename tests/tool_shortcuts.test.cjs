@@ -25,18 +25,39 @@ test('each tool renders shortcuts and uses the same registry for its Help list',
   for (const tool of routes) {
     const rows = config[tool].bindings;
     assert.ok(rows.length >= 2);
-    assert.equal(new Set(rows.map(([key]) => key)).size, rows.length);
+    assert.equal(new Set(rows.map(([key, target]) => key + target)).size, rows.length);
+    for (const key of new Set(rows.map(([key]) => key))) {
+      assert.equal(new Set(rows.filter(row => row[0] === key).map(row => row[2])).size, 1);
+    }
     const page = render(`tools/${tool}.php`, `/${tool}`);
     const json = page.match(/id="tool-shortcut-config" type="application\/json">([^<]+)</);
     assert.ok(json, tool);
     assert.deepEqual(JSON.parse(json[1]), rows.map(row => row.slice(0, 3)));
+    const display = {
+      Guides: ['G', 'Toggle guides'],
+      Rulers: ['Q', 'Toggle rulers'],
+      Bright: ['H', 'Toggle brightness']
+    };
+    const shared = new Set(['tool-guides-button', 'tool-rulers-button', 'tool-bright-button']);
+    for (const footer of page.matchAll(/<div class="module-footer[^"]*">([\s\S]*?)<\/div>/g)) {
+      const names = [];
+      for (const [, tag, name] of footer[1].matchAll(/(<button\b[^>]*>)(?:(?!<\/button>)[\s\S])*?<span class="button-text">(Guides|Rulers|Bright)<\/span>/g)) {
+        if (/\shidden(?:\s|>)/.test(tag)) continue;
+        names.push(name);
+        const id = tag.match(/\bid="([^"]+)"/)[1];
+        const [key, title] = display[name];
+        assert.ok(tag.includes(`title="${title}"`), `${tool}: ${id} tooltip`);
+        if (!shared.has(id)) assert.ok(rows.some(row => row[0] === key && row[1] === '#' + id && row[2] === title), `${tool}: ${id} shortcut`);
+      }
+      assert.deepEqual(names, Object.keys(display).filter(name => names.includes(name)), `${tool}: display button order`);
+    }
     const help = render('help.php', `/help?t=${tool}`);
     assert.match(help, /<h1>Keyboard shortcuts<\/h1>/);
-    for (const [key, , action] of rows) {
+    for (const [key, , action, locations] of rows) {
       assert.match(key, /^[A-Z0-9]$/);
       assert.ok(help.includes(`<kbd>${key}</kbd> ${action}`), `${tool}: ${key}`);
       const individual = help.slice(0, help.indexOf('<h1>Keyboard shortcuts'));
-      assert.match(individual, new RegExp(`<kbd title="[^"]+">${key}</kbd>`), `${tool}: individual Help for ${key}`);
+      if (locations.length) assert.match(individual, new RegExp(`<kbd title="[^"]+">${key}</kbd>`), `${tool}: individual Help for ${key}`);
     }
     assert.doesNotMatch(help, /<keyb>/);
   }
@@ -87,7 +108,7 @@ test('tool letters honor focus, editing, native activation, disabled controls an
     document: {
       readyState: 'complete',
       getElementById: id => id === 'legacy-shortcut-tooltips' ? null : id === 'toggle-tool-shortcuts' ? toggle : { textContent: '[["P","#play","Play"]]' },
-      querySelector: () => button,
+      querySelector: selector => selector === '#play' ? button : null,
       querySelectorAll: () => [],
       addEventListener: (type, fn) => { handlers[type] = fn; }
     }

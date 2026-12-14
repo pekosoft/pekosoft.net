@@ -55,14 +55,19 @@ function renderToolShortcutHelp(string $release): void {
     $config = toolShortcutConfig($release);
     if (!$config) return;
     $escape = static fn ($value) => htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+    $listed = [];
     ?>
     <div class="feature-row border">
       <svg class="standard-image-help" aria-hidden="true"><use href="/icons.svg?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg') ?>#keyboard" /></svg>
       <div class="justify">
         <h1>Keyboard shortcuts</h1>
-        <p>Tab to or click inside a tool module, away from text and number fields, to use these shortcuts. A shortcut only runs when its control is available. Turn off Shortcuts in Settings to disable them.</p>
+        <p>Tab to or click inside a tool module, away from text and number fields, to use these shortcuts. For Guides, Rulers and Bright shortcuts, focus the module you want to change. A shortcut only runs when its control is available. Turn off Shortcuts in Settings to disable them.</p>
         <ul class="tool-shortcut-list" role="list">
-          <?php foreach ($config['bindings'] as [$key, $target, $action]): ?>
+          <?php foreach ($config['bindings'] as [$key, $target, $action]):
+            $entry = "$key|$action";
+            if (isset($listed[$entry])) continue;
+            $listed[$entry] = true;
+          ?>
             <li><kbd><?= $escape($key) ?></kbd> <?= $escape($action) ?></li>
           <?php endforeach; ?>
         </ul>

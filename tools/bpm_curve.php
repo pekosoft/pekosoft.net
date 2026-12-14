@@ -31,13 +31,13 @@
         <svg class="icons" role="img"><use href="/icons.svg#guides" /></svg>
         <span class="button-text">Guides</span>
       </button>
-      <button id="instrument-bright-button" data-help-entry="Instrument bright" class="square" type="button" title="Toggle bright guides" aria-pressed="false">
-        <svg class="icons" aria-hidden="true"><use href="/icons.svg#sun" /></svg>
-        <span class="button-text">Bright</span>
-      </button>
       <button id="instrument-rulers-button" data-help-entry="Instrument rulers" class="square" type="button" title="Toggle rulers" aria-pressed="true">
         <svg class="icons" aria-hidden="true"><use href="/icons.svg#ruler" /></svg>
         <span class="button-text">Rulers</span>
+      </button>
+      <button id="instrument-bright-button" data-help-entry="Instrument bright" class="square" type="button" title="Toggle brightness" aria-pressed="false">
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#sun" /></svg>
+        <span class="button-text">Bright</span>
       </button>
       <button id="beats-button" class="square" title="Toggle beats">
         <svg class="icons" role="img"><use href="/icons.svg#beat" /></svg>
@@ -250,17 +250,17 @@
       </div>
     </div>
     <div class="module-footer wrapper colored">
-      <button id="timeline-guides-button" class="square" title="Toggle timeline guides">
+      <button id="timeline-guides-button" class="square" title="Toggle guides">
         <svg class="icons" role="img"><use href="/icons.svg#guides" /></svg>
         <span class="button-text">Guides</span>
-      </button>
-      <button id="timeline-bright-button" class="square" title="Toggle bright guides">
-        <svg class="icons" role="img"><use href="/icons.svg#sun" /></svg>
-        <span class="button-text">Bright</span>
       </button>
       <button id="rulers-button" data-help-entry="Timeline rulers" class="square" type="button" title="Toggle rulers" aria-pressed="true">
         <svg class="icons" aria-hidden="true"><use href="/icons.svg#ruler" /></svg>
         <span class="button-text">Rulers</span>
+      </button>
+      <button id="timeline-bright-button" class="square" title="Toggle brightness">
+        <svg class="icons" role="img"><use href="/icons.svg#sun" /></svg>
+        <span class="button-text">Bright</span>
       </button>
     </div>
   </div>

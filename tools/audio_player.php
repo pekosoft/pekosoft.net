@@ -62,7 +62,7 @@
         <span class="button-text">Info</span>
       </button>
       <?php endif; ?>
-      <button id="instrument-bright-button"<?php if ($isVideoPlayer) echo ' hidden'; ?> type="button" data-help-entry="Instrument bright" class="square" title="Toggle timer contrast" aria-pressed="false">
+      <button id="instrument-bright-button"<?php if ($isVideoPlayer) echo ' hidden'; ?> type="button" data-help-entry="Instrument bright" class="square" title="Toggle brightness" aria-pressed="false">
         <svg class="icons">
           <use href="/icons.svg#sun" />
         </svg>
@@ -455,7 +455,14 @@
         <span class="button-text">Guides</span>
       </button>
 
-      <button id="timeline-bright-button" data-shared-timeline-bright class="square" title="Toggle bright guides and rulers">
+      <button id="rulers-button" class="square" title="Toggle rulers">
+        <svg class="icons">
+          <use href="/icons.svg#ruler" />
+        </svg>
+        <span class="button-text">Rulers</span>
+      </button>
+
+      <button id="timeline-bright-button" data-shared-timeline-bright class="square" title="Toggle brightness">
         <svg class="icons">
           <use href="/icons.svg#sun" />
         </svg>
@@ -467,13 +474,6 @@
           <use href="/icons.svg#zoom_in" />
         </svg>
         <span class="button-text">Zoom</span>
-      </button>
-
-      <button id="rulers-button" class="square" title="Toggle rulers">
-        <svg class="icons">
-          <use href="/icons.svg#ruler" />
-        </svg>
-        <span class="button-text">Rulers</span>
       </button>
 
       <button id="snap-button" class="square" title="Toggle beat snapping">

@@ -269,17 +269,17 @@
       </div>
     </div>
     <div class="module-footer wrapper colored">
-      <button id="timeline-guides-button" title="Toggle playback guides">
+      <button id="timeline-guides-button" title="Toggle guides">
         <svg class="icons" role="img"><use href="/icons.svg#guides" /></svg>
         <span class="button-text">Guides</span>
-      </button>
-      <button id="timeline-bright-button" title="Toggle bright guides">
-        <svg class="icons" role="img"><use href="/icons.svg#sun" /></svg>
-        <span class="button-text">Bright</span>
       </button>
       <button id="rulers-button" class="square" type="button" title="Toggle rulers">
         <svg class="icons" aria-hidden="true"><use href="/icons.svg#ruler" /></svg>
         <span class="button-text">Rulers</span>
+      </button>
+      <button id="timeline-bright-button" title="Toggle brightness">
+        <svg class="icons" role="img"><use href="/icons.svg#sun" /></svg>
+        <span class="button-text">Bright</span>
       </button>
     </div>
   </div>

@@ -28,13 +28,13 @@
         <svg class="icons" aria-hidden="true"><use href="/icons.svg#guides" /></svg>
         <span class="button-text">Guides</span>
       </button>
-      <button id="instrument-bright-button" data-help-entry="Instrument bright" class="square" type="button" title="Toggle bright guides" aria-pressed="false">
-        <svg class="icons" aria-hidden="true"><use href="/icons.svg#sun" /></svg>
-        <span class="button-text">Bright</span>
-      </button>
       <button id="instrument-rulers-button" data-help-entry="Instrument rulers" class="square" type="button" title="Toggle rulers" aria-pressed="true">
         <svg class="icons" aria-hidden="true"><use href="/icons.svg#ruler" /></svg>
         <span class="button-text">Rulers</span>
+      </button>
+      <button id="instrument-bright-button" data-help-entry="Instrument bright" class="square" type="button" title="Toggle brightness" aria-pressed="false">
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#sun" /></svg>
+        <span class="button-text">Bright</span>
       </button>
     </div>
   </div>
@@ -206,13 +206,13 @@
         <svg class="icons" role="img"><use href="/icons.svg#guides" /></svg>
         <span class="button-text">Guides</span>
       </button>
-      <button id="timeline-bright-button" data-shared-timeline-bright class="square" type="button" title="Toggle bright guides">
-        <svg class="icons" role="img"><use href="/icons.svg#sun" /></svg>
-        <span class="button-text">Bright</span>
-      </button>
       <button id="rulers-button" class="square" type="button" title="Toggle rulers">
         <svg class="icons" role="img"><use href="/icons.svg#ruler" /></svg>
         <span class="button-text">Rulers</span>
+      </button>
+      <button id="timeline-bright-button" data-shared-timeline-bright class="square" type="button" title="Toggle brightness">
+        <svg class="icons" role="img"><use href="/icons.svg#sun" /></svg>
+        <span class="button-text">Bright</span>
       </button>
       <button id="toggle-signal-button" class="square button-on" type="button" title="Toggle Signal" aria-label="Signal" aria-pressed="true" aria-controls="sampling-signal">
         <svg class="icons" aria-hidden="true"><use href="/icons.svg#wavelength" /></svg>

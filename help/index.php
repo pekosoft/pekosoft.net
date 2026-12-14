@@ -502,7 +502,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#guides"></use></svg>
   <div class="justify">
     <h1>Guides <span class="object">button</span></h1>
-    Shows reference lines in each visible Meters plot. When Guides is off, Rulers still extends its tick lines across the plot. The local Guides button overrides the Settings Guides option for Meters only. Rulers and Crosshair are independent. <span class="default">Default: on.</span>
+    Shows reference lines in each visible Meters plot. When Guides is off, Rulers still extends its tick lines across the plot. The local Guides button overrides the Settings Guides option for Meters only. With focus in Meters, press <kbd>G</kbd> for Guides, <kbd>Q</kbd> for Rulers or <kbd>H</kbd> for Bright. Rulers and Crosshair are independent. <span class="default">Default: on.</span>
   </div>
 </div>
 
@@ -685,7 +685,7 @@
 
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#guides"></use></svg>
-  <div class="justify"><h1>Guides <span class="object">option</span></h1>Toggles guides across supported tools and modules. A module-local Guides button overrides this setting for its own module only. The Settings Guides button remains active while at least one guide is on. <span class="default">Default: on.</span></div>
+  <div class="justify"><h1>Guides <span class="object">option</span></h1>Toggles guides across supported tools and modules. A module-local Guides button overrides this setting for its own module only. With focus in Settings, <kbd>G</kbd>, <kbd>Q</kbd> and <kbd>H</kbd> toggle Guides, Rulers and Bright globally. The Settings Guides button remains active while at least one guide is on. <span class="default">Default: on.</span></div>
 </div>
 
 <div class="feature-row border">

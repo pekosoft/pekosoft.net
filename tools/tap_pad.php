@@ -35,7 +35,7 @@
         </svg>
         <span class="button-text">Blink</span>
       </button>
-      <button id="tap-bright-button" data-help-entry="Instrument bright" class="square" title="Toggle bright BPM" aria-pressed="false">
+      <button id="tap-bright-button" data-help-entry="Instrument bright" class="square" title="Toggle brightness" aria-pressed="false">
         <svg class="icons">
           <use href="/icons.svg#sun" />
         </svg>
@@ -184,18 +184,18 @@
         <span class="button-text">Guides</span>
       </button>
 
-      <button id="timeline-bright-button" data-shared-timeline-bright class="square" title="Toggle bright guides">
-        <svg class="icons">
-          <use href="/icons.svg#sun" />
-        </svg>
-        <span class="button-text">Bright</span>
-      </button>
-
       <button id="rulers-button" class="square" title="Toggle rulers">
         <svg class="icons">
           <use href="/icons.svg#ruler" />
         </svg>
         <span class="button-text">Rulers</span>
+      </button>
+
+      <button id="timeline-bright-button" data-shared-timeline-bright class="square" title="Toggle brightness">
+        <svg class="icons">
+          <use href="/icons.svg#sun" />
+        </svg>
+        <span class="button-text">Bright</span>
       </button>
 
       <button id="current-line-button" class="square" title="Toggle Current BPM">

@@ -27,6 +27,9 @@
   </div>
 </div>
 
+<div class="feature-row border"><svg class="standard-image-help"><use href="/icons.svg#ruler"></use></svg><div class="justify"><h1>Instrument rulers <span class="object">button</span></h1>Shows or hides the string names and fret numbers. Off by default.</div></div>
+<div class="feature-row border"><svg class="standard-image-help"><use href="/icons.svg#sun"></use></svg><div class="justify"><h1>Instrument bright <span class="object">button</span></h1>Changes the instrument rulers from dark grey to white.</div></div>
+
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#knob"></use></svg>
   <div class="justify">
@@ -150,8 +153,6 @@
 
 <div class="feature-row border"><svg class="standard-image-help"><use href="/icons.svg#knob"></use></svg><div class="justify"><h1>Sustain / Strings / Frets <span class="object">knobs</span></h1>Adjust resonance duration (0.2–8 seconds), choose Acoustic, Classical, Electric, or Fuzz guitar, and choose 12, 22 or 24 frets. Reducing fret count resets any selected notes beyond the visible range to open strings.</div></div>
 
-<div class="feature-row border"><svg class="standard-image-help"><use href="/icons.svg#ruler"></use></svg><div class="justify"><h1>Instrument rulers <span class="object">button</span></h1>Shows or hides the string names and fret numbers. Off by default.</div></div>
-<div class="feature-row border"><svg class="standard-image-help"><use href="/icons.svg#sun"></use></svg><div class="justify"><h1>Instrument bright <span class="object">button</span></h1>Changes the instrument rulers from dark grey to white.</div></div>
 
 <div class="feature-row border"><svg class="standard-image-help"><use href="/icons.svg#reverse"></use></svg><div class="justify"><h1>Invert <span class="object">button</span></h1>Mirrors the fretboard for left-handed playing. The open strings still appear at the top in portrait mode.</div></div>
 <div class="feature-row border"><svg class="standard-image-help"><use href="/icons.svg#touch"></use></svg><div class="justify"><h1>Swipe <span class="object">button</span></h1>Turn on Swipe to drag across strings and strum the selected chord, or drag along one string to slide a single plucked note up or down in pitch and leave the last fret selected. Both directions follow the neck when you rotate it.</div></div>

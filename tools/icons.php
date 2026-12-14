@@ -40,18 +40,18 @@
       </div>
     </div>
     <div class="module-footer wrapper colored">
-      <button id="preview-bright-button" class="square" title="Toggle bright preview guides and rulers" aria-pressed="false">
-        <svg class="icons">
-          <use href="/icons.svg#sun" />
-        </svg>
-        <span class="button-text">Bright</span>
-      </button>
-
-      <button id="rulers-button" class="square" title="Toggle preview rulers">
+      <button id="rulers-button" class="square" title="Toggle rulers">
         <svg class="icons">
           <use href="/icons.svg#ruler" />
         </svg>
         <span class="button-text">Rulers</span>
+      </button>
+
+      <button id="preview-bright-button" class="square" title="Toggle brightness" aria-pressed="false">
+        <svg class="icons">
+          <use href="/icons.svg#sun" />
+        </svg>
+        <span class="button-text">Bright</span>
       </button>
 
       <button id="grid-button" class="square" title="Toggle preview grid">

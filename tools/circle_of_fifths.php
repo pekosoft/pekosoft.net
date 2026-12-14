@@ -171,13 +171,13 @@
         <svg class="icons" role="img"><use href="/icons.svg#guides" /></svg>
         <span class="button-text">Guides</span>
       </button>
-      <button id="timeline-bright-button" class="square" title="Toggle bright guides">
-        <svg class="icons" role="img"><use href="/icons.svg#sun" /></svg>
-        <span class="button-text">Bright</span>
-      </button>
-      <button id="timeline-rulers-button" class="square button-on" title="Toggle timeline rulers" aria-pressed="true">
+      <button id="timeline-rulers-button" class="square button-on" title="Toggle rulers" aria-pressed="true">
         <svg class="icons" role="img"><use href="/icons.svg#ruler" /></svg>
         <span class="button-text">Rulers</span>
+      </button>
+      <button id="timeline-bright-button" class="square" title="Toggle brightness">
+        <svg class="icons" role="img"><use href="/icons.svg#sun" /></svg>
+        <span class="button-text">Bright</span>
       </button>
     </div>
   </div>

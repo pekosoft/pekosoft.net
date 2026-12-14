@@ -202,13 +202,13 @@
       </div>
     </div>
     <div class="module-footer wrapper colored">
-      <button id="guides-button" class="square" title="Toggle timeline guides">
+      <button id="guides-button" class="square" title="Toggle guides">
         <svg class="icons">
           <use href="/icons.svg#guides" />
         </svg>
         <span class="button-text">Guides</span>
       </button>
-      <button id="timeline-bright-button" data-shared-timeline-bright class="square" title="Toggle bright guides">
+      <button id="timeline-bright-button" data-shared-timeline-bright class="square" title="Toggle brightness">
         <svg class="icons">
           <use href="/icons.svg#sun" />
         </svg>

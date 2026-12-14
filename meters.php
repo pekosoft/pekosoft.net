@@ -204,17 +204,17 @@
       </svg>
       <span class="button-text">Guides</span>
     </button>
-    <button id="tool-bright-button" class="square" title="Toggle bright guides and rulers" data-help-release="index">
-      <svg class="icons">
-        <use href="/icons.svg#sun" />
-      </svg>
-      <span class="button-text">Bright</span>
-    </button>
     <button id="tool-rulers-button" class="square" title="Toggle rulers" data-help-release="index" data-help-entry="Rulers">
       <svg class="icons">
         <use href="/icons.svg#ruler" />
       </svg>
       <span class="button-text">Rulers</span>
+    </button>
+    <button id="tool-bright-button" class="square" title="Toggle brightness" data-help-release="index">
+      <svg class="icons">
+        <use href="/icons.svg#sun" />
+      </svg>
+      <span class="button-text">Bright</span>
     </button>
     <button id="tool-color-button" class="square" title="Toggle multicolor" data-help-release="index">
       <svg class="icons">

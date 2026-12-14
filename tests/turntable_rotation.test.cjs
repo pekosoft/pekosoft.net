@@ -79,3 +79,53 @@ test('without Web Animations the timestamp-driven rotation still works', () => {
   assert.equal(f.animations.length, 0);
   assert.equal(f.turntable.style.transform, 'rotate(27deg)');
 });
+
+test('rapid Stop and Play leave only one motor frame pending', () => {
+  const frames = new Map();
+  let nextId = 0;
+  const context = vm.createContext({
+    isAnimating: false, animationFrameId: null, lastFrameTime: 0,
+    animateTurntable() {},
+    requestAnimationFrame(callback) { frames.set(++nextId, callback); return nextId; },
+    cancelAnimationFrame(id) { frames.delete(id); }
+  });
+  vm.runInContext(js.slice(js.indexOf('function startAnimation()'), js.indexOf('function setupTurntableToolMenuPanel()')), context);
+  vm.runInContext('startAnimation(); stopAnimation(); startAnimation(); startAnimation()', context);
+  assert.deepEqual([...frames.keys()], [2]);
+  vm.runInContext('stopAnimation()', context);
+  assert.equal(frames.size, 0);
+});
+
+test('a full Timeline uses two paths and keeps the target step and speed slope', () => {
+  const traces = [];
+  const context = vm.createContext({
+    turntableTimelineSvg: { appendChild: node => traces.push(node) },
+    turntableSvgUtils: {
+      snapCoordinate: v => Math.floor(v) + 0.5,
+      createPath: props => ({ ...props, setAttribute(name, value) { this[name] = value; } })
+    },
+    speedHistory: Array.from({ length: 513 }, (_, i) => ({ rpm: i ? 45 : 33, speed: i ? 34 : 33 })),
+    showTimelineRPM: true, showTimelineSpeed: true, timelineHeight: 100,
+    getTimelineY: rpm => 100 - rpm, getTimelineSampleX: index => index * 8,
+    getCssVariable: name => name
+  });
+  vm.runInContext(js.slice(js.indexOf('  if (speedHistory.length > 1) {'), js.indexOf('  if (showTimelinePlayhead && speedHistory.length > 0)')), context);
+  assert.equal(traces.length, 2);
+  assert.match(traces[0].d, /^M0\.5 67\.5 L8\.5 66\.5 /);
+  assert.match(traces[1].d, /^M0\.5 67\.5 H8\.5V55\.5 /);
+  assert.match(traces[1].d, /H4096\.5V55\.5$/);
+});
+
+test('unavailable log storage does not stop logging in the current session', () => {
+  let writes = 0;
+  const panel = { value: '' };
+  const context = vm.createContext({
+    Date, lastLogTime: 0, timelineStorageAvailable: true, turntableText: panel,
+    getTimelineRPM: () => 45, currentSpeed: 45, state: { spr: 60 / 45, dps: 270 },
+    speedHistory: [], localStorage: { setItem() { writes++; throw new Error('Quota exceeded'); } }
+  });
+  vm.runInContext(js.slice(js.indexOf('function logRPM()'), js.indexOf('function getTurntableTimelineHeight()')), context);
+  vm.runInContext('logRPM(); lastLogTime = 0; logRPM()', context);
+  assert.equal(writes, 1);
+  assert.equal(panel.value.split('\n').filter(Boolean).length, 2);
+});

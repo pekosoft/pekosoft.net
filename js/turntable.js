@@ -251,6 +251,7 @@ let followTimeline = localStorage.getItem('turntable.timeline_follow') === null
   : localStorage.getItem('turntable.timeline_follow') === 'true';
 let speedHistory = [];
 let lastLogTime = 0;
+let timelineStorageAvailable = true;
 let lastTimelineSampleTime = -Infinity;
 const TURNTABLE_GRAPH_OFFSET = 0;
 const TURNTABLE_TIMELINE_WIDTH = 4096;
@@ -265,6 +266,7 @@ const state = {
 // State
 let isPlaying = false;
 let isAnimating = false;
+let animationFrameId = null;
 let isScratching = false;
 let isDragging = false;
 let wasPlaying = false;
@@ -341,7 +343,13 @@ function startAnimation() {
   if (isAnimating) return;
   isAnimating = true;
   lastFrameTime = 0;
-  requestAnimationFrame(animateTurntable);
+  animationFrameId = requestAnimationFrame(animateTurntable);
+}
+
+function stopAnimation() {
+  if (animationFrameId !== null) cancelAnimationFrame(animationFrameId);
+  animationFrameId = null;
+  isAnimating = false;
 }
 
 function setupTurntableToolMenuPanel() {
@@ -382,6 +390,8 @@ rpmInput.setAttribute('min', minRPM);
 rpmInput.setAttribute('max', maxRPM);
 sprField.setAttribute('min', minSPR);
 sprField.setAttribute('max', maxSPR);
+dpsField.setAttribute('min', minRPM * 6);
+dpsField.setAttribute('max', maxRPM * 6);
 
 updateAllFields();
 updateActualSpeed(currentSpeed);
@@ -525,7 +535,7 @@ function recordTimelineSample(timestamp) {
   turntableTimelineFollow?.followRatio(getTimelinePlayheadRatio());
 }
 
-function logRPM(time) {
+function logRPM() {
   const now = Date.now();
   if (now - lastLogTime < 1000) return;
   lastLogTime = now;
@@ -543,8 +553,19 @@ function logRPM(time) {
   turntableText.value += logLine;
   turntableText.scrollTop = turntableText.scrollHeight;
 
-  localStorage.setItem("turntable.panel", turntableText.value);
-  localStorage.setItem("turntable.speed_history", JSON.stringify(speedHistory));
+  if (!timelineStorageAvailable) return;
+  try {
+    // Keep the full current session in Panel, but only persist a recent tail.
+    const text = turntableText.value;
+    const limit = 256 * 1024;
+    const tailStart = Math.max(0, text.length - limit);
+    const nextLine = tailStart ? text.indexOf('\n', tailStart) : -1;
+    localStorage.setItem("turntable.panel", text.slice(nextLine < text.length - 1 && nextLine >= 0 ? nextLine + 1 : tailStart));
+    localStorage.setItem("turntable.speed_history", JSON.stringify(speedHistory));
+  } catch {
+    // Storage quotas or disabled persistence must never interrupt the motor.
+    timelineStorageAvailable = false;
+  }
 }
 
 function getTurntableTimelineHeight() {
@@ -596,50 +617,29 @@ function redrawTimeline() {
     });
   }
 
-  const rpmLayer = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-  const speedLayer = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-  rpmLayer.setAttribute('class', 'turntable-timeline-rpm');
-  speedLayer.setAttribute('class', 'turntable-timeline-speed');
-  if (showTimelineSpeed) turntableTimelineSvg.appendChild(speedLayer);
-  if (showTimelineRPM) turntableTimelineSvg.appendChild(rpmLayer);
-
-  speedHistory.forEach((sample, index) => {
-    if (index === 0) return;
-
-    const previous = speedHistory[index - 1];
-    const previousX = getTimelineSampleX(index - 1);
-    const x = getTimelineSampleX(index);
-    const previousRPMY = getTimelineY(previous.rpm, timelineHeight);
-    const rpmY = getTimelineY(sample.rpm, timelineHeight);
-    const previousSpeedY = getTimelineY(previous.speed, timelineHeight);
-    const speedY = getTimelineY(sample.speed, timelineHeight);
-
-    if (showTimelineRPM) {
-      rpmLayer.appendChild(turntableSvgUtils.createLine({
-        x1: previousX,
-        y1: previousRPMY,
-        x2: x,
-        y2: previousRPMY,
-        color: getCssVariable('--color1')
-      }));
-      rpmLayer.appendChild(turntableSvgUtils.createLine({
-        x1: x,
-        y1: previousRPMY,
-        x2: x,
-        y2: rpmY,
-        color: getCssVariable('--color1')
-      }));
-    }
-    if (showTimelineSpeed) {
-      speedLayer.appendChild(turntableSvgUtils.createLine({
-        x1: previousX,
-        y1: previousSpeedY,
-        x2: x,
-        y2: speedY,
-        color: getCssVariable('--color2')
-      }));
-    }
-  });
+  if (speedHistory.length > 1) {
+    const { createPath, snapCoordinate } = turntableSvgUtils;
+    const rpmPoints = [];
+    const speedPoints = [];
+    speedHistory.forEach((sample, index) => {
+      const x = snapCoordinate(getTimelineSampleX(index));
+      if (showTimelineRPM) {
+        const y = snapCoordinate(getTimelineY(sample.rpm, timelineHeight));
+        rpmPoints.push(index === 0 ? `M${x} ${y}` : `H${x}V${y}`);
+      }
+      if (showTimelineSpeed) {
+        speedPoints.push(`${index === 0 ? 'M' : 'L'}${x} ${snapCoordinate(getTimelineY(sample.speed, timelineHeight))}`);
+      }
+    });
+    const addTrace = (points, className, color) => {
+      if (!points.length) return;
+      const path = createPath({ d: points.join(' '), color });
+      path.setAttribute('class', className);
+      turntableTimelineSvg.appendChild(path);
+    };
+    addTrace(speedPoints, 'turntable-timeline-speed', getCssVariable('--color2'));
+    addTrace(rpmPoints, 'turntable-timeline-rpm', getCssVariable('--color1'));
+  }
 
   if (showTimelinePlayhead && speedHistory.length > 0) {
     const playheadX = getTimelineSampleX(speedHistory.length - 1);
@@ -726,6 +726,7 @@ function getCssVariable(name) {
 
 // Animation loop
 function animateTurntable(timestamp) {
+  animationFrameId = null;
   if (!isAnimating) return;
   if (!lastFrameTime) lastFrameTime = timestamp;
   const deltaTime = timestamp - lastFrameTime;
@@ -787,8 +788,8 @@ function animateTurntable(timestamp) {
   if (!isScratching) renderPlatter(currentSpeed, deltaTime, currentSpeed === motorTargetSpeed);
 
   recordTimelineSample(timestamp);
-  logRPM(timestamp);
-  requestAnimationFrame(animateTurntable);
+  logRPM();
+  animationFrameId = requestAnimationFrame(animateTurntable);
 }
 
 // Button logic
@@ -812,8 +813,9 @@ togglePlayButton.addEventListener('click', () => {
 });
 
 btnStop.addEventListener('click', () => {
+  cancelScratch();
   isPlaying = false;
-  isAnimating = false;
+  stopAnimation();
   currentSpeed = 0;
   freezePlatter();
   setPlatterAngle(0);
@@ -889,8 +891,8 @@ sprField.addEventListener('input', () => {
 
 dpsField.addEventListener('input', () => {
   const val = parseFloat(dpsField.value);
-  if (isNaN(val)) return;
   const newRPM = val / 6;
+  if (!Number.isFinite(newRPM) || newRPM < minRPM || newRPM > maxRPM) return;
   targetSpeed = newRPM;
   updateStateFromRPM(newRPM);
   clearButtonHighlight();
@@ -899,6 +901,10 @@ dpsField.addEventListener('input', () => {
     updateActualSpeed(currentSpeed);
   }
   saveSettings();
+});
+
+dpsField.addEventListener('blur', () => {
+  dpsField.value = state.dps.toFixed(3);
 });
 
 reverseButton.addEventListener('click', () => {
@@ -937,8 +943,9 @@ resetButton.addEventListener('click', () => {
   tempoBend.setEnabled(false);
   bendButton.classList.remove('button-on');
   bendButton.setAttribute('aria-pressed', 'false');
+  cancelScratch();
   isPlaying = false;
-  isAnimating = false;
+  stopAnimation();
   togglePlayButton.classList.remove('button-on');
   isTonePlaying = false;
   applySoundButtonUI();
@@ -971,6 +978,8 @@ resetButton.addEventListener('click', () => {
   btn12in.classList.add('button-on');
 
   // Reset panel and timeline
+  lastLogTime = 0;
+  timelineStorageAvailable = true;
   turntableText.value = "";
   speedHistory = [];
   lastTimelineSampleTime = -Infinity;
@@ -1216,20 +1225,27 @@ function moveScratch(x, y) {
   scheduleScratchIdleMute();
 }
 
+function cancelScratch() {
+  const pointer = scratchPointerId;
+  scratchPointerId = null;
+  isDragging = false;
+  isScratching = false;
+  wasPlaying = false;
+  scratchLastMoveTime = 0;
+  clearTimeout(scratchIdleMuteTimer);
+  scratchIdleMuteTimer = null;
+  if (pointer !== null && turntable.hasPointerCapture(pointer)) {
+    turntable.releasePointerCapture(pointer);
+  }
+}
+
 function endScratch() {
   if (!isDragging) {
     scratchPointerId = null;
     return;
   }
-  isDragging = false;
-  isScratching = false;
-  scratchPointerId = null;
   isPlaying = wasPlaying;
-  scratchLastMoveTime = 0;
-  if (scratchIdleMuteTimer) {
-    clearTimeout(scratchIdleMuteTimer);
-    scratchIdleMuteTimer = null;
-  }
+  cancelScratch();
   if (isPlaying) {
     if (!torqueMode) {
       currentSpeed = getMotorTargetSpeed();

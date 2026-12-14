@@ -381,7 +381,7 @@
   </svg>
   <div class="justify">
     <h1>Panel <span class="object">module</span></h1>
-    Text-based output showing timestamp, selected RPM and actual platter speed. Updates once per second.
+    Text-based output showing timestamp, selected RPM and actual platter speed. Updates once per second. The most recent entries are kept between visits.
   </div>
 </div>
 

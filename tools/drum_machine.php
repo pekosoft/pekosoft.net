@@ -359,6 +359,7 @@
   <script src="/js/recording_playlist_store.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/recording_playlist_store.js'); ?>"></script>
   <script src="/js/audio.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/audio.js'); ?>"></script>
   <script src="/js/history.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/history.js'); ?>"></script>
+  <script src="/js/tap_tempo.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/tap_tempo.js'); ?>"></script>
   <script src="/js/<?php echo $release; ?>.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/' . $release . '.js'); ?>"></script>
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/elements/beta_footer.php"); ?>
 </body>

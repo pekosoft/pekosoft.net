@@ -170,6 +170,14 @@
 </div>
 
 <div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#tap_pad"></use></svg>
+  <div class="justify">
+    <h1>Tap <span class="object">button</span></h1>
+    Tap along with the music to fill the BPM field and set the Timeline’s BPM ruler. Playback speed stays unchanged.
+  </div>
+</div>
+
+<div class="feature-row border">
   <svg class="standard-image-help">
     <use href="/icons.svg#reset"></use>
   </svg>

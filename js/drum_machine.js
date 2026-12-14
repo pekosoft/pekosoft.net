@@ -440,7 +440,7 @@
       this.activeSources = new Set();
       this.lastMetersActivitySec = 0;
       this.paintGesture = null;
-      this.tapTimes = [];
+      this.tapSession = window.PekoTapTempo.createSession();
       this.tapFlashTimer = null;
       this.timelineEvents = [];
       this.timelineAnimationFrame = null;
@@ -2593,22 +2593,10 @@
 
     tapTempo() {
       if (this.isRecording || this.isCountingIn) return;
-      const now = performance.now();
-      if (this.tapTimes.length && now - this.tapTimes[this.tapTimes.length - 1] > 2000) {
-        this.tapTimes = [];
-      }
-      this.tapTimes.push(now);
-      this.tapTimes = this.tapTimes.slice(-6);
-
-      this.elements.tap.classList.add("button-on");
-      window.clearTimeout(this.tapFlashTimer);
-      this.tapFlashTimer = window.setTimeout(() => this.elements.tap.classList.remove("button-on"), 90);
+      const bpm = this.tapSession.tap();
+      this.tapFlashTimer = window.PekoTapTempo.flash(this.elements.tap, this.tapFlashTimer);
       this.vibrate(8);
-
-      if (this.tapTimes.length < 2) return;
-      const intervals = this.tapTimes.slice(1).map((time, index) => time - this.tapTimes[index]);
-      const average = intervals.reduce((sum, interval) => sum + interval, 0) / intervals.length;
-      this.setBpm(60000 / average);
+      if (bpm > 0) this.setBpm(bpm);
     }
 
     setBpm(value) {
@@ -2867,7 +2855,7 @@
       this.renderRecordingPlaylist();
       this.state = createDefaultState();
       this.history.clear();
-      this.tapTimes = [];
+      this.tapSession.reset();
       this.timelineEvents = [];
       this.applyMasterGain();
       this.saveState();

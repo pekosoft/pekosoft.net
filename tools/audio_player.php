@@ -167,6 +167,13 @@
           <span class="button-text">Sound</span>
         </button>
 
+        <?php if (!$isVideoPlayer): ?>
+        <button id="tap-button" class="square" type="button" title="Tap tempo">
+          <svg class="icons"><use href="/icons.svg#tap_pad" /></svg>
+          <span class="button-text">Tap</span>
+        </button>
+        <?php endif; ?>
+
         <button id="reset-button" class="square" title="Reset to default">
           <svg class="icons">
             <use href="/icons.svg#reset" />
@@ -686,6 +693,9 @@
   <script src="/js/recording_playlist_store.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/recording_playlist_store.js'); ?>"></script>
   <script src="/js/audio_formats.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/audio_formats.js'); ?>"></script>
   <script src="/js/audio_handoff.js?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/audio_handoff.js') ?>"></script>
+  <?php if (!$isVideoPlayer): ?>
+  <script src="/js/tap_tempo.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/tap_tempo.js'); ?>"></script>
+  <?php endif; ?>
   <script src="/js/player.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/player.js'); ?>"></script>
   <script src="/js/player_markers.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/player_markers.js'); ?>"></script>
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/elements/beta_footer.php"); ?>

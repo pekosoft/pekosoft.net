@@ -23,12 +23,14 @@ function createMachine(saved = {}) {
   };
   vm.createContext(context);
   vm.runInContext(storageSource, context);
+  vm.runInContext(fs.readFileSync(require.resolve('../js/tap_tempo.js'), 'utf8'), context);
   vm.runInContext(source.replace('  document.addEventListener("DOMContentLoaded",', `
     globalThis.api = { DrumMachine, createDefaultState, normalizeState, loadState, normalizeRecording, timeAtStep, stepAtTime };
     document.addEventListener("DOMContentLoaded",
   `), context);
   const machine = Object.create(context.api.DrumMachine.prototype);
   machine.state = context.api.loadState();
+  machine.tapSession = context.window.PekoTapTempo.createSession();
   machine.voiceFlashTimers = new Map();
   machine.visualTimers = new Set();
   context.window.clearTimeout = () => {};

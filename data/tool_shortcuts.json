@@ -24,6 +24,7 @@
       ["C", "#copy-audio-button", "Copy audio", ["Timeline|Copy"]],
       ["A", "#add-playlist-snapshot-button", "Add edited audio to Playlist", ["Controls|Add"]],
       ["S", "#download-button", "Download audio", ["Controls|Download"]],
+      ["T", "#tap-button", "Tap tempo", ["Controls|Tap"]],
       ["G", "#guides-button", "Toggle guides", ["Timeline|Guides"]],
       ["Q", "#rulers-button", "Toggle rulers", ["Timeline|Rulers"]],
       ["H", "#timeline-bright-button", "Toggle brightness", ["Timeline|Bright"]],

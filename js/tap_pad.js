@@ -4,6 +4,7 @@
 let tapHistory = [];
 let averageBpm = 0;
 
+const { bpmBetween: bpmBetweenTaps } = window.PekoTapTempo;
 const MIN_TAPS_FOR_AVG = 4; // 4 taps = 3 intervals
 const RESET_GAP_MS = 8000; // Timeout value for Timer
 
@@ -429,7 +430,7 @@ tapButton.addEventListener("click", () => {
       diff = 0;
       currentBpm = 0;
     } else {
-      currentBpm = diff > 0 ? 60000 / diff : 0;
+      currentBpm = bpmBetweenTaps(0, diff);
     }
   }
 
@@ -448,7 +449,7 @@ tapButton.addEventListener("click", () => {
   if (tapHistory.length >= MIN_TAPS_FOR_AVG) {
     const intervals = tapHistory.length - 1;
     const totalTime = tapHistory[tapHistory.length - 1].time - tapHistory[0].time;
-    averageBpm = totalTime > 0 ? (intervals * 60000) / totalTime : 0;
+    averageBpm = bpmBetweenTaps(0, totalTime, intervals);
 
     averageBpmInput.value = averageBpm.toFixed(3);
     tapButton.innerText = Math.round(averageBpm);
@@ -869,7 +870,7 @@ function syncStatsFromHistory() {
 
   if (taps > 1) {
     const diff = tapHistory[taps - 1].time - tapHistory[taps - 2].time;
-    currentBpm = diff > 0 ? 60000 / diff : 0;
+    currentBpm = bpmBetweenTaps(0, diff);
     currentBpmInput.value = currentBpm.toFixed(3);
   } else {
     currentBpmInput.value = "0";
@@ -878,7 +879,7 @@ function syncStatsFromHistory() {
   if (taps >= MIN_TAPS_FOR_AVG) {
     const intervals = taps - 1;
     const totalTime = tapHistory[taps - 1].time - tapHistory[0].time;
-    averageBpm = totalTime > 0 ? (intervals * 60000) / totalTime : 0;
+    averageBpm = bpmBetweenTaps(0, totalTime, intervals);
 
     averageBpmInput.value = averageBpm.toFixed(3);
     tapButton.innerText = Math.round(averageBpm);
@@ -910,9 +911,7 @@ function averageBpmAtIndex(i) {
 
   const intervals = i; // intervals since first tap
   const totalTime = tapHistory[i].time - tapHistory[0].time;
-  if (totalTime <= 0) return 0;
-
-  return (intervals * 60000) / totalTime;
+  return bpmBetweenTaps(0, totalTime, intervals);
 }
 
 function redrawTimeline() {

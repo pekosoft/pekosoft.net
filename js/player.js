@@ -2949,6 +2949,17 @@ if (waveformColorButton) {
     });
 }
 
+const playerTapButton = document.getElementById('tap-button');
+if (playerTapButton) {
+    const tapSession = window.PekoTapTempo.createSession();
+    let flashTimer;
+    playerTapButton.addEventListener('click', () => {
+        const bpm = tapSession.tap();
+        flashTimer = window.PekoTapTempo.flash(playerTapButton, flashTimer);
+        if (bpm > 0) setBpmValue(bpm);
+    });
+}
+
 if (bpmInput) {
     bpmInput.addEventListener('change', () => {
         setBpmValue(bpmInput.value);

@@ -52,8 +52,6 @@
   <div id="controls-container" class="container">
     <div class="module-body controls border">
       <div class="controls-buttons wrapper">
-        <button id="guitar-prev-shape" type="button" class="square" title="Previous shape" aria-label="Previous shape" disabled><svg class="icons" aria-hidden="true"><use href="/icons.svg#arrow_left" /></svg><span class="button-text">Previous</span></button>
-        <button id="guitar-next-shape" type="button" class="square" title="Next shape" aria-label="Next shape" disabled><svg class="icons" aria-hidden="true"><use href="/icons.svg#arrow_right" /></svg><span class="button-text">Next</span></button>
         <button id="guitar-loop" class="square" type="button" title="Loop selected chord" aria-pressed="false"><svg class="icons" aria-hidden="true"><use href="/icons.svg#loop" /></svg><span class="button-text">Loop</span></button>
         <button id="guitar-record-audio" class="square" type="button" title="Record audio" aria-label="Record audio" data-help-entry="Record audio" aria-pressed="false" data-pcm-worklet-url="/js/pcm_recorder.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/pcm_recorder.js'); ?>"><svg class="icons" aria-hidden="true"><use href="/icons.svg#record" /></svg><span class="button-text">Record audio</span></button>
         <button id="sound-master-button" class="square button-on" type="button" title="Toggle all sounds" aria-pressed="true"><svg class="icons" aria-hidden="true"><use href="/icons.svg#sound" /></svg><span class="button-text">Sound</span></button>
@@ -75,7 +73,7 @@
         <div class="pair"><label for="guitar-string-sound">Strings:</label><select id="guitar-string-sound"><option value="acoustic">Acoustic</option><option value="classical">Classical</option><option value="electric">Electric</option><option value="fuzz">Fuzz guitar</option></select></div>
         <div class="pair"><label for="guitar-fret-count">Frets:</label><select id="guitar-fret-count"><option value="12">12</option><option value="22">22</option><option value="24">24</option></select></div>
         <div class="pair"><label for="guitar-bend-value" data-help-entry="Bend">Bend:</label><input type="number" id="guitar-bend-value" value="0" min="-200" max="200" step="1" aria-label="Bend in cents" data-help-entry="Bend"></div>
-        <div class="pair"><label for="guitar-shape-count">Shape:</label><input id="guitar-shape-count" type="text" value="—" readonly></div>
+        <div class="pair"><label for="guitar-shape-count">Shape:</label><select id="guitar-shape-count" disabled><option value="">—</option></select></div>
         <div class="pair"><label for="volume-value" title="Set volume" data-help-kind="slider">Volume:</label><input type="number" id="volume-value" data-range-value="volume-slider" value="100" min="0" max="100" step="1" data-help-kind="slider"></div>
       </div>
       <div class="controls-sliders">
@@ -94,6 +92,7 @@
         <div class="controls-knob"><button id="guitar-strum-speed-knob" class="knob-control" type="button" title="Set speed" aria-label="Speed" aria-controls="guitar-strum-speed" data-control-menu-knob></button><span>Speed</span></div>
         <div class="controls-knob"><button id="guitar-root-knob" class="knob-control" type="button" title="Choose chord root" aria-label="Root" aria-controls="guitar-root" data-control-menu-knob></button><span>Root</span></div>
         <div class="controls-knob"><button id="guitar-type-knob" class="knob-control" type="button" title="Choose chord type" aria-label="Type" aria-controls="guitar-type" data-control-menu-knob></button><span>Type</span></div>
+        <div class="controls-knob"><button id="guitar-shape-knob" class="knob-control" type="button" title="Choose chord shape" aria-label="Shape" aria-controls="guitar-shape-count" data-control-menu-knob disabled></button><span>Shape</span></div>
         <div class="controls-knob"><button id="guitar-bend-knob" class="knob-control" type="button" role="slider" title="Bend pitch; release to return to neutral" aria-label="Bend" aria-controls="guitar-bend-value" aria-valuemin="-200" aria-valuemax="200" aria-valuenow="0" data-help-entry="Bend"></button><span>Bend</span></div>
         <div class="controls-knob"><button id="guitar-capo-knob" class="knob-control" type="button" title="Set capo" aria-label="Capo" aria-controls="guitar-capo" data-control-menu-knob></button><span>Capo</span></div>
       </div>

@@ -82,9 +82,7 @@
   const capoControl = document.getElementById('guitar-capo');
   const root = document.getElementById('guitar-root');
   const type = document.getElementById('guitar-type');
-  const prev = document.getElementById('guitar-prev-shape');
-  const next = document.getElementById('guitar-next-shape');
-  const count = document.getElementById('guitar-shape-count');
+  const shapeMenu = document.getElementById('guitar-shape-count');
   let chordName = '';
   const capo = () => Number(capoControl.value) || 0;
   const tuning = document.getElementById('guitar-tuning');
@@ -289,18 +287,19 @@
     if (shape) shape.forEach((fret, string) => {
       select(grid.querySelector('[data-string="' + string + '"][data-fret="' + fret + '"]'));
     });
-    prev.disabled = shapeIndex <= 0;
-    next.disabled = shapeIndex >= shapes.length - 1;
-    count.value = shape ? (shapeIndex + 1) + ' / ' + shapes.length : 'None';
+    shapeMenu.value = shape ? String(shapeIndex) : '';
+    window.syncControlMenuKnob?.(shapeMenu);
     describe();
   }
 
   function clearShapes() {
+    if (!lookupActive) return;
     lookupActive = false;
     shapes = [];
     shapeIndex = 0;
-    count.value = '—';
-    prev.disabled = next.disabled = true;
+    shapeMenu.replaceChildren(new Option('—', ''));
+    shapeMenu.disabled = true;
+    window.syncControlMenuKnob?.(shapeMenu);
   }
 
   function updateShapes(keepCurrent = false) {
@@ -308,11 +307,18 @@
     const current = keepCurrent ? frets() : null;
     shapes = theory.voicings(Number(root.value), Number(type.value), 36, openStrings(), Number(fretCount.value));
     shapeIndex = current ? Math.max(0, shapes.findIndex(shape => shape.every((fret, string) => fret === current[string]))) : 0;
+    shapeMenu.replaceChildren(...(shapes.length
+      ? shapes.map((_, index) => new Option((index + 1) + ' / ' + shapes.length, String(index)))
+      : [new Option('None', '')]));
+    shapeMenu.disabled = !shapes.length;
     showShape();
   }
   [root, type].forEach(menu => menu.addEventListener('change', () => updateShapes()));
-  prev.addEventListener('click', () => { if (shapeIndex > 0) { shapeIndex--; showShape(); } });
-  next.addEventListener('click', () => { if (shapeIndex < shapes.length - 1) { shapeIndex++; showShape(); } });
+  shapeMenu.addEventListener('change', () => {
+    if (shapeMenu.disabled) return;
+    shapeIndex = Number(shapeMenu.value);
+    showShape();
+  });
   capoControl.addEventListener('change', () => { localStorage.setItem('guitar.capo', capo()); describe(); });
   tuning.addEventListener('change', () => {
     localStorage.setItem('guitar.tuning', tuning.value);

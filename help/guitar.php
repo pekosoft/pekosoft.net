@@ -65,10 +65,10 @@
 </div>
 
 <div class="feature-row border">
-  <svg class="standard-image-help"><use href="/icons.svg#arrow_right"></use></svg>
+  <svg class="standard-image-help"><use href="/icons.svg#knob"></use></svg>
   <div class="justify">
-    <h1>Previous / Next <span class="object">buttons</span></h1>
-    Step through fingerings for the selected Root and Type that fit the displayed fret range. You can still select frets by hand; the Panel identifies the notes you select.
+    <h1>Shape <span class="object">knob and menu</span></h1>
+    Choose a shape for the selected Root and Type within the displayed fret range. Turn the knob or select a numbered shape from the menu. You can still select frets by hand; the Panel identifies the notes you select.
   </div>
 </div>
 

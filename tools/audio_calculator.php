@@ -36,6 +36,12 @@
         <svg class="icons" aria-hidden="true"><use href="/icons.svg#sun" /></svg>
         <span class="button-text">Bright</span>
       </button>
+      <button id="reset-button" class="square" title="Reset to default">
+        <svg class="icons" role="img">
+          <use href="/icons.svg#reset" />
+        </svg>
+        <span class="button-text">Reset</span>
+      </button>
     </div>
   </div>
 
@@ -172,14 +178,7 @@
         <div class="controls-knob"><button id="amplitude-knob" class="knob-control" type="button" title="Amplitude" aria-label="Amplitude"></button><span>Amplitude</span></div>
       </div>
     </div>
-    <div class="module-footer wrapper colored">
-      <button id="reset-button" class="square" title="Reset to default">
-        <svg class="icons" role="img">
-          <use href="/icons.svg#reset" />
-        </svg>
-        <span class="button-text">Reset</span>
-      </button>
-    </div>
+    <div class="module-footer wrapper colored"></div>
   </div>
 
   <!-- TIMELINE -->

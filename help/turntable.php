@@ -235,6 +235,14 @@
   </div>
 </div>
 
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#record"></use></svg>
+  <div class="justify">
+    <h1>Record <span class="object">button</span></h1>
+    Select Record in Controls to capture the Turntable tone as the platter plays or is scratched. Select it again to stop and download a mono WAV. Recording follows Volume, works with Sound off and does not use the microphone. Recording stops and downloads automatically after 15 minutes.
+  </div>
+</div>
+
 <div class="feature-row border"><svg class="standard-image-help">
     <use href="/icons.svg?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg'); ?>#number_33"></use>
   </svg>

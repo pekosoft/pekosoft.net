@@ -165,6 +165,11 @@
           <span class="button-text">Sound</span>
         </button>
 
+        <button id="turntable-record" class="square" type="button" title="Record" aria-label="Record" aria-pressed="false" data-help-entry="Record" data-pcm-worklet-url="/js/pcm_recorder.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/pcm_recorder.js'); ?>">
+          <svg class="icons" aria-hidden="true"><use href="/icons.svg#record" /></svg>
+          <span class="button-text">Record</span>
+        </button>
+
         <!-- RPM Buttons -->
         <button id="8-button" class="square" data-rpm="8" title="Set RPM to 8">
           <svg class="icons">
@@ -417,6 +422,7 @@
   <script src="/js/drag.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/drag.js'); ?>"></script>
   <script src="/js/svg_utils.js"></script>
   <script src="/js/tempo_bend.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/tempo_bend.js'); ?>"></script>
+  <script src="/js/mono_wav_recorder.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/mono_wav_recorder.js'); ?>"></script>
   <script src="/js/<?php echo $release; ?>.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/' . $release . '.js'); ?>"></script>
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/elements/footer.php"); ?>
 </body>

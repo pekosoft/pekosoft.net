@@ -246,7 +246,7 @@ function setToneType(value) {
     toneTypeSelect.value = toneType;
     window.syncControlMenuKnob?.(toneTypeSelect);
   }
-  if (isTonePlaying && toneVoice) {
+  if (toneVoice) {
     stopTone();
   }
 }
@@ -1433,6 +1433,19 @@ toggleSoundButton.addEventListener('click', () => {
     touchMetersActivity(audioContext.currentTime);
   }
   updateMetersSourceBridge();
+});
+
+window.bindMonoWavRecorder({
+  button: document.getElementById('turntable-record'),
+  getSource: () => {
+    const audio = ensureAudioContext();
+    return { audio, source: meterVolumeGain };
+  },
+  filename: 'pekosoft_turntable',
+  onStatus: message => {
+    const status = document.querySelector('[data-status-text]');
+    if (status) status.textContent = message;
+  }
 });
 
 window.addEventListener('pekosoft:global-sound-change', () => {

@@ -33,23 +33,13 @@
   <div class="justify"><h1 data-help-entry="Instrument rulers">Rulers <span class="object">button</span></h1>Shows or hides the Instrument’s axis labels without hiding the selected cell’s channel count. The grid expands when Rulers is off. <span class="default">Default: on.</span></div>
 </div>
 
-<div class="feature-row border">
-  <svg class="standard-image-help">
-    <use href="/icons.svg#reset"></use>
-  </svg>
-  <div class="justify">
-    <h1>Reset <span class="object">button</span></h1>
-    Restores the calculator and Timeline illustration to their default values.
-  </div>
-</div>
-
 <div class="feature-row module">
   <svg class="standard-image-help">
     <use href="/icons.svg#controls"></use>
   </svg>
   <div class="justify">
     <h1>Controls <span class="object">module</span></h1>
-    Buttons, fields, menus, knobs and sliders are collected in the Controls module. Knobs sit in their own section below the fields and menus. Bit depth, Sam. rate and Channels stay synchronized with the grid. Window, Frequency and Amplitude control the Timeline illustration.
+    Buttons, fields, menus, knobs and sliders are collected in the Controls module. Knobs sit in their own section below the fields and menus. Bit depth, Sam. rate and Channels stay synchronized with the grid. Window, Frequency and Amplitude control the Timeline illustration. Reset in the footer restores the default calculator and illustration values.
   </div>
 </div>
 
@@ -200,6 +190,16 @@
   <div class="justify">
     <h1>Preset <span class="object">menu</span></h1>
     Applies a common bit depth, sample rate and channel count combination.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help">
+    <use href="/icons.svg#reset"></use>
+  </svg>
+  <div class="justify">
+    <h1>Reset <span class="object">button</span></h1>
+    Restores the calculator and Timeline illustration to their default values.
   </div>
 </div>
 

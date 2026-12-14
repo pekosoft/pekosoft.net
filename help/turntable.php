@@ -212,7 +212,7 @@
 </div>
 
 <div class="feature-row border"><svg class="standard-image-help">
-    <use href="/icons.svg?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg'); ?>#rpm_33"></use>
+    <use href="/icons.svg?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg'); ?>#number_33"></use>
   </svg>
   <div class="justify">
     <h1>RPM <span class="object">buttons</span></h1>
@@ -322,7 +322,7 @@
 </div>
 
 <div class="feature-row border"><svg class="standard-image-help">
-    <use href="/icons.svg?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg'); ?>#rpm_33"></use>
+    <use href="/icons.svg?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg'); ?>#number_33"></use>
   </svg>
   <div class="justify">
     <h1>RPM <span class="object">button</span></h1>

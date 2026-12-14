@@ -833,15 +833,6 @@ function drawReferenceLines(timelineHeight) {
   guidesLayer.setAttribute('class', 'turntable-timeline-guides');
   turntableTimelineSvg.appendChild(guidesLayer);
 
-  if (window.PekoBrightGuides?.getTimelineBright()) {
-    const boundary = turntableTimelineRulers?.getVisible()
-      ? [[TURNTABLE_TIMELINE_WIDTH, 0, TURNTABLE_TIMELINE_WIDTH, timelineHeight], [TURNTABLE_TIMELINE_WIDTH, timelineHeight, 0, timelineHeight]]
-      : [[0, 0, TURNTABLE_TIMELINE_WIDTH, 0], [TURNTABLE_TIMELINE_WIDTH, 0, TURNTABLE_TIMELINE_WIDTH, timelineHeight], [TURNTABLE_TIMELINE_WIDTH, timelineHeight, 0, timelineHeight], [0, timelineHeight, 0, 0]];
-    boundary.forEach(([x1, y1, x2, y2]) => {
-      guidesLayer.appendChild(turntableSvgUtils.createLine({ x1, y1, x2, y2, color: guideColor, snap: false }));
-    });
-  }
-
   if (turntableTimelineRulers?.getVisible()) return;
   refSpeeds.forEach(rpm => {
     const y = Math.floor(getTimelineY(rpm, timelineHeight)) + 0.5;

@@ -3980,17 +3980,6 @@ function drawReferenceLines() {
     staticCanvasCtx.strokeStyle = grey1;
     staticCanvasCtx.setLineDash([]);
 
-    if (showGuides && window.PekoBrightGuides?.getTimelineBright()) {
-        staticCanvasCtx.beginPath();
-        if (showRulers) {
-            staticCanvasCtx.moveTo(staticCanvas.width - 0.5, 0);
-            staticCanvasCtx.lineTo(staticCanvas.width - 0.5, staticCanvas.height);
-        } else {
-            staticCanvasCtx.rect(0.5, 0.5, staticCanvas.width - 1, staticCanvas.height - 1);
-        }
-        staticCanvasCtx.stroke();
-    }
-
     for (let channel = 0; channel < channels; channel++) {
         const top = channel * channelHeight;
         const amp = channelHeight / 2;

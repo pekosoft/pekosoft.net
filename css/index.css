@@ -703,6 +703,20 @@ body:not(.hide-module-footers) .container > .module-body:has(+ .module-footer) {
   overflow-y: hidden;
 }
 
+/* Frame the viewport, not the plot that scrolls inside it. */
+#timeline-container:has(#timeline-bright-button.button-on) :is(.player-ruler-layout, .timeline-ruler-layout):has(> .timeline-scroll) {
+  position: relative;
+}
+
+#timeline-container:has(#timeline-bright-button.button-on) :is(.player-ruler-layout, .timeline-ruler-layout):has(> .timeline-scroll)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  border: 1px solid var(--white);
+  pointer-events: none;
+}
+
 #timeline-container .timeline-ruler-layout {
   --timeline-axis-width: 48px;
   --timeline-ruler-height: 24px;

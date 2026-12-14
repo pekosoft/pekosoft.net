@@ -117,11 +117,14 @@ test('official Play and swipe sequences start with Metronome and keep Tap Pad th
   }
 });
 
-test('Contact remains in the TOC and both Play sequences', () => {
+test('Contact remains in the TOC and only the official Play sequence', () => {
   const toc = fs.readFileSync(path.join(root, 'elements', 'burger.php'), 'utf8');
   const script = fs.readFileSync(path.join(root, 'js', 'index.js'), 'utf8');
   assert.match(toc, /data-href="\/contact" title="Contact"/);
-  assert.equal([...script.matchAll(/^\s*'\/contact',?\s*$/gm)].length, 2);
+  const official = script.match(/const OFFICIAL_SITE_PLAY_SEQUENCE = \[([\s\S]*?)\];/)[1];
+  const beta = script.match(/const BETA_SITE_PLAY_SEQUENCE = \[([\s\S]*?)\];/)[1];
+  assert.match(official, /'\/contact'/);
+  assert.doesNotMatch(beta, /'\/contact'/);
 });
 
 test('the current page, its Tool entry and the tool of contextual pages are marked in the TOC', () => {

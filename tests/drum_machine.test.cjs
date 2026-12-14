@@ -199,7 +199,7 @@ test('Drum Machine matches Metronome beat timing and count at 120 BPM and other 
   const metronomeSource = fs.readFileSync(path.join(__dirname, '..', 'js', 'metronome.js'), 'utf8');
   const schedulerSource = metronomeSource.slice(
     metronomeSource.indexOf('function playMetronome() {'),
-    metronomeSource.indexOf('function stopMetronome() {')
+    metronomeSource.indexOf("document.addEventListener('visibilitychange'")
   );
   for (const bpm of [60, 120, 180]) {
     const { machine, context, clicks, advance } = createTransport();
@@ -208,11 +208,21 @@ test('Drum Machine matches Metronome beat timing and count at 120 BPM and other 
     machine.state.metronome = true;
     machine.isPlaying = true;
     Object.assign(context, {
-      audioContext: machine.audioContext,
+      audioContext: Object.assign(machine.audioContext, { state: "running" }),
       getValidatedBPM: () => bpm,
       tick: time => beats.push(time),
       nextTickTime: 0,
-      setTimeout: context.window.setTimeout
+      isPlaying: true,
+      metronomeTimer: null,
+      beatHistory: [],
+      beatInBar: -1,
+      scheduledBPM: null,
+      lastTickTime: null,
+      pendulumDirection: -30,
+      METRONOME_MIN_LEAD: 0.006,
+      METRONOME_LOOKAHEAD: 0.1,
+      setTimeout: context.window.setTimeout,
+      clearTimeout: context.window.clearTimeout
     });
     vm.runInContext(`${schedulerSource}\nplayMetronome();`, context);
     machine.startGuide();

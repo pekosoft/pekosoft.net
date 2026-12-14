@@ -312,7 +312,7 @@ test('menu knobs use existing choices, change handling and defaults', () => {
     set value(next) { value = next; options.forEach(option => { option.selected = option.value === next; }); }
   };
   const attributes = new Map();
-  const knob = { style: { setProperty() {} }, setAttribute: (name, label) => attributes.set(name, label) };
+  const knob = { style: { setProperty() {} }, hasAttribute: name => attributes.has(name), setAttribute: (name, label) => attributes.set(name, label) };
   const window = { getDefaultBeatSound: () => 'hat' };
   const context = vm.createContext({
     window, Event, MutationObserver: class { constructor(sync) { observe = sync; } observe() {} },

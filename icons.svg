@@ -1588,6 +1588,10 @@
 <rect x="128" y="128" width="128" height="64"></rect><rect x="0" y="256" width="256" height="64"></rect><rect x="192" y="384" width="64" height="64"></rect>
 </symbol>
 
+<symbol id="plectrum" viewBox="0 0 512 512">
+  <path d="M256 32C140 32 56 75 56 154c0 83 80 209 163 294 23 24 51 24 74 0 83-85 163-211 163-294C456 75 372 32 256 32Z" />
+</symbol>
+
 <symbol id="plus" viewBox="0 0 512 512">
   <path d="M224 96H288V224H416V288H288V416H224V288H96V224H224V96Z" />
 </symbol>

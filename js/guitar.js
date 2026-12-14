@@ -98,6 +98,24 @@
   const neckStage = grid.closest('.guitar-neck-stage');
   const neckScroll = grid.closest('.guitar-neck-scroll');
   const instrument = grid.closest('#tool-container');
+  function updateFretNumberVisibility() {
+    if (!grid.classList.contains('show-rulers')) return;
+    const portrait = grid.classList.contains('rotated');
+    const range = document.createRange();
+    const labels = [...grid.querySelectorAll('[data-fret-number]:not([hidden])')].map(label => {
+      range.selectNodeContents(label);
+      const bounds = range.getBoundingClientRect();
+      return { label, start: portrait ? bounds.top : bounds.left, end: portrait ? bounds.bottom : bounds.right };
+    });
+    // Keep the octave labeled. Use actual text bounds without changing any fret tracks.
+    labels.sort((a, b) => (b.label.dataset.fretNumber === '12') - (a.label.dataset.fretNumber === '12'));
+    const visible = [];
+    for (const entry of labels) {
+      const fits = visible.every(other => entry.end + 2 <= other.start || other.end + 2 <= entry.start);
+      entry.label.style.visibility = fits ? '' : 'hidden';
+      if (fits) visible.push(entry);
+    }
+  }
   function updateRotation() {
     if (!grid.classList.contains('rotated')) {
       neckStage.classList.remove('rotated');
@@ -105,6 +123,7 @@
       neckStage.style.removeProperty('height');
       grid.style.removeProperty('--rotate-source-width');
       grid.style.removeProperty('--rotate-cross-size');
+      updateFretNumberVisibility();
       return;
     }
     neckStage.classList.add('rotated');
@@ -133,6 +152,7 @@
     grid.style.setProperty('--rotate-cross-size', height + 'px');
     neckStage.style.width = height + 'px';
     neckStage.style.height = width + 'px';
+    updateFretNumberVisibility();
   }
   const rulers = document.getElementById('guitar-rulers');
   const bright = document.getElementById('guitar-bright');

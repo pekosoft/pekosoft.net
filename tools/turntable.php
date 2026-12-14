@@ -126,7 +126,7 @@
         <svg class="icons" aria-hidden="true"><use href="/icons.svg#ruler" /></svg>
         <span class="button-text">Rulers</span>
       </button>
-      <button id="instrument-bright-button" data-help-entry="Instrument bright" class="square" type="button" title="Toggle bright diameter guides" aria-pressed="false">
+      <button id="instrument-bright-button" data-help-entry="Instrument bright" class="square" type="button" title="Toggle bright guides" aria-pressed="false">
         <svg class="icons" aria-hidden="true"><use href="/icons.svg#sun" /></svg>
         <span class="button-text">Bright</span>
       </button>

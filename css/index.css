@@ -1618,14 +1618,15 @@ li h1 img {
   font-weight: normal;
 }
 
-.index-page .releases::after {
+.index-page .releases > .empty-card {
+  display: none;
   background-color: var(--grey1);
 }
 
-/* Fill a single empty slot, not a row with several missing cards. */
+/* Show only the empty cards that complete the final row. */
 @container site-content (width < 1040px) {
-  .index-page .releases:has(> .item:nth-child(2n + 1):last-child)::after {
-    content: "";
+  .index-page .releases > .item:nth-child(2n + 1) + .empty-card {
+    display: block;
   }
 }
 
@@ -1634,8 +1635,10 @@ li h1 img {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  .index-page .releases:has(> .item:nth-child(4n + 3):last-child)::after {
-    content: "";
+  .index-page .releases:has(> .item:nth-child(4n + 1) + .empty-card) > .empty-card,
+  .index-page .releases:has(> .item:nth-child(4n + 2) + .empty-card) > .empty-card:not(:last-child),
+  .index-page .releases > .item:nth-child(4n + 3) + .empty-card {
+    display: block;
   }
 }
 

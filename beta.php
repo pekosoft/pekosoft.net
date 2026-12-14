@@ -134,6 +134,9 @@
       </a>
       <p>For visualizing tempo.</p>
     </div>
+    <div class="empty-card" aria-hidden="true"></div>
+    <div class="empty-card" aria-hidden="true"></div>
+    <div class="empty-card" aria-hidden="true"></div>
   </div>
 
   <div class="index-site-info">

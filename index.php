@@ -71,6 +71,9 @@ if (!in_array($requestPath, ['/', '/index.php'], true)) {
       </a>
       <p>For visualizing RPM.</p>
     </div>
+    <div class="empty-card" aria-hidden="true"></div>
+    <div class="empty-card" aria-hidden="true"></div>
+    <div class="empty-card" aria-hidden="true"></div>
 
   </div>
 

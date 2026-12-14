@@ -39,7 +39,10 @@ Use the same alphabetical order on the Beta page, in the TOC, in Beta Help and i
 
 The front page and Beta page share the tool-card grid in `css/index.css`, with
 16px transparent row and column gaps that reveal the page background. Card
-content is centered, with 12px top padding and 8px side and bottom padding.
+content is centered, with 12px top padding and 8px side and bottom padding. Complete a partial final row
+with empty cards in the same background as the real cards. Match the active
+column count as the layout changes. Empty cards have no text, links, or keyboard
+focus and are hidden from assistive technology. Do not add a row to a full grid.
 
 ## What Pekosoft stands for
 

@@ -1490,16 +1490,17 @@ const BETA_SITE_PLAY_SEQUENCE = [
   '/about?t=system',
   '/about?t=tuner',
   '/about?t=video_player',
-  '/about?t=visualizer',
-  '/contact',
-  '/updates'
+  '/about?t=visualizer'
 ];
 
 let sitePlayTimer = null;
 
+function getSitePlayMode() {
+  return document.getElementById('play-site-button')?.dataset.sitePlaySequence === 'beta' ? 'beta' : 'official';
+}
+
 function getSitePlaySequence() {
-  const sequence = document.getElementById('play-site-button')?.dataset.sitePlaySequence;
-  return sequence === 'beta' ? BETA_SITE_PLAY_SEQUENCE : OFFICIAL_SITE_PLAY_SEQUENCE;
+  return getSitePlayMode() === 'beta' ? BETA_SITE_PLAY_SEQUENCE : OFFICIAL_SITE_PLAY_SEQUENCE;
 }
 
 function normalizePageRef(ref) {
@@ -1520,12 +1521,12 @@ function getCurrentPageRef() {
 }
 
 function isSitePlayActive() {
-  return localStorage.getItem(SITE_PLAY_STORAGE_KEY) === 'true';
+  return localStorage.getItem(SITE_PLAY_STORAGE_KEY) === getSitePlayMode();
 }
 
 function setSitePlayActive(active) {
   if (active) {
-    localStorage.setItem(SITE_PLAY_STORAGE_KEY, 'true');
+    localStorage.setItem(SITE_PLAY_STORAGE_KEY, getSitePlayMode());
   } else {
     localStorage.removeItem(SITE_PLAY_STORAGE_KEY);
   }
@@ -1574,7 +1575,7 @@ function scheduleSitePlayAdvance() {
   }
 
   sitePlayTimer = window.setTimeout(() => {
-    window.location.href = next;
+    if (isSitePlayActive()) window.location.href = next;
   }, SITE_PLAY_TIMER_MS);
 }
 

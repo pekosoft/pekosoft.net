@@ -319,7 +319,9 @@
       return sequence.findIndex(ref => normalize(ref) === normalize(window.location.pathname));
     };
     let timer;
-    const active = () => localStorage.getItem(playbackKey) === 'true';
+    const active = () => nativePlay && typeof window.isSitePlayActive === 'function'
+      ? window.isSitePlayActive()
+      : localStorage.getItem(playbackKey) === 'true';
     const update = () => {
       play.classList.toggle('button-on', active());
       play.setAttribute('aria-pressed', String(active()));

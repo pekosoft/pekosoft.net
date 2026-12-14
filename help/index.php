@@ -660,7 +660,7 @@
 
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#play"></use></svg>
-  <div class="justify"><h1>Play <span class="object">button</span></h1>Cycles through pages automatically. Home, Previous page, Play and Next page are at the top of the Menu. Selecting a page or pressing Escape stops Play.</div>
+  <div class="justify"><h1>Play <span class="object">button</span></h1>Cycles through pages automatically. Beta and official pages have separate Play cycles. Home, Previous page, Play and Next page are at the top of the Menu. Selecting a page or pressing Escape stops Play.</div>
 </div>
 
 <div class="feature-row border">

@@ -1294,7 +1294,6 @@
       button.disabled = !hasDisplayedMeters;
       button.classList.toggle('grey', !hasDisplayedMeters);
     });
-    if (loudnessReset) loudnessReset.hidden = !getDisplayedModes().includes('loudness');
     updateMonoButton();
   }
 

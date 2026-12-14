@@ -222,7 +222,7 @@
       </svg>
       <span class="button-text">Color</span>
     </button>
-    <button id="meters-loudness-reset-button" class="square" title="Reset loudness measurement" aria-label="Reset loudness" hidden data-help-release="index" data-help-entry="Reset loudness">
+    <button id="meters-loudness-reset-button" class="square" title="Reset loudness measurement" aria-label="Reset loudness" data-help-release="index" data-help-entry="Reset loudness">
       <svg class="icons">
         <use href="/icons.svg#reset" />
       </svg>

@@ -151,42 +151,42 @@
         <!-- RPM Buttons -->
         <button id="8-button" class="square" data-rpm="8" title="Set RPM to 8">
           <svg class="icons">
-            <use href="/icons.svg#rpm_8" />
+            <use href="/icons.svg#number_8" />
           </svg>
           <span class="button-text">8</span>
         </button>
 
         <button id="16-button" class="square" data-rpm="16.667" title="Set RPM to 16 ⅔">
           <svg class="icons">
-            <use href="/icons.svg#rpm_16" />
+            <use href="/icons.svg?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg'); ?>#rpm_16" />
           </svg>
           <span class="button-text">16 ⅔</span>
         </button>
 
         <button id="22-button" class="square" data-rpm="22.5" title="Set RPM to 22.5">
           <svg class="icons">
-            <use href="/icons.svg#rpm_22" />
+            <use href="/icons.svg?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg'); ?>#rpm_22" />
           </svg>
           <span class="button-text">22.5</span>
         </button>
 
         <button id="33-button" class="square" data-rpm="33.333" title="Set RPM to 33 ⅓">
           <svg class="icons">
-            <use href="/icons.svg#rpm_33" />
+            <use href="/icons.svg?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg'); ?>#rpm_33" />
           </svg>
           <span class="button-text">33 ⅓</span>
         </button>
 
         <button id="45-button" class="square" data-rpm="45" title="Set RPM to 45">
           <svg class="icons">
-            <use href="/icons.svg#rpm_45" />
+            <use href="/icons.svg?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg'); ?>#rpm_45" />
           </svg>
           <span class="button-text">45</span>
         </button>
 
         <button id="78-button" class="square" data-rpm="78" title="Set RPM to 78">
           <svg class="icons">
-            <use href="/icons.svg#rpm_78" />
+            <use href="/icons.svg?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg'); ?>#rpm_78" />
           </svg>
           <span class="button-text">78</span>
         </button>

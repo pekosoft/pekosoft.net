@@ -17,24 +17,25 @@ Use the same order for the four official tools on the front page, in the TOC, in
 
 ## Beta tools
 
-Use the same tool names and order on the Beta page and in Beta Help. Both General Help and Beta Help link the tool names to their public tool pages.
+Use the same alphabetical order on the Beta page, in the TOC, in Beta Help and in Beta navigation. Both General Help and Beta Help link the tool names to their tool pages.
 
+- **Audio Calculator**
 - **Audio Player**
-- **Video Player**
-- **Visualizer**
 - **BPM Circle**
 - **BPM Curve**
-- **Clock**
 - **Circle Of Fifths**
+- **Clock**
 - **Drum Machine**
+- **Guitar**
+- **Icons**
+- **Notepad**
+- **Piano**
 - **Reference**
+- **Speech**
 - **System**
 - **Tuner**
-- **Notepad**
-- **Speech**
-- **Audio Calculator**
-- **Piano**
-- **Icons**
+- **Video Player**
+- **Visualizer**
 
 The front page and Beta page share the tool-card grid in `css/index.css`, with
 16px transparent row and column gaps that reveal the page background. Card
@@ -390,6 +391,8 @@ The project sits in the space between music production, web tools, and mathemati
 
 The front page focuses on the official tools without an updates feed. Updates remain available from the TOC. Updates restores the last successfully loaded page from `localStorage`, or the last available page if the saved page no longer exists. Share opens a sharing action rather than a page and is available in Settings after Fullscreen.
 
+Keep the regular Play round and the Beta Play round separate. Regular Play wraps to the Pekosoft front page, and Beta Play wraps to Beta. Shared pages such as Contact and Updates belong to the regular round, not the Beta round.
+
 Grid, Size, Alpha and the custom background picker live on `/dev`, not in Settings or General Help. Their saved preferences still apply sitewide through the shared settings code. Their contextual Help links open General Help without targeting a removed entry.
 
 Content panels, including Help, History, Contact and the front-page credits, have black backgrounds so their text does not sit directly on the page texture or custom bitmap. Keep section gaps and grid gutters transparent. Preserve the developer Alpha control's explicit module transparency.
@@ -445,7 +448,9 @@ To recover from an incomplete deployment, run Deploy site manually on `main` wit
 - Describe correlation cursors by the values they represent: current, minimum and maximum. Do not list their colors or the color of the readout.
 - Keep information needed to use a feature: interactions, units, ranges, defaults, signal meanings and the behavior of named controls such as Color, Bright, Alpha and Font. Actual data measurements such as System's screen dimensions and pixel ratio, or an adjustable Icons grid size, retain their relevant units. These are functional values, not descriptions of cosmetic styling.
 - Implementation documentation may specify CSS sizes, palette values and rendering details. Keep those details out of user-facing prose.
-- Format About headings as `Metronome 1.0 (13-12-2026)` for tools and `Pekosoft 2.0 (13-12-2026)` for the site, using the saved release metadata.
+- Format About and History headings from the recorded release name, version and date: `Metronome 1.0 (13-12-2026)`, `Pekosoft 2.0 (13-12-2026)`, or `Guitar 1.0 Beta (XX-XX-2026)` for an undated Beta tool. Keep the Beta marker and placeholder until an official release is set.
+- Start a new tool’s History with `Introducing: Pekosoft <Tool>.` Follow with one short sentence about what the tool is for, then `Initial release.` Do not open with `Added` or list controls and modules. Example: Introducing: Pekosoft Guitar. A playable six-string fretboard for exploring and identifying chords. Initial release.
+- For later History entries, describe what changed in plain language. Use concise past-tense wording such as `Added`, `Improved` or `Fixed`.
 - Apply this convention before adding or changing any user-facing text. Check related entries for the same issue and centralize shared behavior in General Help rather than repeating it in every tool's Help.
 
 ## Code naming convention
@@ -1034,7 +1039,9 @@ The source is public on GitHub under the [Source Available — All Rights Reserv
 
 ## Current status
 
-Metronome, BPM Calculator, Tap Pad and Turntable are the official tools. Other tools on the Beta page are available for testing.
+[Pekosoft 2.0](https://github.com/pekosoft/pekosoft.net/releases/tag/v2.0) is live. The official About and History records are dated 13-12-2026. It shipped with Metronome 1.0, BPM Calculator 3.0, Tap Pad 1.0 and Turntable 1.0. Other tools on the Beta page are available for testing.
+
+Use major.minor versions. A new tool going official or an official tool receiving a minor release is a reason to bump Pekosoft’s minor version. If multiple tools ship together, bump Pekosoft once and list the included tool versions in its GitHub release notes. Leave unchanged tools at their existing versions. Routine fixes can deploy without a version bump. Tag each official Pekosoft release at the exact deployed commit and keep its About, History and GitHub release information aligned.
 
 ## Donations
 
@@ -1051,20 +1058,23 @@ Pekosoft is free and ad-free. Donations are welcome through the bitcoin-only add
 
 ### Beta tools
 
-- **Player** - For playing, recording and editing audio.
-- **Visualizer** - For visualizing tempo.
+- **Audio Calculator** - For calculating audio values.
+- **Audio Player** - For playing, recording and editing audio.
 - **BPM Circle** - For visualizing note values.
 - **BPM Curve** - For creating tempo curves.
-- **Clock** - For viewing local time and date.
 - **Circle Of Fifths** - For exploring harmony.
+- **Clock** - For viewing local time and date.
 - **Drum Machine** - For making beats.
-- **Reference** - For looking up music and timing references.
+- **Guitar** - For playing guitar.
+- **Icons** - For previewing and editing icons.
+- **Notepad** - For writing notes.
+- **Piano** - For playing piano.
+- **Reference** - For looking up musical references.
+- **Speech** - For turning text into speech.
 - **System** - For viewing computer specs.
 - **Tuner** - For tuning instruments.
-- **Notepad** - For writing and keeping session notes.
-- **Audio Calculator** - For calculating resolution and size.
-- **Piano** - For playing, recording and visualizing pitch.
-- **Icons** - Free music icons.
+- **Video Player** - For playing, recording and editing video.
+- **Visualizer** - For visualizing tempo.
 
 ### Recording playlists across tabs
 

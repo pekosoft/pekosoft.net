@@ -49,38 +49,56 @@ function drawDiameterGuides() {
   const platter = platterWrapper.getBoundingClientRect();
   if (!bounds.width || !bounds.height || !platter.width) return;
 
-  const centerX = platter.left - bounds.left + platter.width / 2;
-  const centerY = platter.top - bounds.top + platter.height / 2;
   const rulers = instrumentGuides.classList.contains('show-rulers');
+  const bright = instrumentGuides.classList.contains('bright-guides');
   const style = getComputedStyle(instrumentGuides);
+  const color = style.color;
   const left = rulers ? parseFloat(style.getPropertyValue('--diameter-ruler-left')) : 0;
   const top = rulers ? parseFloat(style.getPropertyValue('--diameter-ruler-top')) : 0;
-  const svg = window.PekoSvgUtils;
-  const lines = [];
-  const labels = [];
-  instrumentGuides.setAttribute('viewBox', `0 0 ${bounds.width} ${bounds.height}`);
+  const width = bounds.width - left;
+  const height = bounds.height - top;
+  if (width <= 0 || height <= 0) return;
 
-  for (const [index, inches] of [7, 10, 12].entries()) {
-    const radius = platter.width / 2 * inches / 12;
-    for (const side of [-1, 1]) {
-      const x = centerX + side * radius;
-      const y = centerY + side * radius;
-      lines.push(svg.createLine({ x1: x, y1: top, x2: x, y2: bounds.height }));
-      lines.push(svg.createLine({ x1: left, y1: y, x2: bounds.width, y2: y }));
-    }
-    if (rulers) {
-      labels.push(svg.createText({
-        text: `${inches}″`, x: left - 6, y: centerY + radius + 4, textAnchor: 'end'
-      }));
-      const cm = Number((inches * 2.54).toFixed(2));
-      const x = Math.min(bounds.width - 3, centerX + radius + 3);
-      labels.push(svg.createText({
-        text: String(cm), x, y: top - (index === 1 ? 19 : 4), textAnchor: 'end'
-      }));
-    }
+  const centerX = platter.left - bounds.left + platter.width / 2 - left;
+  const centerY = platter.top - bounds.top + platter.height / 2 - top;
+  const svg = window.PekoSvgUtils;
+  const timeline = window.PekoSvgTimeline;
+  const horizontal = [{ position: centerX }];
+  const vertical = [{ position: centerY }];
+  for (const inches of [7, 10, 12]) {
+    const radius = platter.width * inches / 24;
+    // Keep the standard single label row even on narrow layouts.
+    const labelOnLeft = inches === 10 && platter.width < 460;
+    const cm = String(Number((inches * 2.54).toFixed(2)));
+    horizontal.push(
+      { position: centerX - radius, label: labelOnLeft ? cm : '', labelPosition: 'after' },
+      { position: centerX + radius, label: labelOnLeft ? '' : cm, labelPosition: 'before' }
+    );
+    vertical.push({ position: centerY - radius }, { position: centerY + radius, label: `${inches}″` });
   }
-  if (rulers) labels.push(svg.createText({ text: 'cm', x: left + 4, y: top - 4 }));
-  instrumentGuides.replaceChildren(...lines, ...labels);
+
+  instrumentGuides.setAttribute('viewBox', `0 0 ${bounds.width} ${bounds.height}`);
+  const guides = svg.createElement('g');
+  guides.setAttribute('transform', `translate(${left} ${top})`);
+  timeline.drawTickExtensions(guides, { width, height, horizontal, vertical, color });
+  instrumentGuides.replaceChildren(guides);
+  if (!rulers) return;
+
+  const makeRuler = (x, y, width, height) => {
+    const ruler = svg.createElement('svg');
+    svg.setAttributes(ruler, { x, y, width, height, viewBox: `0 0 ${width} ${height}` });
+    instrumentGuides.appendChild(ruler);
+    return ruler;
+  };
+  timeline.drawRulerCorner(makeRuler(0, 0, left, top), {
+    width: left, height: top, color, bright, sideBorders: true, title: 'cm'
+  });
+  timeline.drawHorizontalRuler(makeRuler(left, 0, width, top), {
+    width, height: top, ticks: horizontal, color, bright, sideBorders: true, leftBorder: false
+  });
+  timeline.drawVerticalRuler(makeRuler(0, top, left, height), {
+    width: left, height, ticks: vertical, color, bright, sideBorders: true
+  });
 }
 
 function updateInstrumentGuides() {

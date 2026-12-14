@@ -82,7 +82,7 @@
 }
 
 #tool-container .record-player {
-  --diameter-ruler-top: 38px;
+  --diameter-ruler-top: 24px;
   --diameter-ruler-left: 40px;
   position: relative;
 }
@@ -111,16 +111,6 @@
 
 #tool-container .record-player .diameter-guides.bright-guides {
   color: var(--white);
-}
-
-.diameter-guides line {
-  stroke: currentColor;
-  shape-rendering: crispEdges;
-}
-
-.diameter-guides text {
-  fill: currentColor;
-  font-size: 14px;
 }
 
 .label-overlay {

@@ -264,7 +264,8 @@ test('Instrument guides match the swing limits and instrument size while retaini
 test('pausing freezes the pendulum and cancels its animation', () => {
   const pendulum = createPendulum();
   Object.assign(pendulum, {
-    metronomeTimer: null, nextTickTime: 0, beatCount: 0, beatInBar: 0, lastTickTime: 0,
+    metronomeTimer: null, nextTickTime: 0, beatCount: 0, beatInBar: 0, lastTickTime: null,
+    startRequest: 0, scheduledClick: null, scheduledBPM: null,
     clearTimeout() {}, clearBlink() {}, updateBaseSignatureCircles() {}, updateMetersSourceBridge() {},
     togglePlayButton: { classList: { remove() {} } }
   });

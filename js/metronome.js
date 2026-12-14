@@ -73,6 +73,14 @@ let pendulumBeatInterval = 0;
 let pendulumPreviousInterval = 0;
 let pendulumFrame = null;
 let metronomeTimer = null;
+let scheduledClick = null;
+let scheduledBPM = null;
+let lastValidBPM = 120;
+let startRequest = 0;
+let lastHistorySave = -Infinity;
+let historyStorageAvailable = true;
+const METRONOME_LOOKAHEAD = 0.1;
+const METRONOME_MIN_LEAD = 0.006;
 let beatCount = 0;
 let beatInBar = -1;
 let signatureBeatEvents = [];
@@ -85,7 +93,6 @@ let followTimeline = localStorage.getItem('metronome.timeline_follow') === null
   ? !window.matchMedia('(prefers-reduced-motion: reduce)').matches
   : localStorage.getItem('metronome.timeline_follow') === 'true';
 const METRONOME_GRAPH_OFFSET = 0;
-let lastTop = { x: METRONOME_GRAPH_OFFSET, y: 0 };
 const METRONOME_TIMELINE_WIDTH = 4096;
 const METRONOME_TIMELINE_MIN_HEIGHT = 256;
 const METRONOME_BODY_WIDTH = 330;
@@ -548,8 +555,11 @@ function renderPanelView() {
 }
 
 function updateBPM(value, persist = true) {
-  const clamped = Math.min(Math.max(parseFloat(value), minBPM), maxBPM);
+  const parsed = parseFloat(value);
+  if (!Number.isFinite(parsed)) return;
+  const clamped = Math.min(Math.max(parsed, minBPM), maxBPM);
   const formatted = clamped.toFixed(3);
+  lastValidBPM = Number(formatted);
   bpmInput.value = formatted;
   bpmSlider.value = Math.round(clamped);
   updateMetronomeWeight(clamped);
@@ -595,7 +605,7 @@ function playClick(when, accented = false) {
     ? (accentStrongTone ? 1.55 : 1.25)
     : 1;
 
-  window.playTransientSound({
+  const voice = window.playTransientSound({
     audioContext,
     destinationNode: ensureMetersAnalyserNode(),
     tone,
@@ -608,6 +618,7 @@ function playClick(when, accented = false) {
   });
   touchMetersActivity(when);
   updateMetersSourceBridge();
+  return voice;
 }
 
 function schedulePendulumBeat(time, interval) {
@@ -628,39 +639,44 @@ function updateSignatureBeatActive(now) {
     signatureBeatActiveIndex = beat.index;
     changed = true;
   }
-  if (changed) updateBaseSignatureCircles();
+  if (changed) {
+    if (isBlinkOn) toggleBlink();
+    if (hapticMode && 'vibrate' in navigator) navigator.vibrate(10);
+    updateBaseSignatureCircles();
+  }
 }
 
 function animatePendulum() {
-  if (!isPlaying || pendulumBeatTime === null) return;
+  if (!isPlaying) return;
+  if (pendulumBeatTime === null) {
+    pendulumFrame = window.requestAnimationFrame(animatePendulum);
+    return;
+  }
   const now = audioContext.currentTime;
   updateSignatureBeatActive(now);
   const elapsed = now - pendulumBeatTime;
   const interval = elapsed < 0 ? pendulumPreviousInterval : pendulumBeatInterval;
   const motion = emulatePendulum
-    ? Math.sin(Math.PI * elapsed / interval)
+    ? Math.sin(Math.PI * Math.max(-1, Math.min(1, elapsed / interval)))
     : Math.max(-1, Math.min(1, elapsed / 0.05));
   const angle = pendulumDirection * motion;
   pendulum.style.transform = `rotate(${angle}deg)`;
   pendulumFrame = window.requestAnimationFrame(animatePendulum);
 }
 
-function tick(time, interval) {
+function tick(time, interval, bpm) {
   const signature = getSignatureValue();
   beatCount = beatHistory.length + 1;
-  beatInBar = (beatCount - 1) % signature.beatsPerBar;
+  beatInBar = (beatInBar + 1) % signature.beatsPerBar;
   schedulePendulumBeat(time, interval);
   scheduleSignatureBeat(time, beatInBar, interval);
   if (!isBeatMuted(beatInBar)) {
-    playClick(time, accentOn && beatInBar === 0);
+    scheduledClick = { time, voice: playClick(time, accentOn && beatInBar === 0) };
   }
-  if (isBlinkOn) toggleBlink();
-  if (hapticMode && 'vibrate' in navigator) navigator.vibrate(10);
 
   const durationMs = lastTickTime !== null ? (time - lastTickTime) * 1000 : 0;
   lastTickTime = time;
 
-  const bpm = getValidatedBPM() || 'Unknown';
   const timeString = new Date().toLocaleTimeString('en-US', {
     hour12: false,
     hour: '2-digit',
@@ -671,41 +687,86 @@ function tick(time, interval) {
 
   const logMessage = `[${timeString}] Beat: ${beatCount} | BPM: ${bpm.toFixed(3)} | Interval: ${durationMs.toFixed(3)} ms`;
   beatsPanelText += logMessage + "\n";
-  localStorage.setItem("metronome.panel", beatsPanelText);
 
   if (!showPanelTempi) {
     renderPanelView();
   }
 
   beatHistory.push({ time: time * 1000, bpm: bpm });
-  localStorage.setItem("metronome.beat_history", JSON.stringify(beatHistory));
+  saveBeatHistory();
 
   redrawTimeline();
-  updateBaseSignatureCircles();
+}
+
+function saveBeatHistory(force = false) {
+  const now = performance.now();
+  if (!historyStorageAvailable || (!force && now - lastHistorySave < 1000)) return;
+  lastHistorySave = now;
+  try {
+    localStorage.setItem("metronome.panel", beatsPanelText);
+    localStorage.setItem("metronome.beat_history", JSON.stringify(beatHistory));
+  } catch {
+    // Keep playback and the current session working when storage is full.
+    historyStorageAvailable = false;
+  }
 }
 
 function playMetronome() {
-  const scheduleAheadTime = 0.1;
-  function scheduler() {
-    const bpm = getValidatedBPM();
-    const tickInterval = 60 / bpm;
-    const currentTime = audioContext.currentTime;
-    while (nextTickTime < currentTime + scheduleAheadTime) {
-      tick(nextTickTime, tickInterval);
-      nextTickTime += tickInterval;
+  clearTimeout(metronomeTimer);
+  if (!isPlaying) return;
+
+  if (audioContext.state === 'running') {
+    const bpm = getValidatedBPM() ?? lastValidBPM;
+    const interval = 60 / bpm;
+    const now = audioContext.currentTime;
+    const earliest = now + METRONOME_MIN_LEAD;
+    if (nextTickTime === 0) {
+      nextTickTime = earliest;
+      beatInBar = beatHistory.length - 1;
+    } else if (bpm !== scheduledBPM && lastTickTime !== null && nextTickTime >= now) {
+      nextTickTime = Math.max(lastTickTime + interval, earliest);
     }
-    metronomeTimer = setTimeout(scheduler, 25);
+    scheduledBPM = bpm;
+
+    if (nextTickTime < now) {
+      const missed = Math.ceil((now - nextTickTime) / interval);
+      nextTickTime += missed * interval;
+      beatInBar += missed;
+      if (missed % 2) pendulumDirection *= -1;
+    }
+    if (nextTickTime < now + METRONOME_LOOKAHEAD) {
+      const time = Math.max(nextTickTime, earliest);
+      nextTickTime += interval;
+      tick(time, interval, bpm);
+    }
   }
-  if (nextTickTime === 0) {
-    nextTickTime = audioContext.currentTime + 0.001;
-  }
-  scheduler();
+  metronomeTimer = setTimeout(playMetronome, 25);
 }
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !isPlaying) return;
+  if (audioContext.state !== 'running') audioContext.resume().catch(() => {});
+  playMetronome();
+});
+window.addEventListener('pagehide', () => {
+  if (beatHistory.length) saveBeatHistory(true);
+});
 
 function stopMetronome() {
   clearTimeout(metronomeTimer);
   metronomeTimer = null;
   isPlaying = false;
+  startRequest++;
+  if (scheduledClick?.voice && scheduledClick.time > audioContext.currentTime) {
+    const { stopNode, volumeNode } = scheduledClick.voice;
+    const now = audioContext.currentTime;
+    volumeNode?.gain.cancelScheduledValues(now);
+    volumeNode?.gain.setValueAtTime(0, now);
+    stopNode?.stop(now);
+  }
+  scheduledClick = null;
+  if (lastTickTime !== null) saveBeatHistory(true);
+  scheduledBPM = null;
   nextTickTime = 0;
   beatCount = 0;
   beatInBar = -1;
@@ -730,7 +791,8 @@ function clearBeatSessionData() {
   signatureBeatActiveIndex = -1;
   lastTickTime = null;
   nextTickTime = 0;
-  lastTop = { x: METRONOME_GRAPH_OFFSET, y: 0 };
+  lastHistorySave = -Infinity;
+  historyStorageAvailable = true;
   pendulumDirection = -30;
   pendulum.style.transition = 'none';
   pendulum.style.transform = 'rotate(0deg)';
@@ -749,7 +811,8 @@ async function startMetronome() {
     alert(`Please enter a valid BPM between ${minBPM} and ${maxBPM}.`);
     return;
   }
-  if (audioContext.state === 'suspended') {
+  const request = ++startRequest;
+  if (audioContext.state !== 'running') {
     try {
       await audioContext.resume();
     } catch (e) {
@@ -757,7 +820,7 @@ async function startMetronome() {
       return;
     }
   }
-  if (isPlaying) return;
+  if (isPlaying || request !== startRequest) return;
   isPlaying = true;
   togglePlayButton.classList.add("button-on");
   updateMetersSourceBridge();
@@ -811,7 +874,6 @@ function redrawTimeline() {
     }
   });
   metronomeTimelineSvg.innerHTML = '';
-  lastTop = { x: METRONOME_GRAPH_OFFSET, y: timelineHeight };
 
   drawReferenceLines(timelineHeight);
   if (show_guides && metronomeTimelineRulers?.getVisible()) {
@@ -820,41 +882,29 @@ function redrawTimeline() {
     });
   }
 
-  const barsLayer = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-  const lineLayer = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-  barsLayer.setAttribute('class', 'metronome-timeline-bars');
-  lineLayer.setAttribute('class', 'metronome-timeline-line');
-  metronomeTimelineSvg.appendChild(barsLayer);
-  metronomeTimelineSvg.appendChild(lineLayer);
-
-  for (let i = 0; i < beatHistory.length; i++) {
+  const { createPath, snapCoordinate } = metronomeSvgUtils;
+  const regularBars = [];
+  const accentedBars = [];
+  const line = [];
+  const bottom = snapCoordinate(timelineHeight);
+  const visibleBeats = Math.min(beatHistory.length, Math.floor((METRONOME_TIMELINE_WIDTH - METRONOME_GRAPH_OFFSET) / 10));
+  for (let i = 0; i < visibleBeats; i++) {
     const bpm = Number(beatHistory[i].bpm) || 0;
-    const x = METRONOME_GRAPH_OFFSET + Math.round((i + 1) * 10);
-    const height = Math.min(timelineHeight, Math.max(0, bpm));
-    const topY = timelineHeight - height;
-    const isAccentBeat = accentOn && (i % beatsPerBar === 0);
-    const strokeColor = isAccentBeat ? accentColor : primaryColor;
-
-    barsLayer.appendChild(metronomeSvgUtils.createLine({
-      x1: x,
-      y1: topY,
-      x2: x,
-      y2: timelineHeight,
-      color: strokeColor
-    }));
-
-    if (i > 0) {
-      lineLayer.appendChild(metronomeSvgUtils.createLine({
-        x1: x,
-        y1: topY,
-        x2: lastTop.x,
-        y2: lastTop.y,
-        color: primaryColor
-      }));
-    }
-
-    lastTop = { x, y: topY };
+    const x = snapCoordinate(METRONOME_GRAPH_OFFSET + (i + 1) * 10);
+    const y = snapCoordinate(timelineHeight - Math.min(timelineHeight, Math.max(0, bpm)));
+    const bars = accentOn && i % beatsPerBar === 0 ? accentedBars : regularBars;
+    bars.push(`M${x} ${y}V${bottom}`);
+    line.push(`${i ? 'L' : 'M'}${x} ${y}`);
   }
+  const addTrace = (commands, color, className) => {
+    if (!commands.length) return;
+    const path = createPath({ d: commands.join(' '), color });
+    path.setAttribute('class', className);
+    metronomeTimelineSvg.appendChild(path);
+  };
+  addTrace(regularBars, primaryColor, 'metronome-timeline-bars');
+  addTrace(accentedBars, accentColor, 'metronome-timeline-bars');
+  addTrace(line, primaryColor, 'metronome-timeline-line');
 
   if (showTimelinePlayhead && beatHistory.length > 0) {
     const playheadX = getMetronomeTimelinePlayheadX();
@@ -1071,8 +1121,15 @@ function loadSettings() {
     beatsPanelText = savedPanel;
   }
   if (savedBeats) {
-    beatHistory = JSON.parse(savedBeats);
-    beatCount = beatHistory.length;
+    try {
+      const history = JSON.parse(savedBeats);
+      if (Array.isArray(history)) {
+        beatHistory = history.filter(beat => Number.isFinite(beat?.bpm));
+        beatCount = beatHistory.length;
+      }
+    } catch (_) {
+      // Ignore unreadable history rather than preventing playback.
+    }
   }
 
   normalizeBaseInfoState(hasSavedBaseMode);
@@ -1322,7 +1379,10 @@ if (followButton) {
     updateTimelineControlButtons();
   });
 }
-bpmInput.addEventListener('input', () => updateBPM(parseFloat(bpmInput.value)));
+bpmInput.addEventListener('input', () => updateBPM(bpmInput.value));
+bpmInput.addEventListener('blur', () => {
+  if (getValidatedBPM() === null) updateBPM(lastValidBPM);
+});
 
 function finishTempoBend() {
   tempoBend.finish();

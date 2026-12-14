@@ -150,7 +150,7 @@
   </svg>
   <div class="justify">
     <h1>Play <span class="object">button</span></h1>
-    Toggles play. Pausing keeps the pendulum in place. <span class="default">Default: off.</span>
+    Toggles play. Pausing keeps the pendulum in place. If playback is interrupted, missed beats are skipped and the rhythm resumes without catch-up clicks. <span class="default">Default: off.</span>
   </div>
 </div>
 

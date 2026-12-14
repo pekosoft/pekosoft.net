@@ -30,7 +30,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#ruler"></use></svg>
   <div class="justify">
     <h1>Instrument rulers <span class="object">button</span></h1>
-    Rulers shows inches at the left and centimeters across the top when Instrument guides are visible. <span class="default">Default: on.</span>
+    Rulers shows inches at the left and centimeters across the top, independently of Guides. <span class="default">Default: on.</span>
   </div>
 </div>
 

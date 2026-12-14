@@ -81,6 +81,42 @@
   height: 100%;
 }
 
+.diameter-guides {
+  color: var(--grey2);
+  z-index: 2;
+}
+
+.diameter-guides.bright-guides {
+  color: var(--white);
+}
+
+.diameter-guides .diameter-ring {
+  border-color: currentColor;
+}
+
+.diameter-ruler {
+  position: absolute;
+  top: 7%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  user-select: none;
+  white-space: nowrap;
+}
+
+.ring-7 > .diameter-ruler {
+  top: 25%;
+  left: 17%;
+}
+
+.ring-10 > .diameter-ruler {
+  top: 25%;
+  left: 83%;
+}
+
+.diameter-guides:not(.show-rulers) .diameter-ruler {
+  display: none;
+}
+
 .label-overlay {
   position: absolute;
   top: 50%;

@@ -12,6 +12,7 @@
     "metronome.show_guides",
     "metronome.instrument_guides",
     "turntable.show_guides",
+    "turntable.instrument_guides",
     "bpm_circle.show_guides",
     "bpm_curve.guides",
     "bpm_curve.timeline_guides",
@@ -50,7 +51,8 @@
     "drum_machine.rulers",
     "player.rulers",
     "tap_pad.rulers",
-    "turntable.rulers"
+    "turntable.rulers",
+    "turntable.instrument_rulers"
   ];
   const nestedStateFields = {
     "bpm_calculator.state": ["showGuides"],
@@ -177,7 +179,7 @@
     const registry = getRegistry();
     if (!Object.keys(registry).length) {
       storageKeys.forEach((key) => {
-        registry[key] = key === "metronome.instrument_guides" ? false : getGlobal();
+        registry[key] = ["metronome.instrument_guides", "turntable.instrument_guides"].includes(key) ? false : getGlobal();
       });
     }
     guideButtons().forEach((button) => {

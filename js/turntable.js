@@ -31,6 +31,36 @@ const labelArt = document.getElementById('turntable-label-art');
 const labelFile = document.getElementById('turntable-label-file');
 const labelImport = document.getElementById('turntable-label-import');
 const labelClear = document.getElementById('turntable-label-clear');
+const instrumentGuides = document.getElementById('instrument-guides');
+const instrumentDisplay = [
+  ['guides', () => false, 'pekosoft:guides-global-change'],
+  ['rulers', window.PekoRulers.getGlobal, 'pekosoft:rulers-global-change'],
+  ['bright', window.PekoBrightGuides.getGlobal, 'pekosoft:bright-guides-global-change']
+].map(([name, fallback, event]) => ({
+  name, fallback, event,
+  key: `turntable.instrument_${name}`,
+  button: document.getElementById(`instrument-${name}-button`)
+}));
+
+function updateInstrumentGuides() {
+  for (const { name, key, fallback, button } of instrumentDisplay) {
+    const enabled = window.PekoGuides.getModuleState(key, fallback());
+    button.classList.toggle('button-on', enabled);
+    button.setAttribute('aria-pressed', String(enabled));
+    if (name === 'guides') instrumentGuides.hidden = !enabled;
+    if (name === 'rulers') instrumentGuides.classList.toggle('show-rulers', enabled);
+    if (name === 'bright') instrumentGuides.classList.toggle('bright-guides', enabled);
+  }
+}
+
+for (const { key, button, event } of instrumentDisplay) {
+  button.addEventListener('click', () => {
+    localStorage.setItem(key, String(button.getAttribute('aria-pressed') !== 'true'));
+    updateInstrumentGuides();
+  });
+  window.addEventListener(event, updateInstrumentGuides);
+}
+updateInstrumentGuides();
 const MAX_RECORD_ART_SIZE = 2048;
 let labelArtSelection = 0;
 
@@ -970,9 +1000,9 @@ resetButton.addEventListener('click', () => {
   currentSpeedButton = btn33;
   updateButtonHighlight();
 
-  document.querySelector('.ring-7').classList.add('hidden');
-  document.querySelector('.ring-10').classList.add('hidden');
-  document.querySelector('.ring-12').classList.remove('hidden');
+  document.querySelector('.record-diameters .ring-7').classList.add('hidden');
+  document.querySelector('.record-diameters .ring-10').classList.add('hidden');
+  document.querySelector('.record-diameters .ring-12').classList.remove('hidden');
   btn7in.classList.remove('button-on');
   btn10in.classList.remove('button-on');
   btn12in.classList.add('button-on');
@@ -1015,12 +1045,17 @@ resetButton.addEventListener('click', () => {
     'turntable.timeline_playhead',
     'turntable.timeline_follow',
     'turntable.rulers',
+    'turntable.instrument_rulers',
+    'turntable.instrument_bright',
     'turntable.hole_mode',
     'turntable.jukebox',
     'turntable.label_s',
     'turntable.label_l'
   ].forEach(key => localStorage.removeItem(key));
   turntableTimelineRulers?.setVisible(true, false);
+  localStorage.setItem('turntable.instrument_guides', 'false');
+  updateInstrumentGuides();
+  window.PekoGuides.syncPageRegistry();
 
   // Reset Jukebox button and state
   if (typeof jukeboxButton !== 'undefined' && typeof centerHole !== 'undefined') {
@@ -1053,19 +1088,19 @@ resetButton.addEventListener('click', () => {
 });
 
 btn7in.addEventListener('click', () => {
-  document.querySelector('.ring-7').classList.toggle('hidden');
+  document.querySelector('.record-diameters .ring-7').classList.toggle('hidden');
   btn7in.classList.toggle('button-on');
   saveSettings();
 });
 
 btn10in.addEventListener('click', () => {
-  document.querySelector('.ring-10').classList.toggle('hidden');
+  document.querySelector('.record-diameters .ring-10').classList.toggle('hidden');
   btn10in.classList.toggle('button-on');
   saveSettings();
 });
 
 btn12in.addEventListener('click', () => {
-  document.querySelector('.ring-12').classList.toggle('hidden');
+  document.querySelector('.record-diameters .ring-12').classList.toggle('hidden');
   btn12in.classList.toggle('button-on');
   saveSettings();
 });
@@ -1421,9 +1456,9 @@ function saveSettings() {
   localStorage.setItem('turntable.volume', String(soundVolume));
   localStorage.setItem('turntable.tone_type', toneType);
   localStorage.setItem('turntable.speed_btn', (original ? original.button : currentSpeedButton)?.id || '');
-  localStorage.setItem('turntable.ring7', !document.querySelector('.ring-7').classList.contains('hidden'));
-  localStorage.setItem('turntable.ring10', !document.querySelector('.ring-10').classList.contains('hidden'));
-  localStorage.setItem('turntable.ring12', !document.querySelector('.ring-12').classList.contains('hidden'));
+  localStorage.setItem('turntable.ring7', !document.querySelector('.record-diameters .ring-7').classList.contains('hidden'));
+  localStorage.setItem('turntable.ring10', !document.querySelector('.record-diameters .ring-10').classList.contains('hidden'));
+  localStorage.setItem('turntable.ring12', !document.querySelector('.record-diameters .ring-12').classList.contains('hidden'));
   localStorage.setItem('turntable.hole_mode', holeMode);
   localStorage.setItem('turntable.jukebox', String(holeMode === 'jukebox'));
   localStorage.setItem('turntable.show_guides', showGuides);
@@ -1508,9 +1543,9 @@ function loadSettings() {
   const ring10 = localStorage.getItem('turntable.ring10') === 'true';
   const ring12 = localStorage.getItem('turntable.ring12') !== 'false';
 
-  document.querySelector('.ring-7').classList.toggle('hidden', !ring7);
-  document.querySelector('.ring-10').classList.toggle('hidden', !ring10);
-  document.querySelector('.ring-12').classList.toggle('hidden', !ring12);
+  document.querySelector('.record-diameters .ring-7').classList.toggle('hidden', !ring7);
+  document.querySelector('.record-diameters .ring-10').classList.toggle('hidden', !ring10);
+  document.querySelector('.record-diameters .ring-12').classList.toggle('hidden', !ring12);
 
   btn7in.classList.toggle('button-on', ring7);
   btn10in.classList.toggle('button-on', ring10);

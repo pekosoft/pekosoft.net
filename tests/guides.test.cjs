@@ -233,3 +233,19 @@ test('global Rulers clears Drum Machine Timeline override in other tabs', () => 
   assert.equal(browser.values.get('drum_machine.timeline_bright'), 'true');
   assert.equal(drum.window.PekoRulers.getGlobal(), false);
 });
+
+test('Turntable Instrument guides default off and follow a later sitewide choice', () => {
+  const browser = createTabs();
+  const tab = browser.createTab('player', ['guides-button']);
+  const key = 'turntable.instrument_guides';
+  tab.window.PekoGuides.syncPageRegistry();
+  assert.equal(tab.window.PekoGuides.getModuleState(key, false), false);
+  tab.window.PekoGuides.setGlobal(true);
+  assert.equal(tab.window.PekoGuides.getModuleState(key, false), true);
+  for (const [control, suffix] of [['PekoRulers', 'rulers'], ['PekoBrightGuides', 'bright']]) {
+    const override = 'turntable.instrument_' + suffix;
+    browser.values.set(override, 'true');
+    tab.window[control].setGlobal(false);
+    assert.equal(browser.values.has(override), false);
+  }
+});

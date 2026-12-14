@@ -25,13 +25,18 @@
           <div class="rotation-line"></div>
           <canvas id="turntable-label-art" width="1" height="1" aria-hidden="true" hidden></canvas>
         </div>
-        <div class="diameter-overlay">
+        <div class="diameter-overlay record-diameters">
           <div class="center-hole"></div>
           <div class="label-overlay label-small hidden"></div>
           <div class="label-overlay label-large hidden"></div>
           <div class="diameter-ring ring-7 hidden"></div>
           <div class="diameter-ring ring-10 hidden"></div>
           <div class="diameter-ring ring-12 hidden"></div>
+        </div>
+        <div id="instrument-guides" class="diameter-overlay diameter-guides" aria-hidden="true" hidden>
+          <div class="diameter-ring ring-7"><span class="diameter-ruler">7″</span></div>
+          <div class="diameter-ring ring-10"><span class="diameter-ruler">10″</span></div>
+          <div class="diameter-ring ring-12"><span class="diameter-ruler">12″</span></div>
         </div>
       </div>
 
@@ -117,6 +122,18 @@
       </div>
     </div>
     <div class="module-footer wrapper colored">
+      <button id="instrument-guides-button" data-help-entry="Instrument guides" class="square" type="button" title="Toggle diameter guides" aria-pressed="false">
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#guides" /></svg>
+        <span class="button-text">Guides</span>
+      </button>
+      <button id="instrument-rulers-button" data-help-entry="Instrument rulers" class="square" type="button" title="Toggle diameter labels" aria-pressed="true">
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#ruler" /></svg>
+        <span class="button-text">Rulers</span>
+      </button>
+      <button id="instrument-bright-button" data-help-entry="Instrument bright" class="square" type="button" title="Toggle bright diameter guides" aria-pressed="false">
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#sun" /></svg>
+        <span class="button-text">Bright</span>
+      </button>
     </div>
   </div>
 

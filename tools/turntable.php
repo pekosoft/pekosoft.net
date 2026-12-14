@@ -118,11 +118,11 @@
       </div>
     </div>
     <div class="module-footer wrapper colored">
-      <button id="instrument-guides-button" data-help-entry="Instrument guides" class="square" type="button" title="Toggle diameter guides" aria-pressed="false">
+      <button id="instrument-guides-button" data-help-entry="Instrument guides" class="square" type="button" title="Toggle guides" aria-pressed="false">
         <svg class="icons" aria-hidden="true"><use href="/icons.svg#guides" /></svg>
         <span class="button-text">Guides</span>
       </button>
-      <button id="instrument-rulers-button" data-help-entry="Instrument rulers" class="square" type="button" title="Toggle diameter rulers" aria-pressed="true">
+      <button id="instrument-rulers-button" data-help-entry="Instrument rulers" class="square" type="button" title="Toggle rulers" aria-pressed="true">
         <svg class="icons" aria-hidden="true"><use href="/icons.svg#ruler" /></svg>
         <span class="button-text">Rulers</span>
       </button>

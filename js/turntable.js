@@ -150,6 +150,23 @@ function drawDiameterGuides() {
     timeline.drawTickExtensions(guides, { width, height, horizontal, vertical, color });
     instrumentGuides.appendChild(guides);
   }
+  if (bright) {
+    // The ruler SVGs already draw their own portion of the outer frame.
+    const right = bounds.width - 0.5;
+    const bottom = bounds.height - 0.5;
+    const edges = [[right, top, right, bounds.height], [left, bottom, bounds.width, bottom]];
+    if (!rulers) {
+      edges.push([0, 0.5, bounds.width, 0.5], [0.5, 0, 0.5, bounds.height]);
+    }
+    const frame = svg.createElement('g');
+    frame.setAttribute('class', 'diameter-guide-frame');
+    for (const [x1, y1, x2, y2] of edges) {
+      frame.appendChild(svg.createLine({
+        x1, y1, x2, y2, color, snap: false, width: timeline.getGuideStrokeWidth()
+      }));
+    }
+    instrumentGuides.appendChild(frame);
+  }
   if (!rulers) return;
 
   const makeRuler = (x, y, width, height) => {

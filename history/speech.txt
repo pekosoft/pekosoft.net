@@ -1,4 +1,4 @@
 <h1>1.0
 10-12-2026
 </h1>
-Added Speech for reading text with English voices available in the browser.
+Introducing: Pekosoft Speech. Reads text aloud using English voices available in the browser. Initial release.

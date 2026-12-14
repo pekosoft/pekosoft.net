@@ -91,6 +91,8 @@
   "guitar": {
     "bindings": [
       ["P", "#guitar-strum", "Strum selected strings", ["Instrument|Strum"]],
+      ["U", "#guitar-undo", "Undo fretboard edit", ["Instrument|Undo"]],
+      ["Y", "#guitar-redo", "Redo fretboard edit", ["Instrument|Redo"]],
       ["X", "#reset-button", "Stop and reset strings", ["Controls|Reset"]],
       ["C", "#guitar-copy", "Copy chord details", ["Panel|Copy"]]
     ]

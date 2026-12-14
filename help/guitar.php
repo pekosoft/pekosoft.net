@@ -14,6 +14,9 @@
   </div>
 </div>
 
+<div class="feature-row border"><svg class="standard-image-help"><use href="/icons.svg#undo"></use></svg><div class="justify"><h1>Undo <span class="object">button</span></h1>Restores the previous fret or shape selection. A slide counts as one edit. Changing tuning or fret count, recalling a saved chord, or selecting Reset clears this edit history.</div></div>
+<div class="feature-row border"><svg class="standard-image-help"><use href="/icons.svg#redo"></use></svg><div class="justify"><h1>Redo <span class="object">button</span></h1>Reapplies the last undone fretboard edit.</div></div>
+
 <div class="feature-row border"><svg class="standard-image-help"><use href="/icons.svg#record"></use></svg><div class="justify"><h1>Record audio <span class="object">button</span></h1>In Controls, select Record audio to capture the Guitar sound. Select it again to stop and download a mono WAV. Recording follows Volume, works with Sound off, and does not use your microphone. Timeline still records notes separately. Recording stops and downloads automatically after 15 minutes.</div></div>
 
 <div class="feature-row border">
@@ -68,7 +71,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#knob"></use></svg>
   <div class="justify">
     <h1>Shape <span class="object">knob and menu</span></h1>
-    Choose a shape for the selected Root and Type within the displayed fret range. Turn the knob or select a numbered shape from the menu. You can still select frets by hand; the Panel identifies the notes you select.
+    Choose a shape for the selected Root and Type within the displayed fret range. Turn the knob or select a numbered shape from the menu. Turning past the last shape wraps to the first, and vice versa. You can still select frets by hand; the Panel identifies the notes you select.
   </div>
 </div>
 

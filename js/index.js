@@ -134,12 +134,15 @@ const controlMenuKnobUpdates = new WeakMap();
 window.syncControlMenuKnob = (menu) => controlMenuKnobUpdates.get(menu)?.();
 
 function bindControlMenuKnob(knob, menu) {
+  const wrap = knob.hasAttribute('data-control-menu-wrap');
   const options = () => Array.from(menu.options).filter(option => !option.matches(':disabled'));
   const selectedIndex = () => options().findIndex(option => option.selected);
   const sync = () => {
     const choices = options();
     const index = selectedIndex();
-    const angle = choices.length > 1 ? -135 + 270 * Math.max(0, index) / (choices.length - 1) : 0;
+    const angle = choices.length > 1
+      ? -135 + (wrap ? 360 / choices.length : 270 / (choices.length - 1)) * Math.max(0, index)
+      : 0;
     knob.style.setProperty('--knob-angle', `${angle}deg`);
     knob.setAttribute('aria-description', Array.from(menu.options).find(option => option.selected)?.label || '');
     knob.disabled = menu.disabled || !choices.length;
@@ -152,7 +155,10 @@ function bindControlMenuKnob(knob, menu) {
   };
   const stepTo = (index) => {
     const choices = options();
-    choose(choices[Math.max(0, Math.min(choices.length - 1, index))]);
+    if (!choices.length) return;
+    const i = wrap ? ((index % choices.length) + choices.length) % choices.length
+      : Math.max(0, Math.min(choices.length - 1, index));
+    choose(choices[i]);
   };
 
   controlMenuKnobUpdates.set(menu, sync);

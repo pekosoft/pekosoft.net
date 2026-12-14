@@ -43,6 +43,8 @@
     </div>
     <div class="module-footer wrapper colored">
       <button id="guitar-strum" class="square" type="button" title="Strum"><svg class="icons" aria-hidden="true"><use href="/icons.svg#play" /></svg><span class="button-text">Strum</span></button>
+      <button id="guitar-undo" class="square" type="button" title="Undo fretboard edit" aria-label="Undo" data-help-entry="Undo" disabled><svg class="icons" aria-hidden="true"><use href="/icons.svg#undo" /></svg><span class="button-text">Undo</span></button>
+      <button id="guitar-redo" class="square" type="button" title="Redo fretboard edit" aria-label="Redo" data-help-entry="Redo" disabled><svg class="icons" aria-hidden="true"><use href="/icons.svg#redo" /></svg><span class="button-text">Redo</span></button>
       <button id="guitar-rulers" data-help-entry="Instrument rulers" class="square" type="button" title="Toggle instrument rulers" aria-pressed="false"><svg class="icons" aria-hidden="true"><use href="/icons.svg#ruler" /></svg><span class="button-text">Rulers</span></button>
       <button id="guitar-bright" data-help-entry="Instrument bright" class="square" type="button" title="Toggle bright instrument rulers" aria-pressed="false"><svg class="icons" aria-hidden="true"><use href="/icons.svg#sun" /></svg><span class="button-text">Bright</span></button>
       <button id="guitar-rotate" data-help-entry="Instrument rotate" class="square button-on" type="button" title="Rotate guitar 90 degrees" aria-pressed="true"><svg class="icons" aria-hidden="true"><use href="/icons.svg#rotate" /></svg><span class="button-text">Rotate</span></button>
@@ -92,7 +94,7 @@
         <div class="controls-knob"><button id="guitar-strum-speed-knob" class="knob-control" type="button" title="Set speed" aria-label="Speed" aria-controls="guitar-strum-speed" data-control-menu-knob></button><span>Speed</span></div>
         <div class="controls-knob"><button id="guitar-root-knob" class="knob-control" type="button" title="Choose chord root" aria-label="Root" aria-controls="guitar-root" data-control-menu-knob></button><span>Root</span></div>
         <div class="controls-knob"><button id="guitar-type-knob" class="knob-control" type="button" title="Choose chord type" aria-label="Type" aria-controls="guitar-type" data-control-menu-knob></button><span>Type</span></div>
-        <div class="controls-knob"><button id="guitar-shape-knob" class="knob-control" type="button" title="Choose chord shape" aria-label="Shape" aria-controls="guitar-shape-count" data-control-menu-knob disabled></button><span>Shape</span></div>
+        <div class="controls-knob"><button id="guitar-shape-knob" class="knob-control" type="button" title="Choose chord shape" aria-label="Shape" aria-controls="guitar-shape-count" data-control-menu-knob data-control-menu-wrap disabled></button><span>Shape</span></div>
         <div class="controls-knob"><button id="guitar-bend-knob" class="knob-control" type="button" role="slider" title="Bend pitch; release to return to neutral" aria-label="Bend" aria-controls="guitar-bend-value" aria-valuemin="-200" aria-valuemax="200" aria-valuenow="0" data-help-entry="Bend"></button><span>Bend</span></div>
         <div class="controls-knob"><button id="guitar-capo-knob" class="knob-control" type="button" title="Set capo" aria-label="Capo" aria-controls="guitar-capo" data-control-menu-knob></button><span>Capo</span></div>
       </div>

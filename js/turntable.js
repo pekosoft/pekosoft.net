@@ -65,17 +65,82 @@ function drawDiameterGuides() {
   const timeline = window.PekoSvgTimeline;
   const horizontal = [{ position: centerX }];
   const vertical = [{ position: centerY }];
+  const labelChoices = [];
   for (const inches of [7, 10, 12]) {
     const radius = platter.width * inches / 24;
-    // Keep the standard single label row even on narrow layouts.
     const labelOnLeft = inches === 10 && platter.width < 460;
-    const cm = String(Number((inches * 2.54).toFixed(2)));
-    horizontal.push(
-      { position: centerX - radius, label: labelOnLeft ? cm : '', labelPosition: 'after' },
-      { position: centerX + radius, label: labelOnLeft ? '' : cm, labelPosition: 'before' }
-    );
+    const label = String(Number((inches * 2.54).toFixed(2)));
+    const leftTick = { position: centerX - radius };
+    const rightTick = { position: centerX + radius };
+    horizontal.push(leftTick, rightTick);
+    const leftLabel = { tick: leftTick, label, labelPosition: 'after' };
+    const rightLabel = { tick: rightTick, label, labelPosition: 'before' };
+    labelChoices.push([
+      ...(labelOnLeft ? [leftLabel, rightLabel] : [rightLabel, leftLabel]),
+      { ...leftLabel, labelPosition: 'before' }, { ...rightLabel, labelPosition: 'after' }
+    ]);
     vertical.push({ position: centerY - radius }, { position: centerY + radius, label: `${inches}″` });
   }
+
+  const sizes = getComputedStyle(platterWrapper);
+  // These percentages also size the visible labels and both spindle holes.
+  const innerDiameters = [
+    ['hole-standard', true], ['hole-jukebox', false],
+    ['label-small', true], ['label-large', false]
+  ];
+  const verticalLabels = vertical.filter(tick => tick.label);
+  const labelSpan = ({ position, label, labelPosition }) => {
+    // Leave room for 12px Arial and the shared ruler's 3px offset.
+    const span = label.length * 7 - (label.includes('.') ? 3 : 0);
+    return labelPosition === 'before'
+      ? [position - 3 - span, position - 3]
+      : [position + 3, position + 3 + span];
+  };
+  for (const [name, preferLeft] of innerDiameters) {
+    const percentage = parseFloat(sizes.getPropertyValue(`--turntable-${name}`));
+    if (!Number.isFinite(percentage) || percentage <= 0) continue;
+    const radius = platter.width * percentage / 200;
+    const inches = 12 * percentage / 100;
+    const cm = String(Number((inches * 2.54).toFixed(1)));
+    const leftTick = { position: centerX - radius };
+    const rightTick = { position: centerX + radius };
+    const sides = preferLeft ? [leftTick, rightTick] : [rightTick, leftTick];
+    labelChoices.push([
+      [sides[0], 'before'], [sides[1], 'before'], [sides[0], 'after'], [sides[1], 'after']
+    ].map(([tick, labelPosition]) => ({ tick, label: cm, labelPosition })));
+    horizontal.push(leftTick, rightTick);
+
+    const topTick = { position: centerY - radius };
+    const bottomTick = { position: centerY + radius };
+    const ends = preferLeft ? [topTick, bottomTick] : [bottomTick, topTick];
+    const tick = ends.find(({ position }) => position >= 16 && position <= height &&
+      verticalLabels.every(other => Math.abs(position - other.position) >= 14));
+    if (tick) {
+      tick.label = `${Number(inches.toFixed(2))}″`;
+      verticalLabels.push(tick);
+    }
+    vertical.push(topTick, bottomTick);
+  }
+
+  // Try both ends of each diameter before hiding any number in a tight layout.
+  const overlaps = (span, other) => span[1] + 3 > other[0] && span[0] < other[1] + 3;
+  let best = [];
+  function placeLabels(index, placed, occupied) {
+    if (placed.length + labelChoices.length - index <= best.length) return;
+    if (index === labelChoices.length) {
+      if (placed.length > best.length) best = placed;
+      return;
+    }
+    for (const choice of labelChoices[index]) {
+      const span = labelSpan({ ...choice, position: choice.tick.position });
+      if (span[0] >= 0 && span[1] <= width && !occupied.some(other => overlaps(span, other))) {
+        placeLabels(index + 1, [...placed, choice], [...occupied, span]);
+      }
+    }
+    placeLabels(index + 1, placed, occupied);
+  }
+  if (rulers) placeLabels(0, [], []);
+  best.forEach(({ tick, label, labelPosition }) => Object.assign(tick, { label, labelPosition }));
 
   instrumentGuides.setAttribute('viewBox', `0 0 ${bounds.width} ${bounds.height}`);
   instrumentGuides.replaceChildren();
@@ -465,8 +530,7 @@ function applyHoleMode(mode) {
   holeMode = mode === 'jukebox' || mode === 'off' ? mode : 'standard';
 
   centerHole.classList.toggle('hidden', holeMode === 'off');
-  centerHole.style.width = holeMode === 'jukebox' ? '12.46%' : '2.3%';
-  centerHole.style.height = holeMode === 'jukebox' ? '12.46%' : '2.3%';
+  centerHole.classList.toggle('jukebox-hole', holeMode === 'jukebox');
 
   jukeboxButton.classList.toggle('button-on', holeMode === 'jukebox');
   if (standardHoleButton) {

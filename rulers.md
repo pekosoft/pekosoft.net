@@ -37,6 +37,10 @@ All ruler and guide lines must use the same explicit SVG contract:
 
 Drum Machine Timeline labels its four voice lanes and shows time in seconds before the current moment, like Piano. Turning Rulers off gives the entire layout to the plot. Guides controls both the horizontal lane lines and the vertical time lines, even with the rulers hidden. Draw Drum Machine guides in the plot canvas so its bitmap exports retain the guides without the outer rulers.
 
+## Turntable Instrument
+
+Turntable Instrument uses straight guides behind the platter for all three record diameters, both label sizes and both spindle holes, plus two centerlines. The inch ruler stays on the left and the centimeter ruler stays on top. Rulers work without Guides. Keep ticks when numbers need to be omitted in tight layouts. The overlay does not change the options selected in More.
+
 ## Player Timeline Crosshair
 
 Audio Player and Video Player share a passive Timeline overlay styled like Meters. Show unsnapped time using the current Timeline scale, and cursor level in dBFS using the waveform’s channel lanes. Signal peak reads the highest absolute sample in the same time bucket and channel drawn by the waveform cache. Rebuild peaks with the waveform on edits or resize. Show no peak when audio is unavailable. Clamp the readout to the visible plot in both Fit and Detail modes. Keep the last touch position in plot coordinates and preserve existing seek and selection gestures. Store the setting per tool, independently of Meters; default off. Do not include the overlay in bitmap exports.

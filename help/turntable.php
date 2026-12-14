@@ -22,7 +22,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#guides"></use></svg>
   <div class="justify">
     <h1>Instrument guides <span class="object">button</span></h1>
-    Guides shows straight lines behind the platter at the edges of 7″, 10″ and 12″ records, plus two centerlines through the spindle. It does not change the diameters selected in More. <span class="default">Default: off.</span>
+    Guides shows straight lines behind the platter at the edges of 7″, 10″ and 12″ records, both center labels and both spindle holes. Two centerlines cross at the spindle. Guides do not change what is selected in More. <span class="default">Default: off.</span>
   </div>
 </div>
 

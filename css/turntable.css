@@ -26,8 +26,8 @@
 }
 
 .center-hole {
-  width: 2.3%;
-  height: 2.3%;
+  width: var(--turntable-hole-size, var(--turntable-hole-standard));
+  height: var(--turntable-hole-size, var(--turntable-hole-standard));
   background: var(--black);
   border-radius: 50%;
   position: absolute;
@@ -35,6 +35,10 @@
   left: 50%;
   transform: translate(-50%, -50%);
   z-index: 6;
+}
+
+.center-hole.jukebox-hole {
+  --turntable-hole-size: var(--turntable-hole-jukebox);
 }
 
 .rotation-line {
@@ -125,13 +129,13 @@
 }
 
 .label-small {
-  width: 27.54%;
-  height: 27.54%;
+  width: var(--turntable-label-small);
+  height: var(--turntable-label-small);
 }
 
 .label-large {
-  width: 32.79%;
-  height: 32.79%;
+  width: var(--turntable-label-large);
+  height: var(--turntable-label-large);
 }
 
 /* 
@@ -142,6 +146,10 @@
 */
 
 .turntable-wrapper {
+  --turntable-label-small: 27.54%;
+  --turntable-label-large: 32.79%;
+  --turntable-hole-standard: 2.3%;
+  --turntable-hole-jukebox: 12.46%;
   width: 100%;
   aspect-ratio: 1 / 1;
   transform: translateZ(0);

@@ -27,8 +27,7 @@ for (const portrait of [false, true]) {
     const visible = () => labels.filter(label => label.style.visibility !== 'hidden').map(label => label.dataset.fretNumber);
     run();
     assert.deepEqual(visible(), ['10', '12', '14']);
-    // A one-pixel gap is enough to keep both 11 and 12.
-    spacing = 21;
+    spacing = 24;
     run();
     assert.deepEqual(visible(), ['10', '11', '12', '13', '14']);
   });

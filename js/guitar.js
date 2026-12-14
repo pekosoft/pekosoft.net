@@ -111,7 +111,7 @@
     labels.sort((a, b) => (b.label.dataset.fretNumber === '12') - (a.label.dataset.fretNumber === '12'));
     const visible = [];
     for (const entry of labels) {
-      const fits = visible.every(other => entry.end + 0.5 <= other.start || other.end + 0.5 <= entry.start);
+      const fits = visible.every(other => entry.end + 2 <= other.start || other.end + 2 <= entry.start);
       entry.label.style.visibility = fits ? '' : 'hidden';
       if (fits) visible.push(entry);
     }

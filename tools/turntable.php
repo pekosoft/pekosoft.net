@@ -20,6 +20,7 @@
 
   <div id="tool-container" class="container">
     <div class="module-body standard record-player circular-instrument border no-swipe">
+      <svg id="instrument-guides" class="diameter-guides" aria-hidden="true" focusable="false" hidden></svg>
       <div class="turntable-wrapper">
         <div class="turntable">
           <div class="rotation-line"></div>
@@ -32,11 +33,6 @@
           <div class="diameter-ring ring-7 hidden"></div>
           <div class="diameter-ring ring-10 hidden"></div>
           <div class="diameter-ring ring-12 hidden"></div>
-        </div>
-        <div id="instrument-guides" class="diameter-overlay diameter-guides" aria-hidden="true" hidden>
-          <div class="diameter-ring ring-7"><span class="diameter-ruler">7″</span></div>
-          <div class="diameter-ring ring-10"><span class="diameter-ruler">10″</span></div>
-          <div class="diameter-ring ring-12"><span class="diameter-ruler">12″</span></div>
         </div>
       </div>
 
@@ -126,7 +122,7 @@
         <svg class="icons" aria-hidden="true"><use href="/icons.svg#guides" /></svg>
         <span class="button-text">Guides</span>
       </button>
-      <button id="instrument-rulers-button" data-help-entry="Instrument rulers" class="square" type="button" title="Toggle diameter labels" aria-pressed="true">
+      <button id="instrument-rulers-button" data-help-entry="Instrument rulers" class="square" type="button" title="Toggle diameter rulers" aria-pressed="true">
         <svg class="icons" aria-hidden="true"><use href="/icons.svg#ruler" /></svg>
         <span class="button-text">Rulers</span>
       </button>

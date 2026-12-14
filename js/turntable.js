@@ -32,6 +32,7 @@ const labelFile = document.getElementById('turntable-label-file');
 const labelImport = document.getElementById('turntable-label-import');
 const labelClear = document.getElementById('turntable-label-clear');
 const instrumentGuides = document.getElementById('instrument-guides');
+const platterWrapper = turntable.closest('.turntable-wrapper');
 const instrumentDisplay = [
   ['guides', () => false, 'pekosoft:guides-global-change'],
   ['rulers', window.PekoRulers.getGlobal, 'pekosoft:rulers-global-change'],
@@ -42,15 +43,56 @@ const instrumentDisplay = [
   button: document.getElementById(`instrument-${name}-button`)
 }));
 
+function drawDiameterGuides() {
+  if (instrumentGuides.hasAttribute('hidden')) return;
+  const bounds = instrumentGuides.getBoundingClientRect();
+  const platter = platterWrapper.getBoundingClientRect();
+  if (!bounds.width || !bounds.height || !platter.width) return;
+
+  const centerX = platter.left - bounds.left + platter.width / 2;
+  const centerY = platter.top - bounds.top + platter.height / 2;
+  const rulers = instrumentGuides.classList.contains('show-rulers');
+  const style = getComputedStyle(instrumentGuides);
+  const left = rulers ? parseFloat(style.getPropertyValue('--diameter-ruler-left')) : 0;
+  const top = rulers ? parseFloat(style.getPropertyValue('--diameter-ruler-top')) : 0;
+  const svg = window.PekoSvgUtils;
+  const lines = [];
+  const labels = [];
+  instrumentGuides.setAttribute('viewBox', `0 0 ${bounds.width} ${bounds.height}`);
+
+  for (const [index, inches] of [7, 10, 12].entries()) {
+    const radius = platter.width / 2 * inches / 12;
+    for (const side of [-1, 1]) {
+      const x = centerX + side * radius;
+      const y = centerY + side * radius;
+      lines.push(svg.createLine({ x1: x, y1: top, x2: x, y2: bounds.height }));
+      lines.push(svg.createLine({ x1: left, y1: y, x2: bounds.width, y2: y }));
+    }
+    if (rulers) {
+      labels.push(svg.createText({
+        text: `${inches}″`, x: left - 6, y: centerY + radius + 4, textAnchor: 'end'
+      }));
+      const cm = Number((inches * 2.54).toFixed(2));
+      const x = Math.min(bounds.width - 3, centerX + radius + 3);
+      labels.push(svg.createText({
+        text: String(cm), x, y: top - (index === 1 ? 19 : 4), textAnchor: 'end'
+      }));
+    }
+  }
+  if (rulers) labels.push(svg.createText({ text: 'cm', x: left + 4, y: top - 4 }));
+  instrumentGuides.replaceChildren(...lines, ...labels);
+}
+
 function updateInstrumentGuides() {
   for (const { name, key, fallback, button } of instrumentDisplay) {
     const enabled = window.PekoGuides.getModuleState(key, fallback());
     button.classList.toggle('button-on', enabled);
     button.setAttribute('aria-pressed', String(enabled));
-    if (name === 'guides') instrumentGuides.hidden = !enabled;
+    if (name === 'guides') instrumentGuides.toggleAttribute('hidden', !enabled);
     if (name === 'rulers') instrumentGuides.classList.toggle('show-rulers', enabled);
     if (name === 'bright') instrumentGuides.classList.toggle('bright-guides', enabled);
   }
+  drawDiameterGuides();
 }
 
 for (const { key, button, event } of instrumentDisplay) {
@@ -61,6 +103,11 @@ for (const { key, button, event } of instrumentDisplay) {
   window.addEventListener(event, updateInstrumentGuides);
 }
 updateInstrumentGuides();
+if (typeof ResizeObserver === 'function') {
+  const guideResize = new ResizeObserver(drawDiameterGuides);
+  guideResize.observe(instrumentGuides);
+  guideResize.observe(platterWrapper);
+}
 const MAX_RECORD_ART_SIZE = 2048;
 let labelArtSelection = 0;
 

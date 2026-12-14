@@ -22,7 +22,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#guides"></use></svg>
   <div class="justify">
     <h1>Instrument guides <span class="object">button</span></h1>
-    Guides shows reference circles for 7″, 10″ and 12″ records. It does not change the diameters selected in More. <span class="default">Default: off.</span>
+    Guides shows straight lines behind the platter at the edges of 7″, 10″ and 12″ records. It does not change the diameters selected in More. <span class="default">Default: off.</span>
   </div>
 </div>
 
@@ -30,7 +30,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#ruler"></use></svg>
   <div class="justify">
     <h1>Instrument rulers <span class="object">button</span></h1>
-    Rulers shows the diameter labels when Instrument guides are visible. <span class="default">Default: on.</span>
+    Rulers shows inches at the left and centimeters across the top when Instrument guides are visible. <span class="default">Default: on.</span>
   </div>
 </div>
 
@@ -38,7 +38,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#sun"></use></svg>
   <div class="justify">
     <h1>Instrument bright <span class="object">button</span></h1>
-    Bright makes the Instrument guides and diameter labels easier to see over record artwork. <span class="default">Default: off.</span>
+    Bright makes the Instrument guides and rulers easier to see. <span class="default">Default: off.</span>
   </div>
 </div>
 

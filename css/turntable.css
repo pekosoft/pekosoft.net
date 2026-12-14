@@ -81,40 +81,46 @@
   height: 100%;
 }
 
-.diameter-guides {
-  color: var(--grey2);
-  z-index: 2;
+#tool-container .record-player {
+  --diameter-ruler-top: 38px;
+  --diameter-ruler-left: 40px;
+  position: relative;
 }
 
-.diameter-guides.bright-guides {
+#tool-container .record-player:has(> .diameter-guides:not([hidden])) {
+  padding: 12px;
+}
+
+#tool-container .record-player:has(> .diameter-guides.show-rulers:not([hidden])) {
+  padding: calc(var(--diameter-ruler-top) + 12px) 12px 12px calc(var(--diameter-ruler-left) + 12px);
+}
+
+#tool-container > .module-body.record-player > .diameter-guides {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--grey1);
+  pointer-events: none;
+  user-select: none;
+}
+
+.diameter-guides[hidden] {
+  display: none;
+}
+
+#tool-container .record-player .diameter-guides.bright-guides {
   color: var(--white);
 }
 
-.diameter-guides .diameter-ring {
-  border-color: currentColor;
+.diameter-guides line {
+  stroke: currentColor;
+  shape-rendering: crispEdges;
 }
 
-.diameter-ruler {
-  position: absolute;
-  top: 7%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  user-select: none;
-  white-space: nowrap;
-}
-
-.ring-7 > .diameter-ruler {
-  top: 25%;
-  left: 17%;
-}
-
-.ring-10 > .diameter-ruler {
-  top: 25%;
-  left: 83%;
-}
-
-.diameter-guides:not(.show-rulers) .diameter-ruler {
-  display: none;
+.diameter-guides text {
+  fill: currentColor;
+  font-size: 14px;
 }
 
 .label-overlay {
@@ -151,6 +157,7 @@
   transform: translateZ(0);
   will-change: transform;
   contain: layout paint;
+  z-index: 1;
   overflow: hidden;
   border-radius: 50%;
   position: relative;

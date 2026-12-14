@@ -39,7 +39,7 @@
   </svg>
   <div class="justify">
     <h1>Controls <span class="object">module</span></h1>
-    Buttons, fields, menus, knobs and sliders are collected in the Controls module. Knobs sit in their own section below the fields and menus. Bit depth, Sam. rate and Channels stay synchronized with the grid. Window, Frequency and Amplitude control the Timeline illustration. Reset in the footer restores the default calculator and illustration values.
+    Buttons, fields, menus, knobs and sliders are collected in the Controls module. Knobs sit in their own section below the fields and menus. Bit depth, Sam. rate and Channels stay synchronized with the grid. Window, Frequency and Amplitude control the Timeline illustration. Reset in the footer restores the tool defaults.
   </div>
 </div>
 
@@ -199,7 +199,7 @@
   </svg>
   <div class="justify">
     <h1>Reset <span class="object">button</span></h1>
-    Restores the calculator and Timeline illustration to their default values.
+    Restores Audio Calculator defaults, including the Instrument and Timeline displays. Panel returns to Selected and shows the default calculation. Sitewide settings are unchanged.
   </div>
 </div>
 

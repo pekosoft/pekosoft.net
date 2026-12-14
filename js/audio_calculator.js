@@ -40,6 +40,7 @@ window.addEventListener('DOMContentLoaded', () => {
   const FALLBACK_VIEWPORT_WIDTH = 800;
   const FALLBACK_VIEWPORT_HEIGHT = 300;
   const STORAGE_KEY = 'audio_calculator.state';
+  const DEFAULT_PANEL_VIEW = 'selected';
   const WINDOW_TICKS_PER_SECOND = 10000;
   const SAMPLING_RANGE = 1 / 32;
   refs.signalAmplitudeDbfs.min = String(20 * Math.log10(Number.MIN_VALUE));
@@ -75,7 +76,7 @@ window.addEventListener('DOMContentLoaded', () => {
   let signalAmplitude = DEFAULT_STATE.signalAmplitude;
   let signalWindow = DEFAULT_STATE.signalWindow;
   let geometry = null;
-  let panelView = 'selected';
+  let panelView = DEFAULT_PANEL_VIEW;
   let instrumentGuidesLayer = null;
   let instrumentRulersLayer = null;
   let sampleRateRulerLabels = [];
@@ -234,7 +235,12 @@ window.addEventListener('DOMContentLoaded', () => {
     brightButton.setAttribute('aria-pressed', String(bright));
     window.PekoGuides.syncPageRegistry();
     applyState(DEFAULT_STATE);
+    panelView = DEFAULT_PANEL_VIEW;
+    syncPanelModeButtons();
     updateOutputFields();
+    refs.panel.setSelectionRange(0, 0);
+    refs.panel.scrollTop = 0;
+    refs.panel.scrollLeft = 0;
   }
 
   function computeMetrics(values) {

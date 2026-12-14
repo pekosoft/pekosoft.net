@@ -3743,8 +3743,9 @@ body > #panel-container.module-maximized > .module-body {
 
 /* END OF FILE */
 
-/* Focus belongs on the controls, not on the module frame. */
-.container[data-tool-shortcut-scope]:focus {
+/* Keep visual focus on controls, not on module frames or display surfaces. */
+.container[data-tool-shortcut-scope]:focus,
+.container :where([role="region"][tabindex], canvas:not([role])):focus {
   outline: none;
 }
 

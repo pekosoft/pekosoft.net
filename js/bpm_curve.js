@@ -1668,14 +1668,6 @@ class BPMCurve {
         labelGroup.appendChild(label);
         fragment.appendChild(labelGroup);
 
-        const right = this.svgWidth - this.padding.right;
-        const tick = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        tick.setAttribute('x1', right.toFixed(2));
-        tick.setAttribute('x2', (right + 4 / scale.x).toFixed(2));
-        tick.setAttribute('y1', y.toFixed(2));
-        tick.setAttribute('y2', y.toFixed(2));
-        fragment.appendChild(tick);
-
         const hzLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
         hzLabel.setAttribute('text-anchor', 'end');
         hzLabel.setAttribute('dominant-baseline', 'middle');

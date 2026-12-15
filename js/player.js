@@ -4096,7 +4096,7 @@ function drawPanLine() {
     const amplitude = (height - 1) / 2;
 
     staticCanvasCtx.save();
-    staticCanvasCtx.strokeStyle = colorSecondary;
+    staticCanvasCtx.strokeStyle = isVideoPlayer ? colorSecondary : colorWhite;
     staticCanvasCtx.lineWidth = 1;
     staticCanvasCtx.beginPath();
 

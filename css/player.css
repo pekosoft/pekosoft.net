@@ -489,6 +489,11 @@ td.col-name {
   background: transparent;
 }
 
+body[data-tool-storage="player"] #playlist-container .col-play button .icons {
+  fill: currentColor;
+  opacity: 1;
+}
+
 .playlist-data .action-btn {
   padding: 0;
   margin: 0 2px;

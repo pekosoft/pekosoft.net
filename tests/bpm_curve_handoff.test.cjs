@@ -105,3 +105,26 @@ test('BPM Curve starts with a downbeat in playback, on loop wrap, and in WAV tim
   curve.togglePlayback();
   assert.equal(beats.length, 2);
 });
+
+test('starting the live tone ramps up from silence, not the GainNode default', () => {
+  const audio = fs.readFileSync(path.join(__dirname, '../js/audio.js'), 'utf8');
+  const window = { addEventListener() {} };
+  vm.runInNewContext(audio, { window });
+  const gains = [];
+  const context = {
+    currentTime: 0,
+    state: 'running',
+    destination: {},
+    createGain: () => ({
+      connect() {},
+      gain: {
+        value: 1,
+        cancelScheduledValues() {},
+        linearRampToValueAtTime(value) { gains.push([this.value, value]); }
+      }
+    }),
+    createOscillator: () => ({ frequency: { setValueAtTime() {} }, connect() {}, start() {} })
+  };
+  window.updateContinuousToneVoice({ audioContext: context });
+  assert.deepEqual(gains, [[0, 0.08]]);
+});

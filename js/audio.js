@@ -566,7 +566,8 @@
 
     if (!voiceState.gainNode) {
       voiceState.gainNode = audioContext.createGain();
-      voiceState.gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+      // Keep the initial value at zero when the ramp clears scheduled events.
+      voiceState.gainNode.gain.value = 0;
       voiceState.gainNode.connect(destinationNode || (window.getOutputDestination?.(audioContext) ?? audioContext.destination));
     }
 

@@ -1,6 +1,7 @@
 (() => {
     const database = 'audio-player-playlist';
     const storeName = 'files';
+    const workspaceKey = '@audio-player-workspace';
 
     function transact(mode, operation) {
         return new Promise((resolve, reject) => {
@@ -54,12 +55,22 @@
             // must not acquire a file if another tab deleted the entry first.
             return transact('readwrite', store => stillListed(id) ? store.put(media, id) : undefined);
         },
+        saveWorkspace(media, stillCurrent) {
+            return transact('readwrite', store => stillCurrent() ? store.put(media, workspaceKey) : undefined);
+        },
+        getWorkspace() {
+            return transact('readonly', store => store.get(workspaceKey));
+        },
         get(id) {
             return transact('readonly', store => store.get(id));
         },
         remove(ids) {
             return transact('readwrite', store => {
                 for (const id of ids) store.delete(id);
+                const workspace = store.get(workspaceKey);
+                workspace.onsuccess = () => {
+                    if (ids.includes(workspace.result?.id)) store.delete(workspaceKey);
+                };
             });
         },
         clear() {
@@ -77,7 +88,7 @@
                     // staged. New writes wait until this transaction finishes.
                     try {
                         liveIds ??= new Set(listIds());
-                        if (!liveIds.has(cursor.primaryKey)) store.delete(cursor.primaryKey);
+                        if (cursor.primaryKey !== workspaceKey && !liveIds.has(cursor.primaryKey)) store.delete(cursor.primaryKey);
                         cursor.continue();
                     } catch {
                         store.transaction.abort();

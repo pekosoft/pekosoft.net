@@ -172,6 +172,7 @@ const STORAGE = {
     timelineCrosshair: 'player.timeline_crosshair',
     rulers: 'player.rulers',
     secondsRuler: 'player.seconds_ruler',
+    workspace: 'player.workspace',
     snap: 'player.snap',
     snapNote: 'player.snap_note',
     timelinePan: 'player.timeline_pan',
@@ -889,7 +890,7 @@ function encodeAudioBufferToWavBlob(audioBuffer, markers = []) {
     return new Blob([arrayBuffer, markerChunks], { type: 'audio/wav' });
 }
 
-async function refreshAudioSourceFromBuffer() {
+async function refreshAudioSourceFromBuffer({ saveWorkingCopy = true } = {}) {
     if (!loadedAudioBuffer) return;
     if (videoSession) {
         const duration = audioPlayer.duration || 0;
@@ -908,6 +909,10 @@ async function refreshAudioSourceFromBuffer() {
     const wasPlaying = !audioPlayer.paused && !audioPlayer.ended && hasLoadedAudioSource();
     const targetTime = Math.max(0, Math.min(audioPlayer.currentTime || 0, loadedAudioBuffer.duration || 0));
     const editedBlob = encodeAudioBufferToWavBlob(loadedAudioBuffer, timelineMarkers);
+    if (saveWorkingCopy && !isVideoPlayer) {
+        workspacePendingSeek = targetTime;
+        savePlayerWorkingCopy(editedBlob, targetTime);
+    }
 
     revokeGeneratedAudioUrl();
     generatedAudioObjectUrl = URL.createObjectURL(editedBlob);
@@ -922,6 +927,7 @@ async function refreshAudioSourceFromBuffer() {
         const handleLoadedMetadata = () => {
             const seekTime = Math.max(0, Math.min(targetTime, audioPlayer.duration || 0));
             audioPlayer.currentTime = seekTime;
+            workspacePendingSeek = null;
             progressSlider.max = audioPlayer.duration || 0;
             progressSlider.value = audioPlayer.currentTime || 0;
             setDurationDisplay(audioPlayer.duration || 0);
@@ -3091,7 +3097,7 @@ if (barsToggle) {
 
 // Reset button
 resetButton.addEventListener('click', async () => {
-    if (playlistMedia && getCustomPlaylist().length) {
+    if (playlistMedia && (getCustomPlaylist().length || readPlayerWorkspace()?.revision)) {
         if (!confirm('Reset Audio Player and remove its local playlist copies? Download any edits you want to keep first.')) return;
         try {
             await playlistMedia.clear();
@@ -3101,6 +3107,7 @@ resetButton.addEventListener('click', async () => {
             return;
         }
     }
+    workspaceOwner = null;
     // Clear all current-tool keys (settings + session data) without touching sitewide state.
     const toolPrefix = isVideoPlayer ? 'video_player.' : 'player.';
     for (let i = localStorage.length - 1; i >= 0; i--) {
@@ -3336,6 +3343,7 @@ if (!isVideoPlayer) recordButton.addEventListener('click', async () => {
                 getCustomPlaylist().push(item);
                 currentPlaylistItem = item;
                 currentPlaylistIndex = playlist.indexOf(item);
+                beginPlayerWorkspace(item);
                 renderPlaylist();
                 saveAddedPlaylistFiles([item]);
                 const audioUrl = URL.createObjectURL(audioBlob);
@@ -3353,6 +3361,7 @@ if (!isVideoPlayer) recordButton.addEventListener('click', async () => {
                     if (currentPlaylistItem === item) {
                         drawStaticWaveform(buffer, item.markers);
                         displayFileInfo(file, buffer);
+                        savePlayerWorkspace();
                     }
                     renderPlaylist();
                     savePlaylistMetadata(item, ['duration', 'channels', 'waveformPeaks']);
@@ -3733,6 +3742,7 @@ function clearLoadedTimelineAudio() {
         videoExportFormat?.replaceChildren(new Option('No video loaded', ''));
         if (videoExportFormat) videoExportFormat.disabled = true;
     }
+    forgetPlayerWorkspace();
     currentPlaylistItem = null;
     currentPlaylistIndex = -1;
     loadedAudioBuffer = null;
@@ -4546,8 +4556,127 @@ const PLAYLIST_WAVEFORM_SAMPLE_COUNT = 96;
 const playlistMedia = isVideoPlayer ? null : window.AudioPlaylistMedia;
 let playlistMediaWrites = 0;
 let playlistMediaError = '';
+let workspaceOwner = null;
+let workspaceRevision = null;
+let workspaceReady = false;
+let workspacePendingSeek = null;
+let lastWorkspaceSave = 0;
 
-async function playGeneratedTone(item) {
+function readPlayerWorkspace() {
+    try {
+        const state = JSON.parse(localStorage.getItem(STORAGE.workspace) || 'null');
+        return state && typeof state.id === 'string' ? state : null;
+    } catch {
+        return null;
+    }
+}
+
+function savePlayerWorkspace({ claim = false, newTrack = false, position = workspacePendingSeek ?? (audioPlayer.currentTime || 0) } = {}) {
+    if (isVideoPlayer || !workspaceOwner || !currentPlaylistItem?.id ||
+        sessionStorage.getItem('pekosoft.reset-storage-lock') === '1') return;
+    if (!claim && (!workspaceReady || readPlayerWorkspace()?.owner !== workspaceOwner)) return;
+    try {
+        localStorage.setItem(STORAGE.workspace, JSON.stringify({
+            id: currentPlaylistItem.id,
+            owner: workspaceOwner,
+            revision: workspaceRevision,
+            position,
+            selectionStart: newTrack ? null : selectionStartTime,
+            selectionEnd: newTrack ? null : selectionEndTime,
+            markers: newTrack ? [] : timelineMarkers,
+            markersModified: !newTrack && markerChangesPending,
+            scroll: !newTrack ? (timelineScroll?.scrollLeft || 0) : 0
+        }));
+        lastWorkspaceSave = Date.now();
+    } catch (error) {
+        console.warn('Audio Player session state could not be saved:', error);
+    }
+}
+
+function beginPlayerWorkspace(item, state = null) {
+    if (isVideoPlayer || !item?.id) return;
+    workspaceOwner = window.RecordingPlaylistStore.newId();
+    workspaceRevision = state?.revision || null;
+    workspaceReady = !state;
+    workspacePendingSeek = null;
+    if (!state) savePlayerWorkspace({ claim: true, newTrack: true, position: 0 });
+}
+
+function forgetPlayerWorkspace() {
+    if (isVideoPlayer || !workspaceOwner) return;
+    if (readPlayerWorkspace()?.owner === workspaceOwner) localStorage.removeItem(STORAGE.workspace);
+    workspaceOwner = null;
+    workspaceRevision = null;
+    workspaceReady = false;
+}
+
+function savePlayerWorkingCopy(file, position) {
+    if (!playlistMedia || !workspaceOwner || !currentPlaylistItem) return;
+    const id = currentPlaylistItem.id;
+    const owner = workspaceOwner;
+    const revision = window.RecordingPlaylistStore.newId();
+    workspaceRevision = revision;
+    savePlayerWorkspace({ claim: true, position });
+    trackPlaylistMediaWrite(() => playlistMedia.saveWorkspace({ id, revision, file }, () => {
+        const state = readPlayerWorkspace();
+        return state?.owner === owner && state.revision === revision &&
+            sessionStorage.getItem('pekosoft.reset-storage-lock') !== '1';
+    }), 'The working audio could not be saved in this browser. Download your edit before leaving.');
+}
+
+function restorePlayerWorkspaceView(item, state) {
+    if (!state || currentPlaylistItem !== item) return;
+    const owner = workspaceOwner;
+    const apply = () => {
+        if (currentPlaylistItem !== item || owner !== workspaceOwner) return;
+        const duration = audioPlayer.duration || loadedAudioBuffer?.duration || 0;
+        const clampTime = value => Math.max(0, Math.min(duration, value));
+        selectionStartTime = Number.isFinite(state.selectionStart) ? clampTime(state.selectionStart) : null;
+        selectionEndTime = Number.isFinite(state.selectionEnd) ? clampTime(state.selectionEnd) : null;
+        if (Array.isArray(state.markers)) timelineMarkers = state.markers;
+        markerChangesPending = Boolean(state.markersModified);
+        audioPlayer.currentTime = Number.isFinite(state.position) ? clampTime(state.position) : 0;
+        progressSlider.value = String(audioPlayer.currentTime);
+        updateLoopPlaybackMode();
+        updateSelectionDisplay();
+        redrawTimelineCanvas();
+        drawPlayhead();
+        if (timelineScroll && Number.isFinite(state.scroll)) timelineScroll.scrollLeft = Math.max(0, state.scroll);
+        updateTimeFieldBars();
+        updateActionButtonStates();
+        workspaceReady = true;
+        savePlayerWorkspace({ claim: true });
+    };
+    if (audioPlayer.readyState > 0) apply();
+    else audioPlayer.addEventListener('loadedmetadata', apply, { once: true });
+}
+
+async function restorePlayerWorkspace() {
+    const state = readPlayerWorkspace();
+    if (isVideoPlayer || !state || currentPlaylistItem) return;
+    const item = [...getCustomPlaylist(), ...presetPlaylist].find(entry => entry.id === state.id);
+    if (!item) return;
+    try {
+        const [media, draft] = await Promise.all([
+            item.preset || item.file ? null : playlistMedia?.get(item.id),
+            state.revision ? playlistMedia?.getWorkspace() : null
+        ]);
+        if (currentPlaylistItem || readPlayerWorkspace()?.owner !== state.owner) return;
+        if (state.revision && (draft?.id !== item.id || draft.revision !== state.revision || !(draft.file instanceof Blob))) {
+            throw new Error('Working audio is missing.');
+        }
+        if (media?.file instanceof Blob) Object.assign(item, media);
+        if (!item.preset && !item.file && !draft) throw new Error('Playlist audio is missing.');
+        const file = draft ? new File([draft.file], item.name, { type: draft.file.type }) : null;
+        playPlaylistItem(playlist.indexOf(item), { autoplay: false, resume: { item, state, file } });
+    } catch (error) {
+        console.warn('Audio Player could not restore the last session:', error);
+        playlistMediaError = 'The last Audio Player session could not be restored. Open a track to continue.';
+        updatePlaylistMediaStatus();
+    }
+}
+
+async function playGeneratedTone(item, { autoplay = true, resumeState = null } = {}) {
     try {
         audioPlayer.pause();
         clearMetaInfo();
@@ -4556,11 +4685,13 @@ async function playGeneratedTone(item) {
         item.waveformPeaks = createPlaylistWaveformPeaks(buffer);
         drawStaticWaveform(buffer, item.markers || []);
         audioPlayer.currentTime = 0;
-        await refreshAudioSourceFromBuffer();
+        await refreshAudioSourceFromBuffer({ saveWorkingCopy: false });
         if (currentPlaylistItem !== item) return;
         displayFileInfo(item, buffer);
         panelState.meta.fileSize = '-';
         renderPanel();
+        if (resumeState) restorePlayerWorkspaceView(item, resumeState);
+        if (!autoplay) return;
         if (mainAudioContext.state === 'suspended') await mainAudioContext.resume();
         if (currentPlaylistItem !== item) return;
         await audioPlayer.play();
@@ -5237,11 +5368,9 @@ async function exportEditedVideo() {
     }
 }
 
-function playPlaylistItem(index, { autoplay = true } = {}) {
-    if (index < 0 || index >= playlist.length) return;
-
-    const item = playlist[index];
-    if (!item?.file && !item?.preset) {
+function playPlaylistItem(index, { autoplay = true, resume = null } = {}) {
+    const item = resume?.item || playlist[index];
+    if (!item?.file && !item?.preset && !resume?.file) {
         renderPlaylist();
         return;
     }
@@ -5252,20 +5381,22 @@ function playPlaylistItem(index, { autoplay = true } = {}) {
 
     if (isVideoPlayer) { void playVideoItem(item); return; }
 
-    if (item.preset) {
-        playGeneratedTone(item);
+    beginPlayerWorkspace(item, resume?.state);
+    if (item.preset && !resume?.file) {
+        playGeneratedTone(item, { autoplay, resumeState: resume?.state });
         return;
     }
 
+    const sourceFile = resume?.file || item.file;
     let url;
     try {
-        url = URL.createObjectURL(item.file);
+        url = URL.createObjectURL(sourceFile);
         revokeGeneratedAudioUrl();
         generatedAudioObjectUrl = url;
         audioPlayer.src = url;
-        const downloadable = item.recording || item.downloadable;
+        const downloadable = resume?.file || item.recording || item.downloadable;
         downloadButton.dataset.audioUrl = downloadable ? url : '';
-        downloadButton.dataset.audioType = downloadable ? item.type : '';
+        downloadButton.dataset.audioType = downloadable ? sourceFile.type : '';
     } catch (error) {
         console.error('Error creating object URL for playlist item:', error);
         return;
@@ -5280,7 +5411,7 @@ function playPlaylistItem(index, { autoplay = true } = {}) {
         if (mainAudioContext.state === 'suspended') {
             await mainAudioContext.resume();
         }
-        if (currentPlaylistItem !== item) return;
+        if (currentPlaylistItem !== item || generatedAudioObjectUrl !== url) return;
         try {
             await audioPlayer.play();
             playButton.classList.add('button-on');
@@ -5307,21 +5438,25 @@ function playPlaylistItem(index, { autoplay = true } = {}) {
     const reader = new FileReader();
     reader.onload = (e) => {
         const arrayBuffer = e.target.result;
-        if (currentPlaylistItem !== item) return;
+        if (currentPlaylistItem !== item || generatedAudioObjectUrl !== url) return;
         const parsedMarkers = window.AudioMarkers.parseAudioMarkers(arrayBuffer);
         if (parsedMarkers.errors.length) {
             console.warn('Audio marker parsing warnings:', parsedMarkers.errors);
         }
         const offlineAudioContext = new OfflineAudioContext(2, 44100 * 40, 44100);
         offlineAudioContext.decodeAudioData(arrayBuffer).then(buffer => {
-            if (currentPlaylistItem !== item) return;
-            item.duration = buffer.duration;
-            item.channels = buffer.numberOfChannels;
-            item.waveformPeaks = createPlaylistWaveformPeaks(buffer);
-            drawStaticWaveform(buffer, item.markers || parsedMarkers.markers);
-            displayFileInfo(item.file, buffer);
+            if (currentPlaylistItem !== item || generatedAudioObjectUrl !== url) return;
+            if (!resume?.file) {
+                item.duration = buffer.duration;
+                item.channels = buffer.numberOfChannels;
+                item.waveformPeaks = createPlaylistWaveformPeaks(buffer);
+                savePlaylistMetadata(item, ['duration', 'channels', 'waveformPeaks']);
+            }
+            drawStaticWaveform(buffer, resume?.state?.markers || item.markers || parsedMarkers.markers);
+            displayFileInfo(sourceFile, buffer);
+            if (resume) restorePlayerWorkspaceView(item, resume.state);
+            else savePlayerWorkspace();
             renderPlaylist();
-            savePlaylistMetadata(item, ['duration', 'channels', 'waveformPeaks']);
             updateActionButtonStates();
         }).catch((error) => {
             console.error('Error decoding playlist item:', error);
@@ -5330,7 +5465,7 @@ function playPlaylistItem(index, { autoplay = true } = {}) {
     reader.onerror = (error) => {
         console.error('Error reading playlist item:', error);
     };
-    reader.readAsArrayBuffer(item.file);
+    reader.readAsArrayBuffer(sourceFile);
 }
 
 async function togglePlaylistItemPlayback(index) {
@@ -5779,7 +5914,7 @@ window.addEventListener('blur', clearPlaylistDropTarget);
 loadPlaylistFromStorage();
 playlistStore.watch(() => false, refreshSharedPlaylist);
 presetPlaylist = isVideoPlayer ? [] : window.PekoTestTones.createPresets().map(item => ({
-    ...item, file: null, size: 0, type: 'audio/generated', lastModified: 0, addedAt: 0,
+    ...item, id: `preset:${item.name}`, file: null, size: 0, type: 'audio/generated', lastModified: 0, addedAt: 0,
     duration: 5, channels: item.preset.frequencies.length, waveformPeaks: null
 }));
 playlist = presetPlaylist;
@@ -5788,6 +5923,19 @@ playlistPresetsButton.addEventListener('click', () => setPlaylistView('presets')
 playlistCustomButton.addEventListener('click', () => setPlaylistView('custom'));
 
 if (!isVideoPlayer) {
+    void restorePlayerWorkspace();
+    const saveOnLeave = () => savePlayerWorkspace();
+    window.addEventListener('pagehide', saveOnLeave);
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') saveOnLeave();
+    });
+    audioPlayer.addEventListener('timeupdate', () => {
+        if (audioPlayer.readyState > 0 && Date.now() - lastWorkspaceSave > 2000) savePlayerWorkspace();
+    });
+    audioPlayer.addEventListener('pause', () => {
+        if (audioPlayer.readyState > 0) savePlayerWorkspace();
+    });
+
     window.AudioHandoff?.receive(file => importPlaylistFiles([file], { autoplay: false }), message => {
         const status = document.getElementById('audio-handoff-status');
         if (status) {

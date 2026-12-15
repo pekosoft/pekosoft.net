@@ -309,7 +309,7 @@
   </svg>
   <div class="justify">
     <h1>Timeline <span class="object">module</span></h1>
-    Shows waveform, selection and playhead. The time ruler shows markers. Hover over a marker to see its name and position, or select it to seek. Markers follow waveform edits and are preserved in WAV downloads. Includes destructive waveform edit tools. When no file is loaded, the rulers show a one-minute scale.
+    Reopens the last track paused in this browser, with its playhead and selection restored. Waveform edits are saved as a local working copy without changing the original file. Download important edits to keep a separate copy. Shows waveform, selection and playhead. The time ruler shows markers. Hover over a marker to see its name and position, or select it to seek. Markers follow waveform edits and are preserved in WAV downloads. Includes destructive waveform edit tools. When no file is loaded, the rulers show a one-minute scale.
   </div>
 </div>
 

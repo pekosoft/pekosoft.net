@@ -962,6 +962,7 @@ async function refreshAudioSourceFromBuffer({ saveWorkingCopy = true } = {}) {
             setRemainingDisplay((audioPlayer.duration || 0) - (audioPlayer.currentTime || 0));
             updateTimeFieldBars();
             drawPlayhead();
+            updateLoopPlaybackMode();
 
             if (wasPlaying) {
                 audioPlayer.play().catch((error) => {

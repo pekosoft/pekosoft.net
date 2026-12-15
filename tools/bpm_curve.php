@@ -74,6 +74,10 @@
           <svg class="icons" role="img"><use href="/icons.svg#loop" /></svg>
           <span class="button-text">Loop</span>
         </button>
+        <button id="link-ends-button" data-help-entry="Link ends" class="square" type="button" title="Link first and last BPM" aria-label="Link ends" aria-pressed="false">
+          <svg class="icons" aria-hidden="true"><use href="/icons.svg#lock" /></svg>
+          <span class="button-text">Link ends</span>
+        </button>
         <button id="sound-button" class="square" title="Toggle sound">
           <svg class="icons" role="img"><use href="/icons.svg#sound" /></svg>
           <span class="button-text">Sound</span>

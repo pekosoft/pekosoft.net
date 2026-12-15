@@ -139,6 +139,14 @@
 </div>
 
 <div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#lock"></use></svg>
+  <div class="justify">
+    <h1>Link ends <span class="object">button</span></h1>
+    Copies the first BPM to the last point and keeps them equal while you edit either end. Points in between are unchanged. <span class="default">Default: off.</span>
+  </div>
+</div>
+
+<div class="feature-row border">
   <svg class="standard-image-help">
     <use href="/icons.svg#sound"></use>
   </svg>

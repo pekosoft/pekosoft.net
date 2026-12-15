@@ -19,6 +19,7 @@ class BPMCurve {
     this.playButton = document.getElementById('play-button');
     this.stopButton = document.getElementById('stop-button');
     this.loopButton = document.getElementById('loop-button');
+    this.linkEndsButton = document.getElementById('link-ends-button');
     this.soundButton = document.getElementById('sound-button');
     this.beatSoundButton = document.getElementById('beat-sound-button');
     this.toneButton = document.getElementById('tone-button');
@@ -109,6 +110,7 @@ class BPMCurve {
     this.playPosition = 0;
     this.isPlaying = false;
     this.isLoopEnabled = true;
+    this.areEndsLinked = false;
     this.isSoundEnabled = true;
     this.isBeatSoundEnabled = true;
     this.isToneEnabled = false;
@@ -187,6 +189,10 @@ class BPMCurve {
       this.isLoopEnabled = !this.isLoopEnabled;
       this.syncButtonStates();
       this.saveState();
+    });
+    this.linkEndsButton?.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey) return;
+      this.toggleLinkedEnds();
     });
     this.soundButton.addEventListener('click', () => {
       this.isSoundEnabled = !this.isSoundEnabled;
@@ -564,6 +570,7 @@ class BPMCurve {
       tone: this.toneSelect.value,
       curve: this.curveSelect.value,
       toneEnabled: this.isToneEnabled,
+      linkEnds: this.areEndsLinked,
       isValuesVisible: this.isValuesVisible
     };
   }
@@ -637,6 +644,7 @@ class BPMCurve {
     window.syncControlMenuKnob?.(this.toneSelect);
     this.curveSelect.value = snapshot.curve;
     this.isToneEnabled = !!snapshot.toneEnabled;
+    this.areEndsLinked = snapshot.linkEnds === true;
     this.isValuesVisible = snapshot.isValuesVisible !== false;
     this.syncCurveSelectToSelection();
     this.applyToolValuesVisibility();
@@ -763,8 +771,7 @@ class BPMCurve {
       return;
     }
 
-        bpm: this.clamp(bpm, this.minBpm, this.maxBpm),
-        curve = this.defaultCurve
+    let nextIndex = 0;
     for (let index = points.length - 1; index >= 0; index--) {
       if (points[index].time < this.playPosition) {
         nextIndex = index;
@@ -816,6 +823,24 @@ class BPMCurve {
     return !!selectedPoint && !this.isEndpointPointId(selectedPoint.id);
   }
 
+  toggleLinkedEnds() {
+    this.recordUndoState();
+    this.areEndsLinked = !this.areEndsLinked;
+    this.render();
+  }
+
+  syncLinkedEnds(editedPoint) {
+    if (!this.areEndsLinked || this.points.length < 2) return;
+    const first = this.points[0], last = this.points[this.points.length - 1];
+    if (editedPoint === last) first.bpm = last.bpm;
+    else if (!editedPoint || editedPoint === first) last.bpm = first.bpm;
+  }
+
+  setPointBpm(point, bpm) {
+    point.bpm = bpm;
+    this.syncLinkedEnds(point);
+  }
+
   moveSelectedPoints(deltaTime, deltaBpm) {
     const targets = this.getMoveTargets();
     if (targets.length === 0) return;
@@ -833,6 +858,7 @@ class BPMCurve {
       update.point.time = update.time;
       update.point.bpm = update.bpm;
     });
+    if (updates.length === 1) this.syncLinkedEnds(updates[0].point);
 
     this.points.sort((left, right) => left.time - right.time);
     const selectedPoint = this.getSelectedPoint();
@@ -862,7 +888,7 @@ class BPMCurve {
 
     const selectedPoint = this.getSelectedPoint();
     if (selectedPoint) {
-      selectedPoint.bpm = nextBpm;
+      this.setPointBpm(selectedPoint, nextBpm);
       this.playPosition = selectedPoint.time;
       this.render();
       return;
@@ -873,7 +899,7 @@ class BPMCurve {
     let targetPoint = this.points.find((point) => Math.abs(point.time - targetTime) <= epsilon) || null;
 
     if (targetPoint) {
-      targetPoint.bpm = nextBpm;
+      this.setPointBpm(targetPoint, nextBpm);
     } else {
       targetPoint = this.createPoint(targetTime, nextBpm);
       this.points.push(targetPoint);
@@ -904,6 +930,8 @@ class BPMCurve {
       handoff.classList.toggle('grey', handoff.disabled);
     }
     this.loopButton.classList.toggle('button-on', this.isLoopEnabled);
+    this.linkEndsButton?.classList.toggle('button-on', this.areEndsLinked);
+    this.linkEndsButton?.setAttribute('aria-pressed', String(this.areEndsLinked));
     this.soundButton.classList.toggle('button-on', this.isSoundEnabled);
     this.beatSoundButton?.classList.toggle('button-on', this.isBeatSoundEnabled);
     this.toggleValuesButton?.classList.toggle('button-on', this.isValuesVisible);
@@ -975,6 +1003,7 @@ class BPMCurve {
       if (typeof state.loop === 'boolean') {
         this.isLoopEnabled = state.loop;
       }
+      this.areEndsLinked = state.linkEnds === true;
       if (typeof state.sound === 'boolean') {
         this.isSoundEnabled = state.sound;
       }
@@ -1038,6 +1067,7 @@ class BPMCurve {
       tone: this.normalizeToneChoice(this.toneSelect.value),
       curve: this.curveSelect.value,
       loop: this.isLoopEnabled,
+      linkEnds: this.areEndsLinked,
       sound: this.isSoundEnabled,
       beatSound: this.isBeatSoundEnabled,
       beatVolume: this.beatVolume,
@@ -1068,6 +1098,7 @@ class BPMCurve {
     window.syncControlMenuKnob?.(this.toneSelect);
     this.curveSelect.value = this.defaultCurve;
     this.isLoopEnabled = true;
+    this.areEndsLinked = false;
     this.isSoundEnabled = true;
     this.isBeatSoundEnabled = true;
     this.beatVolume = this.defaultBeatVolume;
@@ -1303,7 +1334,7 @@ class BPMCurve {
     const nextTime = this.getConstrainedPointTime(point.id, requestedTime);
     const nextBpm = this.clamp(this.getBpmFromY(position.y), this.minBpm, this.maxBpm);
     point.time = nextTime;
-    point.bpm = nextBpm;
+    this.setPointBpm(point, nextBpm);
     this.points.sort((left, right) => left.time - right.time);
     this.playPosition = nextTime;
     this.render();
@@ -1800,6 +1831,7 @@ class BPMCurve {
 
   render() {
     this.points.sort((left, right) => left.time - right.time);
+    this.syncLinkedEnds();
     this.updateOutputs();
     this.renderSummary();
     this.renderInstrument();

@@ -8,7 +8,12 @@ const source = fs.readFileSync(path.join(__dirname, '../js/bpm_curve.js'), 'utf8
 
 test('BPM Curve exports one WAV pass with configured beat and moving tone', async () => {
   const beats = [], toneFrequencies = [];
-  const parameter = { setValueAtTime() {}, linearRampToValueAtTime() {} };
+  const gainChanges = [];
+  const parameter = {
+    cancelScheduledValues: time => gainChanges.push(['cancel', time]),
+    setValueAtTime: (value, time) => gainChanges.push(['set', value, time]),
+    linearRampToValueAtTime: (value, time) => gainChanges.push(['ramp', value, time])
+  };
   class OfflineAudioContext {
     constructor(channels, frames, rate) {
       assert.equal(channels, 1);
@@ -67,6 +72,8 @@ test('BPM Curve exports one WAV pass with configured beat and moving tone', asyn
   assert.deepEqual(beats.map(({ when, tone, pitchRatio, destinationNode }) =>
     [when, tone, pitchRatio, destinationNode.gain.value]), [[0, 'kick', 0.5, 0.5], [0.6, 'kick', 0.5, 0.5], [1.1, 'kick', 0.5, 0.5]]);
   assert.ok(toneFrequencies[0].value < toneFrequencies.at(-1).value);
+  assert.deepEqual(gainChanges, [['cancel', 0], ['set', 0, 0], ['ramp', 0.02, 0.01],
+    ['set', 0.02, 1.99], ['ramp', 0, 2]]);
 });
 
 test('BPM Curve starts with a downbeat in playback, on loop wrap, and in WAV timing', () => {

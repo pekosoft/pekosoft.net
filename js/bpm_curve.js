@@ -1988,19 +1988,25 @@ class BPMCurve {
     }
 
     if (this.isToneEnabled && this.getToneGain() > 0) {
+      const level = 0.08 * this.getToneGain();
       const voice = window.updateContinuousToneVoice({
         audioContext,
         tone: this.normalizeToneChoice(this.toneSelect.value),
         baseHz, bpmRatio: this.sampleBpmAt(0) / 120,
-        gain: 0.08 * this.getToneGain(),
+        gain: level,
         destinationNode: audioContext.destination
       });
       for (let time = 0.01; time < end; time += 0.01) {
         voice.oscillator.frequency.linearRampToValueAtTime(
           Math.max(20, baseHz * this.sampleBpmAt(time) / 120), time);
       }
-      voice.gainNode.gain.setValueAtTime(0.08 * this.getToneGain(), end - 0.01);
-      voice.gainNode.gain.linearRampToValueAtTime(0, end);
+      // Anchor the offline gain at zero; an unanchored ramp can start at GainNode's default of 1.
+      const volume = voice.gainNode.gain;
+      volume.cancelScheduledValues(0);
+      volume.setValueAtTime(0, 0);
+      volume.linearRampToValueAtTime(level, 0.01);
+      volume.setValueAtTime(level, end - 0.01);
+      volume.linearRampToValueAtTime(0, end);
     }
 
     const buffer = await audioContext.startRendering();

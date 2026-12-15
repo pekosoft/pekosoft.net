@@ -439,3 +439,13 @@ test('Instrument Decimals changes only the large timer and restores the saved ch
     events.storage({ key: null });
     assert.equal(start().button['aria-pressed'], 'true');
 });
+
+test('Playable new playlist rows do not get grey styling when loading is unset', () => {
+    const setGrey = vm.runInNewContext(buttonGreySource + '\nsetButtonGrey');
+    const calls = [];
+    const button = { classList: { toggle: (name, force) => calls.push([name, force]) } };
+    setGrey(button, false || undefined);
+    setGrey(button, true);
+    setGrey(button, false);
+    assert.deepEqual(calls, [['grey', false], ['grey', true], ['grey', false]]);
+});

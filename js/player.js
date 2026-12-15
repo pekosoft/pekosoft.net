@@ -294,7 +294,7 @@ let responseAnimationToken = 0;
 
 function setButtonGrey(buttonElement, isGrey) {
     if (!buttonElement) return;
-    buttonElement.classList.toggle('grey', isGrey);
+    buttonElement.classList.toggle('grey', Boolean(isGrey));
 }
 
 function hasLoadedAudioSource() {

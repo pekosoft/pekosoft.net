@@ -3268,3 +3268,41 @@ test('Timeline time lines follow Guides independently of Rulers', () => {
     }
   }
 });
+
+test('Loop on exports exactly one cycle at sample zero and tags the WAV with BPM', async () => {
+  const { machine, context, api } = createEditor();
+  const renders = [];
+  const hits = [];
+  const { parseAudioMarkers } = require('../js/audio_markers.js');
+  context.Blob = Blob;
+  context.OfflineAudioContext = context.window.OfflineAudioContext = class {
+    constructor(channels, frames, sampleRate) {
+      Object.assign(this, { destination: {}, channels, frames, sampleRate });
+      renders.push(frames);
+    }
+    async startRendering() {
+      const samples = new Float32Array(this.frames);
+      return { numberOfChannels: this.channels, sampleRate: this.sampleRate, length: this.frames,
+        getChannelData: () => samples };
+    }
+  };
+  context.window.playDrumSound = options => hits.push(options);
+  Object.assign(machine.state, { length: 16, swing: 0, bpm: 86, loop: true });
+  machine.state.pattern = Object.fromEntries(['kick', 'snare', 'hat', 'perc'].map(voice => [voice, Array(16).fill(0)]));
+  machine.state.pattern.kick[0] = 1;
+  const wave = await machine.renderPatternWav(null);
+  const bytes = await wave.arrayBuffer();
+  const view = new DataView(bytes);
+  const frames = Math.round(api.timeAtStep(16, 86, 0) * 44100);
+  assert.equal(renders[0], frames);
+  assert.equal(hits[0].when, 0);
+  assert.equal(hits[0].exactStart, true);
+  assert.equal(view.getUint32(40, true), frames * 4);
+  assert.equal(view.getUint32(4, true), bytes.byteLength - 8);
+  assert.equal(parseAudioMarkers(bytes).bpm, 86);
+  machine.state.loop = false;
+  await machine.renderPatternWav(null);
+  assert.ok(renders[1] > frames);
+  assert.equal(hits[1].when, 0.02);
+  assert.equal(hits[1].exactStart, false);
+});

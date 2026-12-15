@@ -5477,6 +5477,7 @@ function playPlaylistItem(index, { autoplay = true, resume = null } = {}) {
                 Object.assign(item, createPlaylistWaveformPreview(buffer));
                 savePlaylistMetadata(item, ['duration', 'channels', 'waveformPeaks', 'waveformBandMix']);
             }
+            if (!resume && Number.isFinite(parsedMarkers.bpm)) setBpmValue(parsedMarkers.bpm);
             drawStaticWaveform(buffer, resume?.state?.markers || item.markers || parsedMarkers.markers);
             displayFileInfo(sourceFile, buffer);
             if (resume) restorePlayerWorkspaceView(item, resume.state);

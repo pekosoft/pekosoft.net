@@ -141,6 +141,7 @@
       preDestinationNode = null,
       voice = "kick",
       when,
+      exactStart = false,
       velocity = 1,
       level = 0.8,
       pan = 0,
@@ -154,7 +155,8 @@
     wakeAudioContext(audioContext);
 
     const selectedVoice = ["kick", "snare", "hat", "perc"].includes(voice) ? voice : "kick";
-    const startTime = Math.max(when ?? audioContext.currentTime, audioContext.currentTime + 0.001);
+    const now = audioContext.currentTime;
+    const startTime = Math.max(when ?? now, now + (exactStart ? 0 : 0.001));
     const output = createDrumOutput(audioContext, destinationNode, startTime, level, velocity, pan, preDestinationNode);
     const sources = [];
     const nodes = [...output.nodes];

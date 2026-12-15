@@ -31,6 +31,9 @@
           if (rate === 0) result.errors.push('Invalid sample rate');
           else result.sampleRate = rate;
         }
+      } else if (id === 'pkbp' && size === 4) {
+        const bpm = view.getFloat32(data, true);
+        if (Number.isFinite(bpm) && bpm >= 1 && bpm <= 400) result.bpm = bpm;
       } else if (id === 'cue ') {
         if (size < 4) result.errors.push('Malformed cue chunk');
         else {

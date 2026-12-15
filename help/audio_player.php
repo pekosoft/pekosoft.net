@@ -239,6 +239,7 @@
   </svg>
   <div class="justify">
     <h1>BPM <span class="object">field</span></h1>
+    WAV files exported by Drum Machine set this BPM automatically when opened.
     Sets BPM (beats per minute) used by the beats ruler and Snap grid. <span class="default">Default: 120.</span>
   </div>
 </div>

@@ -340,7 +340,7 @@
     }
   }
 
-  function encodeAudioBufferToWavBlob(audioBuffer) {
+  function encodeAudioBufferToWavBlob(audioBuffer, bpm) {
     const channelCount = audioBuffer.numberOfChannels;
     const sampleRate = audioBuffer.sampleRate;
     const frameCount = audioBuffer.length;
@@ -360,11 +360,12 @@
 
     const bytesPerSample = 2;
     const dataChunkSize = interleaved.length * bytesPerSample;
-    const arrayBuffer = new ArrayBuffer(44 + dataChunkSize);
+    const tempoChunkSize = Number.isFinite(bpm) && bpm >= 1 && bpm <= 400 ? 12 : 0;
+    const arrayBuffer = new ArrayBuffer(44 + dataChunkSize + tempoChunkSize);
     const view = new DataView(arrayBuffer);
 
     writeStringToDataView(view, 0, "RIFF");
-    view.setUint32(4, 36 + dataChunkSize, true);
+    view.setUint32(4, arrayBuffer.byteLength - 8, true);
     writeStringToDataView(view, 8, "WAVE");
     writeStringToDataView(view, 12, "fmt ");
     view.setUint32(16, 16, true);
@@ -383,6 +384,13 @@
       const intSample = sample < 0 ? sample * 0x8000 : sample * 0x7FFF;
       view.setInt16(offset, intSample, true);
       offset += bytesPerSample;
+    }
+
+    if (tempoChunkSize) {
+      // Pekosoft tempo metadata: one little-endian float, outside the PCM data.
+      writeStringToDataView(view, offset, "pkbp");
+      view.setUint32(offset + 4, 4, true);
+      view.setFloat32(offset + 8, bpm, true);
     }
 
     return new Blob([arrayBuffer], { type: "audio/wav" });
@@ -2992,14 +3000,17 @@
         const decay = Number(this.state.voices[id]?.decay) || 0;
         return Math.max(max, decay);
       }, 0);
-      const renderDuration = recording ? recording.durationMs / 1000 : Math.max(1, totalDuration + longestDecay + 0.35);
-      const offlineContext = new OfflineAudioContext(2, Math.ceil(renderDuration * sampleRate), sampleRate);
+      const loopPattern = !recording && this.state.loop;
+      const renderDuration = recording ? recording.durationMs / 1000
+        : loopPattern ? totalDuration : Math.max(1, totalDuration + longestDecay + 0.35);
+      const frames = Math.max(1, (loopPattern ? Math.round : Math.ceil)(renderDuration * sampleRate));
+      const offlineContext = new OfflineAudioContext(2, frames, sampleRate);
 
       const events = recording ? recording.events.filter((event) => !this.state.mutes[event.voice]) : this.getPatternHits()
         .filter((hit) => hit.step < this.state.length && !this.state.mutes[hit.voice])
         .map((hit) => ({
           voice: hit.voice, velocity: hit.velocity,
-          timestampMs: (timeAtStep(hit.step, this.state.bpm, this.state.swing) + 0.02) * 1000,
+          timestampMs: (timeAtStep(hit.step, this.state.bpm, this.state.swing) + (loopPattern ? 0 : 0.02)) * 1000,
           settings: this.state.voices[hit.voice]
         }));
       events.forEach((event) => {
@@ -3009,6 +3020,7 @@
           destinationNode: offlineContext.destination,
           voice: event.voice,
           when: event.timestampMs / 1000,
+          exactStart: loopPattern,
           velocity: event.velocity === 2 ? 1 : 0.68,
           level: (settings.level || 0) * (this.state.volume / 100),
           pan: settings.pan,
@@ -3019,7 +3031,7 @@
         });
       });
 
-      return encodeAudioBufferToWavBlob(await offlineContext.startRendering());
+      return encodeAudioBufferToWavBlob(await offlineContext.startRendering(), recording?.bpm ?? this.state.bpm);
     }
 
     async savePatternAsWav() {

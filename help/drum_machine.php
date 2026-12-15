@@ -146,7 +146,7 @@
     <use href="/icons.svg#download"></use>
   </svg>
   <div class="justify">
-    <h1>Save <span class="object">button</span></h1>Exports the displayed pattern or recording as a WAV file. Recordings use their exact stored duration, hit timing and voice settings, retaining silence and cutting tails beyond the end. Sequencer patterns include hits between steps, use the selected Length and retain sound tails. Volume applies to either export. Metronome and Count-in sounds are excluded.
+    <h1>Save <span class="object">button</span></h1>Exports the displayed pattern or recording as a WAV file. Recordings use their exact stored duration, hit timing and voice settings, retaining silence and cutting tails beyond the end. Sequencer patterns include hits between steps and use the selected Length. With Loop on, Save and Open in Audio Player export exactly one cycle without added silence, cutting sound tails at the end. With Loop off, pattern tails can ring out. The WAV carries its BPM into Audio Player. Volume applies to either export. Metronome and Count-in sounds are excluded.
   </div>
 </div>
 

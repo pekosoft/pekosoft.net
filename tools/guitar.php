@@ -43,6 +43,7 @@
     </div>
     <div class="module-footer wrapper colored">
       <button id="guitar-strum" class="square" type="button" title="Strum"><svg class="icons" aria-hidden="true"><use href="/icons.svg#play" /></svg><span class="button-text">Strum</span></button>
+      <?php require $_SERVER['DOCUMENT_ROOT'] . '/elements/open_in_audio_player.php'; ?>
       <button id="guitar-undo" class="square grey" type="button" title="Undo fretboard edit" aria-label="Undo" data-help-entry="Undo" disabled><svg class="icons" aria-hidden="true"><use href="/icons.svg#undo" /></svg><span class="button-text">Undo</span></button>
       <button id="guitar-redo" class="square grey" type="button" title="Redo fretboard edit" aria-label="Redo" data-help-entry="Redo" disabled><svg class="icons" aria-hidden="true"><use href="/icons.svg#redo" /></svg><span class="button-text">Redo</span></button>
       <button id="guitar-rulers" data-help-entry="Instrument rulers" class="square" type="button" title="Toggle rulers" aria-pressed="false"><svg class="icons" aria-hidden="true"><use href="/icons.svg#ruler" /></svg><span class="button-text">Rulers</span></button>
@@ -144,6 +145,7 @@
   <script src="/js/guitar_chords.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/guitar_chords.js'); ?>"></script>
   <script src="/js/guitar_timeline.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/guitar_timeline.js'); ?>"></script>
   <script src="/js/mono_wav_recorder.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/mono_wav_recorder.js'); ?>"></script>
+  <script src="/js/audio_handoff.js?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/audio_handoff.js') ?>"></script>
   <script src="/js/guitar.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/guitar.js'); ?>"></script>
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/elements/beta_footer.php"); ?>
 </body>

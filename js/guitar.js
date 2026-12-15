@@ -85,6 +85,8 @@
   const shapeMenu = document.getElementById('guitar-shape-count');
   const undo = document.getElementById('guitar-undo');
   const redo = document.getElementById('guitar-redo');
+  const openInAudioPlayer = document.getElementById('open-in-audio-player-button');
+  const OfflineContext = window.OfflineAudioContext || window.webkitOfflineAudioContext;
   let chordName = '';
   const capo = () => Number(capoControl.value) || 0;
   const tuning = document.getElementById('guitar-tuning');
@@ -268,6 +270,8 @@
     // Column 3 is the open-string position, immediately before fret 1.
     capoGuide.style.setProperty('--capo-column', String(capoFret + 3));
     const shape = frets();
+    openInAudioPlayer.disabled = !OfflineContext || !shape.some(fret => fret >= 0);
+    openInAudioPlayer.classList.toggle('grey', openInAudioPlayer.disabled);
     const matches = theory.analyze(shape, openStrings());
     const notes = theory.pitches(shape, openStrings()).sort((a, b) => a - b);
     const top = matches[0];
@@ -523,57 +527,60 @@
     onStatus: message => { status.textContent = message; }
   });
 
+  function createStringSample(context, midi, a4, duration, soundType) {
+    const frequency = a4 * 2 ** ((midi - 69) / 12);
+    const profile = {
+      acoustic: { harmonics: 10, position: .18, falloff: 1.5, decay: 2.1, damping: .65, attack: .003 },
+      classical: { harmonics: 7, position: .24, falloff: 2.0, decay: 2.5, damping: .85, attack: .008 },
+      electric: { harmonics: 14, position: .09, falloff: 1.2, decay: 1.3, damping: .32, attack: .002 },
+      fuzz: { harmonics: 10, position: .14, falloff: 1.25, decay: 1.1, damping: .4, attack: .004 }
+    }[soundType];
+    const sample = context.createBuffer(1, Math.ceil(context.sampleRate * duration), context.sampleRate);
+    const data = sample.getChannelData(0);
+    const harmonics = Math.min(profile.harmonics, Math.floor(context.sampleRate / (2 * frequency)));
+    const angular = 2 * Math.PI * frequency / context.sampleRate;
+    // Advance each damped oscillator by recurrence rather than recalculating sine
+    // and exponential for every sample. The timbre and decay remain unchanged.
+    for (let h = 1; h <= harmonics; h++) {
+      const phase = angular * h;
+      const decay = Math.exp(-(profile.decay + profile.damping * h) * 1.6 / (duration * context.sampleRate));
+      const factor = 2 * decay * Math.cos(phase);
+      const decaySquared = decay * decay;
+      let previous = 0;
+      let current = Math.sin(phase) * decay * Math.sin(h * Math.PI * profile.position) / h ** profile.falloff;
+      for (let i = 1; i < data.length; i++) {
+        data[i] += current;
+        const next = factor * current - decaySquared * previous;
+        previous = current;
+        current = next;
+      }
+    }
+    const fuzz = soundType === 'fuzz';
+    const dcRate = fuzz ? 1 - Math.exp(-2 * Math.PI * 35 / context.sampleRate) : 0;
+    const speakerRate = fuzz ? 1 - Math.exp(-2 * Math.PI * 3100 / context.sampleRate) : 0;
+    let dc = fuzz ? .14 / 1.14 : 0, speaker = 0;
+    for (let i = 0; i < data.length; i++) {
+      const time = i / context.sampleRate;
+      const envelope = Math.min(1, time / profile.attack, (duration - time) / .03);
+      if (fuzz) {
+        // Drive the pluck into an asymmetric clipper and roll off the harsh top end.
+        const drive = data[i] * 11 + .14;
+        const clipped = drive / (1 + Math.abs(drive));
+        dc += dcRate * (clipped - dc);
+        speaker += speakerRate * (clipped - dc - speaker);
+        data[i] = .14 * speaker * envelope;
+      } else {
+        data[i] *= .21 * envelope;
+      }
+    }
+    return sample;
+  }
+
   function getStringSample(midi) {
     const a4 = Number(localStorage.getItem('global.a4_hz')) || 440;
     if (a4 !== sampledA4) { samples.clear(); sampledA4 = a4; }
     if (!samples.has(midi)) {
-      const frequency = a4 * 2 ** ((midi - 69) / 12);
-      const duration = Number(sustain.value);
-      const profile = {
-        acoustic: { harmonics: 10, position: .18, falloff: 1.5, decay: 2.1, damping: .65, attack: .003 },
-        classical: { harmonics: 7, position: .24, falloff: 2.0, decay: 2.5, damping: .85, attack: .008 },
-        electric: { harmonics: 14, position: .09, falloff: 1.2, decay: 1.3, damping: .32, attack: .002 },
-        fuzz: { harmonics: 10, position: .14, falloff: 1.25, decay: 1.1, damping: .4, attack: .004 }
-      }[stringSound.value];
-      const sample = audio.createBuffer(1, Math.ceil(audio.sampleRate * duration), audio.sampleRate);
-      const data = sample.getChannelData(0);
-      const harmonics = Math.min(profile.harmonics, Math.floor(audio.sampleRate / (2 * frequency)));
-      const angular = 2 * Math.PI * frequency / audio.sampleRate;
-      // Advance each damped oscillator by recurrence rather than recalculating sine
-      // and exponential for every sample. The timbre and decay remain unchanged.
-      for (let h = 1; h <= harmonics; h++) {
-        const phase = angular * h;
-        const decay = Math.exp(-(profile.decay + profile.damping * h) * 1.6 / (duration * audio.sampleRate));
-        const factor = 2 * decay * Math.cos(phase);
-        const decaySquared = decay * decay;
-        let previous = 0;
-        let current = Math.sin(phase) * decay * Math.sin(h * Math.PI * profile.position) / h ** profile.falloff;
-        for (let i = 1; i < data.length; i++) {
-          data[i] += current;
-          const next = factor * current - decaySquared * previous;
-          previous = current;
-          current = next;
-        }
-      }
-      const fuzz = stringSound.value === 'fuzz';
-      const dcRate = fuzz ? 1 - Math.exp(-2 * Math.PI * 35 / audio.sampleRate) : 0;
-      const speakerRate = fuzz ? 1 - Math.exp(-2 * Math.PI * 3100 / audio.sampleRate) : 0;
-      let dc = fuzz ? .14 / 1.14 : 0, speaker = 0;
-      for (let i = 0; i < data.length; i++) {
-        const time = i / audio.sampleRate;
-        const envelope = Math.min(1, time / profile.attack, (duration - time) / .03);
-        if (fuzz) {
-          // Drive the pluck into an asymmetric clipper and roll off the harsh top end.
-          const drive = data[i] * 11 + .14;
-          const clipped = drive / (1 + Math.abs(drive));
-          dc += dcRate * (clipped - dc);
-          speaker += speakerRate * (clipped - dc - speaker);
-          data[i] = .14 * speaker * envelope;
-        } else {
-          data[i] *= .21 * envelope;
-        }
-      }
-      samples.set(midi, sample);
+      samples.set(midi, createStringSample(audio, midi, a4, Number(sustain.value), stringSound.value));
     }
     return samples.get(midi);
   }
@@ -786,15 +793,57 @@
     }
   }
 
+  function currentStrumNotes() {
+    const shape = frets(), strings = openStrings(), capoFret = capo();
+    const order = direction.value === 'up' ? [0,1,2,3,4,5] : [5,4,3,2,1,0];
+    return order.filter(string => shape[string] >= 0)
+      .map(string => ({ string, midi: strings[string] + shape[string] + capoFret }));
+  }
+
+  function encodeStrumWav(buffer) {
+    const data = buffer.getChannelData(0);
+    const wav = new DataView(new ArrayBuffer(44 + data.length * 2));
+    for (const [offset, tag] of [[0, 'RIFF'], [8, 'WAVE'], [12, 'fmt '], [36, 'data']]) {
+      for (let i = 0; i < tag.length; i++) wav.setUint8(offset + i, tag.charCodeAt(i));
+    }
+    wav.setUint32(4, wav.byteLength - 8, true);
+    wav.setUint32(16, 16, true);
+    wav.setUint16(20, 1, true);
+    wav.setUint16(22, 1, true);
+    wav.setUint32(24, buffer.sampleRate, true);
+    wav.setUint32(28, buffer.sampleRate * 2, true);
+    wav.setUint16(32, 2, true);
+    wav.setUint16(34, 16, true);
+    wav.setUint32(40, data.length * 2, true);
+    for (let i = 0; i < data.length; i++) {
+      const sample = Math.max(-1, Math.min(1, data[i]));
+      wav.setInt16(44 + i * 2, Math.round(sample * (sample < 0 ? 32768 : 32767)), true);
+    }
+    return wav.buffer;
+  }
+
+  async function renderStrumWav(notes, { a4, duration, soundType, spacing, level }) {
+    const sampleRate = 44100;
+    const context = new OfflineContext(1, Math.ceil(duration * sampleRate) +
+      Math.round((notes.length - 1) * spacing * sampleRate), sampleRate);
+    const gain = context.createGain();
+    gain.gain.value = level;
+    gain.connect(context.destination);
+    for (const [index, { midi }] of notes.entries()) {
+      const source = context.createBufferSource();
+      source.buffer = createStringSample(context, midi, a4, duration, soundType);
+      source.connect(gain);
+      source.start(Math.round(index * spacing * sampleRate) / sampleRate);
+    }
+    return encodeStrumWav(await context.startRendering());
+  }
+
   function playShape(event) {
     if (event?.ctrlKey || event?.metaKey || !useAudio()) return;
     window.clearTimeout(loopTimer);
     loopTimer = null;
     stopPendingStrum();
-    const shape = frets(), strings = openStrings(), capoFret = capo();
-    const order = direction.value === 'up' ? [0,1,2,3,4,5] : [5,4,3,2,1,0];
-    const notes = order.filter(string => shape[string] >= 0)
-      .map(string => ({ string, midi: strings[string] + shape[string] + capoFret }));
+    const notes = currentStrumNotes();
     if (!notes.length) {
       queueLoop();
       return;
@@ -805,6 +854,28 @@
     scheduleNextString();
   }
   document.getElementById('guitar-strum').addEventListener('click', playShape);
+  const isRecording = () => ['guitar-record', 'guitar-record-audio'].some(id =>
+    document.getElementById(id).getAttribute('aria-pressed') === 'true');
+  openInAudioPlayer.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || openInAudioPlayer.disabled) return;
+    if (isRecording()) {
+      status.textContent = 'Stop recording before opening Audio Player.';
+      return;
+    }
+    const notes = currentStrumNotes();
+    if (!notes.length) return;
+    const settings = {
+      a4: Number(localStorage.getItem('global.a4_hz')) || 440,
+      duration: Number(sustain.value),
+      soundType: stringSound.value,
+      spacing: Number(speed.value) / 1000,
+      level: Number(volume.value) / 100
+    };
+    const chord = theory.analyze(frets(), openStrings())[0];
+    const name = chord ? 'Guitar ' + theory.label(chord, capo()).replaceAll('/', '-') : 'Guitar strum';
+    window.AudioHandoff.open(async () => new File([await renderStrumWav(notes, settings)],
+      name + '.wav', { type: 'audio/wav' }), { canLeave: () => !isRecording() });
+  });
   loop.addEventListener('click', event => {
     if (!event.ctrlKey && !event.metaKey) setLoop(!loopEnabled());
   });

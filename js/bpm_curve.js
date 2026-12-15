@@ -94,7 +94,7 @@ class BPMCurve {
 
     this.svgWidth = 960;
     this.svgHeight = 520;
-    this.rulerPadding = { top: 24, right: 28, bottom: 64, left: 60 };
+    this.rulerPadding = { top: 24, right: 62, bottom: 64, left: 60 };
     this.padding = this.rulerPadding;
     this.pointRadius = 8;
     this.minBpm = 0;
@@ -324,6 +324,7 @@ class BPMCurve {
         this.referenceHz = typedHz;
       }
       this.renderSummary();
+      if (this.isInstrumentRulersVisible) this.renderGrid();
       this.updateContinuousTone();
       this.saveState();
     });
@@ -538,6 +539,10 @@ class BPMCurve {
 
   getToneGain() {
     return this.clamp(this.toneVolume, 0, 100) / 100;
+  }
+
+  getHzRulerLabel(bpm) {
+    return Math.round(Math.max(20, this.getHz() * (bpm / 120))) + ' Hz';
   }
 
   getCurrentCurveHz(atTime = this.playPosition) {
@@ -1266,6 +1271,8 @@ class BPMCurve {
 
     const position = this.getSvgPosition(event);
     const pointElement = event.target.closest('.curve-point');
+    if (!pointElement && this.isInstrumentRulersVisible &&
+        position.x > this.svgWidth - this.padding.right) return;
     let pointId = Number.parseInt(pointElement?.getAttribute('data-point-id') || '', 10);
 
     if (!Number.isFinite(pointId)) {
@@ -1660,6 +1667,23 @@ class BPMCurve {
         const labelGroup = this.createNonStretchGroup(12, y + 4, scale);
         labelGroup.appendChild(label);
         fragment.appendChild(labelGroup);
+
+        const right = this.svgWidth - this.padding.right;
+        const tick = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        tick.setAttribute('x1', right.toFixed(2));
+        tick.setAttribute('x2', (right + 4 / scale.x).toFixed(2));
+        tick.setAttribute('y1', y.toFixed(2));
+        tick.setAttribute('y2', y.toFixed(2));
+        fragment.appendChild(tick);
+
+        const hzLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        hzLabel.setAttribute('text-anchor', 'end');
+        hzLabel.setAttribute('dominant-baseline', 'middle');
+        hzLabel.setAttribute('data-curve-ruler', 'hz');
+        hzLabel.textContent = this.getHzRulerLabel(bpm);
+        const hzGroup = this.createNonStretchGroup(this.svgWidth - 7 / scale.x, y + 4, scale);
+        hzGroup.appendChild(hzLabel);
+        fragment.appendChild(hzGroup);
       }
     }
 
@@ -1843,7 +1867,9 @@ class BPMCurve {
   renderInstrument() {
     this.gridLayer.style.setProperty('--curve-guide-width', String(1 / (window.devicePixelRatio || 1)) + 'px');
     if (this.isInstrumentRulersVisible) {
-      this.padding = this.rulerPadding;
+      const { x } = this.getSvgScaleFactors();
+      // Keep the Hz labels readable at phone widths, where the SVG is scaled down.
+      this.padding = { ...this.rulerPadding, right: Math.max(this.rulerPadding.right, 62 / x) };
     } else {
       // Free the ruler bands and leave just enough room for the editable handles.
       const { x, y } = this.getSvgScaleFactors();

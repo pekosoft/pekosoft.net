@@ -45,7 +45,7 @@ test('BPM Curve exports one WAV pass with configured beat and moving tone', asyn
     getHz: () => 440,
     getBeatGain: () => 0.5,
     getToneGain: () => 0.25,
-    getBeatTimes: () => [0.6, 1.1, 2],
+    getBeatTimes: () => [0, 0.6, 1.1, 2],
     isBeatSoundEnabled: true,
     isToneEnabled: true,
     isSoundEnabled: false,
@@ -65,6 +65,36 @@ test('BPM Curve exports one WAV pass with configured beat and moving tone', asyn
   assert.equal(pcm.readInt16LE(46), -32768);
   assert.equal(pcm.readInt16LE(48), 32767);
   assert.deepEqual(beats.map(({ when, tone, pitchRatio, destinationNode }) =>
-    [when, tone, pitchRatio, destinationNode.gain.value]), [[0.6, 'kick', 0.5, 0.5], [1.1, 'kick', 0.5, 0.5]]);
+    [when, tone, pitchRatio, destinationNode.gain.value]), [[0, 'kick', 0.5, 0.5], [0.6, 'kick', 0.5, 0.5], [1.1, 'kick', 0.5, 0.5]]);
   assert.ok(toneFrequencies[0].value < toneFrequencies.at(-1).value);
+});
+
+test('BPM Curve starts with a downbeat in playback, on loop wrap, and in WAV timing', () => {
+  const Curve = vm.runInNewContext(source + '\nBPMCurve', {
+    window: { addEventListener() {} },
+    performance: { now: () => 0 },
+    requestAnimationFrame: () => 1
+  });
+  const beats = [];
+  const curve = Object.assign(Object.create(Curve.prototype), {
+    getDuration: () => 2,
+    sampleBpmAt: () => 120,
+    playPosition: 0,
+    isPlaying: false,
+    syncButtonStates() {},
+    updateContinuousTone() {},
+    updateMetersSourceBridge() {},
+    playPointSound: () => beats.push('click')
+  });
+  assert.deepEqual(Array.from(curve.getBeatTimes()).map(t => Math.round(t * 1000)), [0, 500, 1000, 1500, 2000]);
+  curve.togglePlayback();
+  assert.equal(beats.length, 1);
+  curve.triggerSoundsBetween(0, 0.01, false);
+  assert.equal(beats.length, 1);
+  curve.triggerSoundsBetween(1.99, 0.01, true);
+  assert.equal(beats.length, 2);
+  curve.isPlaying = false;
+  curve.playPosition = 0.25;
+  curve.togglePlayback();
+  assert.equal(beats.length, 2);
 });

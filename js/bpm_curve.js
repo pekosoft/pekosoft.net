@@ -1520,7 +1520,7 @@ class BPMCurve {
 
   getBeatTimes() {
     const duration = this.getDuration();
-    const beatTimes = [];
+    const beatTimes = [0];
     const samples = Math.max(256, Math.min(2048, Math.round(duration * 80)));
     const step = duration / samples;
     let previousTime = 0;
@@ -2113,6 +2113,7 @@ class BPMCurve {
     this.playStartedAt = performance.now() - (this.playPosition * 1000);
     this.lastPlaybackPosition = this.playPosition;
     this.syncButtonStates();
+    if (this.playPosition === 0) this.playPointSound();
     this.updateContinuousTone();
     this.updateMetersSourceBridge();
     this.animationFrame = requestAnimationFrame((timestamp) => this.tickPlayback(timestamp));
@@ -2175,8 +2176,11 @@ class BPMCurve {
       return;
     }
 
-    triggerBeatRange(previousPosition, this.getDuration());
-    triggerBeatRange(0, nextPosition);
+    // At a loop boundary, the new downbeat replaces any overdue beat from the old pass.
+    if (wrapped) {
+      this.playPointSound();
+      triggerBeatRange(0, nextPosition);
+    }
   }
 
   copySummary() {

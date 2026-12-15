@@ -431,7 +431,7 @@
         </div>
       <div class="timeline-scroll scrollable">
       <div class="player-timeline">
-        <div class="timeline-rulers">
+        <div class="timeline-rulers player-seconds-ruler" id="timeline-seconds-ruler">
           <svg id="timeline-ruler" viewBox="0 0 4096 24" aria-label="Time ruler"></svg>
         </div>
         <div class="waveform-overlay">
@@ -468,6 +468,13 @@
         </svg>
         <span class="button-text">Rulers</span>
       </button>
+
+      <?php if (!$isVideoPlayer): ?>
+      <button id="timeline-seconds-button" type="button" class="square" title="Toggle seconds ruler" aria-pressed="true" aria-controls="timeline-seconds-ruler" data-help-entry="Seconds">
+        <svg class="icons"><use href="/icons.svg#clock" /></svg>
+        <span class="button-text">Seconds</span>
+      </button>
+      <?php endif; ?>
 
       <button id="timeline-bright-button" data-shared-timeline-bright class="square" title="Toggle brightness">
         <svg class="icons">

@@ -362,6 +362,14 @@
 </div>
 
 <div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#clock"></use></svg>
+  <div class="justify">
+    <h1>Seconds <span class="object">button</span></h1>
+    Toggles the top seconds ruler, including its marker labels, without changing the beats or dB rulers. <span class="default">Default: on.</span>
+  </div>
+</div>
+
+<div class="feature-row border">
   <svg class="standard-image-help">
     <use href="/icons.svg#snap"></use>
   </svg>

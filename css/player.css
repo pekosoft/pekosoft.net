@@ -147,6 +147,14 @@ canvas {
   min-height: 0;
 }
 
+#timeline-container .player-ruler-layout.seconds-ruler-hidden .player-db-rulers {
+  grid-template-rows: minmax(0, 1fr) 24px;
+}
+
+#timeline-container .player-ruler-layout.seconds-ruler-hidden :is(.player-seconds-ruler, #player-ruler-corner) {
+  display: none;
+}
+
 #timeline-container .player-db-rulers svg {
   display: block;
   width: 100%;

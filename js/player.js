@@ -64,6 +64,7 @@ window.addEventListener('pekosoft:timeline-bright-change', () => redrawTimelineC
 window.addEventListener('pekosoft:alpha-change', () => redrawTimelineCanvas());
 const timelineZoomButton = document.getElementById('timeline-zoom-button');
 const rulersButton = document.getElementById('rulers-button');
+const secondsRulerButton = document.getElementById('timeline-seconds-button');
 const snapButton = document.getElementById('snap-button');
 const timelinePanButton = document.getElementById('timeline-pan-button');
 const waveformColorButton = document.getElementById('waveform-color-button');
@@ -170,6 +171,7 @@ const STORAGE = {
     timelineZoom: 'player.timeline_zoom',
     timelineCrosshair: 'player.timeline_crosshair',
     rulers: 'player.rulers',
+    secondsRuler: 'player.seconds_ruler',
     snap: 'player.snap',
     snapNote: 'player.snap_note',
     timelinePan: 'player.timeline_pan',
@@ -245,6 +247,7 @@ const savedPlayerRulers = localStorage.getItem(STORAGE.rulers);
 let showRulers = savedPlayerRulers === null
     ? (window.PekoRulers?.getGlobal?.() ?? true)
     : savedPlayerRulers === 'true';
+let showSecondsRuler = !secondsRulerButton || localStorage.getItem(STORAGE.secondsRuler) !== 'false';
 const savedSnapToBeat = localStorage.getItem(STORAGE.snap);
 let snapToBeat = savedSnapToBeat === null ? true : savedSnapToBeat === 'true';
 if (savedSnapToBeat === null) {
@@ -1640,6 +1643,11 @@ function updateTimelineZoomButtonState() {
 
 function updateRulersVisibility() {
     playerRulerLayout.classList.toggle('rulers-hidden', !showRulers);
+    playerRulerLayout.classList.toggle('seconds-ruler-hidden', !showSecondsRuler);
+    if (secondsRulerButton) {
+        secondsRulerButton.classList.toggle('button-on', showSecondsRuler);
+        secondsRulerButton.setAttribute('aria-pressed', String(showSecondsRuler));
+    }
     timelineRulerGroups.forEach((rulerGroup) => {
         rulerGroup.hidden = !showRulers;
     });
@@ -2913,6 +2921,12 @@ if (rulersButton) {
         resizeAllCanvases();
     });
 }
+
+secondsRulerButton?.addEventListener('click', () => {
+    showSecondsRuler = !showSecondsRuler;
+    localStorage.setItem(STORAGE.secondsRuler, String(showSecondsRuler));
+    resizeAllCanvases();
+});
 
 window.addEventListener('pekosoft:rulers-global-change', (event) => {
         showRulers = Boolean(event.detail?.enabled);

@@ -703,6 +703,9 @@
   <?php if (!$isVideoPlayer): ?>
   <script src="/js/tap_tempo.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/tap_tempo.js'); ?>"></script>
   <?php endif; ?>
+  <?php if (!$isVideoPlayer): ?>
+  <script src="/js/audio_selection_loop.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/audio_selection_loop.js'); ?>"></script>
+  <?php endif; ?>
   <script src="/js/player.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/player.js'); ?>"></script>
   <script src="/js/player_markers.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/player_markers.js'); ?>"></script>
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/elements/beta_footer.php"); ?>

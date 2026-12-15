@@ -145,7 +145,7 @@
   </svg>
   <div class="justify">
     <h1>Loop <span class="object">button</span></h1>
-    Toggles loop mode. Loops active selection when selection exists, otherwise loops full file. <span class="default">Default: off.</span>
+    Toggles loop mode. Repeats the selection, or the full track when nothing is selected. At normal speed, selection loops repeat at the exact audio boundary. At other speeds, playback preserves pitch and may not loop seamlessly. <span class="default">Default: off.</span>
   </div>
 </div>
 

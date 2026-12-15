@@ -7,7 +7,12 @@ const mediaElement = document.getElementById('audio-player');
 const isVideoPlayer = document.body?.dataset.videoPlayer === 'true';
 const videoAdapter = isVideoPlayer ? window.PekoVideoPlayerAdapter : null;
 const videoSession = videoAdapter?.createTransport(mediaElement);
-const audioPlayer = videoSession?.transport || mediaElement;
+const selectionLoopTransport = isVideoPlayer ? null : window.PekoAudioSelectionLoop?.create({
+    media: mediaElement,
+    getContext: () => mainAudioContext,
+    getDestination: () => audioPlayerSource
+});
+const audioPlayer = videoSession?.transport || selectionLoopTransport?.transport || mediaElement;
 const videoExportFormat = document.getElementById('video-export-format');
 let videoMediaPromise = null;
 let videoExportRunning = false;
@@ -705,13 +710,14 @@ function getSelectionLoopBounds() {
 function updateLoopPlaybackMode() {
     const loopSelection = getSelectionLoopBounds();
     audioPlayer.loop = loopEnabled && !loopSelection;
+    selectionLoopTransport?.setSelection(loopEnabled ? loadedAudioBuffer : null, loopSelection);
     if (toggleLoop) {
         toggleLoop.classList.toggle('button-on', loopEnabled);
     }
 }
 
 function applySelectionLoopIfNeeded() {
-    if (!loopEnabled) {
+    if (!loopEnabled || selectionLoopTransport?.active) {
         return false;
     }
 
@@ -3493,7 +3499,11 @@ function connectAudioElement(element) {
     if (!audioPlayerSource) {
         const mediaSource = mainAudioContext.createMediaElementSource(element);
         audioPlayerSource = mediaSource;
-        if (videoSession) {
+        if (selectionLoopTransport) {
+            // Media playback and sample-accurate loops share Volume, EQ, and meters.
+            audioPlayerSource = mainAudioContext.createGain();
+            mediaSource.connect(audioPlayerSource);
+        } else if (videoSession) {
             const editGain = mainAudioContext.createGain();
             mediaSource.connect(editGain);
             audioPlayerSource = editGain;

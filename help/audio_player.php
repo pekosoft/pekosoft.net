@@ -395,7 +395,7 @@
   </svg>
   <div class="justify">
     <h1>Color <span class="object">button</span></h1>
-    Toggles multi-color waveform rendering. <span class="default">Default: on.</span>
+    Toggles multi-color waveform rendering in Timeline and Playlist. Both use the same bass and treble colors. <span class="default">Default: on.</span>
   </div>
 </div>
 

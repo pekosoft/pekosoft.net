@@ -448,6 +448,28 @@ function saturateRgb(rgb, amount = 1.2) {
     };
 }
 
+function getWaveformLowBandAlpha(sampleRate = 44100) {
+    const dt = 1 / Math.max(1, sampleRate || 44100);
+    const rc = 1 / (2 * Math.PI * 280);
+    return dt / (rc + dt);
+}
+
+function measureWaveformSpan(samples, start, end, alpha, low) {
+    let min = 1;
+    let max = -1;
+    let lowEnergy = 0;
+    let highEnergy = 0;
+    for (let i = start; i < end; i++) {
+        const sample = samples[i];
+        if (sample < min) min = sample;
+        if (sample > max) max = sample;
+        low += (sample - low) * alpha;
+        lowEnergy += Math.abs(low);
+        highEnergy += Math.abs(sample - low);
+    }
+    return { min, max, low, lowEnergy, highEnergy };
+}
+
 function getWaveformBandMixRatio(lowLevel, highLevel) {
     const safeLow = Math.max(0, lowLevel);
     const safeHigh = Math.max(0, highLevel);
@@ -3357,14 +3379,14 @@ if (!isVideoPlayer) recordButton.addEventListener('click', async () => {
                 const showRecording = buffer => {
                     item.duration = buffer.duration;
                     item.channels = buffer.numberOfChannels;
-                    item.waveformPeaks = createPlaylistWaveformPeaks(buffer);
+                    Object.assign(item, createPlaylistWaveformPreview(buffer));
                     if (currentPlaylistItem === item) {
                         drawStaticWaveform(buffer, item.markers);
                         displayFileInfo(file, buffer);
                         savePlayerWorkspace();
                     }
                     renderPlaylist();
-                    savePlaylistMetadata(item, ['duration', 'channels', 'waveformPeaks']);
+                    savePlaylistMetadata(item, ['duration', 'channels', 'waveformPeaks', 'waveformBandMix']);
                     updateActionButtonStates();
                 };
                 if (recorder.audioBuffer) {
@@ -4131,13 +4153,7 @@ function drawPanLine() {
 function drawWaveformToContext(targetCtx, targetCanvas, buffer) {
     const numChannels = buffer.numberOfChannels;
     const channelHeight = targetCanvas.height / numChannels;
-    const sampleRate = buffer.sampleRate || 44100;
-    const lowBandCutoffHz = 280;
-    const lowBandAlpha = (() => {
-        const dt = 1 / Math.max(1, sampleRate);
-        const rc = 1 / (2 * Math.PI * lowBandCutoffHz);
-        return dt / (rc + dt);
-    })();
+    const lowBandAlpha = getWaveformLowBandAlpha(buffer.sampleRate);
 
     const lowFreqRgb = parseCssColorToRgb(colorSecondary, { r: 255, g: 0, b: 255 });
     const highFreqRgb = parseCssColorToRgb(colorPrimary, { r: 0, g: 128, b: 255 });
@@ -4180,28 +4196,10 @@ function drawWaveformToContext(targetCtx, targetCanvas, buffer) {
         for (let i = 0; i < columns; i++) {
             const start = Math.floor(i * channelData.length / columns);
             const end = Math.max(start + 1, Math.floor((i + 1) * channelData.length / columns));
-            let min = 1;
-            let max = -1;
-            let lowEnergy = 0;
-            let highEnergy = 0;
-
-            for (let sampleIndex = start; sampleIndex < end; sampleIndex++) {
-                const sample = channelData[sampleIndex];
-                if (sample < min) min = sample;
-                if (sample > max) max = sample;
-
-                // Split into low/high bands so bass trends toward --color2 and treble toward --color1.
-                lowBandState += (sample - lowBandState) * lowBandAlpha;
-                const highBandSample = sample - lowBandState;
-
-                lowEnergy += Math.abs(lowBandState);
-                highEnergy += Math.abs(highBandSample);
-            }
-
-            const count = Math.max(1, end - start);
-            const lowLevel = lowEnergy / count;
-            const highLevel = highEnergy / count;
-            const ratio = getWaveformBandMixRatio(lowLevel, highLevel);
+            const { min, max, low, lowEnergy, highEnergy } =
+                measureWaveformSpan(channelData, start, end, lowBandAlpha, lowBandState);
+            lowBandState = low;
+            const ratio = getWaveformBandMixRatio(lowEnergy, highEnergy);
             targetCtx.strokeStyle = rgbToCss(getWaveformBandColor(lowFreqRgb, highFreqRgb, ratio));
 
             peaks[i] = Math.max(Math.abs(min), Math.abs(max));
@@ -4665,7 +4663,10 @@ async function restorePlayerWorkspace() {
         if (state.revision && (draft?.id !== item.id || draft.revision !== state.revision || !(draft.file instanceof Blob))) {
             throw new Error('Working audio is missing.');
         }
-        if (media?.file instanceof Blob) Object.assign(item, media);
+        if (media?.file instanceof Blob) {
+            Object.assign(item, media);
+            if (draft) queuePlaylistPreviewUpgrade(item);
+        }
         if (!item.preset && !item.file && !draft) throw new Error('Playlist audio is missing.');
         const file = draft ? new File([draft.file], item.name, { type: draft.file.type }) : null;
         playPlaylistItem(playlist.indexOf(item), { autoplay: false, resume: { item, state, file } });
@@ -4682,7 +4683,7 @@ async function playGeneratedTone(item, { autoplay = true, resumeState = null } =
         clearMetaInfo();
         clearStaticWaveform();
         const buffer = window.PekoTestTones.generateBuffer(mainAudioContext, item.preset);
-        item.waveformPeaks = createPlaylistWaveformPeaks(buffer);
+        Object.assign(item, createPlaylistWaveformPreview(buffer));
         drawStaticWaveform(buffer, item.markers || []);
         audioPlayer.currentTime = 0;
         await refreshAudioSourceFromBuffer({ saveWorkingCopy: false });
@@ -4748,36 +4749,56 @@ function formatAddedTimestamp(timestamp) {
     return `${d}-${m}-${y} ${h}:${min}:${seconds}`;
 }
 
-function createPlaylistWaveformPeaks(audioBuffer, sampleCount = PLAYLIST_WAVEFORM_SAMPLE_COUNT) {
+function createPlaylistWaveformPreview(audioBuffer, sampleCount = PLAYLIST_WAVEFORM_SAMPLE_COUNT) {
     if (!audioBuffer || !Number.isFinite(audioBuffer.length) || audioBuffer.length <= 0) {
-        return null;
+        return { waveformPeaks: null, waveformBandMix: null };
     }
 
-    const safeCount = Math.max(8, Math.floor(sampleCount));
-    const peaks = new Array(safeCount).fill(0);
-    const channelCount = Math.max(1, audioBuffer.numberOfChannels || 1);
-    const blockSize = Math.max(1, Math.floor(audioBuffer.length / safeCount));
-
-    for (let i = 0; i < safeCount; i++) {
-        const start = i * blockSize;
-        const end = i === safeCount - 1 ? audioBuffer.length : Math.min(audioBuffer.length, start + blockSize);
+    const count = Math.max(8, Math.floor(sampleCount));
+    const channels = Array.from({ length: audioBuffer.numberOfChannels }, (_, i) => audioBuffer.getChannelData(i));
+    const lowStates = new Array(channels.length).fill(0);
+    const alpha = getWaveformLowBandAlpha(audioBuffer.sampleRate);
+    const waveformPeaks = [];
+    const waveformBandMix = [];
+    for (let i = 0; i < count; i++) {
+        const start = Math.floor(i * audioBuffer.length / count);
+        const end = Math.max(start + 1, Math.floor((i + 1) * audioBuffer.length / count));
         let peak = 0;
-
-        for (let channel = 0; channel < channelCount; channel++) {
-            const channelData = audioBuffer.getChannelData(channel);
-            for (let sampleIndex = start; sampleIndex < end; sampleIndex++) {
-                const value = Math.abs(channelData[sampleIndex] || 0);
-                if (value > peak) peak = value;
-            }
-        }
-
-        peaks[i] = Math.max(0, Math.min(1, peak));
+        let lowTotal = 0;
+        let highTotal = 0;
+        channels.forEach((samples, channel) => {
+            const band = measureWaveformSpan(samples, start, end, alpha, lowStates[channel]);
+            lowStates[channel] = band.low;
+            peak = Math.max(peak, Math.abs(band.min), Math.abs(band.max));
+            lowTotal += band.lowEnergy;
+            highTotal += band.highEnergy;
+        });
+        waveformPeaks.push(Math.min(1, peak));
+        waveformBandMix.push(Math.round(getWaveformBandMixRatio(lowTotal, highTotal) * 1000) / 1000);
     }
-
-    return peaks;
+    return { waveformPeaks, waveformBandMix };
 }
 
-function drawPlaylistWaveform(canvasElement, peaks, isDead = false) {
+function decodePlaylistWaveform(source) {
+    return new OfflineAudioContext(2, 1, 44100).decodeAudioData(source);
+}
+
+let playlistPreviewUpgrade = Promise.resolve();
+function queuePlaylistPreviewUpgrade(item) {
+    if (item.waveformBandMix || item.waveformPreviewPending || item.waveformBandUpgradeQueued) return;
+    item.waveformBandUpgradeQueued = true;
+    playlistPreviewUpgrade = playlistPreviewUpgrade.then(async () => {
+        if (!getCustomPlaylist().includes(item) || !item.file || item.waveformBandMix) return;
+        const buffer = await decodePlaylistWaveform(await item.file.arrayBuffer());
+        if (!getCustomPlaylist().includes(item) || item.waveformBandMix) return;
+        Object.assign(item, createPlaylistWaveformPreview(buffer));
+        redrawPlaylistWaveforms();
+        savePlaylistMetadata(item, ['waveformPeaks', 'waveformBandMix']);
+    }).catch(error => console.warn('Could not recolor a saved playlist preview:', error))
+        .finally(() => { item.waveformBandUpgradeQueued = false; });
+}
+
+function drawPlaylistWaveform(canvasElement, peaks, bandMix, isDead = false) {
     if (!canvasElement) return;
 
     const ctx = canvasElement.getContext('2d');
@@ -4793,23 +4814,16 @@ function drawPlaylistWaveform(canvasElement, peaks, isDead = false) {
     ctx.lineWidth = 1;
     const lowFreqRgb = parseCssColorToRgb(colorSecondary, { r: 255, g: 0, b: 255 });
     const highFreqRgb = parseCssColorToRgb(colorPrimary, { r: 0, g: 128, b: 255 });
-    const deadLowRgb = parseCssColorToRgb(colorGrey2, { r: 68, g: 68, b: 68 });
-    const deadHighRgb = parseCssColorToRgb(colorGrey1, { r: 34, g: 34, b: 34 });
-
     const stepX = width / peaks.length;
     for (let i = 0; i < peaks.length; i++) {
         const amp = Math.max(0, Math.min(1, Number(peaks[i]) || 0));
         const ySpan = Math.max(1, Math.round(amp * (height * 0.5)));
         const x = Math.round((i + 0.5) * stepX);
-        if (isDead) {
-            ctx.strokeStyle = showWaveformMultiColor
-                ? rgbToCss(getWaveformBandColor(deadLowRgb, deadHighRgb, amp))
-                : colorGrey2;
-        } else {
-            ctx.strokeStyle = showWaveformMultiColor
-                ? rgbToCss(getWaveformBandColor(lowFreqRgb, highFreqRgb, amp))
+        const mix = bandMix?.[i];
+        ctx.strokeStyle = isDead ? colorGrey2
+            : showWaveformMultiColor && Number.isFinite(mix)
+                ? rgbToCss(getWaveformBandColor(lowFreqRgb, highFreqRgb, mix))
                 : colorPrimary;
-        }
         ctx.beginPath();
         ctx.moveTo(x + 0.5, centerY - ySpan);
         ctx.lineTo(x + 0.5, centerY + ySpan);
@@ -4820,7 +4834,7 @@ function drawPlaylistWaveform(canvasElement, peaks, isDead = false) {
 function redrawPlaylistWaveforms() {
     playlist.forEach((item, index) => {
         const canvasElement = playlistItems?.querySelector(`tr[data-index="${index}"] .playlist-waveform-canvas`);
-        if (canvasElement) drawPlaylistWaveform(canvasElement, item.waveformPeaks, isDeadPlaylistItem(item));
+        if (canvasElement) drawPlaylistWaveform(canvasElement, item.waveformPeaks, item.waveformBandMix, isDeadPlaylistItem(item));
     });
 }
 
@@ -4847,11 +4861,11 @@ function updatePlaylistItemWaveform(item) {
             const decodeBuffer = sourceBuffer.slice(0);
             item.waveformLoadingProgress = 75;
             renderWaveformProgress();
-            const decoded = await mainAudioContext.decodeAudioData(decodeBuffer);
+            const decoded = await decodePlaylistWaveform(decodeBuffer);
             item.waveformLoadingProgress = 90;
             renderWaveformProgress();
-            item.waveformPeaks = createPlaylistWaveformPeaks(decoded);
-            const fields = ['waveformPeaks'];
+            Object.assign(item, createPlaylistWaveformPreview(decoded));
+            const fields = ['waveformPeaks', 'waveformBandMix'];
             if (!Number.isFinite(item.duration) || item.duration <= 0) {
                 item.duration = decoded.duration;
                 fields.push('duration');
@@ -5013,7 +5027,8 @@ function addToPlaylist(files, { renderedAudio = null } = {}) {
                 downloadable: Boolean(renderedAudio),
                 duration: renderedAudio?.duration ?? null,
                 channels: renderedAudio?.numberOfChannels ?? null,
-                waveformPeaks: renderedAudio ? createPlaylistWaveformPeaks(renderedAudio) : null,
+                waveformPeaks: null,
+                ...(renderedAudio ? createPlaylistWaveformPreview(renderedAudio) : {}),
                 waveformPreviewPending: false,
                 waveformLoadingProgress: null
             };
@@ -5076,7 +5091,7 @@ function renderPlaylist() {
         waveformCanvas.className = 'playlist-waveform-canvas';
         waveformCanvas.width = 160;
         waveformCanvas.height = 24;
-        drawPlaylistWaveform(waveformCanvas, item.waveformPeaks, isDead);
+        drawPlaylistWaveform(waveformCanvas, item.waveformPeaks, item.waveformBandMix, isDead);
         waveformCell.append(loadingRow, waveformCanvas);
         if (Number.isFinite(item.waveformLoadingProgress)) {
             requestAnimationFrame(() => {
@@ -5281,10 +5296,10 @@ async function playVideoItem(item) {
         videoSession.replace([{ start: 0, end: waveform.duration }], 0);
         item.duration = waveform.duration;
         item.channels = decoded?.numberOfChannels || (data?.hasAudio ? null : 0);
-        if (decoded) item.waveformPeaks = createPlaylistWaveformPeaks(waveform);
-        else if (data?.hasAudio === false) item.waveformPeaks = null;
+        if (decoded) Object.assign(item, createPlaylistWaveformPreview(waveform));
+        else if (data?.hasAudio === false) Object.assign(item, createPlaylistWaveformPreview(null));
         const fields = ['duration'];
-        if (decoded || data?.hasAudio === false) fields.push('channels', 'waveformPeaks');
+        if (decoded || data?.hasAudio === false) fields.push('channels', 'waveformPeaks', 'waveformBandMix');
         savePlaylistMetadata(item, fields);
         item.videoHasAudio = Boolean(decoded);
         drawStaticWaveform(waveform, item.markers || []);
@@ -5443,14 +5458,13 @@ function playPlaylistItem(index, { autoplay = true, resume = null } = {}) {
         if (parsedMarkers.errors.length) {
             console.warn('Audio marker parsing warnings:', parsedMarkers.errors);
         }
-        const offlineAudioContext = new OfflineAudioContext(2, 44100 * 40, 44100);
-        offlineAudioContext.decodeAudioData(arrayBuffer).then(buffer => {
+        decodePlaylistWaveform(arrayBuffer).then(buffer => {
             if (currentPlaylistItem !== item || generatedAudioObjectUrl !== url) return;
             if (!resume?.file) {
                 item.duration = buffer.duration;
                 item.channels = buffer.numberOfChannels;
-                item.waveformPeaks = createPlaylistWaveformPeaks(buffer);
-                savePlaylistMetadata(item, ['duration', 'channels', 'waveformPeaks']);
+                Object.assign(item, createPlaylistWaveformPreview(buffer));
+                savePlaylistMetadata(item, ['duration', 'channels', 'waveformPeaks', 'waveformBandMix']);
             }
             drawStaticWaveform(buffer, resume?.state?.markers || item.markers || parsedMarkers.markers);
             displayFileInfo(sourceFile, buffer);
@@ -5575,6 +5589,7 @@ function normalizePlaylistMetadata(item, index = 0) {
         duration: Number.isFinite(item.duration) ? item.duration : null,
         channels: Number.isFinite(item.channels) ? item.channels : null,
         waveformPeaks: Array.isArray(item.waveformPeaks) ? item.waveformPeaks : null,
+        waveformBandMix: Array.isArray(item.waveformBandMix) ? item.waveformBandMix : null,
         ...(item.mediaState === 'pending' || item.mediaState === 'stored' ? { mediaState: item.mediaState } : {})
     };
 }
@@ -5675,6 +5690,7 @@ function restorePlaylistFiles(items) {
             item.downloadable = media.downloadable;
             item.markers = media.markers;
             item.markersModified = media.markersModified;
+            queuePlaylistPreviewUpgrade(item);
         }).catch(error => {
             console.warn('Unable to restore local playlist audio:', error);
             playlistMediaError = 'Saved playlist audio could not be read in this browser.';
@@ -5745,7 +5761,8 @@ function exportPlaylistAsJSON() {
         addedAt: item.addedAt,
         duration: item.duration,
         channels: item.channels,
-        waveformPeaks: Array.isArray(item.waveformPeaks) ? item.waveformPeaks : null
+        waveformPeaks: Array.isArray(item.waveformPeaks) ? item.waveformPeaks : null,
+        waveformBandMix: Array.isArray(item.waveformBandMix) ? item.waveformBandMix : null
     }));
 
     const dataStr = JSON.stringify(playlistData, null, 2);

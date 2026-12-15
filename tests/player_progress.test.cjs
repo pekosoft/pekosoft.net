@@ -372,7 +372,8 @@ test('Timeline Signal peak uses the samples drawn in each channel and time bucke
         getWaveformBandMixRatio: () => 0, getWaveformBandColor: () => 0, rgbToCss: () => '',
         videoSession: null, currentPlaylistItem: null, loadedAudioBuffer: buffer
     };
-    vm.runInNewContext(draw + read, sandbox);
+    const bands = source.slice(source.indexOf('function getWaveformLowBandAlpha('), source.indexOf('function getWaveformBandMixRatio('));
+    vm.runInNewContext(bands + draw + read, sandbox);
     for (const multicolor of [false, true]) {
         sandbox.showWaveformMultiColor = multicolor;
         sandbox.waveformPeakCache = sandbox.drawWaveformToContext(ctx, { width: 3, height: 20 }, buffer);

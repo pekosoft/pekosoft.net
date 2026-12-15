@@ -110,6 +110,16 @@
 
 <div class="feature-row border">
   <svg class="standard-image-help">
+    <use href="/icons.svg#player"></use>
+  </svg>
+  <div class="justify">
+    <h1>Open in Audio Player <span class="object">button</span></h1>
+    Opens one pass of the current curve as a WAV in Audio Player. Uses the enabled Beat and Tone sounds and their volumes, even when Sound is off. No recording is needed.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help">
     <use href="/icons.svg#stop"></use>
   </svg>
   <div class="justify">

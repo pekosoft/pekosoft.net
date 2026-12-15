@@ -65,6 +65,7 @@
           <svg class="icons" role="img"><use href="/icons.svg#play" /></svg>
           <span class="button-text">Play</span>
         </button>
+        <?php require $_SERVER['DOCUMENT_ROOT'] . '/elements/open_in_audio_player.php'; ?>
         <button id="stop-button" class="square" title="Stop preview">
           <svg class="icons" role="img"><use href="/icons.svg#stop" /></svg>
           <span class="button-text">Stop</span>
@@ -292,6 +293,7 @@
   <script src="/js/modules.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/modules.js'); ?>"></script>
   <script src="/js/drag.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/drag.js'); ?>"></script>
   <script src="/js/audio.js"></script>
+  <script src="/js/audio_handoff.js?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/audio_handoff.js') ?>"></script>
   <script src="/js/svg_utils.js"></script>
   <script src="/js/<?php echo $release; ?>.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/' . $release . '.js'); ?>"></script>
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/elements/beta_footer.php"); ?>

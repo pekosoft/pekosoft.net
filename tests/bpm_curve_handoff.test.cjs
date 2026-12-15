@@ -1,0 +1,70 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+const vm = require('node:vm');
+
+const source = fs.readFileSync(path.join(__dirname, '../js/bpm_curve.js'), 'utf8');
+
+test('BPM Curve exports one WAV pass with configured beat and moving tone', async () => {
+  const beats = [], toneFrequencies = [];
+  const parameter = { setValueAtTime() {}, linearRampToValueAtTime() {} };
+  class OfflineAudioContext {
+    constructor(channels, frames, rate) {
+      assert.equal(channels, 1);
+      assert.equal(frames, 88200);
+      assert.equal(rate, 44100);
+      this.destination = {};
+    }
+    createGain() { return { gain: { value: 0 }, connect() {} }; }
+    async startRendering() {
+      const samples = new Float32Array(88200);
+      samples[1] = -1;
+      samples[2] = 1;
+      return { getChannelData: () => samples };
+    }
+  }
+  const window = {
+    addEventListener() {},
+    getTransientBaseFrequencyHz: () => 880,
+    playTransientSound: options => beats.push(options),
+    updateContinuousToneVoice(options) {
+      assert.equal(options.tone, 'triangle');
+      assert.equal(options.gain, 0.02);
+      return {
+        gainNode: { gain: parameter },
+        oscillator: { frequency: {
+          linearRampToValueAtTime: (value, time) => toneFrequencies.push({ value, time })
+        } }
+      };
+    }
+  };
+  const Curve = vm.runInNewContext(source + '\nBPMCurve', { window, OfflineAudioContext, File: require('node:buffer').File });
+  const curve = Object.assign(Object.create(Curve.prototype), {
+    getDuration: () => 2,
+    getHz: () => 440,
+    getBeatGain: () => 0.5,
+    getToneGain: () => 0.25,
+    getBeatTimes: () => [0.6, 1.1, 2],
+    isBeatSoundEnabled: true,
+    isToneEnabled: true,
+    isSoundEnabled: false,
+    isLoopEnabled: true,
+    beatSelect: { value: 'kick' },
+    toneSelect: { value: 'triangle' },
+    sampleBpmAt: time => 60 + 30 * time
+  });
+  const file = await curve.renderCurveWav();
+  assert.equal(file.name, 'BPM Curve.wav');
+  assert.equal(file.type, 'audio/wav');
+  assert.equal(file.size, 44 + 88200 * 2);
+  const pcm = Buffer.from(await file.arrayBuffer());
+  assert.equal(pcm.toString('ascii', 0, 4), 'RIFF');
+  assert.equal(pcm.readUInt16LE(22), 1);
+  assert.equal(pcm.readUInt32LE(24), 44100);
+  assert.equal(pcm.readInt16LE(46), -32768);
+  assert.equal(pcm.readInt16LE(48), 32767);
+  assert.deepEqual(beats.map(({ when, tone, pitchRatio, destinationNode }) =>
+    [when, tone, pitchRatio, destinationNode.gain.value]), [[0.6, 'kick', 0.5, 0.5], [1.1, 'kick', 0.5, 0.5]]);
+  assert.ok(toneFrequencies[0].value < toneFrequencies.at(-1).value);
+});

@@ -44,6 +44,7 @@ class BPMCurve {
     this.moveLeftButton = document.getElementById('move-left-button');
     this.moveRightButton = document.getElementById('move-right-button');
     this.copySvgButton = document.getElementById('copy-svg-button');
+    this.openInAudioPlayerButton = document.getElementById('open-in-audio-player-button');
     this.saveSvgButton = document.getElementById('save-svg-button');
 
     this.bpmOutput = document.getElementById('bpm-output');
@@ -232,6 +233,14 @@ class BPMCurve {
     this.resetButton.addEventListener('click', () => this.resetCurve());
     this.copySvgButton?.addEventListener('click', () => {
       this.copyCurveAsPng();
+    });
+    this.openInAudioPlayerButton?.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey) return;
+      if (this.getDuration() > 900) {
+        window.alert('Audio Player export supports curves up to 15 minutes.');
+        return;
+      }
+      window.AudioHandoff.open(() => this.renderCurveWav());
     });
     this.saveSvgButton?.addEventListener('click', () => {
       this.saveCurveAsPng();
@@ -888,6 +897,12 @@ class BPMCurve {
   }
 
   syncButtonStates() {
+    const handoff = this.openInAudioPlayerButton;
+    if (handoff) {
+      handoff.disabled = typeof OfflineAudioContext !== 'function' ||
+        (!this.isBeatSoundEnabled && !this.isToneEnabled);
+      handoff.classList.toggle('grey', handoff.disabled);
+    }
     this.loopButton.classList.toggle('button-on', this.isLoopEnabled);
     this.soundButton.classList.toggle('button-on', this.isSoundEnabled);
     this.beatSoundButton?.classList.toggle('button-on', this.isBeatSoundEnabled);
@@ -1949,6 +1964,63 @@ class BPMCurve {
       isActive: () => this.isPlaying || ((this.audioContext.currentTime - this.metersLastActiveSec) < 0.20),
       isStopped: () => !this.isPlaying
     };
+  }
+
+  async renderCurveWav() {
+    const duration = this.getDuration();
+    const sampleRate = 44100;
+    const frames = Math.round(duration * sampleRate);
+    const audioContext = new OfflineAudioContext(1, frames, sampleRate);
+    const end = frames / sampleRate;
+    const baseHz = this.getHz();
+
+    if (this.isBeatSoundEnabled && this.getBeatGain() > 0) {
+      const output = audioContext.createGain();
+      output.gain.value = this.getBeatGain();
+      output.connect(audioContext.destination);
+      const tone = this.beatSelect?.value || window.getDefaultBeatSound?.() || 'click';
+      const pitchRatio = baseHz / (window.getTransientBaseFrequencyHz?.() || 880);
+      for (const when of this.getBeatTimes()) {
+        if (when >= end) break;
+        window.playTransientSound({ audioContext, destinationNode: output, when,
+          tone, gain: 0.4, pitchRatio, durationSec: 0.06 });
+      }
+    }
+
+    if (this.isToneEnabled && this.getToneGain() > 0) {
+      const voice = window.updateContinuousToneVoice({
+        audioContext,
+        tone: this.normalizeToneChoice(this.toneSelect.value),
+        baseHz, bpmRatio: this.sampleBpmAt(0) / 120,
+        gain: 0.08 * this.getToneGain(),
+        destinationNode: audioContext.destination
+      });
+      for (let time = 0.01; time < end; time += 0.01) {
+        voice.oscillator.frequency.linearRampToValueAtTime(
+          Math.max(20, baseHz * this.sampleBpmAt(time) / 120), time);
+      }
+      voice.gainNode.gain.setValueAtTime(0.08 * this.getToneGain(), end - 0.01);
+      voice.gainNode.gain.linearRampToValueAtTime(0, end);
+    }
+
+    const buffer = await audioContext.startRendering();
+    const data = buffer.getChannelData(0);
+    const bytes = data.length * 2;
+    const wav = new DataView(new ArrayBuffer(44 + bytes));
+    for (const [offset, name] of [[0, 'RIFF'], [8, 'WAVE'], [12, 'fmt '], [36, 'data']]) {
+      for (let i = 0; i < name.length; i++) wav.setUint8(offset + i, name.charCodeAt(i));
+    }
+    for (const [offset, value] of [[4, 36 + bytes], [16, 16], [24, sampleRate], [28, sampleRate * 2], [40, bytes]]) {
+      wav.setUint32(offset, value, true);
+    }
+    for (const [offset, value] of [[20, 1], [22, 1], [32, 2], [34, 16]]) {
+      wav.setUint16(offset, value, true);
+    }
+    for (let i = 0; i < data.length; i++) {
+      const value = Math.max(-1, Math.min(1, data[i]));
+      wav.setInt16(44 + i * 2, Math.round(value * (value < 0 ? 32768 : 32767)), true);
+    }
+    return new File([wav.buffer], 'BPM Curve.wav', { type: 'audio/wav' });
   }
 
   playPointSound() {

@@ -39,7 +39,7 @@
     };
   }
 
-  async function open(makeFile, { canLeave = () => true } = {}) {
+  async function open(makeFile, { canLeave = () => true, loop = false } = {}) {
     if (preparing) return;
     preparing = true;
     let leaving = false;
@@ -56,7 +56,7 @@
       const now = Date.now();
       await transact(store => {
         pruneExpired(store, now);
-        store.put({ file, name: file.name, expiresAt: now + lifetimeMs }, token);
+        store.put({ file, name: file.name, expiresAt: now + lifetimeMs, loop: loop === true }, token);
       });
       if (leaving || !canLeave()) {
         await transact(store => store.delete(token));
@@ -95,7 +95,7 @@
         throw new Error('The transferred file is not audio.');
       }
       load(record.file instanceof File ? record.file :
-        new File([record.file], record.name, { type: record.file.type }));
+        new File([record.file], record.name, { type: record.file.type }), { loop: record.loop === true });
       report('');
     } catch (error) {
       console.error('Audio Player could not open the transferred file:', error);

@@ -31,7 +31,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#player"></use></svg>
   <div class="justify">
     <h1>Open in Audio Player <span class="object">button</span></h1>
-    Opens one strum of the current shape as a WAV in Audio Player. No recording is needed.
+    Opens one strum of the current shape as a WAV in Audio Player. No recording is needed. If Guitar’s Loop is on, Audio Player opens with Loop on.
   </div>
 </div>
 

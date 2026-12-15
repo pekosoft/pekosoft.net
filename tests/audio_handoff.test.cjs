@@ -111,3 +111,15 @@ test('handoff storage failure leaves the source tool open', async () => {
   assert.deepEqual(source.urls, []);
   assert.match(source.alerts[0], /original is unchanged/);
 });
+
+test('handoff carries Loop on only when requested by the source tool', async () => {
+  const file = new File(['audio'], 'Guitar E.wav', { type: 'audio/wav' });
+  for (const loop of [true, false, undefined, 'false']) {
+    const source = setup();
+    await source.handoff.open(() => file, { loop });
+    const receiver = setup('#' + source.urls[0].split('#')[1], source.entries);
+    let received;
+    await receiver.handoff.receive((audio, options) => { received = [audio, options.loop]; }, () => {});
+    assert.deepEqual(received, [file, loop === true]);
+  }
+});

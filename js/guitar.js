@@ -874,7 +874,7 @@
     const chord = theory.analyze(frets(), openStrings())[0];
     const name = chord ? 'Guitar ' + theory.label(chord, capo()).replaceAll('/', '-') : 'Guitar strum';
     window.AudioHandoff.open(async () => new File([await renderStrumWav(notes, settings)],
-      name + '.wav', { type: 'audio/wav' }), { canLeave: () => !isRecording() });
+      name + '.wav', { type: 'audio/wav' }), { canLeave: () => !isRecording(), loop: loopEnabled() });
   });
   loop.addEventListener('click', event => {
     if (!event.ctrlKey && !event.metaKey) setLoop(!loopEnabled());

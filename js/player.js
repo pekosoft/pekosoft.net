@@ -2904,12 +2904,13 @@ bindKeyboardAction(seekForward, () => adjustSeek(0.5));
 bindKeyboardAction(volumeDecreaseButton, () => adjustVolume(-5));
 bindKeyboardAction(volumeIncreaseButton, () => adjustVolume(5));
 
-// Toggle loop
-toggleLoop.addEventListener('click', () => {
-    loopEnabled = !loopEnabled;
+function setPlayerLoop(enabled) {
+    loopEnabled = enabled;
     localStorage.setItem(STORAGE.loop, loopEnabled ? 'true' : 'false');
     updateLoopPlaybackMode();
-});
+}
+
+toggleLoop.addEventListener('click', () => setPlayerLoop(!loopEnabled));
 
 // Toggle sound (master output only; meters keep running)
 toggleSound.addEventListener('click', () => {
@@ -5965,7 +5966,10 @@ if (!isVideoPlayer) {
         if (audioPlayer.readyState > 0) savePlayerWorkspace();
     });
 
-    window.AudioHandoff?.receive(file => importPlaylistFiles([file], { autoplay: false }), message => {
+    window.AudioHandoff?.receive((file, options) => {
+        if (options?.loop && !loopEnabled) setPlayerLoop(true);
+        importPlaylistFiles([file], { autoplay: false });
+    }, message => {
         const status = document.getElementById('audio-handoff-status');
         if (status) {
             status.textContent = message;

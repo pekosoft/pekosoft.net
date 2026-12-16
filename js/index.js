@@ -1263,10 +1263,12 @@ function setupStatusBars() {
     const ready = bar.getAttribute('data-status-ready') || 'READY';
     const root = document;
     let tapTimer = null;
+    let feedbackTimer = null;
 
     const isMovingToStatusHelp = (relatedTarget) => relatedTarget?.closest?.('[data-status-help]') === helpLink;
 
     const setReady = () => {
+      if (feedbackTimer !== null) return;
       textNode.textContent = ready;
       iconNode.setAttribute('href', '/icons.svg#about');
       helpLink.href = getStatusHelpHref();
@@ -1276,6 +1278,7 @@ function setupStatusBars() {
     };
 
     const showFromTarget = (target) => {
+      if (feedbackTimer !== null) return;
       const descriptor = getStatusDescriptor(target);
       if (!descriptor) return;
       if (textNode.textContent !== descriptor.label) textNode.textContent = descriptor.label;
@@ -1287,8 +1290,27 @@ function setupStatusBars() {
     };
 
     const showBackStatus = () => {
+      if (feedbackTimer !== null) return;
       textNode.textContent = 'Back: Previous page.';
     };
+
+    if (bar.classList.contains('footer-status')) {
+      root.addEventListener('pekosoft:status-feedback', (event) => {
+        const message = event.detail?.message;
+        if (typeof message !== 'string' || !message.trim()) return;
+        if (tapTimer !== null) {
+          clearTimeout(tapTimer);
+          tapTimer = null;
+        }
+        if (feedbackTimer !== null) clearTimeout(feedbackTimer);
+        setReady();
+        textNode.textContent = message;
+        feedbackTimer = window.setTimeout(() => {
+          feedbackTimer = null;
+          setReady();
+        }, 4000);
+      });
+    }
 
     backButton.addEventListener('click', () => {
       if (backButton.disabled) return;

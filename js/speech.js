@@ -112,6 +112,11 @@
       status.hidden = !message;
     }
 
+    function confirmAction(message) {
+      say('');
+      document.dispatchEvent(new CustomEvent('pekosoft:status-feedback', {detail: {message}}));
+    }
+
     function saveSettings() {
       try { localStorage.setItem(settingsKey, JSON.stringify(settings)); }
       catch { say('Speech settings could not be saved on this device.'); }
@@ -510,7 +515,7 @@
         nameField.value = entry.name;
         baseline = fingerprint();
       }
-      if (rememberEntries([...entries, entry])) say('Added to Playlist.');
+      if (rememberEntries([...entries, entry])) confirmAction('Added to Playlist.');
     }
 
     function saveEntry() {
@@ -522,7 +527,7 @@
       if (rememberEntries(entries.map(item => item.id === opened ? next : item))) {
         nameField.value = next.name;
         baseline = fingerprint();
-        say('Changes saved.');
+        confirmAction('Changes saved.');
       }
     }
 
@@ -545,7 +550,7 @@
       baseline = fingerprint();
       refreshVoices();
       renderEntries();
-      say('Opened in Instrument.');
+      confirmAction('Opened in Instrument.');
     }
 
     function action(label, icon, handler) {
@@ -605,7 +610,7 @@
           action('Remove ' + entry.name, 'delete', () => {
             if (selected === entry.id) selected = null;
             if (opened === entry.id) { opened = null; baseline = ''; }
-            if (rememberEntries(entries.filter(item => item.id !== entry.id))) say('Removed from Playlist.');
+            if (rememberEntries(entries.filter(item => item.id !== entry.id))) confirmAction('Removed from Playlist.');
           })
         );
         row.addEventListener('click', () => selectEntry(entry.id));
@@ -633,7 +638,7 @@
         entries = next;
         store.remember(entries);
         renderEntries();
-        say(direction < 0 ? 'Moved entry up.' : 'Moved entry down.');
+        confirmAction(direction < 0 ? 'Moved entry up.' : 'Moved entry down.');
       }
     }
 
@@ -652,7 +657,7 @@
       }
     });
     get('copy').addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(chosenText()); say('Text copied.'); }
+      try { await navigator.clipboard.writeText(chosenText()); confirmAction('Text copied.'); }
       catch { say('Use your keyboard or the text editor’s Copy command.'); }
     });
     get('clear').addEventListener('click', () => {
@@ -740,7 +745,7 @@
       try {
         const { speed, pitch } = settings;
         window.SharedSpeechVoice.set(voice, { speed, pitch });
-        say(`Panel and Notepad: ${voice.name}, speed ${speed}×, pitch ${pitch}×.`);
+        confirmAction(`Panel and Notepad: ${voice.name}, speed ${speed}×, pitch ${pitch}×.`);
       } catch {
         say('The shared voice could not be saved in this browser.');
       }

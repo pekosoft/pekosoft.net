@@ -2764,6 +2764,37 @@ a:has(> svg.icons) {
   -webkit-user-select: none;
 }
 
+/* Let desktop Controls use the space remaining below the buttons and sliders.
+   Keep the existing compact layout for phones and touch-primary devices. */
+@media (min-width: 800px) and (hover: hover) and (pointer: fine) {
+  @container controls (min-width: 480px) {
+    #controls-container > .controls > .controls-knobs.wrapper {
+      flex: 1 0 calc(var(--size2) + 1lh + 20px);
+      align-items: center;
+      flex-wrap: nowrap;
+      container: control-knob-row / size;
+    }
+
+    #controls-container > .controls > .controls-knobs.wrapper > .controls-knob {
+      flex: 1 1 0;
+      min-inline-size: var(--size2);
+      max-inline-size: 256px;
+      text-align: center;
+    }
+
+    #controls-container > .controls > .controls-knobs.wrapper .knob-control {
+      inline-size: clamp(var(--size2), min(100%, 100cqh - 2lh - 4px), 256px);
+      block-size: auto;
+      aspect-ratio: 1;
+      overflow: hidden;
+    }
+
+    #controls-container > .controls > .controls-knobs.wrapper .knob-control::before {
+      clip-path: none;
+    }
+  }
+}
+
 .show-button-text .controls-buttons {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

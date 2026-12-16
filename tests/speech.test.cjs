@@ -78,7 +78,7 @@ test('Speech renders shared Controls and Help without unsupported Meters', () =>
   const play = speech.match(/<button[^>]+id="speech-play"[^>]*>[\s\S]*?<\/button>/)?.[0] ?? '';
   assert.match(play, /aria-label="Play" aria-pressed="false"/);
   assert.match(play, /#play"[\s\S]*?class="button-text">Play<\/span>/);
-  assert.match(speech, /<div class="module-footer wrapper colored">\s*<p id="speech-online" class="speech-note" hidden>Online voices may send the text you play to the voice provider\. Pekosoft doesn’t receive it\.<\/p>\s*<\/div>/);
+  assert.match(speech, /<\/select><\/div>\s*<\/div>\s*<p id="speech-online" class="speech-note" hidden>Online voices may send the text you play to the voice provider\. Pekosoft doesn’t receive it\.<\/p>/);
   const preview = speech.match(/<button[^>]+id="speech-preview"[^>]*>[\s\S]*?<\/button>/)?.[0] ?? '';
   assert.match(preview, /aria-label="Preview voice" aria-pressed="false"/);
   assert.match(preview, /#speech"[\s\S]*?class="button-text">Preview<\/span>/);

@@ -29,16 +29,12 @@
 .speech-note[hidden] {
   display: none;
 }
-/* Keep the same footer height for either voice type, including when the notice wraps. */
-body.speech-page #controls-container > .module-footer:has(> #speech-online) {
-  display: flex;
+/* Reserve the notice’s space when switching between voice types. */
+#speech-online {
+  flex-shrink: 0;
 }
 #speech-online[hidden] {
   display: block;
-  visibility: hidden;
-}
-/* Keep the privacy disclosure visible even when optional footers are hidden. */
-body.speech-page.hide-module-footers #controls-container > .module-footer:has(> #speech-online[hidden]) {
   visibility: hidden;
 }
 .speech-playlist-data:not(.table-grid) {

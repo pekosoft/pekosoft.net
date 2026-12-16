@@ -372,6 +372,7 @@ test('Beta embeds its own promo with the Beta tools, icon and ending link', () =
   const beta = renderPhp('beta.php');
   assert.equal(beta.status, 200);
   assert.equal(beta.diagnostics, '');
+  assert.match(beta.body, /class="standard site-intro-frame"[\s\S]*?Pekosoft Beta is free online audio tools\. Have fun with [\s\S]*?Not ready for real use!<\/p>[\s\S]*?title="Pekosoft Beta demo"/);
   assert.match(beta.body, /<iframe src="\/demo\?embedded=1&amp;variant=beta" title="Pekosoft Beta demo"[^>]*allowfullscreen/);
   const cards = [...beta.body.matchAll(/<a href="\/([a-z_]+)"[^>]*>\s*<svg class="large-icon"/g)].map(match => match[1]);
   assert.equal(cards.length, 17);

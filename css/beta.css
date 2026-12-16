@@ -1,10 +1,6 @@
 /* Pekosoft Beta */
 /* pekosoft.net/css/beta.css */
 
-.beta-page .releases {
-  margin-top: 0;
-}
-
 .beta-links {
   display: flex;
   flex-direction: column;

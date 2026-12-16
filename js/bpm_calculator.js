@@ -198,15 +198,6 @@ function createColumnPresetColumns(preset) {
   return full;
 }
 
-function getMatchingColumnPreset() {
-  const presetNames = ['default', 'full', 'no-numbers', 'no-text'];
-
-  return presetNames.find(preset => {
-    const presetColumns = createColumnPresetColumns(preset);
-    return Object.keys(presetColumns).every(key => state.columns[key] === presetColumns[key]);
-  }) || '';
-}
-
 function createDefaultState() {
   return {
     bpm: 120,
@@ -827,11 +818,7 @@ function updateColumnHeaders() {
     // Toggle button state
     columnButtons[key]?.classList.toggle('button-on', visible);
   }
-
-  if (columnPresetSelect) {
-    columnPresetSelect.value = getMatchingColumnPreset();
-  }
-}
+ }
 
 function updateModeButtons() {
   baseModeButton.classList.toggle('button-on', state.modes.base);
@@ -1149,7 +1136,10 @@ for (let key in columnButtons) {
 }
 
 columnPresetSelect?.addEventListener('change', () => {
-  state.columns = createColumnPresetColumns(columnPresetSelect.value);
+  const preset = columnPresetSelect.value;
+  if (!preset) return;
+  state.columns = createColumnPresetColumns(preset);
+  columnPresetSelect.value = '';
   needsFullRebuild = true;
   calculateValues();
 });

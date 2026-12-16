@@ -523,6 +523,7 @@ speaker output and does not move the tool sliders or change Meters.
 - Instrument guides use `--grey1` by default and stay behind instrument content, including when Bright is enabled.
 - Keep existing display buttons in this order: Guides (`Toggle guides`, G), Rulers (`Toggle rulers`, Q), Bright (`Toggle brightness`, H). Skip controls a module does not have. Shortcuts follow the focused module; in Settings they apply globally. Do not add tool-specific wording to these tooltips.
 - In Bright mode, frame the visible area of a scrollable Timeline with a 1px white border. The frame stays fixed while scrolling and does not depend on Guides or Rulers.
+- Use standard icon/text buttons in More menus and end row labels with a colon. Presets are actions: don't infer a selected state by matching settings. Individual toggles still indicate their actual state.
 - Leave the top-left corner where rulers meet blank. Use 16 px icons instead of names for Drum Machine Timeline rows.
 - Text associated with guides, timelines and rulers must never be selectable. This includes axis titles, ticks, numbers, units and channel labels in Meters.
 - Enforce `user-select: none` through shared styles for guides and rulers, including SVG roots and text. Cover both `.timeline-ruler-layout` and Player's `.player-ruler-layout`, not only elements inside Timeline.

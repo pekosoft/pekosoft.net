@@ -86,12 +86,6 @@
   grid-column: 1 / -1;
 }
 
-.module-panel-menu-buttons > .drum-voice-toggle {
-  width: auto;
-  padding-inline: 8px;
-  white-space: nowrap;
-}
-
 .pad-mode .voice-trigger .voice-icon {
   width: 60%;
   height: 60%;

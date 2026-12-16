@@ -6,6 +6,20 @@
   const iconSprite = iconVersion ? `/icons.svg?v=${encodeURIComponent(iconVersion)}` : "/icons.svg";
   const iconHref = (id) => `${iconSprite}#${id}`;
 
+  function createPadMenuButton(label, icon, title) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "module-menu-button";
+    button.title = title;
+    button.setAttribute("aria-label", label);
+    button.innerHTML = `<svg class="icons" aria-hidden="true"><use href="${iconHref(icon)}" /></svg>`;
+    const text = document.createElement("span");
+    text.className = "button-text";
+    text.textContent = label;
+    button.appendChild(text);
+    return button;
+  }
+
   const STORAGE_KEY = "drum_machine.state";
   const PAN_LAYOUT_VERSION = 1;
   const PLAYLIST_STORAGE_KEY = "drum_machine.playlist";
@@ -29,10 +43,10 @@
   ];
   const VOICES = [...CORE_VOICES, ...EXTRA_VOICES];
   const PAD_PRESETS = [
-    { label: "Basic", ids: CORE_VOICES.map(({ id }) => id) },
-    { label: "All", ids: VOICES.map(({ id }) => id) },
-    { label: "Cymbals", ids: ["hat", "open_hat", "crash", "ride"] },
-    { label: "Drums", ids: ["kick", "snare", "clap", "tom"] }
+    { label: "Basic", icon: "drum_machine", ids: CORE_VOICES.map(({ id }) => id) },
+    { label: "All", icon: "view_grid", ids: VOICES.map(({ id }) => id) },
+    { label: "Cymbals", icon: "crash_cymbal", ids: ["hat", "open_hat", "crash", "ride"] },
+    { label: "Drums", icon: "snare", ids: ["kick", "snare", "clap", "tom"] }
   ];
 
   const VOICE_ICONS = {
@@ -1178,17 +1192,13 @@
       presets.className = "module-panel-menu-row";
       const presetsLegend = document.createElement("legend");
       presetsLegend.className = "module-panel-menu-label";
-      presetsLegend.textContent = "Presets";
+      presetsLegend.textContent = "Presets:";
       const presetButtons = document.createElement("div");
       presetButtons.className = "module-panel-menu-buttons";
-      this.padPresetButtons = PAD_PRESETS.map(({ label, ids }) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.textContent = label;
-        button.title = `${label} pad layout`;
+      PAD_PRESETS.forEach(({ label, icon, ids }) => {
+        const button = createPadMenuButton(label, icon, `Apply ${label} pad layout`);
         button.addEventListener("click", () => this.setVisiblePads(ids));
         presetButtons.appendChild(button);
-        return { button, ids };
       });
       presets.append(presetsLegend, presetButtons);
 
@@ -1196,16 +1206,13 @@
       row.className = "module-panel-menu-row";
       const legend = document.createElement("legend");
       legend.className = "module-panel-menu-label";
-      legend.textContent = "Pads";
+      legend.textContent = "Pads:";
       const buttons = document.createElement("div");
       buttons.className = "module-panel-menu-buttons";
       this.padButtons = new Map();
-      VOICES.forEach(({ id, label }) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "drum-voice-toggle";
-        button.textContent = label;
-        button.title = `Show or hide ${label.toLowerCase()} pad`;
+      VOICES.forEach(({ id, label, icon }) => {
+        const button = createPadMenuButton(label, VOICE_ICONS[id] || icon, `Show or hide ${label.toLowerCase()} pad`);
+        button.classList.add("drum-voice-toggle");
         button.addEventListener("click", () => {
           const ids = new Set(visibleVoices(this.state.optionalVoices, this.state.hiddenCoreVoices).map((voice) => voice.id));
           if (ids.has(id)) ids.delete(id);
@@ -3281,11 +3288,6 @@
       const voices = visibleVoices(this.state.optionalVoices, this.state.hiddenCoreVoices);
       const visibleIds = new Set(voices.map(({ id }) => id));
       this.elements.grid.setAttribute("aria-label", isPadMode ? `${voices.length} drum pads` : recording ? `${recording.name} hit editor` : "16-step drum sequencer");
-      this.padPresetButtons?.forEach(({ button, ids }) => {
-        const active = ids.length === visibleIds.size && ids.every((id) => visibleIds.has(id));
-        button.classList.toggle("button-on", active);
-        button.setAttribute("aria-pressed", String(active));
-      });
       this.padButtons?.forEach((button, id) => {
         const shown = visibleIds.has(id);
         button.classList.toggle("button-on", shown);

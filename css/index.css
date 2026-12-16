@@ -3392,7 +3392,8 @@ body.module-order-dragging .module-maximized .module-header {
   min-width: 0;
 }
 
-.show-button-text .table-column-menu button {
+.show-button-text .table-column-menu button,
+.show-button-text .module-panel-menu-buttons > .module-menu-button {
   width: max-content;
   min-width: min(104px, 100%);
   max-width: 100%;

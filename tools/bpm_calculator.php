@@ -49,6 +49,7 @@
           <label class="module-panel-menu-label" for="column-preset-select" title="Presets">Presets:</label>
           <div class="module-panel-menu-buttons">
             <select id="column-preset-select">
+              <option value="" selected disabled>Apply preset</option>
               <option value="default">Default</option>
               <option value="full">Full</option>
               <option value="no-numbers">No numbers</option>

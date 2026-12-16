@@ -2764,91 +2764,71 @@ a:has(> svg.icons) {
   -webkit-user-select: none;
 }
 
-/* On compact and touch screens, each grid cell gives its knob a size budget. */
-@media (width < 800px), (hover: none), (pointer: coarse) {
+/* Use the space below the label/value pairs without letting dials overlap them. */
+#controls-container > .controls > .controls-knobs.wrapper {
+  --control-knob-max: 128px;
+  display: grid;
+  flex: 1 0 auto;
+  grid-template-columns: repeat(auto-fit, minmax(min(max(64px, 5em), 100%), 1fr));
+  grid-auto-rows: minmax(calc(var(--size2) + 2lh + 8px), 1fr);
+  align-items: stretch;
+  gap: 8px;
+  padding-block: 12px;
+}
+
+#controls-container > .controls > .controls-knobs.wrapper > .controls-knob {
+  container-type: size;
+  min-inline-size: 0;
+  justify-content: safe center;
+  text-align: center;
+}
+
+#controls-container > .controls > .controls-knobs.wrapper > .controls-knob > span {
+  max-inline-size: 100%;
+  font-size: min(1em, 20.5cqw);
+  white-space: nowrap;
+}
+
+#controls-container > .controls > .controls-knobs.wrapper .knob-control {
+  flex: none;
+  font: inherit;
+  inline-size: clamp(var(--size2), min(75%, 100cqh - 1lh - 8px), var(--control-knob-max));
+  block-size: auto;
+  aspect-ratio: 1;
+  overflow: hidden;
+}
+
+#controls-container > .controls > .controls-knobs.wrapper .knob-control::before {
+  clip-path: none;
+}
+
+/* Four compact columns on phones, including desktop-site mode. */
+@media (pointer: coarse) and (width <= 1024px) {
   #controls-container > .controls > .controls-knobs.wrapper {
-    display: grid;
-    flex: 1 0 auto;
-    grid-template-columns: repeat(auto-fit, minmax(min(max(64px, 5em), 100%), 1fr));
-    grid-auto-rows: minmax(calc(var(--size2) + 2lh + 4px), 1fr);
-    align-items: stretch;
-    gap: 8px;
-  }
-
-  #controls-container > .controls > .controls-knobs.wrapper > .controls-knob {
-    container-type: size;
-    justify-content: center;
-    text-align: center;
-  }
-
-  #controls-container > .controls > .controls-knobs.wrapper > .controls-knob > span {
-    min-block-size: 2lh;
-    overflow-wrap: normal;
-  }
-
-  #controls-container > .controls > .controls-knobs.wrapper .knob-control {
-    inline-size: clamp(var(--size2), min(75%, 100cqh - 2lh - 8px), 128px);
-    block-size: auto;
-    aspect-ratio: 1;
-    overflow: hidden;
-  }
-
-  #controls-container > .controls > .controls-knobs.wrapper .knob-control::before {
-    clip-path: none;
+    grid-template-columns: repeat(auto-fit, minmax(min(calc((100% - 24px) / 4), 100%), 1fr));
   }
 }
 
-/* Four compact columns on phones, collapsing any unused columns. */
-@media (pointer: coarse) {
-  @container controls (width <= 520px) {
-    #controls-container > .controls > .controls-knobs.wrapper {
-      grid-template-columns: repeat(auto-fit, minmax(min(calc((100% - 24px) / 4), 100%), 1fr));
-    }
-
-    #controls-container > .controls > .controls-knobs.wrapper > .controls-knob {
-      min-inline-size: 0;
-      justify-content: safe center;
-    }
-
-    #controls-container > .controls > .controls-knobs.wrapper > .controls-knob > span {
-      font-size: min(1em, 20.5cqw);
-    }
-
-    #controls-container > .controls > .controls-knobs.wrapper .knob-control {
-      font: inherit;
-    }
-  }
-}
-
-/* Let desktop Controls use the space remaining below the buttons and sliders.
-   Use the wider horizontal spacing on desktop. */
+/* Keep the wider horizontal spacing when a desktop Controls module has room. */
 @media (min-width: 800px) and (hover: hover) and (pointer: fine) {
   @container controls (min-width: 480px) {
     #controls-container > .controls > .controls-knobs.wrapper {
-      --control-knob-max: 128px;
-      flex: 1 0 calc(var(--size2) + 1lh + 20px);
-      align-items: center;
-      flex-wrap: nowrap;
+      display: flex;
+      flex: 1 0 calc(var(--size2) + 1lh + 32px);
+      align-items: safe center;
+      gap: 16px;
       container: control-knob-row / size;
     }
 
     #controls-container > .controls > .controls-knobs.wrapper > .controls-knob {
       flex: 1 1 0;
+      container-type: inline-size;
       min-inline-size: var(--size2);
-      /* Leave open space around each dial without stretching the row to the edges. */
       max-inline-size: calc(var(--control-knob-max) + 160px);
-      text-align: center;
     }
 
     #controls-container > .controls > .controls-knobs.wrapper .knob-control {
-      inline-size: clamp(var(--size2), min(65%, 100cqh - 2lh - 4px), var(--control-knob-max));
-      block-size: auto;
-      aspect-ratio: 1;
-      overflow: hidden;
-    }
-
-    #controls-container > .controls > .controls-knobs.wrapper .knob-control::before {
-      clip-path: none;
+      inline-size: clamp(var(--size2), min(65%, 100cqh - 1lh - 8px), var(--control-knob-max));
     }
   }
 }

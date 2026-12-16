@@ -347,6 +347,9 @@ test('A button-based front-page link moves to Home with its original Beta destin
   const home = page.element('button');
   home.className = 'toc-button';
   home.dataset.href = '/beta';
+  home.dataset.frontPageIcon = 'beta';
+  home.title = 'Beta';
+  home.setAttribute('aria-label', 'Beta');
   home.setAttribute('aria-current', 'page');
   home.addEventListener('click', () => page.window.location.assign(home.dataset.href));
   column.append(home);
@@ -358,6 +361,9 @@ test('A button-based front-page link moves to Home with its original Beta destin
   page.features.setupNavigation();
   assert.equal(content.children[0].children[0], home);
   assert.equal(home.className, 'square');
+  assert.equal(home.children[0].children[0].getAttribute('href'), '/icons.svg?v=123#beta');
+  assert.equal(home.getAttribute('aria-label'), 'Beta');
+  assert.equal(home.title, 'Beta');
   assert.equal(home.events.click.length, 1);
   home.click();
   assert.equal(page.destinations.pop(), 'http://localhost:8000/beta');

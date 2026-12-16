@@ -30,7 +30,7 @@ $hasPlaylistModule = in_array('playlist', $availableModules, true);
     <div class="toc-content">
       <div class="toc-column">
 
-    <button class="toc-button" data-href="<?php echo $isBetaRelease ? '/beta' : '/'; ?>" title="<?php echo $isBetaRelease ? 'Beta' : 'Pekosoft'; ?>" aria-label="<?php echo $isBetaRelease ? 'Beta' : 'Pekosoft'; ?>">
+    <button class="toc-button" data-href="<?php echo $isBetaRelease ? '/beta' : '/'; ?>"<?php if ($isBetaRelease): ?> data-front-page-icon="beta"<?php endif; ?> title="<?php echo $isBetaRelease ? 'Beta' : 'Pekosoft'; ?>" aria-label="<?php echo $isBetaRelease ? 'Beta' : 'Pekosoft'; ?>">
       <svg class="icons" role="img">
         <use href="/icons.svg#<?php echo $isBetaRelease ? 'beta' : 'index'; ?>"></use>
       </svg>
@@ -129,6 +129,7 @@ $hasPlaylistModule = in_array('playlist', $availableModules, true);
       </div>
       <?php endif; ?>
 
+      <?php if (!$isBetaRelease): ?>
       <div class="toc-column">
         <button class="toc-button" data-href="/buy_us_coffee" title="Buy Us Coffee" aria-label="Buy Us Coffee">
           <svg class="icons" role="img">
@@ -149,6 +150,7 @@ $hasPlaylistModule = in_array('playlist', $availableModules, true);
           Updates
         </button>
       </div>
+      <?php endif; ?>
 
     </div>
     <div class="toc-close">

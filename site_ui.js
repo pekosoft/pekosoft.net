@@ -259,9 +259,12 @@
       createButton('home-site-button', 'Home', 'Show front page', 'home');
     if (listedHome) {
       const item = listedHome.closest('li') || listedHome.parentElement;
-      listedHome.replaceChildren(createIcon('home'));
-      listedHome.setAttribute('aria-label', 'Home');
-      listedHome.title = 'Show front page';
+      const frontPageIcon = listedHome.dataset.frontPageIcon;
+      listedHome.replaceChildren(createIcon(frontPageIcon || 'home'));
+      if (!frontPageIcon) {
+        listedHome.setAttribute('aria-label', 'Home');
+        listedHome.title = 'Show front page';
+      }
       item.remove();
     }
     const previous = nativePrevious ||

@@ -61,7 +61,7 @@
         <?php endforeach; ?>
       </div>
       <div class="controls-values wrapper speech-wide-field">
-        <div class="pair"><label for="speech-name" title="Name the playlist entry">Name:</label><input id="speech-name" type="text" maxlength="120"></div>
+        <div class="pair"><label for="speech-name" title="Name the playlist entry">Name:</label><input id="speech-name" type="text" maxlength="120" autocomplete="off"></div>
       </div>
       <div class="controls-sliders">
         <div class="controls-slider-block">

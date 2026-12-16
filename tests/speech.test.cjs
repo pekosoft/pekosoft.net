@@ -83,6 +83,7 @@ test('Speech renders shared Controls and Help without unsupported Meters', () =>
   assert.match(preview, /aria-label="Preview voice" aria-pressed="false"/);
   assert.match(preview, /#speech"[\s\S]*?class="button-text">Preview<\/span>/);
   assert.match(speech, /<button[^>]+id="speech-voice-knob"[^>]+role="slider"[^>]+data-help-entry="Voice" data-help-kind="menu"/);
+  assert.match(speech, /<input id="speech-name" type="text" maxlength="120" autocomplete="off">/);
   const reset = speech.match(/<button[^>]+id="speech-reset"[^>]*>[\s\S]*?<\/button>/)?.[0] ?? '';
   assert.match(reset, /title="Reset to default"/);
   assert.match(reset, /#reset"[\s\S]*?class="button-text">Reset<\/span>/);

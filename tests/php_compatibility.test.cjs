@@ -383,6 +383,13 @@ test('Beta embeds its own promo with the Beta tools, icon and ending link', () =
   const scenes = [...promo.body.matchAll(/data-demo-beta-tool="([^"]+)"/g)].map(match => match[1]);
   assert.deepEqual(scenes, cards);
   assert.equal([...promo.body.matchAll(/data-beta-shape/g)].length, 4);
+  const systemScene = promo.body.match(/data-demo-beta-tool="system"[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.equal([...systemScene.matchAll(/data-beta-system/g)].length, 2);
+  assert.doesNotMatch(systemScene, /<text\b/);
+  const tunerScene = promo.body.match(/data-demo-beta-tool="tuner"[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.equal([...tunerScene.matchAll(/data-beta-prong/g)].length, 2);
+  assert.doesNotMatch(tunerScene, /<text\b|data-beta-needle/);
+  assert.match(promo.body, /data-beta-speech[^>]*>HELLO<\/text>/);
   assert.match(promo.body, /data-duration="4000" data-demo-beta-tool="audio_player"/);
   assert.match(promo.body, /<script src="\/js\/guitar_sound\.js\?v=\d+"><\/script>/);
   const playerScene = promo.body.match(/data-demo-beta-tool="audio_player"[\s\S]*?<\/section>/)?.[0] ?? '';

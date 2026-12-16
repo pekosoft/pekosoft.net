@@ -707,18 +707,26 @@
       case 'reference':
         press(time >= betaPhraseLead ? [0, 1, 2, 1][step] : -1);
         break;
-      case 'speech':
-        find('speech')[0].textContent = 'Hello'.slice(0, time < betaPhraseLead ? 0 : step + 1);
+      case 'speech': {
+        const phase = Math.min(1, (time % 940) / 720);
+        set('speech', 'x', 458 - 720 * phase);
         break;
+      }
       case 'system':
         find('system').forEach((node, i) => {
           const progress = Math.min(1, elapsed / 1500);
-          attr(node, 'width', i === 0 ? 35 + progress * 98 : 110 + progress * 64);
+          attr(node, 'width', i === 0 ? 68 + progress * 194 : 170 + progress * 86);
         });
         break;
       case 'tuner': {
-        const drift = time < 1550 ? -23 * (1 - time / 1550) + 4 * Math.sin(time / 90) * (1 - time / 1550) : 0;
-        set('needle', 'transform', `rotate(${drift} 256 199)`);
+        // The stem is fixed; only the two fork prongs flex and settle.
+        const elapsed = Math.max(0, time - betaPhraseLead);
+        const deflection = 15 * Math.sin(elapsed / 28) * Math.exp(-elapsed / 1050);
+        find('prong').forEach((node, i) => {
+          const x = i ? 304 : 176;
+          const bend = (i ? -1 : 1) * deflection;
+          attr(node, 'd', `M${x} 272 Q${x} 135 ${x + bend} 0 H${x + bend + 32} Q${x + 32} 135 ${x + 32} 272 Z`);
+        });
         break;
       }
       case 'video_player': {

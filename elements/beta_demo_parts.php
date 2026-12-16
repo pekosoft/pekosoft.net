@@ -58,10 +58,11 @@
     <?php endfor; ?>
     <?php break;
   case 'icons': ?>
-    <g data-beta-shape><rect x="22" y="22" width="180" height="180" fill="#fff"/></g>
-    <g data-beta-shape><path d="M310 24h180l-90 180z" fill="#fff"/></g>
-    <g data-beta-shape><path d="M112 302l22 70h71l-57 44 22 70-58-43-58 43 22-70-57-44h71z" fill="#fff"/></g>
-    <g data-beta-shape><circle cx="400" cy="400" r="92" fill="#fff"/></g>
+    <?php // The four original shapes are full size; only their positions change. ?>
+    <g data-beta-shape><path d="M0,0h224v224h-224v-224Z" fill="#fff"/></g>
+    <g data-beta-shape><path d="M288 0h224L400 224Z" fill="#fff"/></g>
+    <g data-beta-shape><path d="M112,288l26.44,85.56h85.56l-69.22,52.88l26.44,85.56l-69.22,-52.88l-69.22,52.88l26.44,-85.56l-69.22,-52.88h85.56l26.44,-85.56Z" fill="#fff"/></g>
+    <g data-beta-shape><path d="M400,288a112,112 0 1,0 0,224a112,112 0 1,0 0,-224Z" fill="#fff"/></g>
     <?php break;
   case 'notepad': ?>
     <rect x="134" y="62" width="244" height="390" fill="#fff"/>
@@ -83,20 +84,22 @@
     <?php endfor; ?>
     <?php break;
   case 'speech': ?>
-    <text data-beta-speech x="256" y="265" text-anchor="middle" font-size="66" font-weight="bold" fill="#000"></text>
+    <defs><clipPath id="demo-beta-speech-window">
+      <rect x="54" y="160" width="404" height="152"/>
+    </clipPath></defs>
+    <g clip-path="url(#demo-beta-speech-window)">
+      <text data-beta-speech x="458" y="275" font-size="72" font-weight="bold" fill="#000">HELLO</text>
+    </g>
     <?php break;
   case 'system': ?>
-    <text x="112" y="155" font-size="24" font-weight="bold" fill="#000">CPU</text>
-    <text x="112" y="211" font-size="24" font-weight="bold" fill="#000">RAM</text>
-    <rect x="195" y="130" width="204" height="28" rx="3" fill="none" stroke="#000" stroke-width="5"/>
-    <rect x="195" y="186" width="204" height="28" rx="3" fill="none" stroke="#000" stroke-width="5"/>
-    <rect data-beta-system x="202" y="136" width="40" height="16" fill="#000"/>
-    <rect data-beta-system x="202" y="192" width="120" height="16" fill="#000"/>
+    <rect data-beta-system x="110" y="136" width="68" height="40" fill="#000"/>
+    <rect data-beta-system x="110" y="206" width="170" height="40" fill="#000"/>
     <?php break;
   case 'tuner': ?>
-    <path d="M216 150Q256 103 296 150M256 111V129" fill="none" stroke="#fff" stroke-width="5"/>
-    <path data-beta-needle d="M256 199V137" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
-    <text data-beta-note x="256" y="248" text-anchor="middle" font-size="54" font-weight="bold" fill="#fff">A</text>
+    <path d="M176 272a80 80 0 0 0 160 0h-32a48 48 0 0 1-96 0h-32Z M240 336h32v144h-32Z" fill="#fff"/>
+    <circle cx="256" cy="480" r="32" fill="#fff"/>
+    <path data-beta-prong d="M176 272V0h32v272Z" fill="#fff"/>
+    <path data-beta-prong d="M304 272V0h32v272Z" fill="#fff"/>
     <?php break;
   case 'video_player': ?>
     <rect x="120" y="244" width="375" height="60" fill="#000"/>

@@ -1,7 +1,7 @@
 <?php foreach (require __DIR__ . '/beta_tools.php' as [$slug, $title, $icon, $description]): ?>
       <section class="demo-slide demo-beta-tool" data-demo-slide data-duration="4000" data-demo-beta-tool="<?= $slug ?>" aria-labelledby="demo-beta-<?= $slug ?>" hidden>
         <svg class="demo-icon" viewBox="0 0 512 512" aria-hidden="true">
-          <?php if (!in_array($slug, ['bpm_curve', 'clock', 'icons'], true)): ?>
+          <?php if (!in_array($slug, ['bpm_curve', 'clock', 'icons', 'tuner'], true)): ?>
           <use href="/icons.svg?v=<?= $iconVersion ?>#<?= $icon ?>"></use>
           <?php endif; ?>
           <?php require __DIR__ . '/beta_demo_parts.php'; ?>

@@ -240,9 +240,8 @@
 }
 
 
-/* The Beta promo uses the same black-and-white palette throughout. */
+/* Keep the final Beta URL white; playback controls keep their blue on state. */
 .demo-beta .demo-url-typing[data-demo-url-color],
-.demo-beta .demo-url-typing[data-demo-url-color]:visited,
-.demo-beta .demo-controls button[aria-pressed="true"] {
+.demo-beta .demo-url-typing[data-demo-url-color]:visited {
   color: #fff;
 }

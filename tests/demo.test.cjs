@@ -1144,6 +1144,23 @@ test('Sound mutes output without stopping the presentation and Loop restarts the
   assert.equal(demo.play.attributes['aria-pressed'], 'false');
 });
 
+test('turning Loop on restarts a finished promo, but not one paused midway', () => {
+  const demo = createDemo({ globalSound: false });
+  demo.advance(34300);
+  assert.equal(demo.play.attributes['aria-pressed'], 'false');
+  demo.loop.click();
+  assert.equal(demo.loop.attributes['aria-pressed'], 'true');
+  assert.equal(demo.play.attributes['aria-pressed'], 'true');
+  assert.equal(demo.active(), 0);
+  demo.advance(6500);
+  demo.play.click();
+  demo.loop.click();
+  demo.loop.click();
+  assert.equal(demo.loop.attributes['aria-pressed'], 'true');
+  assert.equal(demo.play.attributes['aria-pressed'], 'false');
+  assert.equal(demo.active(), 1);
+});
+
 test('blocked audio does not stall autoplay and pausing before resume prevents a delayed note', async () => {
   const blockedDemo = createDemo({ blocked: true });
   assert.match(blockedDemo.status.textContent, /browser blocked sound/);

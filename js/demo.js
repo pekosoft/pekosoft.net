@@ -879,7 +879,8 @@
 
   loopButton.addEventListener('click', () => {
     loop = !loop;
-    updateControls();
+    if (loop && !playing && position >= duration) playButton.click();
+    else updateControls();
   });
 
   fullscreenButton.addEventListener('click', async () => {

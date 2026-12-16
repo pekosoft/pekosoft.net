@@ -2769,6 +2769,7 @@ a:has(> svg.icons) {
 @media (min-width: 800px) and (hover: hover) and (pointer: fine) {
   @container controls (min-width: 480px) {
     #controls-container > .controls > .controls-knobs.wrapper {
+      --control-knob-max: 196px;
       flex: 1 0 calc(var(--size2) + 1lh + 20px);
       align-items: center;
       flex-wrap: nowrap;
@@ -2778,12 +2779,13 @@ a:has(> svg.icons) {
     #controls-container > .controls > .controls-knobs.wrapper > .controls-knob {
       flex: 1 1 0;
       min-inline-size: var(--size2);
-      max-inline-size: 196px;
+      /* Leave open space around each dial without stretching the row to the edges. */
+      max-inline-size: calc(var(--control-knob-max) + 160px);
       text-align: center;
     }
 
     #controls-container > .controls > .controls-knobs.wrapper .knob-control {
-      inline-size: clamp(var(--size2), min(100%, 100cqh - 2lh - 4px), 196px);
+      inline-size: clamp(var(--size2), min(65%, 100cqh - 2lh - 4px), var(--control-knob-max));
       block-size: auto;
       aspect-ratio: 1;
       overflow: hidden;

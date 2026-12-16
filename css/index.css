@@ -2766,7 +2766,7 @@ a:has(> svg.icons) {
 
 /* On compact and touch screens, each grid cell gives its knob a size budget. */
 @media (width < 800px), (hover: none), (pointer: coarse) {
-  #controls-container > .controls > .controls-knobs.wrapper {
+  :is(#controls-container > .controls, #countdown-mode-view) > .controls-knobs.wrapper {
     display: grid;
     flex: 1 0 auto;
     grid-template-columns: repeat(auto-fit, minmax(min(max(64px, 5em), 100%), 1fr));
@@ -2775,25 +2775,25 @@ a:has(> svg.icons) {
     gap: 8px;
   }
 
-  #controls-container > .controls > .controls-knobs.wrapper > .controls-knob {
+  :is(#controls-container > .controls, #countdown-mode-view) > .controls-knobs.wrapper > .controls-knob {
     container-type: size;
     justify-content: center;
     text-align: center;
   }
 
-  #controls-container > .controls > .controls-knobs.wrapper > .controls-knob > span {
+  :is(#controls-container > .controls, #countdown-mode-view) > .controls-knobs.wrapper > .controls-knob > span {
     min-block-size: 2lh;
     overflow-wrap: normal;
   }
 
-  #controls-container > .controls > .controls-knobs.wrapper .knob-control {
+  :is(#controls-container > .controls, #countdown-mode-view) > .controls-knobs.wrapper .knob-control {
     inline-size: clamp(var(--size2), min(75%, 100cqh - 2lh - 8px), 128px);
     block-size: auto;
     aspect-ratio: 1;
     overflow: hidden;
   }
 
-  #controls-container > .controls > .controls-knobs.wrapper .knob-control::before {
+  :is(#controls-container > .controls, #countdown-mode-view) > .controls-knobs.wrapper .knob-control::before {
     clip-path: none;
   }
 }
@@ -2802,7 +2802,7 @@ a:has(> svg.icons) {
    Use the wider horizontal spacing on desktop. */
 @media (min-width: 800px) and (hover: hover) and (pointer: fine) {
   @container controls (min-width: 480px) {
-    #controls-container > .controls > .controls-knobs.wrapper {
+    :is(#controls-container > .controls, #countdown-mode-view) > .controls-knobs.wrapper {
       --control-knob-max: 128px;
       flex: 1 0 calc(var(--size2) + 1lh + 20px);
       align-items: center;
@@ -2810,7 +2810,7 @@ a:has(> svg.icons) {
       container: control-knob-row / size;
     }
 
-    #controls-container > .controls > .controls-knobs.wrapper > .controls-knob {
+    :is(#controls-container > .controls, #countdown-mode-view) > .controls-knobs.wrapper > .controls-knob {
       flex: 1 1 0;
       min-inline-size: var(--size2);
       /* Leave open space around each dial without stretching the row to the edges. */
@@ -2818,14 +2818,14 @@ a:has(> svg.icons) {
       text-align: center;
     }
 
-    #controls-container > .controls > .controls-knobs.wrapper .knob-control {
+    :is(#controls-container > .controls, #countdown-mode-view) > .controls-knobs.wrapper .knob-control {
       inline-size: clamp(var(--size2), min(65%, 100cqh - 2lh - 4px), var(--control-knob-max));
       block-size: auto;
       aspect-ratio: 1;
       overflow: hidden;
     }
 
-    #controls-container > .controls > .controls-knobs.wrapper .knob-control::before {
+    :is(#controls-container > .controls, #countdown-mode-view) > .controls-knobs.wrapper .knob-control::before {
       clip-path: none;
     }
   }

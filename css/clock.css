@@ -8,7 +8,7 @@
 }
 
 .clock-views {
-  container: clock-instrument / size;
+  container: clock-instrument controls / size;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
@@ -77,6 +77,17 @@
 
 .time-display.countdown-complete {
   color: var(--color1);
+}
+
+/* Keep the time and fields above the space used for the responsive knobs. */
+#countdown-mode-view {
+  align-content: start;
+  grid-template-rows: auto auto minmax(calc(var(--size2) + 2lh + 20px), 1fr);
+  gap: clamp(8px, 3cqh, 24px);
+}
+
+#countdown-mode-view > .controls-knobs {
+  align-self: stretch;
 }
 
 #countdown-mode-view.countdown-alarm {

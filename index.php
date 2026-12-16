@@ -32,45 +32,17 @@ if (!in_array($requestPath, ['/', '/index.php'], true)) {
 
   <div class="releases">
 
-    <div class="item">
-      <a href="/metronome" title="Metronome">
-        <svg class="large-icon" aria-hidden="true">
-          <use href="/icons.svg#metronome" />
-        </svg>
-        <h1>Metronome</h1>
-      </a>
-      <p>For keeping time.</p>
-    </div>
-
-    <div class="item">
-      <a href="/bpm_calculator" title="BPM Calculator">
-        <svg class="large-icon" aria-hidden="true">
-          <use href="/icons.svg#bpm_calculator" />
-        </svg>
-        <h1>BPM Calculator</h1>
-      </a>
-      <p>For tempo calculations.</p>
-    </div>
-
-    <div class="item">
-      <a href="/tap_pad" title="Tap Pad">
-        <svg class="large-icon" aria-hidden="true">
-          <use href="/icons.svg#tap_pad" />
-        </svg>
-        <h1>Tap Pad</h1>
-      </a>
-      <p>For tapping tempo.</p>
-    </div>
-
-    <div class="item">
-      <a href="/turntable" title="Turntable">
-        <svg class="large-icon" aria-hidden="true">
-          <use href="/icons.svg#turntable" />
-        </svg>
-        <h1>Turntable</h1>
-      </a>
-      <p>For visualizing RPM.</p>
-    </div>
+    <?php
+    $officialTools = [
+      ['metronome', 'Metronome', 'metronome', 'For keeping time.'],
+      ['bpm_calculator', 'BPM Calculator', 'bpm_calculator', 'For tempo calculations.'],
+      ['tap_pad', 'Tap Pad', 'tap_pad', 'For tapping tempo.'],
+      ['turntable', 'Turntable', 'turntable', 'For visualizing RPM.'],
+    ];
+    foreach ($officialTools as [$slug, $title, $icon, $description]) {
+      require __DIR__ . '/elements/tool_card.php';
+    }
+    ?>
     <div class="empty-card" aria-hidden="true"></div>
     <div class="empty-card" aria-hidden="true"></div>
     <div class="empty-card" aria-hidden="true"></div>

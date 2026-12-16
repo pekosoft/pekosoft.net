@@ -201,7 +201,7 @@ test('front page embeds the paused Demo above tool captions and bordered site cr
   const toolList = result.body.split('data-toc-tools>')[1].split('</div>')[0];
   assert.deepEqual([...toolList.matchAll(/data-href="\/([^"]+)"/g)].map(([, slug]) => slug),
     ['metronome', 'bpm_calculator', 'tap_pad', 'turntable']);
-  const captions = [...releases.matchAll(/<a href="\/([^"]+)"[^>]*>\s*<svg[\s\S]*?<\/svg>\s*<h1>([^<]+)<\/h1>\s*<\/a>\s*<p>([^<]+)<\/p>/g)]
+  const captions = [...releases.matchAll(/<a href="\/([^"]+)" class="tool-card-icon"[^>]*>\s*<svg class="large-icon"[\s\S]*?<\/svg>\s*<\/a>\s*<h1><a href="\/\1">([^<]+)<\/a><\/h1>\s*<p>([^<]+)<\/p>/g)]
     .map(([, slug, title, description]) => [slug, title, description]);
   assert.deepEqual(captions, [
     ['metronome', 'Metronome', 'For keeping time.'],
@@ -374,7 +374,7 @@ test('Beta embeds its own promo with the Beta tools, icon and ending link', () =
   assert.equal(beta.diagnostics, '');
   assert.match(beta.body, /class="standard site-intro-frame"[\s\S]*?Pekosoft Beta is free online audio tools\. Have fun with [\s\S]*?Not ready for real use!<\/p>[\s\S]*?title="Pekosoft Beta demo"/);
   assert.match(beta.body, /<iframe src="\/demo\?embedded=1&amp;variant=beta" title="Pekosoft Beta demo"[^>]*allowfullscreen/);
-  const cards = [...beta.body.matchAll(/<a href="\/([a-z_]+)"[^>]*>\s*<svg class="large-icon"/g)].map(match => match[1]);
+  const cards = [...beta.body.matchAll(/<a href="\/([^"]+)" class="tool-card-icon"[^>]*>\s*<svg class="large-icon"[\s\S]*?<\/svg>\s*<\/a>\s*<h1><a href="\/\1">([^<]+)<\/a><\/h1>\s*<p>([^<]+)<\/p>/g)].map(match => match[1]);
   assert.equal(cards.length, 17);
 
   const promo = renderPhp('demo.php', 'embedded=1&variant=beta');

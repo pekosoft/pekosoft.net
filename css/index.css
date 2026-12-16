@@ -140,7 +140,8 @@ a:visited {
 }
 
 a:hover .icons,
-a:hover .assets {
+a:hover .assets,
+a:hover > .large-icon {
   opacity: 0.8;
 }
 
@@ -1614,14 +1615,14 @@ li h1 img {
   border: 0;
 }
 
-.index-page .item > a {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
+.index-page .item > .tool-card-icon {
+  display: block;
+  width: min(100%, 800px);
+  margin-inline: auto;
 }
 
 .index-page .item h1 {
+  margin-block-start: 16px;
   font-size: var(--section-heading-size);
   color: var(--color1);
 }

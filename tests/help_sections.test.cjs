@@ -59,7 +59,7 @@ test('overview Help links every tool in landing-page order', () => {
       $_SERVER['SCRIPT_NAME'] = '/' . $argv[2] . '.php';
       $_SERVER['REQUEST_METHOD'] = 'GET';
       require $argv[1] . '/' . $argv[2] . '.php';`, root, release], { encoding: 'utf8' });
-    const cards = [...landing.matchAll(/<a href="(\/[a-z_]+)" title="([^"]+)"/g)]
+    const cards = [...landing.matchAll(/<h1><a href="(\/[a-z_]+)">([^<]+)<\/a><\/h1>/g)]
       .map(([, href, title]) => [href, title]);
     assert.ok(cards.length > 0);
     const help = render(release);

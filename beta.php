@@ -23,15 +23,11 @@
   </div>
 
   <div class="releases">
-    <?php foreach (require __DIR__ . '/elements/beta_tools.php' as [$slug, $title, $icon, $description]): ?>
-    <div class="item">
-      <a href="/<?= $slug ?>" title="<?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?>">
-        <svg class="large-icon" aria-hidden="true"><use href="/icons.svg#<?= $icon ?>" /></svg>
-        <h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
-      </a>
-      <p><?= htmlspecialchars($description, ENT_QUOTES, 'UTF-8') ?></p>
-    </div>
-    <?php endforeach; ?>
+    <?php
+    foreach (require __DIR__ . '/elements/beta_tools.php' as [$slug, $title, $icon, $description]) {
+      require __DIR__ . '/elements/tool_card.php';
+    }
+    ?>
     <div class="empty-card" aria-hidden="true"></div>
     <div class="empty-card" aria-hidden="true"></div>
     <div class="empty-card" aria-hidden="true"></div>

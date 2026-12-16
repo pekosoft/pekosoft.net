@@ -450,7 +450,10 @@
     savedChords.push({ name: chordName, tuning: tuning.value, capo: capo(), frets: shape });
     const persisted = storeChords();
     showSaved(savedChords.length - 1);
-    if (persisted) status.textContent = 'Chord saved.';
+    if (persisted) {
+      status.textContent = '';
+      window.PekoStatus?.show('Chord saved.');
+    }
   });
   recall.addEventListener('click', () => {
     const chart = savedChords[Number(saved.value)];

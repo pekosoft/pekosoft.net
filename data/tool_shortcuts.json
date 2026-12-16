@@ -109,11 +109,15 @@
       [["F", "2"], "Play the snare"],
       [["J", "3"], "Play the hi-hat"],
       [["K", "4"], "Play percussion"],
-      [["A"], "Play Clap in Instrument when shown", null, ["Instrument|Extra pads"]],
-      [["S"], "Play Low tom in Instrument when shown", null, ["Instrument|Extra pads"]],
-      [["G"], "Play Open hi-hat in Instrument when shown", null, ["Instrument|Extra pads"]],
-      [["L"], "Play Crash in Instrument when shown", null, ["Instrument|Extra pads"]],
-      [["Ø", ";"], "Play Ride in Instrument when shown", null, ["Instrument|Extra pads"]]
+      [["A"], "Play Clap in Instrument when shown", null, ["Instrument|Pads"]],
+      [["S"], "Play Low tom in Instrument when shown", null, ["Instrument|Pads"]],
+      [["G"], "Play Open hi-hat in Instrument when shown", null, ["Instrument|Pads"]],
+      [["L"], "Play Crash in Instrument when shown", null, ["Instrument|Pads"]],
+      [["Ø", ";"], "Play Ride in Instrument when shown", null, ["Instrument|Pads"]],
+      [["E"], "Play Sticks in Instrument when shown", null, ["Instrument|Pads"]],
+      [["U"], "Play Splash in Instrument when shown", null, ["Instrument|Pads"]],
+      [["I"], "Play Ride Crown in Instrument when shown", null, ["Instrument|Pads"]],
+      [["O"], "Play Snare Rim in Instrument when shown", null, ["Instrument|Pads"]]
     ]
   },
   "guitar": {

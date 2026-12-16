@@ -154,7 +154,8 @@
     if (!audioContext) return null;
     wakeAudioContext(audioContext);
 
-    const selectedVoice = ["kick", "snare", "hat", "perc", "clap", "tom", "open_hat", "crash", "ride"].includes(voice)
+    const selectedVoice = ["kick", "snare", "hat", "perc", "clap", "tom", "open_hat", "crash", "ride",
+      "sticks", "splash", "ride_crown", "snare_rim"].includes(voice)
       ? voice : "kick";
     const now = audioContext.currentTime;
     const startTime = Math.max(when ?? now, now + (exactStart ? 0 : 0.001));
@@ -279,13 +280,68 @@
         nodes.push(oscillator, envelope);
       });
       stopTime = startTime + duration;
-    } else if (selectedVoice === "clap" || selectedVoice === "crash" || selectedVoice === "ride") {
+    } else if (selectedVoice === "sticks" || selectedVoice === "ride_crown" || selectedVoice === "snare_rim") {
+      const sticks = selectedVoice === "sticks";
+      const crown = selectedVoice === "ride_crown";
+      const base = sticks ? clampDrumValue(frequency, 450, 2600, 1160)
+        : crown ? clampDrumValue(frequency, 1300, 4800, 2820)
+          : clampDrumValue(frequency, 160, 1000, 392);
+      const duration = sticks ? clampDrumValue(decay, 0.025, 0.22, 0.075)
+        : crown ? clampDrumValue(decay, 0.12, 1.6, 0.62)
+          : clampDrumValue(decay, 0.04, 0.5, 0.14);
+      const brightness = clampDrumValue(tone, 0, 1, 0.6);
+
+      // Short wood and rim resonances; stronger, inharmonic partials for the bell.
+      const partials = sticks ? [[1, 0.46, 0.72], [1.83, 0.28, 0.48], [2.91, 0.12, 0.25]]
+        : crown ? [[1, 0.63, 1], [1.62, 0.25, 0.72], [2.28, 0.16, 0.42]]
+          : [[1, 0.36, 0.8], [2.46, 0.34, 0.52], [4.07, 0.24, 0.29]];
+      partials.forEach(([ratio, gain, tail], index) => {
+        const oscillator = audioContext.createOscillator();
+        const envelope = audioContext.createGain();
+        const endTime = startTime + duration * tail;
+        const pitch = Math.min(base * ratio, audioContext.sampleRate * 0.45);
+        oscillator.frequency.value = pitch;
+        oscillator.frequency.setValueAtTime(pitch, startTime);
+        if (!crown) oscillator.frequency.exponentialRampToValueAtTime(pitch * (sticks ? 0.97 : 0.84), endTime);
+        envelope.gain.setValueAtTime(0.0001, startTime);
+        envelope.gain.linearRampToValueAtTime(gain * (index ? 0.48 + brightness * 0.76 : 1), startTime + 0.001);
+        envelope.gain.exponentialRampToValueAtTime(0.0001, endTime);
+        oscillator.connect(envelope);
+        envelope.connect(output.input);
+        oscillator.start(startTime);
+        oscillator.stop(endTime);
+        sources.push(oscillator);
+        nodes.push(oscillator, envelope);
+      });
+
+      const noise = audioContext.createBufferSource();
+      const filter = audioContext.createBiquadFilter();
+      const strike = audioContext.createGain();
+      const strikeEnd = startTime + Math.min(duration, crown ? 0.12 : sticks ? 0.018 : 0.064);
+      noise.buffer = getDrumNoiseBuffer(audioContext);
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(Math.min(base * (crown ? 2.0 : sticks ? 2.9 : 5.5), audioContext.sampleRate * 0.45), startTime);
+      filter.Q.setValueAtTime(sticks ? 1.4 : crown ? 0.95 : 0.62, startTime);
+      strike.gain.setValueAtTime(0.0001, startTime);
+      strike.gain.linearRampToValueAtTime((crown ? 0.16 : sticks ? 0.34 : 0.52) * (0.65 + brightness * 0.65), startTime + 0.001);
+      strike.gain.exponentialRampToValueAtTime(0.0001, strikeEnd);
+      noise.connect(filter);
+      filter.connect(strike);
+      strike.connect(output.input);
+      noise.start(startTime);
+      noise.stop(strikeEnd);
+      sources.push(noise);
+      nodes.push(noise, filter, strike);
+      stopTime = startTime + duration;
+    } else if (selectedVoice === "clap" || selectedVoice === "crash" || selectedVoice === "ride" || selectedVoice === "splash") {
       const clap = selectedVoice === "clap";
       const ride = selectedVoice === "ride";
+      const splash = selectedVoice === "splash";
       const cutoff = clap ? clampDrumValue(frequency, 500, 4000, 1550)
-        : ride ? clampDrumValue(frequency, 3500, 14000, 8900) : clampDrumValue(frequency, 2500, 12000, 5400);
+        : ride ? clampDrumValue(frequency, 3500, 14000, 8900)
+          : splash ? clampDrumValue(frequency, 4000, 15000, 8800) : clampDrumValue(frequency, 2500, 12000, 5400);
       const duration = clap ? clampDrumValue(decay, 0.06, 0.65, 0.24)
-        : clampDrumValue(decay, 0.15, 2.5, ride ? 0.94 : 1.36);
+        : splash ? clampDrumValue(decay, 0.07, 0.8, 0.31) : clampDrumValue(decay, 0.15, 2.5, ride ? 0.94 : 1.36);
       const brightness = clampDrumValue(tone, 0, 1, 0.6);
       const noise = audioContext.createBufferSource();
       const filter = audioContext.createBiquadFilter();
@@ -294,7 +350,7 @@
       noise.loop = true;
       filter.type = "bandpass";
       filter.frequency.setValueAtTime(Math.min(cutoff, audioContext.sampleRate * 0.45), startTime);
-      filter.Q.setValueAtTime(clap ? 0.65 + brightness : ride ? 1.25 + brightness : 0.36 + brightness * 0.4, startTime);
+      filter.Q.setValueAtTime(clap ? 0.65 + brightness : ride ? 1.25 + brightness : splash ? 0.78 + brightness * 0.54 : 0.36 + brightness * 0.4, startTime);
       envelope.gain.setValueAtTime(0.0001, startTime);
       if (clap) {
         const burst = Math.min(0.012, duration * 0.16);
@@ -303,6 +359,9 @@
           envelope.gain.linearRampToValueAtTime(0.86 - i * 0.13, t + burst * 0.19);
           envelope.gain.exponentialRampToValueAtTime(i === 2 ? 0.25 : 0.055, t + burst * 0.9);
         }
+      } else if (splash) {
+        envelope.gain.linearRampToValueAtTime(0.71, startTime + 0.002);
+        envelope.gain.exponentialRampToValueAtTime(0.18, startTime + duration * 0.16);
       } else {
         envelope.gain.linearRampToValueAtTime(ride ? 0.48 : 0.77, startTime + 0.003);
         envelope.gain.exponentialRampToValueAtTime(ride ? 0.16 : 0.28, startTime + duration * 0.22);

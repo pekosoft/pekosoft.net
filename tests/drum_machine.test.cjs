@@ -43,7 +43,7 @@ function createMachine(saved = {}, iconVersion) {
 
 test('Dynamic drum icons use the same versioned sprite URL as site icons', () => {
   const { api } = createMachine({}, '1797441271');
-  for (const id of ['beat', 'snare', 'hi_hat', 'maraca', 'clap', 'low_tom', 'open_hi_hat', 'crash_cymbal', 'ride_cymbal']) {
+  for (const id of ['beat', 'snare', 'hi_hat', 'maraca', 'clap', 'low_tom', 'open_hi_hat', 'crash_cymbal', 'ride_cymbal', 'drum_sticks', 'splash_cymbal', 'ride_crown', 'snare_rim']) {
     assert.equal(api.iconHref(id), `/icons.svg?v=1797441271#${id}`);
   }
 });
@@ -3385,13 +3385,13 @@ test('Pad presets change visibility without changing the sound, pattern, or mute
   const {machine, api} = createMachine();
   machine.refreshGrid = () => {};
   const original = ['kick', 'snare', 'hat', 'perc'];
-  const expanded = [...original, 'clap', 'tom', 'open_hat', 'crash', 'ride'];
+  const expanded = [...original, 'clap', 'tom', 'open_hat', 'crash', 'ride', 'sticks', 'splash', 'ride_crown', 'snare_rim'];
   const ids = state => Array.from(api.visibleVoices(state.optionalVoices, state.hiddenCoreVoices), ({ id }) => id);
   const feel = () => JSON.stringify([machine.state.pattern, machine.state.voices, machine.state.mutes]);
   assert.deepEqual(ids(machine.state), original);
   const saved = feel();
   for (const [label, expected] of [['Basic', original], ['All', expanded],
-    ['Cymbals', ['hat', 'open_hat', 'crash', 'ride']], ['Drums', ['kick', 'snare', 'clap', 'tom']]]) {
+    ['Cymbals', ['hat', 'open_hat', 'crash', 'ride', 'splash', 'ride_crown']], ['Drums', ['kick', 'snare', 'clap', 'tom', 'snare_rim']]]) {
     const preset = api.PAD_PRESETS.find(item => item.label === label);
     machine.setVisiblePads(preset.ids, preset.id);
     assert.deepEqual(ids(api.loadState()), expected);
@@ -3423,8 +3423,8 @@ test('Optional pad keys stay on the home row without stealing Controls shortcuts
   const hidden = make('a', true);
   machine.handleExtraVoiceKeyDown(hidden);
   assert.equal(hidden.defaultPrevented, undefined);
-  machine.state.optionalVoices = ['clap', 'tom', 'open_hat', 'crash', 'ride'];
-  for (const key of ['a', 's', 'g', 'l', 'ø', ';']) {
+  machine.state.optionalVoices = ['clap', 'tom', 'open_hat', 'crash', 'ride', 'sticks', 'splash', 'ride_crown', 'snare_rim'];
+  for (const key of ['a', 's', 'g', 'l', 'ø', ';', 'e', 'u', 'i', 'o']) {
     const otherModule = make(key, false);
     machine.handleExtraVoiceKeyDown(otherModule);
     assert.equal(otherModule.defaultPrevented, undefined);
@@ -3437,5 +3437,5 @@ test('Optional pad keys stay on the home row without stealing Controls shortcuts
   machine.handleExtraVoiceKeyDown(make('s', true, { target: { isContentEditable: true, closest: () => ({}) } }));
   context.window.ToolShortcuts = { disabled: () => true };
   machine.handleExtraVoiceKeyDown(make('a', true));
-  assert.deepEqual(played, ['clap', 'tom', 'open_hat', 'crash', 'ride', 'ride']);
+  assert.deepEqual(played, ['clap', 'tom', 'open_hat', 'crash', 'ride', 'ride', 'sticks', 'splash', 'ride_crown', 'snare_rim']);
 });

@@ -39,14 +39,18 @@
     { id: "tom", label: "Low tom", icon: "low_tom", key: "S" },
     { id: "open_hat", label: "Open hi-hat", icon: "open_hi_hat", key: "G" },
     { id: "crash", label: "Crash", icon: "crash_cymbal", key: "L" },
-    { id: "ride", label: "Ride", icon: "ride_cymbal", key: "Ø", alternateKey: ";" }
+    { id: "ride", label: "Ride", icon: "ride_cymbal", key: "Ø", alternateKey: ";" },
+    { id: "sticks", label: "Sticks", icon: "drum_sticks", key: "E" },
+    { id: "splash", label: "Splash", icon: "splash_cymbal", key: "U" },
+    { id: "ride_crown", label: "Ride Crown", icon: "ride_crown", key: "I" },
+    { id: "snare_rim", label: "Snare Rim", icon: "snare_rim", key: "O" }
   ];
   const VOICES = [...CORE_VOICES, ...EXTRA_VOICES];
   const PAD_PRESETS = [
     { id: "basic", label: "Basic", icon: "drum_machine", ids: CORE_VOICES.map(({ id }) => id) },
     { id: "all", label: "All", icon: "view_grid", ids: VOICES.map(({ id }) => id) },
-    { id: "cymbals", label: "Cymbals", icon: "crash_cymbal", ids: ["hat", "open_hat", "crash", "ride"] },
-    { id: "drums", label: "Drums", icon: "snare", ids: ["kick", "snare", "clap", "tom"] }
+    { id: "cymbals", label: "Cymbals", icon: "crash_cymbal", ids: ["hat", "open_hat", "crash", "ride", "splash", "ride_crown"] },
+    { id: "drums", label: "Drums", icon: "snare", ids: ["kick", "snare", "clap", "tom", "snare_rim"] }
   ];
 
   const VOICE_ICONS = {
@@ -65,7 +69,11 @@
     tom: { frequency: [45, 240], decay: [0.08, 1.2] },
     open_hat: { frequency: [3000, 14000], decay: [0.08, 1.2] },
     crash: { frequency: [2500, 12000], decay: [0.15, 2.5] },
-    ride: { frequency: [3500, 14000], decay: [0.15, 2.5] }
+    ride: { frequency: [3500, 14000], decay: [0.15, 2.5] },
+    sticks: { frequency: [450, 2600], decay: [0.025, 0.22] },
+    splash: { frequency: [4000, 15000], decay: [0.07, 0.8] },
+    ride_crown: { frequency: [1300, 4800], decay: [0.12, 1.6] },
+    snare_rim: { frequency: [160, 1000], decay: [0.04, 0.5] }
   };
 
   const VOICE_PARAMETERS = [
@@ -190,7 +198,11 @@
     tom:      { frequency: 86, decay: 0.39, tone: 0.45, level: 0.76, pan: -0.12 },
     open_hat: { frequency: 8100, decay: 0.43, tone: 0.66, level: 0.58, pan: 0.16 },
     crash:    { frequency: 5400, decay: 1.36, tone: 0.64, level: 0.55, pan: -0.24 },
-    ride:     { frequency: 8900, decay: 0.94, tone: 0.49, level: 0.52, pan: -0.24 }
+    ride:       { frequency: 8900, decay: 0.94, tone: 0.49, level: 0.52, pan: -0.24 },
+    sticks:     { frequency: 1160, decay: 0.075, tone: 0.49, level: 0.66, pan: 0 },
+    splash:     { frequency: 8800, decay: 0.31, tone: 0.68, level: 0.55, pan: 0.24 },
+    ride_crown: { frequency: 2820, decay: 0.62, tone: 0.64, level: 0.56, pan: -0.24 },
+    snare_rim:  { frequency: 392, decay: 0.14, tone: 0.67, level: 0.72, pan: 0 }
   };
   Object.values(KIT_PRESETS).forEach((kit) => {
     Object.assign(kit, clone(EXTRA_SETTINGS));
@@ -2966,7 +2978,8 @@
         this.state.freeHits = [];
       }
       const probabilities = { kick: 0.3, snare: 0.2, hat: 0.68, perc: 0.16,
-        clap: 0.13, tom: 0.10, open_hat: 0.11, crash: 0.06, ride: 0.12 };
+        clap: 0.13, tom: 0.10, open_hat: 0.11, crash: 0.06, ride: 0.12,
+        sticks: 0.09, splash: 0.06, ride_crown: 0.09, snare_rim: 0.1 };
 
       const availableVoices = new Set(visibleVoices(this.state.optionalVoices, this.state.hiddenCoreVoices).map(({ id }) => id));
       VOICES.forEach(({ id }) => {

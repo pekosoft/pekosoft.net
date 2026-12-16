@@ -2769,7 +2769,7 @@ a:has(> svg.icons) {
   #controls-container > .controls > .controls-knobs.wrapper {
     display: grid;
     flex: 1 0 auto;
-    grid-template-columns: repeat(auto-fit, minmax(min(64px, 100%), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(max(64px, 5em), 100%), 1fr));
     grid-auto-rows: minmax(calc(var(--size2) + 2lh + 4px), 1fr);
     align-items: stretch;
     gap: 8px;
@@ -2779,7 +2779,11 @@ a:has(> svg.icons) {
     container-type: size;
     justify-content: center;
     text-align: center;
-    overflow-wrap: anywhere;
+  }
+
+  #controls-container > .controls > .controls-knobs.wrapper > .controls-knob > span {
+    min-block-size: 2lh;
+    overflow-wrap: normal;
   }
 
   #controls-container > .controls > .controls-knobs.wrapper .knob-control {

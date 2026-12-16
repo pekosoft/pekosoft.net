@@ -18,7 +18,7 @@
     { id: "kick", label: "Kick", key: "D" },
     { id: "snare", label: "Snare", key: "F" },
     { id: "hat", label: "Hi-hat", key: "J" },
-    { id: "perc", label: "Perc", rulerLabel: "Perc.", key: "K" }
+    { id: "perc", label: "Perc", key: "K" }
   ];
   const EXTRA_VOICES = [
     { id: "clap", label: "Clap", icon: "clap", key: "A" },
@@ -184,8 +184,14 @@
     return Array.isArray(value) ? EXTRA_VOICES.map(({ id }) => id).filter((id) => value.includes(id)) : [];
   }
 
-  function visibleVoices(optionalVoices = []) {
-    return [...CORE_VOICES, ...EXTRA_VOICES.filter(({ id }) => optionalVoices.includes(id))];
+  function normalizeHiddenCoreVoices(value, optionalVoices) {
+    const hidden = Array.isArray(value) ? CORE_VOICES.map(({ id }) => id).filter((id) => value.includes(id)) : [];
+    return hidden.length === CORE_VOICES.length && optionalVoices.length === 0 ? hidden.slice(1) : hidden;
+  }
+
+  function visibleVoices(optionalVoices = [], hiddenCoreVoices = []) {
+    return [...CORE_VOICES.filter(({ id }) => !hiddenCoreVoices.includes(id)),
+      ...EXTRA_VOICES.filter(({ id }) => optionalVoices.includes(id))];
   }
 
   function clone(value) {
@@ -260,6 +266,7 @@
     return {
       mode: "pad",
       optionalVoices: [],
+      hiddenCoreVoices: [],
       blink: false,
       snap: true,
       loop: false,
@@ -289,7 +296,8 @@
     const patternNames = [...Object.keys(PATTERN_PRESETS), "custom"];
     const kitNames = [...Object.keys(KIT_PRESETS), "custom"];
     const optionalVoices = normalizeOptionalVoices(raw.optionalVoices);
-    const voiceIds = visibleVoices(optionalVoices).map(({ id }) => id);
+    const hiddenCoreVoices = normalizeHiddenCoreVoices(raw.hiddenCoreVoices, optionalVoices);
+    const voiceIds = visibleVoices(optionalVoices, hiddenCoreVoices).map(({ id }) => id);
     const mutes = {};
 
     VOICES.forEach(({ id }) => {
@@ -299,6 +307,7 @@
     return {
       mode: ["grid", "pad"].includes(raw.mode) ? raw.mode : defaults.mode,
       optionalVoices,
+      hiddenCoreVoices,
       blink: raw.blink === undefined ? defaults.blink : !!raw.blink,
       snap: raw.snap === undefined ? defaults.snap : !!raw.snap,
       loop: raw.loop === undefined ? defaults.loop : !!raw.loop,
@@ -315,7 +324,7 @@
       length: [4, 8, 12, 16].includes(Number(raw.length)) ? Number(raw.length) : defaults.length,
       patternName: patternNames.includes(raw.patternName) ? raw.patternName : defaults.patternName,
       kitName: kitNames.includes(raw.kitName) ? raw.kitName : defaults.kitName,
-      selectedVoice: voiceIds.includes(raw.selectedVoice) ? raw.selectedVoice : defaults.selectedVoice,
+      selectedVoice: voiceIds.includes(raw.selectedVoice) ? raw.selectedVoice : voiceIds[0],
       pattern: normalizePattern(raw.pattern),
       freeHits: normalizeFreeHits(raw.freeHits),
       voices: normalizeVoices(raw.voices),
@@ -1038,7 +1047,9 @@
       const primaryColor = rootStyles.getPropertyValue("--color1").trim();
       this.timelineEvents = this.timelineEvents.filter((event) => event.endTime >= windowStart);
       // Keep hidden pads' existing notes visible when they actually play.
-      const voices = visibleVoices([...this.state.optionalVoices, ...this.timelineEvents.map(({ voice }) => voice)]);
+      const runningVoices = new Set(this.timelineEvents.map(({ voice }) => voice));
+      const shownVoices = new Set(visibleVoices(this.state.optionalVoices, this.state.hiddenCoreVoices).map(({ id }) => id));
+      const voices = VOICES.filter(({ id }) => shownVoices.has(id) || runningVoices.has(id));
       const rowHeight = height / voices.length;
       context.clearRect(0, 0, width, height);
       this.drawTimelineGuides(context, width, height, rowHeight, rootStyles, voices);
@@ -1061,7 +1072,7 @@
       });
     }
 
-    drawTimelineGuides(context, width, height, rowHeight, rootStyles, voices = visibleVoices(this.state.optionalVoices)) {
+    drawTimelineGuides(context, width, height, rowHeight, rootStyles, voices = visibleVoices(this.state.optionalVoices, this.state.hiddenCoreVoices)) {
       const rulers = this.timelineRulers.getVisible();
       const bright = this.timelineBright;
       const utils = window.PekoSvgTimeline;
@@ -1077,12 +1088,12 @@
           horizontal.push({ position: width * (1 - age / seconds), label: `-${age} s` });
         }
         const vertical = voices.slice(1).map((_, index) => ({ position: (index + 1) * rowHeight }));
-        const labels = voices.map(({ label, rulerLabel }, index) => ({
-          label: rulerLabel || label, position: (index + 0.5) * rowHeight
+        const icons = voices.map(({ id, label, icon }, index) => ({
+          href: iconHref(VOICE_ICONS[id] || icon), label, position: (index + 0.5) * rowHeight
         }));
         this.timelineRulers.render({
-          width, height, color, bright, cornerTitle: "Voice",
-          drawVertical: (svg, size) => utils.drawVerticalRuler(svg, { ...size, color, ticks: vertical, labels }),
+          width, height, color, bright,
+          drawVertical: (svg, size) => utils.drawVerticalRuler(svg, { ...size, color, ticks: vertical, icons }),
           drawHorizontal: (svg, size) => utils.drawHorizontalRuler(svg, { ...size, color, ticks: horizontal })
         });
         this.timelineGuideLines = utils.getTickExtensionLines({ width, height, vertical, horizontal });
@@ -1149,33 +1160,41 @@
       row.className = "module-panel-menu-row";
       const legend = document.createElement("legend");
       legend.className = "module-panel-menu-label";
-      legend.textContent = "Extra pads:";
+      legend.textContent = "Pads";
       const buttons = document.createElement("div");
       buttons.className = "module-panel-menu-buttons";
-      this.extraPadButtons = new Map();
-      EXTRA_VOICES.forEach(({ id, label }) => {
+      this.padButtons = new Map();
+      VOICES.forEach(({ id, label }) => {
         const button = document.createElement("button");
         button.type = "button";
         button.className = "drum-voice-toggle";
         button.textContent = label;
         button.title = `Show or hide ${label.toLowerCase()} pad`;
         button.addEventListener("click", () => {
-          const enabled = new Set(this.state.optionalVoices);
-          if (enabled.has(id)) enabled.delete(id);
-          else enabled.add(id);
-          this.state.optionalVoices = normalizeOptionalVoices([...enabled]);
-          if (!visibleVoices(this.state.optionalVoices).some((voice) => voice.id === this.state.selectedVoice)) {
-            this.state.selectedVoice = "kick";
+          const optional = new Set(this.state.optionalVoices);
+          const hidden = new Set(this.state.hiddenCoreVoices);
+          const isCore = CORE_VOICES.some((voice) => voice.id === id);
+          const set = isCore ? hidden : optional;
+          if (set.has(id)) set.delete(id);
+          else set.add(id);
+          const next = visibleVoices([...optional], [...hidden]);
+          if (!next.length) return;
+          this.state.optionalVoices = normalizeOptionalVoices([...optional]);
+          this.state.hiddenCoreVoices = normalizeHiddenCoreVoices([...hidden], this.state.optionalVoices);
+          if (!next.some((voice) => voice.id === this.state.selectedVoice)) {
+            this.state.selectedVoice = next[0].id;
           }
           this.saveState();
           this.refreshGrid();
         });
-        this.extraPadButtons.set(id, button);
+        this.padButtons.set(id, button);
         buttons.appendChild(button);
-        const option = document.createElement("option");
-        option.value = id;
-        option.textContent = label;
-        this.elements.voiceSelect.appendChild(option);
+        if (EXTRA_VOICES.some((voice) => voice.id === id)) {
+          const option = document.createElement("option");
+          option.value = id;
+          option.textContent = label;
+          this.elements.voiceSelect.appendChild(option);
+        }
       });
       row.append(legend, buttons);
       menu.appendChild(row);
@@ -1267,7 +1286,7 @@
       const focusedKey = document.activeElement?.dataset.hit;
       const existing = new Map([...this.elements.grid.querySelectorAll(".grid-hit")]
         .map((button) => [button.dataset.hit, button]));
-      const shown = new Set(visibleVoices(this.state.optionalVoices).map(({ id }) => id));
+      const shown = new Set(visibleVoices(this.state.optionalVoices, this.state.hiddenCoreVoices).map(({ id }) => id));
       const hits = this.state.mode === "pad" ? [] : this.getGridHits().filter(({ voice }) => shown.has(voice));
       const keys = new Set(hits.map((hit) => hit.key));
       existing.forEach((button, key) => {
@@ -1311,7 +1330,7 @@
       const bounds = first.getBoundingClientRect();
       const pitch = first.nextElementSibling.getBoundingClientRect().left - bounds.left;
       if (!pitch) return null;
-      const voice = visibleVoices(this.state.optionalVoices).find(({ id }) => {
+      const voice = visibleVoices(this.state.optionalVoices, this.state.hiddenCoreVoices).find(({ id }) => {
         const row = bank.querySelector(`.step-button[data-voice="${id}"]`).getBoundingClientRect();
         return y >= row.top && y <= row.bottom;
       });
@@ -1462,7 +1481,7 @@
     buildGrid() {
       const length = this.getGridLength();
       const bankCount = Math.max(2, Math.ceil(length / 8));
-      const voices = visibleVoices(this.state.optionalVoices);
+      const voices = visibleVoices(this.state.optionalVoices, this.state.hiddenCoreVoices);
       const signature = [bankCount, ...voices.map(({ id }) => id)].join(":");
       if (this.gridSignature === signature && this.elements.grid.querySelectorAll(".sequence-bank").length === bankCount) return;
       this.gridSignature = signature;
@@ -1859,7 +1878,7 @@
         if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
           step = this.constrainHitStep(step + (event.key === "ArrowLeft" ? -1 : 1) * (this.state.snap ? 1 : 0.1));
         } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
-          const voices = visibleVoices(this.state.optionalVoices);
+          const voices = visibleVoices(this.state.optionalVoices, this.state.hiddenCoreVoices);
           const index = voices.findIndex(({ id }) => id === voice);
           voice = voices[Math.max(0, Math.min(voices.length - 1, index + (event.key === "ArrowUp" ? -1 : 1)))].id;
         } else if (event.key === "Delete" || event.key === "Backspace") velocity = 0;
@@ -1923,7 +1942,7 @@
       const voice = CORE_VOICES.find(({ key }, index) => (
         event.key.toUpperCase() === key || event.key === String(index + 1)
       ));
-      if (voice) {
+      if (voice && !this.state.hiddenCoreVoices?.includes(voice.id)) {
         event.preventDefault();
         this.selectVoice(voice.id);
         this.auditionVoice(voice.id);
@@ -2912,7 +2931,7 @@
       const probabilities = { kick: 0.3, snare: 0.2, hat: 0.68, perc: 0.16,
         clap: 0.13, tom: 0.10, open_hat: 0.11, crash: 0.06, ride: 0.12 };
 
-      const availableVoices = new Set(visibleVoices(this.state.optionalVoices).map(({ id }) => id));
+      const availableVoices = new Set(visibleVoices(this.state.optionalVoices, this.state.hiddenCoreVoices).map(({ id }) => id));
       VOICES.forEach(({ id }) => {
         if (!recording && !this.state.pattern[id]) this.state.pattern[id] = Array(STEP_COUNT).fill(0);
         for (let step = 0; step < (recording ? length : STEP_COUNT); step++) {
@@ -2922,8 +2941,8 @@
           }
           const active = availableVoices.has(id) && Math.random() < probabilities[id];
           let velocity = active ? (Math.random() < 0.2 ? 2 : 1) : 0;
-          if ((id === "kick" && step % STEP_COUNT === 0) ||
-              (id === "snare" && step % 8 === 4)) velocity = 2;
+          if (availableVoices.has(id) && ((id === "kick" && step % STEP_COUNT === 0) ||
+              (id === "snare" && step % 8 === 4))) velocity = 2;
           if (recording) {
             if (velocity) recording.events.push(this.createRecordingHit(id, step, velocity));
           } else this.state.pattern[id][step] = velocity;
@@ -3014,6 +3033,7 @@
         version: 1,
         mode: this.state.mode,
         optionalVoices: [...this.state.optionalVoices],
+        hiddenCoreVoices: [...(this.state.hiddenCoreVoices || [])],
         blink: this.state.blink,
         snap: this.state.snap,
         loop: this.state.loop,
@@ -3065,7 +3085,7 @@
         this.gridSource = recording ? "recording" : "pattern";
         if (recording) this.selectedRecordingIndex = this.recordings.indexOf(recording);
         const shared = normalizeState({ ...this.state, ...data }, false);
-        for (const property of ["mode", "optionalVoices", "blink", "snap", "loop", "metronome", "countIn",
+        for (const property of ["mode", "optionalVoices", "hiddenCoreVoices", "blink", "snap", "loop", "metronome", "countIn",
           "volume", "sound", "haptic", "timelineGuides", "selectedVoice", "mutes"]) {
           this.state[property] = shared[property];
         }
@@ -3233,16 +3253,17 @@
       this.elements.grid.classList.toggle("pad-mode", isPadMode);
       this.elements.grid.classList.toggle("hit-grid", true);
       const recording = this.getGridRecording();
-      const voices = visibleVoices(this.state.optionalVoices);
+      const voices = visibleVoices(this.state.optionalVoices, this.state.hiddenCoreVoices);
       const visibleIds = new Set(voices.map(({ id }) => id));
       this.elements.grid.setAttribute("aria-label", isPadMode ? `${voices.length} drum pads` : recording ? `${recording.name} hit editor` : "16-step drum sequencer");
-      this.extraPadButtons?.forEach((button, id) => {
+      this.padButtons?.forEach((button, id) => {
         const shown = visibleIds.has(id);
         button.classList.toggle("button-on", shown);
         button.setAttribute("aria-pressed", String(shown));
+        button.disabled = shown && visibleIds.size === 1;
       });
       for (const option of this.elements.voiceSelect?.options || []) {
-        option.hidden = option.disabled = !visibleIds.has(option.value) && EXTRA_VOICES.some(({ id }) => id === option.value);
+        option.hidden = option.disabled = !visibleIds.has(option.value);
       }
       this.elements.random.disabled = isPadMode || this.isRecording || this.isCountingIn;
       this.elements.clear.disabled = isPadMode || this.isRecording || this.isCountingIn;

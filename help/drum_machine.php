@@ -33,8 +33,8 @@
     <use href="/icons.svg#view_grid"></use>
   </svg>
   <div class="justify">
-    <h1>Extra pads <span class="object">menu</span></h1>
-    In Instrument → More, show or hide Clap, Low tom, Open hi-hat, Crash and Ride individually. With Instrument focused, use <kbd>A</kbd> for Clap, <kbd>S</kbd> for Low tom, <kbd>G</kbd> for Open hi-hat, <kbd>L</kbd> for Crash and <kbd>Ø</kbd> for Ride (<kbd>;</kbd> on keyboards without Ø). An unpaired pad fills the bottom row. Hiding a pad does not mute its existing hits; show it again to edit or mute them. The four original pads always stay available. <span class="default">Default: all extra pads hidden.</span>
+    <h1>Pads <span class="object">menu</span></h1>
+    In Instrument → More, show or hide any pad individually. Keep at least one pad visible. With Instrument focused, use <kbd>A</kbd> for Clap, <kbd>S</kbd> for Low tom, <kbd>G</kbd> for Open hi-hat, <kbd>L</kbd> for Crash and <kbd>Ø</kbd> for Ride (<kbd>;</kbd> on keyboards without Ø). An unpaired pad fills the bottom row. Hiding a pad does not mute its existing hits; show it again to edit or mute them. <span class="default">Default: Kick, Snare, Hi-hat and Perc visible.</span>
 
     <h1>Mode <span class="object">button</span></h1>
     Switches between Grid sequencing and Pad performance. Press a pad to play its voice, or use its assigned keyboard key. Record captures pad hits with their timing and voice settings. Switching modes preserves the pattern, voice settings and playback state. <span class="default">Default: Pad.</span>

@@ -167,7 +167,7 @@
 
   function drawVerticalRuler(svg, options) {
     if (!svg) return;
-    const { width, height, title = '', titleY = 24, ticks = [], labels = [], color, bright = false, sideBorders = false, topBorder = false, bottomBorder = true, tickLength = width } = options || {};
+    const { width, height, title = '', titleY = 24, ticks = [], labels = [], icons = [], color, bright = false, sideBorders = false, topBorder = false, bottomBorder = true, tickLength = width } = options || {};
     const inset = sideBorders ? 0.5 : 0;
     const axisX = Math.max(0, width - inset);
     svg.replaceChildren();
@@ -226,6 +226,17 @@
         'font-family': 'Arial, sans-serif',
         'text-anchor': 'end'
       }, label));
+    });
+
+    icons.forEach(({ position, href, label }) => {
+      const size = 16;
+      const group = createRulerElement('g', { fill: color });
+      if (label) group.appendChild(createRulerElement('title', {}, label));
+      group.appendChild(createRulerElement('use', {
+        href, x: Math.max(0, (width - size) / 2),
+        y: Math.max(0, Math.min(height - size, position - size / 2)), width: size, height: size
+      }));
+      svg.appendChild(group);
     });
 
     ticks.forEach(({ position, label, labelPosition = 'above', drawLine = true }) => {

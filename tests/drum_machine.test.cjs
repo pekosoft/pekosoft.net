@@ -3361,6 +3361,26 @@ test('Extra drum and cymbal pads are opt-in, persisted, and keep hits when hidde
   assert.deepEqual(split(api.visibleVoices(api.loadState().optionalVoices)), [...core, 'clap', 'ride']);
 });
 
+test('Original pads can be hidden without losing hits, with at least one pad always visible', () => {
+  const { machine, storage, api } = createMachine();
+  const core = ['kick', 'snare', 'hat', 'perc'];
+  const ids = state => Array.from(api.visibleVoices(state.optionalVoices, state.hiddenCoreVoices), ({ id }) => id);
+  machine.state = api.normalizeState({ hiddenCoreVoices: core, optionalVoices: ['ride'], selectedVoice: 'kick',
+    pattern: { kick: [2] } }, false);
+  assert.deepEqual(ids(machine.state), ['ride']);
+  assert.equal(machine.state.selectedVoice, 'ride');
+  assert.equal(machine.getPatternHits()[0].voice, 'kick');
+  machine.saveState();
+  assert.deepEqual(JSON.parse(storage.get('drum_machine.state')).hiddenCoreVoices, core);
+  assert.deepEqual(ids(api.loadState()), ['ride']);
+  assert.deepEqual(Array.from(machine.getExportData().hiddenCoreVoices), core);
+  assert.deepEqual(ids(api.normalizeState({ hiddenCoreVoices: core }, false)), ['kick']);
+  assert.deepEqual(ids(api.createDefaultState()), core);
+  const event = { key: 'd', preventDefault() { this.defaultPrevented = true; } };
+  machine.handleGlobalKeyDown(event);
+  assert.equal(event.defaultPrevented, undefined);
+});
+
 test('Optional pad keys stay on the home row without stealing Controls shortcuts', () => {
   const { machine, context } = createMachine();
   const played = [];

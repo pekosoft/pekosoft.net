@@ -16,11 +16,11 @@
     { id: "perc", label: "Perc", rulerLabel: "Perc.", key: "K" }
   ];
   const EXTRA_VOICES = [
-    { id: "clap", label: "Clap", icon: "snare", key: "5" },
-    { id: "tom", label: "Low tom", icon: "beat", key: "6" },
-    { id: "open_hat", label: "Open hi-hat", icon: "hi_hat", key: "7" },
-    { id: "crash", label: "Crash", icon: "hi_hat", key: "8" },
-    { id: "ride", label: "Ride", icon: "hi_hat", key: "9" }
+    { id: "clap", label: "Clap", icon: "clap", key: "A" },
+    { id: "tom", label: "Low tom", icon: "low_tom", key: "S" },
+    { id: "open_hat", label: "Open hi-hat", icon: "open_hi_hat", key: "G" },
+    { id: "crash", label: "Crash", icon: "crash_cymbal", key: "L" },
+    { id: "ride", label: "Ride", icon: "ride_cymbal", key: "Ø", alternateKey: ";" }
   ];
   const VOICES = [...CORE_VOICES, ...EXTRA_VOICES];
 
@@ -1475,7 +1475,7 @@
           bank.appendChild(number);
         }
 
-        voices.forEach(({ id, label, key, icon }, index) => {
+        voices.forEach(({ id, label, key, icon, alternateKey }, index) => {
           const trigger = document.createElement("button");
           trigger.type = "button";
           trigger.className = "voice-trigger pad bank-leading";
@@ -1484,13 +1484,6 @@
           trigger.innerHTML = iconId
             ? `<svg class="voice-icon" viewBox="0 0 512 512" aria-hidden="true"><use href="/icons.svg#${iconId}" /></svg>`
             : label;
-          if (icon) {
-            trigger.classList.add("extra-voice-trigger");
-            const caption = document.createElement("span");
-            caption.className = "extra-pad-label";
-            caption.textContent = label;
-            trigger.appendChild(caption);
-          }
           if (voices.length % 2 === 1 && index === voices.length - 1) trigger.classList.add("full-width-pad");
           const shortcut = document.createElement("kbd");
           shortcut.className = "voice-shortcut";
@@ -1500,7 +1493,7 @@
           const keys = icon ? [key] : [key, String(index + 1)];
           trigger.title = `Play ${label.toLowerCase()} (${keys.join(" / ")})`;
           trigger.setAttribute("aria-label", trigger.title);
-          trigger.setAttribute("aria-keyshortcuts", keys.join(" ").toLowerCase());
+          trigger.setAttribute("aria-keyshortcuts", [...keys, ...(alternateKey ? [alternateKey] : [])].join(" ").toLowerCase());
           bank.appendChild(trigger);
 
           const mute = document.createElement("button");
@@ -1686,6 +1679,7 @@
         this.elements.patternText.classList.remove("pattern-error");
       });
 
+      document.addEventListener("keydown", (event) => this.handleExtraVoiceKeyDown(event), true);
       document.addEventListener("keydown", (event) => this.handleGlobalKeyDown(event));
       window.addEventListener("pagehide", () => this.stopAll(false));
     }
@@ -1872,6 +1866,25 @@
       this.commitPatternChange(before, true, `Changed ${voiceLabel} step ${step + 1}`, "pen");
     }
 
+    handleExtraVoiceKeyDown(event) {
+      if (window.ToolShortcuts?.disabled() || event.defaultPrevented || event.repeat ||
+          event.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      const target = event.target;
+      if (!(target === document.body || target?.closest?.("#tool-container"))) return;
+      if (target?.closest?.('input, select, textarea, [role="textbox"], [role="combobox"], [role="spinbutton"]') ||
+          target?.isContentEditable) return;
+
+      // Claim these keys before shared shortcuts, but only in Instrument and
+      // only while the matching pad is shown. Controls keep Add, Save and Loop.
+      const key = event.key.toUpperCase();
+      const voice = EXTRA_VOICES.find((entry) => (entry.key === key || entry.alternateKey === key) &&
+        this.state.optionalVoices.includes(entry.id));
+      if (!voice) return;
+      event.preventDefault();
+      this.selectVoice(voice.id);
+      this.auditionVoice(voice.id);
+    }
+
     handleGlobalKeyDown(event) {
       if (window.ToolShortcuts?.disabled()) return;
       const target = event.target;
@@ -1889,8 +1902,8 @@
         return;
       }
 
-      const voice = visibleVoices(this.state.optionalVoices).find(({ key }, index) => (
-        event.key.toUpperCase() === key || (index < CORE_VOICES.length && event.key === String(index + 1))
+      const voice = CORE_VOICES.find(({ key }, index) => (
+        event.key.toUpperCase() === key || event.key === String(index + 1)
       ));
       if (voice) {
         event.preventDefault();

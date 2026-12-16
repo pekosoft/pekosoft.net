@@ -3332,3 +3332,34 @@ test('Extra drum and cymbal pads are opt-in, persisted, and keep hits when hidde
   assert.equal(machine.getExportData().freeHits[0].voice, 'open_hat');
   assert.deepEqual(split(api.visibleVoices(api.loadState().optionalVoices)), [...core, 'clap', 'ride']);
 });
+
+test('Optional pad keys stay on the home row without stealing Controls shortcuts', () => {
+  const { machine, context } = createMachine();
+  const played = [];
+  machine.selectVoice = () => {};
+  machine.auditionVoice = voice => played.push(voice);
+  const make = (key, inInstrument, extra = {}) => ({
+    key,
+    target: { closest: selector => selector === "#tool-container" && inInstrument ? {} : null },
+    preventDefault() { this.defaultPrevented = true; },
+    ...extra
+  });
+  const hidden = make('a', true);
+  machine.handleExtraVoiceKeyDown(hidden);
+  assert.equal(hidden.defaultPrevented, undefined);
+  machine.state.optionalVoices = ['clap', 'tom', 'open_hat', 'crash', 'ride'];
+  for (const key of ['a', 's', 'g', 'l', 'ø', ';']) {
+    const otherModule = make(key, false);
+    machine.handleExtraVoiceKeyDown(otherModule);
+    assert.equal(otherModule.defaultPrevented, undefined);
+    const instrument = make(key, true);
+    machine.handleExtraVoiceKeyDown(instrument);
+    assert.equal(instrument.defaultPrevented, true, key);
+  }
+  for (const key of ['5', '6', '7', '8', '9']) machine.handleExtraVoiceKeyDown(make(key, true));
+  machine.handleExtraVoiceKeyDown(make('a', true, { ctrlKey: true }));
+  machine.handleExtraVoiceKeyDown(make('s', true, { target: { isContentEditable: true, closest: () => ({}) } }));
+  context.window.ToolShortcuts = { disabled: () => true };
+  machine.handleExtraVoiceKeyDown(make('a', true));
+  assert.deepEqual(played, ['clap', 'tom', 'open_hat', 'crash', 'ride', 'ride']);
+});

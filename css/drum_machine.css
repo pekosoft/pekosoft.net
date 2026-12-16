@@ -86,29 +86,6 @@
   grid-column: 1 / -1;
 }
 
-.sequencer-grid:not(.pad-mode) .extra-voice-trigger .voice-icon {
-  display: none;
-}
-
-.sequencer-grid:not(.pad-mode) .extra-pad-label {
-  font-size: 10px;
-  line-height: 1;
-  text-align: center;
-}
-
-.pad-mode .extra-pad-label {
-  display: block;
-  position: absolute;
-  bottom: 8px;
-  max-width: calc(100% - 32px);
-  color: var(--white);
-  text-align: center;
-}
-
-.pad-mode .voice-hit .extra-pad-label {
-  color: var(--black);
-}
-
 .module-panel-menu-buttons > .drum-voice-toggle {
   width: auto;
   padding-inline: 8px;

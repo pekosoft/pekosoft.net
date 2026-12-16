@@ -15,7 +15,7 @@ $betaPromo = ($_GET['variant'] ?? '') === 'beta';
   <link rel="stylesheet" href="/css/demo.css?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/css/demo.css'); ?>">
 </head>
 
-<body class="demo-page<?php echo $embedded ? ' demo-embedded' : ''; ?>">
+<body class="demo-page<?php echo $embedded ? ' demo-embedded' : ''; ?><?= $betaPromo ? ' demo-beta' : '' ?>">
   <svg class="demo-static" data-demo-static aria-hidden="true">
     <defs>
       <pattern id="demo-static-pattern" width="640" height="480" patternUnits="userSpaceOnUse" data-demo-noise>
@@ -45,7 +45,7 @@ $betaPromo = ($_GET['variant'] ?? '') === 'beta';
         <svg class="demo-logo" data-demo-opening-logo viewBox="0 0 512 101.87" role="img" aria-label="Pekosoft">
           <use href="/assets.svg#logo"></use>
         </svg>
-        <p class="demo-tagline" data-demo-slogan hidden><?= $betaPromo ? 'Pekosoft Beta' : 'Free online audio tools.' ?></p>
+        <p class="demo-tagline" data-demo-slogan hidden><?= $betaPromo ? 'Beta' : 'Free online audio tools.' ?></p>
       </section>
       <?php if ($betaPromo): require __DIR__ . '/elements/beta_demo_slides.php'; else: ?>
       <section class="demo-slide" data-demo-slide data-duration="4000" aria-labelledby="demo-metronome" hidden>

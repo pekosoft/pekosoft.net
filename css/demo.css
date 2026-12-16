@@ -239,3 +239,10 @@
   line-height: 1.25;
 }
 
+
+/* The Beta promo uses the same black-and-white palette throughout. */
+.demo-beta .demo-url-typing[data-demo-url-color],
+.demo-beta .demo-url-typing[data-demo-url-color]:visited,
+.demo-beta .demo-controls button[aria-pressed="true"] {
+  color: #fff;
+}

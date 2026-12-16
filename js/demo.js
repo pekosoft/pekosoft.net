@@ -371,7 +371,7 @@
   const betaPhrases = {
     audio_calculator: ['click', 410, [48, 60, 67, 72]],
     audio_player: ['triangle', 440, [48, 55, 60, 55]],
-    bpm_circle: ['sticks', 500, [60, 67, 60, 72]],
+    bpm_circle: ['sticks', 320, [60, 64, 64, 64, 67, 64, 64, 72]],
     bpm_curve: ['sine', 330, [48, 52, 57, 60, 57, 52]],
     circle_of_fifths: ['piano', 450, [60, 67, 62, 69]],
     clock: ['sticks', 600, [55, 55, 55, 67]],
@@ -409,26 +409,162 @@
     });
   }
 
+  const betaParts = new WeakMap();
+  const fifthsNotes = ['C', 'G', 'D', 'A', 'E', 'B', 'F♯', 'D♭', 'A♭', 'E♭', 'B♭', 'F'];
+  const betaWave = [8, 16, 25, 13, 36, 24, 45, 20, 29, 12, 18, 33, 8, 12, 18, 9, 22, 12, 35, 43, 18, 30, 10, 21];
+
+  function polarPoint(radius, angle) {
+    const rad = angle * Math.PI / 180;
+    return [256 + radius * Math.sin(rad), 256 - radius * Math.cos(rad)];
+  }
+
+  function annularSector(angle, sweep, inside, outside) {
+    const [a, b, c, d] = [polarPoint(outside, angle - sweep), polarPoint(outside, angle + sweep),
+      polarPoint(inside, angle + sweep), polarPoint(inside, angle - sweep)];
+    return `M${a} A${outside} ${outside} 0 0 1 ${b} L${c} A${inside} ${inside} 0 0 0 ${d} Z`;
+  }
+
   function renderBetaMotion(slide, time, phrase) {
-    const [, spacing, notes] = phrase;
-    const motion = slide.querySelector('[data-demo-beta-motion]');
-    const ring = slide.querySelector('[data-demo-beta-ring]');
-    const passed = time - betaPhraseLead;
-    const index = Math.floor(passed / spacing);
-    const pulse = index >= 0 && index < notes.length ? Math.exp(-4 * (passed % spacing) / spacing) : 0;
-    const wave = Math.sin(time / 220);
-    const transform = {
-      tap: `translate(0 ${10 * pulse})`,
-      scan: `translate(${16 * wave} 0)`,
-      rotate: `rotate(${12 * wave} 256 256)`,
-      sweep: `translate(0 ${13 * wave}) rotate(${6 * wave} 256 256)`,
-      swing: `rotate(${(8 + 7 * pulse) * wave} 256 256)`,
-      flip: `translate(256 0) scale(${0.92 + 0.08 * Math.cos(time / 155)} 1) translate(-256 0)`,
-      hit: `translate(256 256) scale(${1 + 0.065 * pulse}) translate(-256 -256)`
+    if (!betaParts.has(slide)) betaParts.set(slide, new Map());
+    const parts = betaParts.get(slide);
+    const find = name => {
+      if (!parts.has(name)) parts.set(name, [...slide.querySelectorAll(`[data-beta-${name}]`)]);
+      return parts.get(name);
     };
-    motion.setAttribute('transform', transform[motion.dataset.demoBetaMotion]);
-    ring.setAttribute('opacity', String(0.55 * pulse));
-    ring.setAttribute('r', String(191 + 24 * (1 - pulse)));
+    const attr = (node, name, value) => node.setAttribute(name, String(value));
+    const set = (name, key, value) => attr(find(name)[0], key, value);
+    const point = (node, x, y, xKey = 'cx', yKey = 'cy') => {
+      attr(node, xKey, x);
+      attr(node, yKey, y);
+    };
+    const show = (node, visible) => attr(node, 'visibility', visible ? 'visible' : 'hidden');
+    const press = index => find('press').forEach((node, i) => show(node, i === index));
+    const [, spacing, notes] = phrase;
+    const elapsed = Math.max(0, time - betaPhraseLead);
+    const step = Math.min(notes.length - 1, Math.floor(elapsed / spacing));
+    const contact = time >= betaPhraseLead && elapsed - step * spacing < Math.min(165, spacing * 0.8);
+    const fraction = Math.min(1, time / 2700);
+
+    switch (slide.dataset.demoBetaTool) {
+      case 'audio_calculator': {
+        const pressIndex = [0, 1, 1, 2][step];
+        press(contact ? pressIndex : -1);
+        const values = [[1, 2, 1, 1], [2, 3, 2, 1], [1, 2, 1, 0], [3, 4, 3, 2]][step];
+        find('meter').forEach(bit => show(bit, Number(bit.dataset.bit) < values[Number(bit.dataset.betaMeter)]));
+        break;
+      }
+      case 'audio_player': {
+        const playTime = Math.max(0, Math.min(time, 1500) - betaPhraseLead);
+        const x = 20 + 465 * playTime / (1500 - betaPhraseLead);
+        set('wave', 'd', betaWave.map((v, i) => `M${20 + 20 * i} ${80 - v}v${2 * v}`).join(' '));
+        set('head', 'transform', `translate(${x - 20} 0)`);
+        press(contact ? [0, -1, -1, 1][step] : -1);
+        break;
+      }
+      case 'bpm_circle': {
+        // The active division changes; none of the circles rotate.
+        const angle = 22.5 + 45 * step;
+        set('sector', 'd', annularSector(angle, 17, 207, 252));
+        point(find('beat')[0], ...polarPoint(43, angle));
+        break;
+      }
+      case 'bpm_curve': {
+        const poses = [[[48,341],[256,171],[464,341]], [[48,263],[256,171],[464,341]],
+          [[48,263],[296,110],[464,341]], [[48,263],[296,110],[464,239]]];
+        const segment = Math.min(2, Math.floor(time / 950));
+        const progress = Math.min(1, Math.max(0, (time % 950 - 150) / 640));
+        const t = progress ** 2 * (3 - 2 * progress);
+        const nodes = poses[segment].map((p, i) => p.map((v, j) => v + (poses[segment + 1][i][j] - v) * t));
+        if (time >= 2850) nodes.splice(0, 3, ...poses[3]);
+        const [[x1,y1],[x2,y2],[x3,y3]] = nodes;
+        const mid1 = (x1 + x2) / 2, mid2 = (x2 + x3) / 2;
+        set('curve', 'd', `M${x1} ${y1} C${mid1} ${y1} ${mid1} ${y2} ${x2} ${y2} C${mid2} ${y2} ${mid2} ${y3} ${x3} ${y3}`);
+        find('node').forEach((node, i) => point(node, ...nodes[i]));
+        break;
+      }
+      case 'circle_of_fifths': {
+        const selected = [0, 1, 2, 11][step];
+        find('note')[0].textContent = fifthsNotes[selected];
+        find('related').forEach((node, i) => {
+          const index = (selected + 11 + i) % 12;
+          const angle = 30 * index;
+          attr(node, 'd', annularSector(angle, 10, 203, 250));
+          const label = find('neighbor')[i];
+          point(label, ...polarPoint(225, angle), 'x', 'y');
+          label.textContent = fifthsNotes[index];
+        });
+        break;
+      }
+      case 'clock': {
+        const seconds = 10 + Math.floor(time / 150);
+        set('hour', 'transform', `rotate(${305 + seconds / 120} 256 256)`);
+        set('minute', 'transform', `rotate(${60 + seconds / 10} 256 256)`);
+        set('second', 'transform', `rotate(${seconds * 6} 256 256)`);
+        break;
+      }
+      case 'drum_machine':
+        press(contact ? [0, 6, 9, 7, 0, 10][step] : -1);
+        break;
+      case 'guitar': {
+        const fret = elapsed - step * spacing;
+        find('string').forEach((node, i) => {
+          const x = 245 + 4.6 * i, end = 231 + 10 * i;
+          const bend = i === step && contact ? 7 * Math.sin(fret / 12) * Math.max(0, 1 - fret / 130) : 0;
+          attr(node, 'd', `M${x} 118 Q${(x + end) / 2 + bend} 264 ${end} 419`);
+        });
+        break;
+      }
+      case 'icons':
+        press(time >= betaPhraseLead ? [0, 1, 2, 3][step] : -1);
+        break;
+      case 'notepad': {
+        const typed = Math.min(8, fraction * 9);
+        find('line').forEach((node, i) => attr(node, 'width', [220, 174, 202, 186, 218, 162, 207, 135][i] * Math.max(0, Math.min(1, typed - i))));
+        const lines = find('line');
+        const row = Math.min(lines.length - 1, Math.floor(typed));
+        const caret = find('caret')[0];
+        attr(caret, 'transform', `translate(${Number(lines[row].getAttribute('width'))} ${50 * row})`);
+        show(caret, Math.floor(time / 250) % 2 === 0);
+        break;
+      }
+      case 'piano':
+        press(contact ? [0, 1, 2, 1, 0][step] : -1);
+        break;
+      case 'reference':
+        press(time >= betaPhraseLead ? [0, 1, 2, 1][step] : -1);
+        break;
+      case 'speech':
+        find('speech')[0].textContent = 'Hello'.slice(0, time < betaPhraseLead ? 0 : step + 1);
+        set('wave', 'd', betaWave.slice(0, 18).map((v, i) =>
+          `M${110 + 17 * i} ${292 - v * (contact ? 0.61 : 0.18)}v${2 * v * (contact ? 0.61 : 0.18)}`).join(' '));
+        break;
+      case 'system':
+        find('system').forEach((node, i) => {
+          const progress = Math.min(1, elapsed / 1500);
+          attr(node, 'width', i === 0 ? 35 + progress * 98 : 110 + progress * 64);
+        });
+        break;
+      case 'tuner': {
+        const drift = time < 1550 ? -23 * (1 - time / 1550) + 4 * Math.sin(time / 90) * (1 - time / 1550) : 0;
+        set('needle', 'transform', `rotate(${drift} 256 199)`);
+        break;
+      }
+      case 'video_player': {
+        const progress = Math.max(0, Math.min(1, (time - betaPhraseLead) / 1570));
+        set('head', 'x', 142 + 316 * progress);
+        const playing = time >= betaPhraseLead && time < 1750;
+        show(find('play')[0], !playing);
+        show(find('pause')[0], playing);
+        break;
+      }
+      case 'visualizer': {
+        const level = contact ? 1 : 0.53;
+        const shift = Math.floor(time / 135);
+        const wave = betaWave.slice(0, 15).map((_, i) => `${154 + 14 * i},${256 + (i % 2 ? 1 : -1) * betaWave[(i + shift) % betaWave.length] * level}`);
+        set('wave', 'd', `M${wave.join('L')}`);
+        break;
+      }
+    }
   }
 
   function scheduleAudio() {
@@ -588,7 +724,7 @@
         if (pointIcon) {
           const entrance = 1 - (1 - Math.min(1, sceneTime / pointTransitionDuration)) ** 3;
           const exit = Math.max(0, (sceneTime - (end - start) + pointTransitionDuration) / pointTransitionDuration) ** 3;
-          pointIcon.style.transform = pointIcon.dataset.demoPointIcon === 'fade'
+          pointIcon.style.transform = closingUrlHref === '/beta' || pointIcon.dataset.demoPointIcon === 'fade'
             ? 'none'
             : `rotate(${90 * (entrance + exit - 1)}deg)`;
           pointIcon.style.opacity = String(entrance - exit);

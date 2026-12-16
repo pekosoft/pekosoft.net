@@ -382,6 +382,11 @@ test('Beta embeds its own promo with the Beta tools, icon and ending link', () =
   assert.equal(promo.diagnostics, '');
   const scenes = [...promo.body.matchAll(/data-demo-beta-tool="([^"]+)"/g)].map(match => match[1]);
   assert.deepEqual(scenes, cards);
+  assert.match(promo.body, /data-demo-slogan hidden>Beta<\/p>/);
+  assert.doesNotMatch(promo.body, /data-demo-beta-ring|data-demo-beta-motion|#0080ff/i);
+  for (const marker of ['meter', 'press', 'sector', 'node', 'related', 'hour', 'minute', 'second']) {
+    assert.match(promo.body, new RegExp('data-beta-' + marker));
+  }
   assert.match(promo.body, /data-demo-floppy[^>]*>\s*<use href="\/icons\.svg\?v=\d+#beta"/);
   assert.match(promo.body, /data-demo-url-link="\/beta" aria-label="pekosoft\.net\/beta"/);
   assert.doesNotMatch(promo.body, /data-demo-pendulum|data-demo-platter/);

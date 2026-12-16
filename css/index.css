@@ -2769,7 +2769,7 @@ a:has(> svg.icons) {
 @media (min-width: 800px) and (hover: hover) and (pointer: fine) {
   @container controls (min-width: 480px) {
     #controls-container > .controls > .controls-knobs.wrapper {
-      --control-knob-max: 196px;
+      --control-knob-max: 128px;
       flex: 1 0 calc(var(--size2) + 1lh + 20px);
       align-items: center;
       flex-wrap: nowrap;

@@ -104,6 +104,23 @@
   overflow: hidden;
 }
 
+@media (pointer: coarse) {
+  @container clock-instrument (width <= 520px) {
+    #countdown-mode-view .controls-knobs {
+      column-gap: 8px;
+    }
+
+    #countdown-mode-view .controls-knob {
+      flex: 0 1 calc((100% - 16px) / 3);
+      min-inline-size: 0;
+    }
+
+    #countdown-mode-view .controls-knob > span {
+      font-size: min(1em, 7.5cqw);
+    }
+  }
+}
+
 #countdown-mode-view .knob-control::before {
   clip-path: none;
 }

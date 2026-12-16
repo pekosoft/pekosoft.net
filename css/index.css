@@ -2798,6 +2798,28 @@ a:has(> svg.icons) {
   }
 }
 
+/* Four compact columns on phones, collapsing any unused columns. */
+@media (pointer: coarse) {
+  @container controls (width <= 520px) {
+    #controls-container > .controls > .controls-knobs.wrapper {
+      grid-template-columns: repeat(auto-fit, minmax(min(calc((100% - 24px) / 4), 100%), 1fr));
+    }
+
+    #controls-container > .controls > .controls-knobs.wrapper > .controls-knob {
+      min-inline-size: 0;
+      justify-content: safe center;
+    }
+
+    #controls-container > .controls > .controls-knobs.wrapper > .controls-knob > span {
+      font-size: min(1em, 20.5cqw);
+    }
+
+    #controls-container > .controls > .controls-knobs.wrapper .knob-control {
+      font: inherit;
+    }
+  }
+}
+
 /* Let desktop Controls use the space remaining below the buttons and sliders.
    Use the wider horizontal spacing on desktop. */
 @media (min-width: 800px) and (hover: hover) and (pointer: fine) {

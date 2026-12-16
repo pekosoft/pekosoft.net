@@ -6,7 +6,7 @@
   const drumNoiseBuffers = new WeakMap();
 
   function normalizeTone(tone) {
-    const allowed = ["click", "kick", "hat", "sine", "square", "sawtooth", "triangle", "piano"];
+    const allowed = ["click", "kick", "hat", "sticks", "sine", "square", "sawtooth", "triangle", "piano"];
     return allowed.includes(tone) ? tone : "click";
   }
 
@@ -572,21 +572,23 @@
       return { stopNode: kickOsc, gainNode: kickGain, volumeNode, stopTime };
     }
 
-    if (selectedTone === "hat") {
-      const hatEvent = window.playDrumSound({
+    if (selectedTone === "hat" || selectedTone === "sticks") {
+      const sticks = selectedTone === "sticks";
+      const drumEvent = window.playDrumSound({
         audioContext,
         destinationNode: outputNode,
-        voice: "hat",
+        voice: selectedTone,
         when: startTime,
         velocity: Math.min(gainValue, 1),
         level: 1,
         pan: 0,
-        frequency: Math.max(3000, Math.min(14000, 8000 * ratio)),
-        decay: Math.max(0.015, Math.min(0.5, Math.max(Number(durationSec) || 0.06, 0.02))),
-        tone: 0.78
+        frequency: sticks ? 1160 * ratio : Math.max(3000, Math.min(14000, 8000 * ratio)),
+        decay: sticks ? clampDrumValue(durationSec, 0.025, 0.075, 0.075)
+          : Math.max(0.015, Math.min(0.5, Math.max(Number(durationSec) || 0.06, 0.02))),
+        tone: sticks ? 0.49 : 0.78
       });
 
-      const stopNode = hatEvent?.sources?.[0];
+      const stopNode = drumEvent?.sources?.[0];
       if (!stopNode) {
         disconnectMeterVolume();
         return null;
@@ -596,7 +598,7 @@
         stopNode,
         gainNode: null,
         volumeNode,
-        stopTime: hatEvent.stopTime
+        stopTime: drumEvent.stopTime
       };
     }
 

@@ -13,8 +13,8 @@ test('Global Beat updates an open tool’s Beat menu and knob readout', () => {
   const toolBeat = { value: 'square' };
   const defaultBeat = {
     value: 'click',
-    get selectedIndex() { return ['click', 'hat', 'piano'].indexOf(this.value); },
-    options: ['Click', 'Hi-hat', 'Piano'].map(textContent => ({ textContent })),
+    get selectedIndex() { return ['click', 'hat', 'sticks', 'piano'].indexOf(this.value); },
+    options: ['Click', 'Hi-hat', 'Sticks', 'Piano'].map(textContent => ({ textContent })),
   };
   const attributes = new Map();
   const defaultBeatKnob = { setAttribute: (key, value) => attributes.set(key, value) };
@@ -34,6 +34,12 @@ test('Global Beat updates an open tool’s Beat menu and knob readout', () => {
   assert.equal(defaultBeat.value, 'hat');
   assert.equal(attributes.get('aria-valuetext'), 'Hi-hat');
 
+  tone = 'sticks';
+  context.syncDefaultBeat();
+  assert.equal(toolBeat.value, 'sticks');
+  assert.equal(defaultBeat.value, 'sticks');
+  assert.equal(attributes.get('aria-valuetext'), 'Sticks');
+
   toolBeat.value = 'click';
   tone = 'piano';
   context.syncDefaultBeat();
@@ -43,6 +49,7 @@ test('Global Beat updates an open tool’s Beat menu and knob readout', () => {
 });
 
 test('tool Beat menus only use the shared list of real sounds', () => {
+  assert.match(fs.readFileSync(path.join(root, 'elements', 'beat.php'), 'utf8'), /'sticks'\s*=>\s*'Sticks'/);
   for (const tool of tools) {
     const markup = fs.readFileSync(path.join(root, 'tools', `${tool}.php`), 'utf8');
     const options = markup.match(/<select id="beat-sound-type">([\s\S]*?)<\/select>/)?.[1];

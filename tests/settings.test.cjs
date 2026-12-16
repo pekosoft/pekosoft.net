@@ -240,6 +240,8 @@ test('Settings Volume and Beat controls target General Help and reuse the knob i
   assert.equal(context.window.getDefaultBeatSound(), 'click');
   defaults.set('global.default_beat', 'hat');
   assert.equal(context.window.getDefaultBeatSound(), 'hat');
+  defaults.set('global.default_beat', 'sticks');
+  assert.equal(context.window.getDefaultBeatSound(), 'sticks');
   defaults.set('global.default_beat', 'invalid');
   assert.equal(context.window.getDefaultBeatSound(), 'click');
 });

@@ -31,7 +31,7 @@ window.FactoryDefaults = {
   speedOfSound: 343
 };
 
-const defaultBeatOptions = ["click", "kick", "hat", "sine", "square", "sawtooth", "triangle", "piano"];
+const defaultBeatOptions = ["click", "kick", "hat", "sticks", "sine", "square", "sawtooth", "triangle", "piano"];
 
 window.getDefaultBeatSound = function () {
   const saved = localStorage.getItem("global.default_beat");

@@ -4,6 +4,7 @@ $beatSounds = [
   'click' => 'Click',
   'kick' => 'Kick',
   'hat' => 'Hi-hat',
+  'sticks' => 'Sticks',
   'sine' => 'Sine',
   'square' => 'Square',
   'sawtooth' => 'Sawtooth',

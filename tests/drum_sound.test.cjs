@@ -164,7 +164,7 @@ test('other drum voices keep their source types and default durations', () => {
 
 
 test('transient Pre reads the same voice before its volume and cleans up both routes', () => {
-  for (const tone of ['sine', 'kick', 'click', 'hat']) {
+  for (const tone of ['sine', 'kick', 'click', 'hat', 'sticks']) {
     const { nodes, transient } = createAudio();
     const pre = {};
     const post = {};
@@ -179,4 +179,15 @@ test('transient Pre reads the same voice before its volume and cleans up both ro
     assert.equal(fanout.disconnected, true, tone);
     assert.equal(event.volumeNode.disconnected, true, tone);
   }
+});
+
+
+test('Sticks beat reuses the pitched wood hit and stays centered', () => {
+  const { nodes, transient } = createAudio();
+  const beat = transient({ tone: 'sticks', when: 2, pitchRatio: 1.25, durationSec: 0.05 });
+  const tones = nodes.filter(node => node.kind === 'oscillator');
+  assert.equal(tones.length, 3);
+  assert.equal(tones[0].frequency.events[0][1], 1450);
+  assert.ok(Math.abs(beat.stopTime - 2.05) < 1e-8);
+  assert.equal(nodes.find(node => node.kind === 'panner').pan.events[0][1], 0);
 });

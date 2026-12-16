@@ -368,6 +368,28 @@ test('demo Calculator scrolls its original double note after the individual note
   assert.doesNotMatch(calculatorSlide[0], /data-demo-final-note|data-demo-tempo/);
 });
 
+test('Beta embeds its own promo with the Beta tools, icon and ending link', () => {
+  const beta = renderPhp('beta.php');
+  assert.equal(beta.status, 200);
+  assert.equal(beta.diagnostics, '');
+  assert.match(beta.body, /<iframe src="\/demo\?embedded=1&amp;variant=beta" title="Pekosoft Beta demo"[^>]*allowfullscreen/);
+  const cards = [...beta.body.matchAll(/<a href="\/([a-z_]+)"[^>]*>\s*<svg class="large-icon"/g)].map(match => match[1]);
+  assert.equal(cards.length, 17);
+
+  const promo = renderPhp('demo.php', 'embedded=1&variant=beta');
+  assert.equal(promo.status, 200);
+  assert.equal(promo.diagnostics, '');
+  const scenes = [...promo.body.matchAll(/data-demo-beta-tool="([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(scenes, cards);
+  assert.match(promo.body, /data-demo-floppy[^>]*>\s*<use href="\/icons\.svg\?v=\d+#beta"/);
+  assert.match(promo.body, /data-demo-url-link="\/beta" aria-label="pekosoft\.net\/beta"/);
+  assert.doesNotMatch(promo.body, /data-demo-pendulum|data-demo-platter/);
+
+  const official = renderPhp('demo.php', 'embedded=1');
+  assert.doesNotMatch(official.body, /data-demo-beta-tool|data-demo-url-link="\/beta"/);
+  assert.match(official.body, /data-demo-pendulum/);
+});
+
 test('TOC omits Demo and Share stays in Settings on official and beta pages', () => {
   for (const file of ['index.php', 'tools\\metronome.php', 'beta.php', 'tools\\audio_player.php']) {
     const result = renderPhp(file, '', {

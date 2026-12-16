@@ -3,6 +3,7 @@ $release = "demo";
 $releaseName = "Demo";
 $iconVersion = filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg');
 $embedded = ($_GET['embedded'] ?? '') === '1';
+$betaPromo = ($_GET['variant'] ?? '') === 'beta';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -33,7 +34,7 @@ $embedded = ($_GET['embedded'] ?? '') === '1';
     </defs>
     <rect width="100%" height="100%" fill="url(#demo-static-pattern)"></rect>
   </svg>
-  <main class="demo-main" aria-label="Pekosoft demo">
+  <main class="demo-main" aria-label="<?= $betaPromo ? 'Pekosoft Beta demo' : 'Pekosoft demo' ?>">
     <?php if ($embedded): ?>
       <button class="square icon-only demo-start" type="button" data-demo-start aria-label="Play" title="Play demo">
         <svg class="icons" aria-hidden="true"><use href="/icons.svg#play"></use></svg>
@@ -44,8 +45,9 @@ $embedded = ($_GET['embedded'] ?? '') === '1';
         <svg class="demo-logo" data-demo-opening-logo viewBox="0 0 512 101.87" role="img" aria-label="Pekosoft">
           <use href="/assets.svg#logo"></use>
         </svg>
-        <p class="demo-tagline" data-demo-slogan hidden>Free online audio tools.</p>
+        <p class="demo-tagline" data-demo-slogan hidden><?= $betaPromo ? 'Pekosoft Beta' : 'Free online audio tools.' ?></p>
       </section>
+      <?php if ($betaPromo): require __DIR__ . '/elements/beta_demo_slides.php'; else: ?>
       <section class="demo-slide" data-demo-slide data-duration="4000" aria-labelledby="demo-metronome" hidden>
         <svg class="demo-icon" viewBox="0 0 512 512" aria-hidden="true">
           <defs>
@@ -129,9 +131,10 @@ $embedded = ($_GET['embedded'] ?? '') === '1';
           <p data-demo-description>For visualizing RPM.</p>
         </div>
       </section>
-      <section class="demo-slide demo-brand" data-demo-slide data-duration="2300" aria-label="Floppy icon" hidden>
+      <?php endif; ?>
+      <section class="demo-slide demo-brand" data-demo-slide data-duration="2300" aria-label="<?= $betaPromo ? 'Beta icon' : 'Floppy icon' ?>" hidden>
         <svg class="demo-icon" data-demo-floppy viewBox="0 0 512 512" aria-hidden="true">
-          <use href="/icons.svg?v=<?php echo $iconVersion; ?>#index"></use>
+          <use href="/icons.svg?v=<?php echo $iconVersion; ?>#<?= $betaPromo ? 'beta' : 'index' ?>"></use>
         </svg>
       </section>
       <section class="demo-slide" data-demo-slide data-duration="1000" aria-labelledby="demo-point-simple" hidden>
@@ -164,9 +167,15 @@ $embedded = ($_GET['embedded'] ?? '') === '1';
         </svg>
         <h1 id="demo-point-customizable">Customizable</h1>
       </section>
+      <?php if ($betaPromo): ?>
+      <section class="demo-slide demo-brand" data-duration="5100" data-demo-slide aria-label="pekosoft.net/beta" hidden>
+        <p class="demo-tagline demo-url" data-demo-url aria-label="pekosoft.net/beta"><a class="demo-url-typing" data-demo-url-link="/beta" aria-label="pekosoft.net/beta"><span data-demo-url-text aria-hidden="true"></span><span class="demo-caret" data-demo-url-caret aria-hidden="true"></span></a></p>
+      </section>
+      <?php else: ?>
       <section class="demo-slide demo-brand" data-demo-slide data-duration="4000" aria-label="pekosoft.net" hidden>
         <p class="demo-tagline demo-url" data-demo-url aria-label="pekosoft.net"><a class="demo-url-typing" data-demo-url-link="/" aria-label="pekosoft.net"><span data-demo-url-text aria-hidden="true"></span><span class="demo-caret" data-demo-url-caret aria-hidden="true"></span></a></p>
       </section>
+      <?php endif; ?>
     </div>
     <div class="demo-controls" data-demo-controls<?php echo $embedded ? ' hidden' : ''; ?>>
       <button class="square icon-only" type="button" data-demo-more aria-label="More" title="Toggle playback controls" aria-expanded="false" aria-controls="demo-playback">

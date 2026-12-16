@@ -154,7 +154,8 @@
     if (!audioContext) return null;
     wakeAudioContext(audioContext);
 
-    const selectedVoice = ["kick", "snare", "hat", "perc"].includes(voice) ? voice : "kick";
+    const selectedVoice = ["kick", "snare", "hat", "perc", "clap", "tom", "open_hat", "crash", "ride"].includes(voice)
+      ? voice : "kick";
     const now = audioContext.currentTime;
     const startTime = Math.max(when ?? now, now + (exactStart ? 0 : 0.001));
     const output = createDrumOutput(audioContext, destinationNode, startTime, level, velocity, pan, preDestinationNode);
@@ -222,9 +223,11 @@
       sources.push(noise, oscillator);
       nodes.push(noise, noiseFilter, noiseEnvelope, oscillator, oscillatorEnvelope);
       stopTime = startTime + duration + 0.01;
-    } else if (selectedVoice === "hat") {
-      const cutoff = clampDrumValue(frequency, 3000, 14000, 8000);
-      const duration = clampDrumValue(decay, 0.015, 0.5, 0.06);
+    } else if (selectedVoice === "hat" || selectedVoice === "open_hat") {
+      const open = selectedVoice === "open_hat";
+      const cutoff = clampDrumValue(frequency, 3000, 14000, open ? 8100 : 8000);
+      const duration = open ? clampDrumValue(decay, 0.08, 1.2, 0.43)
+        : clampDrumValue(decay, 0.015, 0.5, 0.06);
       const toneAmount = clampDrumValue(tone, 0, 1, 0.75);
       const noise = audioContext.createBufferSource();
       const highPass = audioContext.createBiquadFilter();
@@ -236,8 +239,13 @@
       highPass.frequency.setValueAtTime(Math.max(2500, cutoff * 0.58), startTime);
       bandPass.type = "bandpass";
       bandPass.frequency.setValueAtTime(cutoff, startTime);
-      bandPass.Q.setValueAtTime(0.35 + toneAmount, startTime);
-      envelope.gain.setValueAtTime(0.85, startTime);
+      bandPass.Q.setValueAtTime(open ? 0.24 + toneAmount * 0.6 : 0.35 + toneAmount, startTime);
+      if (open) {
+        noise.loop = true;
+        envelope.gain.setValueAtTime(0.0001, startTime);
+        envelope.gain.linearRampToValueAtTime(0.85, startTime + 0.002);
+        envelope.gain.exponentialRampToValueAtTime(0.28, startTime + duration * 0.2);
+      } else envelope.gain.setValueAtTime(0.85, startTime);
       envelope.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
       noise.connect(highPass);
       highPass.connect(bandPass);
@@ -248,6 +256,84 @@
 
       sources.push(noise);
       nodes.push(noise, highPass, bandPass, envelope);
+      stopTime = startTime + duration;
+    } else if (selectedVoice === "tom") {
+      const base = clampDrumValue(frequency, 45, 240, 86);
+      const duration = clampDrumValue(decay, 0.08, 1.2, 0.39);
+      const brightness = clampDrumValue(tone, 0, 1, 0.45);
+      [[1, 0.82, 1], [1.58, 0.1 + brightness * 0.23, 0.41]].forEach(([ratio, amplitude, tail]) => {
+        const oscillator = audioContext.createOscillator();
+        const envelope = audioContext.createGain();
+        const pitch = base * ratio;
+        oscillator.frequency.value = pitch * 1.4;
+        oscillator.frequency.setValueAtTime(pitch * 1.4, startTime);
+        oscillator.frequency.exponentialRampToValueAtTime(pitch, startTime + Math.min(0.055, duration * 0.3));
+        envelope.gain.setValueAtTime(0.0001, startTime);
+        envelope.gain.linearRampToValueAtTime(amplitude, startTime + 0.003);
+        envelope.gain.exponentialRampToValueAtTime(0.0001, startTime + duration * tail);
+        oscillator.connect(envelope);
+        envelope.connect(output.input);
+        oscillator.start(startTime);
+        oscillator.stop(startTime + duration * tail);
+        sources.push(oscillator);
+        nodes.push(oscillator, envelope);
+      });
+      stopTime = startTime + duration;
+    } else if (selectedVoice === "clap" || selectedVoice === "crash" || selectedVoice === "ride") {
+      const clap = selectedVoice === "clap";
+      const ride = selectedVoice === "ride";
+      const cutoff = clap ? clampDrumValue(frequency, 500, 4000, 1550)
+        : ride ? clampDrumValue(frequency, 3500, 14000, 8900) : clampDrumValue(frequency, 2500, 12000, 5400);
+      const duration = clap ? clampDrumValue(decay, 0.06, 0.65, 0.24)
+        : clampDrumValue(decay, 0.15, 2.5, ride ? 0.94 : 1.36);
+      const brightness = clampDrumValue(tone, 0, 1, 0.6);
+      const noise = audioContext.createBufferSource();
+      const filter = audioContext.createBiquadFilter();
+      const envelope = audioContext.createGain();
+      noise.buffer = getDrumNoiseBuffer(audioContext);
+      noise.loop = true;
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(Math.min(cutoff, audioContext.sampleRate * 0.45), startTime);
+      filter.Q.setValueAtTime(clap ? 0.65 + brightness : ride ? 1.25 + brightness : 0.36 + brightness * 0.4, startTime);
+      envelope.gain.setValueAtTime(0.0001, startTime);
+      if (clap) {
+        const burst = Math.min(0.012, duration * 0.16);
+        for (let i = 0; i < 3; i++) {
+          const t = startTime + burst * i;
+          envelope.gain.linearRampToValueAtTime(0.86 - i * 0.13, t + burst * 0.19);
+          envelope.gain.exponentialRampToValueAtTime(i === 2 ? 0.25 : 0.055, t + burst * 0.9);
+        }
+      } else {
+        envelope.gain.linearRampToValueAtTime(ride ? 0.48 : 0.77, startTime + 0.003);
+        envelope.gain.exponentialRampToValueAtTime(ride ? 0.16 : 0.28, startTime + duration * 0.22);
+      }
+      envelope.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+      noise.connect(filter);
+      filter.connect(envelope);
+      envelope.connect(output.input);
+      noise.start(startTime);
+      noise.stop(startTime + duration);
+      sources.push(noise);
+      nodes.push(noise, filter, envelope);
+
+      if (ride) {
+        // Inharmonic bell partials give Ride a defined stick sound over the wash.
+        [0.31, 0.51, 0.69].forEach((ratio, i) => {
+          const ping = audioContext.createOscillator();
+          const ring = audioContext.createGain();
+          const tail = duration * (0.46 - i * 0.075);
+          ping.frequency.value = Math.min(cutoff * ratio, audioContext.sampleRate * 0.45);
+          ring.gain.setValueAtTime(0.0001, startTime);
+          ring.gain.linearRampToValueAtTime((0.08 + brightness * 0.1) / (i + 1), startTime + 0.001);
+          ring.gain.exponentialRampToValueAtTime(0.0001, startTime + tail);
+          ping.connect(ring);
+          ring.connect(output.input);
+          ping.start(startTime);
+          ping.stop(startTime + tail);
+          sources.push(ping);
+          nodes.push(ping, ring);
+        });
+      }
       stopTime = startTime + duration;
     } else {
       const cutoff = clampDrumValue(frequency, 120, 2400, 620);

@@ -9,14 +9,20 @@
   const SCHEDULER_DELAY_MS = 25;
   const TIMELINE_WINDOW_MS = 8000;
   const TIMELINE_RULERS_KEY = "drum_machine.rulers";
-  const TIMELINE_VOICE_LABELS = ["Kick", "Snare", "Hi-hat", "Perc."];
-
-  const VOICES = [
-    { id: "kick", label: "KICK", key: "D" },
-    { id: "snare", label: "SNARE", key: "F" },
-    { id: "hat", label: "HI-HAT", key: "J" },
-    { id: "perc", label: "PERC", key: "K" }
+  const CORE_VOICES = [
+    { id: "kick", label: "Kick", key: "D" },
+    { id: "snare", label: "Snare", key: "F" },
+    { id: "hat", label: "Hi-hat", key: "J" },
+    { id: "perc", label: "Perc", rulerLabel: "Perc.", key: "K" }
   ];
+  const EXTRA_VOICES = [
+    { id: "clap", label: "Clap", icon: "snare", key: "5" },
+    { id: "tom", label: "Low tom", icon: "beat", key: "6" },
+    { id: "open_hat", label: "Open hi-hat", icon: "hi_hat", key: "7" },
+    { id: "crash", label: "Crash", icon: "hi_hat", key: "8" },
+    { id: "ride", label: "Ride", icon: "hi_hat", key: "9" }
+  ];
+  const VOICES = [...CORE_VOICES, ...EXTRA_VOICES];
 
   const VOICE_ICONS = {
     kick: "beat",
@@ -29,7 +35,12 @@
     kick: { frequency: [35, 180], decay: [0.06, 1.2] },
     snare: { frequency: [90, 360], decay: [0.04, 0.8] },
     hat: { frequency: [3000, 14000], decay: [0.015, 0.5] },
-    perc: { frequency: [120, 2400], decay: [0.025, 0.8] }
+    perc: { frequency: [120, 2400], decay: [0.025, 0.8] },
+    clap: { frequency: [500, 4000], decay: [0.06, 0.65] },
+    tom: { frequency: [45, 240], decay: [0.08, 1.2] },
+    open_hat: { frequency: [3000, 14000], decay: [0.08, 1.2] },
+    crash: { frequency: [2500, 12000], decay: [0.15, 2.5] },
+    ride: { frequency: [3500, 14000], decay: [0.15, 2.5] }
   };
 
   const VOICE_PARAMETERS = [
@@ -147,6 +158,28 @@
     }
   };
 
+  // Keep the four existing kit sounds unchanged. Extra sounds use the same
+  // settings, recording and export paths as the original voices.
+  const EXTRA_SETTINGS = {
+    clap:     { frequency: 1550, decay: 0.24, tone: 0.66, level: 0.73, pan: 0 },
+    tom:      { frequency: 86, decay: 0.39, tone: 0.45, level: 0.76, pan: -0.12 },
+    open_hat: { frequency: 8100, decay: 0.43, tone: 0.66, level: 0.58, pan: 0.16 },
+    crash:    { frequency: 5400, decay: 1.36, tone: 0.64, level: 0.55, pan: -0.24 },
+    ride:     { frequency: 8900, decay: 0.94, tone: 0.49, level: 0.52, pan: 0.24 }
+  };
+  Object.values(KIT_PRESETS).forEach((kit) => Object.assign(kit, clone(EXTRA_SETTINGS)));
+  Object.values(PATTERN_PRESETS).forEach((pattern) => {
+    EXTRA_VOICES.forEach(({ id }) => { pattern[id] = Array(STEP_COUNT).fill(0); });
+  });
+
+  function normalizeOptionalVoices(value) {
+    return Array.isArray(value) ? EXTRA_VOICES.map(({ id }) => id).filter((id) => value.includes(id)) : [];
+  }
+
+  function visibleVoices(optionalVoices = []) {
+    return [...CORE_VOICES, ...EXTRA_VOICES.filter(({ id }) => optionalVoices.includes(id))];
+  }
+
   function clone(value) {
     return JSON.parse(JSON.stringify(value));
   }
@@ -218,6 +251,7 @@
     const globalBpm = Number.parseFloat(localStorage.getItem("global.default_bpm"));
     return {
       mode: "pad",
+      optionalVoices: [],
       blink: false,
       snap: true,
       loop: false,
@@ -236,7 +270,7 @@
       pattern: clone(PATTERN_PRESETS.basic),
       freeHits: [],
       voices: clone(KIT_PRESETS.classic),
-      mutes: { kick: false, snare: false, hat: false, perc: false }
+      mutes: Object.fromEntries(VOICES.map(({ id }) => [id, false]))
     };
   }
 
@@ -246,7 +280,8 @@
     const globalBpm = Number.parseFloat(localStorage.getItem("global.default_bpm"));
     const patternNames = [...Object.keys(PATTERN_PRESETS), "custom"];
     const kitNames = [...Object.keys(KIT_PRESETS), "custom"];
-    const voiceIds = VOICES.map(({ id }) => id);
+    const optionalVoices = normalizeOptionalVoices(raw.optionalVoices);
+    const voiceIds = visibleVoices(optionalVoices).map(({ id }) => id);
     const mutes = {};
 
     VOICES.forEach(({ id }) => {
@@ -255,6 +290,7 @@
 
     return {
       mode: ["grid", "pad"].includes(raw.mode) ? raw.mode : defaults.mode,
+      optionalVoices,
       blink: raw.blink === undefined ? defaults.blink : !!raw.blink,
       snap: raw.snap === undefined ? defaults.snap : !!raw.snap,
       loop: raw.loop === undefined ? defaults.loop : !!raw.loop,
@@ -540,6 +576,7 @@
         }
       });
       this.setupControlsMenu();
+      this.setupInstrumentMenu();
       this.buildGrid();
         this.setupTimeline();
       this.setupAudio();
@@ -644,13 +681,15 @@
         const context = canvas.getContext("2d");
         const width = canvas.width;
         const height = canvas.height;
-        const rowHeight = height / VOICES.length;
+        const usedVoices = recording.events.map(({ voice }) => voice);
+        const voices = visibleVoices(usedVoices);
+        const rowHeight = height / voices.length;
         const styles = getComputedStyle(document.documentElement);
         context.clearRect(0, 0, width, height);
         context.fillStyle = styles.getPropertyValue("--color1").trim();
 
         recording.events.forEach((event) => {
-          const row = VOICES.findIndex((item) => item.id === event.voice);
+          const row = voices.findIndex((item) => item.id === event.voice);
           if (row < 0) return;
           const x = recording.durationMs > 0 ? (event.timestampMs / recording.durationMs) * width : 0;
           const blockHeight = event.velocity === 2 ? rowHeight - 1 : Math.max(2, rowHeight * 0.55);
@@ -977,12 +1016,14 @@
       const context = this.timelineContext;
       const now = performance.now();
       const windowStart = now - TIMELINE_WINDOW_MS;
-      const rowHeight = height / VOICES.length;
       const rootStyles = getComputedStyle(document.documentElement);
       const primaryColor = rootStyles.getPropertyValue("--color1").trim();
       this.timelineEvents = this.timelineEvents.filter((event) => event.endTime >= windowStart);
+      // Keep hidden pads' existing notes visible when they actually play.
+      const voices = visibleVoices([...this.state.optionalVoices, ...this.timelineEvents.map(({ voice }) => voice)]);
+      const rowHeight = height / voices.length;
       context.clearRect(0, 0, width, height);
-      this.drawTimelineGuides(context, width, height, rowHeight, rootStyles);
+      this.drawTimelineGuides(context, width, height, rowHeight, rootStyles, voices);
 
       context.fillStyle = primaryColor;
       this.timelineEvents.forEach((event) => {
@@ -994,19 +1035,20 @@
 
         const x = ((eventStart - windowStart) / TIMELINE_WINDOW_MS) * width;
         const eventWidth = ((eventEnd - eventStart) / TIMELINE_WINDOW_MS) * width;
-        const row = VOICES.findIndex(({ id }) => id === event.voice);
+        const row = voices.findIndex(({ id }) => id === event.voice);
+        if (row < 0) return;
         const blockHeight = Math.max(6, rowHeight * (event.velocity === 2 ? 0.58 : 0.34));
         const y = (row * rowHeight) + ((rowHeight - blockHeight) / 2);
         context.fillRect(x, y, Math.max(3, eventWidth), blockHeight);
       });
     }
 
-    drawTimelineGuides(context, width, height, rowHeight, rootStyles) {
+    drawTimelineGuides(context, width, height, rowHeight, rootStyles, voices = visibleVoices(this.state.optionalVoices)) {
       const rulers = this.timelineRulers.getVisible();
       const bright = this.timelineBright;
       const utils = window.PekoSvgTimeline;
       const strokeWidth = utils.getGuideStrokeWidth();
-      const signature = [width, height, rulers, bright, strokeWidth].join(":");
+      const signature = [width, height, rulers, bright, strokeWidth, ...voices.map(({ id }) => id)].join(":");
       if (this.timelineGuideSignature !== signature) {
         this.timelineGuideSignature = signature;
         const color = bright ? "var(--white)" : "var(--grey1)";
@@ -1016,8 +1058,10 @@
         for (let age = step; age < seconds; age += step) {
           horizontal.push({ position: width * (1 - age / seconds), label: `-${age} s` });
         }
-        const vertical = VOICES.slice(1).map((_, index) => ({ position: (index + 1) * rowHeight }));
-        const labels = TIMELINE_VOICE_LABELS.map((label, index) => ({ label, position: (index + 0.5) * rowHeight }));
+        const vertical = voices.slice(1).map((_, index) => ({ position: (index + 1) * rowHeight }));
+        const labels = voices.map(({ label, rulerLabel }, index) => ({
+          label: rulerLabel || label, position: (index + 0.5) * rowHeight
+        }));
         this.timelineRulers.render({
           width, height, color, bright, cornerTitle: "Voice",
           drawVertical: (svg, size) => utils.drawVerticalRuler(svg, { ...size, color, ticks: vertical, labels }),
@@ -1078,6 +1122,49 @@
       menu.hidden = false;
     }
 
+    setupInstrumentMenu() {
+      const panel = document.getElementById("tool-icon-panel");
+      if (!panel) return;
+      const menu = document.createElement("div");
+      menu.className = "module-panel-menu";
+      const row = document.createElement("fieldset");
+      row.className = "module-panel-menu-row";
+      const legend = document.createElement("legend");
+      legend.className = "module-panel-menu-label";
+      legend.textContent = "Extra pads:";
+      const buttons = document.createElement("div");
+      buttons.className = "module-panel-menu-buttons";
+      this.extraPadButtons = new Map();
+      EXTRA_VOICES.forEach(({ id, label }) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "drum-voice-toggle";
+        button.textContent = label;
+        button.title = `Show or hide ${label.toLowerCase()} pad`;
+        button.addEventListener("click", () => {
+          const enabled = new Set(this.state.optionalVoices);
+          if (enabled.has(id)) enabled.delete(id);
+          else enabled.add(id);
+          this.state.optionalVoices = normalizeOptionalVoices([...enabled]);
+          if (!visibleVoices(this.state.optionalVoices).some((voice) => voice.id === this.state.selectedVoice)) {
+            this.state.selectedVoice = "kick";
+          }
+          this.saveState();
+          this.refreshGrid();
+        });
+        this.extraPadButtons.set(id, button);
+        buttons.appendChild(button);
+        const option = document.createElement("option");
+        option.value = id;
+        option.textContent = label;
+        this.elements.voiceSelect.appendChild(option);
+      });
+      row.append(legend, buttons);
+      menu.appendChild(row);
+      panel.appendChild(menu);
+      window.syncModuleMoreButtonState?.(panel.closest(".container"));
+    }
+
     getGridRecording() {
       return this.gridSource === "pattern" ? null : this.recordings?.[this.selectedRecordingIndex] || null;
     }
@@ -1108,7 +1195,7 @@
 
     getPatternHits() {
       const hits = [];
-      VOICES.forEach(({ id }) => this.state.pattern[id].forEach((velocity, step) => {
+      VOICES.forEach(({ id }) => this.state.pattern[id]?.forEach((velocity, step) => {
         if (velocity) hits.push({ key: `step:${id}:${step}`, voice: id, step, velocity });
       }));
       (this.state.freeHits || []).forEach((hit, index) => hits.push({ ...hit, key: `free:${index}` }));
@@ -1162,7 +1249,8 @@
       const focusedKey = document.activeElement?.dataset.hit;
       const existing = new Map([...this.elements.grid.querySelectorAll(".grid-hit")]
         .map((button) => [button.dataset.hit, button]));
-      const hits = this.state.mode === "pad" ? [] : this.getGridHits();
+      const shown = new Set(visibleVoices(this.state.optionalVoices).map(({ id }) => id));
+      const hits = this.state.mode === "pad" ? [] : this.getGridHits().filter(({ voice }) => shown.has(voice));
       const keys = new Set(hits.map((hit) => hit.key));
       existing.forEach((button, key) => {
         if (!keys.has(key)) button.remove();
@@ -1205,7 +1293,7 @@
       const bounds = first.getBoundingClientRect();
       const pitch = first.nextElementSibling.getBoundingClientRect().left - bounds.left;
       if (!pitch) return null;
-      const voice = VOICES.find(({ id }) => {
+      const voice = visibleVoices(this.state.optionalVoices).find(({ id }) => {
         const row = bank.querySelector(`.step-button[data-voice="${id}"]`).getBoundingClientRect();
         return y >= row.top && y <= row.bottom;
       });
@@ -1356,8 +1444,13 @@
     buildGrid() {
       const length = this.getGridLength();
       const bankCount = Math.max(2, Math.ceil(length / 8));
-      if (this.elements.grid.querySelectorAll(".sequence-bank").length === bankCount) return;
+      const voices = visibleVoices(this.state.optionalVoices);
+      const signature = [bankCount, ...voices.map(({ id }) => id)].join(":");
+      if (this.gridSignature === signature && this.elements.grid.querySelectorAll(".sequence-bank").length === bankCount) return;
+      this.gridSignature = signature;
       this.elements.grid.textContent = "";
+      this.elements.grid.style.setProperty("--drum-voice-count", voices.length);
+      this.elements.grid.style.setProperty("--drum-pad-rows", Math.ceil(voices.length / 2));
       for (let bankIndex = 0; bankIndex < bankCount; bankIndex++) {
         const bank = document.createElement("div");
         bank.className = "sequence-bank";
@@ -1382,23 +1475,32 @@
           bank.appendChild(number);
         }
 
-        VOICES.forEach(({ id, label, key }, index) => {
+        voices.forEach(({ id, label, key, icon }, index) => {
           const trigger = document.createElement("button");
           trigger.type = "button";
           trigger.className = "voice-trigger pad bank-leading";
           trigger.dataset.voice = id;
-          const iconId = VOICE_ICONS[id];
+          const iconId = VOICE_ICONS[id] || icon;
           trigger.innerHTML = iconId
             ? `<svg class="voice-icon" viewBox="0 0 512 512" aria-hidden="true"><use href="/icons.svg#${iconId}" /></svg>`
             : label;
+          if (icon) {
+            trigger.classList.add("extra-voice-trigger");
+            const caption = document.createElement("span");
+            caption.className = "extra-pad-label";
+            caption.textContent = label;
+            trigger.appendChild(caption);
+          }
+          if (voices.length % 2 === 1 && index === voices.length - 1) trigger.classList.add("full-width-pad");
           const shortcut = document.createElement("kbd");
           shortcut.className = "voice-shortcut";
           shortcut.textContent = key;
           shortcut.setAttribute("aria-hidden", "true");
           trigger.appendChild(shortcut);
-          trigger.title = `Play ${label.toLowerCase()} (${key} / ${index + 1})`;
+          const keys = icon ? [key] : [key, String(index + 1)];
+          trigger.title = `Play ${label.toLowerCase()} (${keys.join(" / ")})`;
           trigger.setAttribute("aria-label", trigger.title);
-          trigger.setAttribute("aria-keyshortcuts", `${key.toLowerCase()} ${index + 1}`);
+          trigger.setAttribute("aria-keyshortcuts", keys.join(" ").toLowerCase());
           bank.appendChild(trigger);
 
           const mute = document.createElement("button");
@@ -1745,8 +1847,9 @@
         if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
           step = this.constrainHitStep(step + (event.key === "ArrowLeft" ? -1 : 1) * (this.state.snap ? 1 : 0.1));
         } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
-          const index = VOICES.findIndex(({ id }) => id === voice);
-          voice = VOICES[Math.max(0, Math.min(VOICES.length - 1, index + (event.key === "ArrowUp" ? -1 : 1)))].id;
+          const voices = visibleVoices(this.state.optionalVoices);
+          const index = voices.findIndex(({ id }) => id === voice);
+          voice = voices[Math.max(0, Math.min(voices.length - 1, index + (event.key === "ArrowUp" ? -1 : 1)))].id;
         } else if (event.key === "Delete" || event.key === "Backspace") velocity = 0;
         else velocity = (velocity + 1) % 3;
         this.editGridHit(hit.key, voice, step, velocity);
@@ -1786,8 +1889,8 @@
         return;
       }
 
-      const voice = VOICES.find(({ key }, index) => (
-        event.key.toUpperCase() === key || event.key === String(index + 1)
+      const voice = visibleVoices(this.state.optionalVoices).find(({ key }, index) => (
+        event.key.toUpperCase() === key || (index < CORE_VOICES.length && event.key === String(index + 1))
       ));
       if (voice) {
         event.preventDefault();
@@ -2471,7 +2574,7 @@
       }, delayMs));
 
       VOICES.forEach(({ id }) => {
-        const velocity = this.state.pattern[id][step];
+        const velocity = this.state.pattern[id]?.[step];
         if (!velocity || this.state.mutes[id]) return;
         this.schedulePatternHit(pending, id, velocity, when);
       });
@@ -2775,15 +2878,18 @@
       } else {
         this.state.freeHits = [];
       }
-      const probabilities = { kick: 0.3, snare: 0.2, hat: 0.68, perc: 0.16 };
+      const probabilities = { kick: 0.3, snare: 0.2, hat: 0.68, perc: 0.16,
+        clap: 0.13, tom: 0.10, open_hat: 0.11, crash: 0.06, ride: 0.12 };
 
+      const availableVoices = new Set(visibleVoices(this.state.optionalVoices).map(({ id }) => id));
       VOICES.forEach(({ id }) => {
+        if (!recording && !this.state.pattern[id]) this.state.pattern[id] = Array(STEP_COUNT).fill(0);
         for (let step = 0; step < (recording ? length : STEP_COUNT); step++) {
           if (step >= length) {
             this.state.pattern[id][step] = 0;
             continue;
           }
-          const active = Math.random() < probabilities[id];
+          const active = availableVoices.has(id) && Math.random() < probabilities[id];
           let velocity = active ? (Math.random() < 0.2 ? 2 : 1) : 0;
           if ((id === "kick" && step % STEP_COUNT === 0) ||
               (id === "snare" && step % 8 === 4)) velocity = 2;
@@ -2809,7 +2915,7 @@
         recording.hiddenEvents = [];
         recording.fixedDuration = true;
       } else {
-        VOICES.forEach(({ id }) => this.state.pattern[id].fill(0));
+        VOICES.forEach(({ id }) => this.state.pattern[id]?.fill(0));
         this.state.freeHits = [];
       }
       this.commitPatternChange(before, true, "Cleared pattern", "close");
@@ -2876,6 +2982,7 @@
         release: "drum_machine",
         version: 1,
         mode: this.state.mode,
+        optionalVoices: [...this.state.optionalVoices],
         blink: this.state.blink,
         snap: this.state.snap,
         loop: this.state.loop,
@@ -2927,7 +3034,7 @@
         this.gridSource = recording ? "recording" : "pattern";
         if (recording) this.selectedRecordingIndex = this.recordings.indexOf(recording);
         const shared = normalizeState({ ...this.state, ...data }, false);
-        for (const property of ["mode", "blink", "snap", "loop", "metronome", "countIn",
+        for (const property of ["mode", "optionalVoices", "blink", "snap", "loop", "metronome", "countIn",
           "volume", "sound", "haptic", "timelineGuides", "selectedVoice", "mutes"]) {
           this.state[property] = shared[property];
         }
@@ -2996,7 +3103,11 @@
       const sampleRate = 44100;
       const totalDuration = timeAtStep(this.state.length, this.state.bpm, this.state.swing);
 
-      const longestDecay = VOICES.reduce((max, { id }) => {
+      const hits = recording ? [] : this.getPatternHits()
+        .filter(({ voice, step }) => step < this.state.length && !this.state.mutes[voice]);
+      const usedVoices = new Set(hits.map(({ voice }) => voice));
+      const tailVoices = [...CORE_VOICES, ...EXTRA_VOICES.filter(({ id }) => usedVoices.has(id))];
+      const longestDecay = tailVoices.reduce((max, { id }) => {
         const decay = Number(this.state.voices[id]?.decay) || 0;
         return Math.max(max, decay);
       }, 0);
@@ -3006,9 +3117,7 @@
       const frames = Math.max(1, (loopPattern ? Math.round : Math.ceil)(renderDuration * sampleRate));
       const offlineContext = new OfflineAudioContext(2, frames, sampleRate);
 
-      const events = recording ? recording.events.filter((event) => !this.state.mutes[event.voice]) : this.getPatternHits()
-        .filter((hit) => hit.step < this.state.length && !this.state.mutes[hit.voice])
-        .map((hit) => ({
+      const events = recording ? recording.events.filter((event) => !this.state.mutes[event.voice]) : hits.map((hit) => ({
           voice: hit.voice, velocity: hit.velocity,
           timestampMs: (timeAtStep(hit.step, this.state.bpm, this.state.swing) + (loopPattern ? 0 : 0.02)) * 1000,
           settings: this.state.voices[hit.voice]
@@ -3093,7 +3202,17 @@
       this.elements.grid.classList.toggle("pad-mode", isPadMode);
       this.elements.grid.classList.toggle("hit-grid", true);
       const recording = this.getGridRecording();
-      this.elements.grid.setAttribute("aria-label", isPadMode ? "Four drum pads" : recording ? `${recording.name} hit editor` : "16-step drum sequencer");
+      const voices = visibleVoices(this.state.optionalVoices);
+      const visibleIds = new Set(voices.map(({ id }) => id));
+      this.elements.grid.setAttribute("aria-label", isPadMode ? `${voices.length} drum pads` : recording ? `${recording.name} hit editor` : "16-step drum sequencer");
+      this.extraPadButtons?.forEach((button, id) => {
+        const shown = visibleIds.has(id);
+        button.classList.toggle("button-on", shown);
+        button.setAttribute("aria-pressed", String(shown));
+      });
+      for (const option of this.elements.voiceSelect?.options || []) {
+        option.hidden = option.disabled = !visibleIds.has(option.value) && EXTRA_VOICES.some(({ id }) => id === option.value);
+      }
       this.elements.random.disabled = isPadMode || this.isRecording || this.isCountingIn;
       this.elements.clear.disabled = isPadMode || this.isRecording || this.isCountingIn;
       const modeIcon = this.elements.mode.querySelector("use");

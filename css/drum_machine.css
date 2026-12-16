@@ -25,11 +25,11 @@
   position: relative;
   display: grid;
   grid-template-columns: 48px 32px repeat(8, minmax(24px, 1fr));
-  grid-template-rows: 20px repeat(4, minmax(0, 1fr));
+  grid-template-rows: 20px repeat(var(--drum-voice-count, 4), minmax(0, 1fr));
   gap: 4px;
   padding: 0;
   min-width: 0;
-  min-height: 196px;
+  min-height: calc(20px + 44px * var(--drum-voice-count, 4));
   background: var(--grey1);
 }
 
@@ -73,13 +73,46 @@
 
 .pad-mode .sequence-bank[data-bank="0"] {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(var(--drum-pad-rows, 2), minmax(0, 1fr));
   min-height: 0;
 }
 
 .pad-mode .sequence-bank:not([data-bank="0"]),
 .pad-mode .sequence-bank > :not(.voice-trigger) {
   display: none;
+}
+
+.pad-mode .full-width-pad {
+  grid-column: 1 / -1;
+}
+
+.sequencer-grid:not(.pad-mode) .extra-voice-trigger .voice-icon {
+  display: none;
+}
+
+.sequencer-grid:not(.pad-mode) .extra-pad-label {
+  font-size: 10px;
+  line-height: 1;
+  text-align: center;
+}
+
+.pad-mode .extra-pad-label {
+  display: block;
+  position: absolute;
+  bottom: 8px;
+  max-width: calc(100% - 32px);
+  color: var(--white);
+  text-align: center;
+}
+
+.pad-mode .voice-hit .extra-pad-label {
+  color: var(--black);
+}
+
+.module-panel-menu-buttons > .drum-voice-toggle {
+  width: auto;
+  padding-inline: 8px;
+  white-space: nowrap;
 }
 
 .pad-mode .voice-trigger .voice-icon {

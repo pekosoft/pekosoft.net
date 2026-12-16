@@ -4,7 +4,7 @@
   </svg>
   <div class="justify">
     <h1>General</h1>
-    Pekosoft Drum Machine is a four-voice, 16-step rhythm sequencer. Program kick, snare, hi-hat and percussion patterns, record performances into Playlist, shape each voice and play through the shared Timeline and Meters modules.
+    Pekosoft Drum Machine is a 16-step rhythm sequencer. Program kick, snare, hi-hat and percussion patterns, record performances into Playlist, shape each voice and play through the shared Timeline and Meters modules.
   </div>
 </div>
 
@@ -14,7 +14,7 @@
   </svg>
   <div class="justify">
     <h1>Instrument <span class="object">module</span></h1>
-    Grid mode shows sequencer hits or the selected Playlist recording. While recording, the playhead follows the recording position from the first step, and captured hits appear as they are played with their exact timing. Recording starts after Count-in, or immediately when Count-in is Off; waiting before the first hit leaves that time empty. During loop recording, overwritten hits disappear as the recording cursor passes them. Each row controls one drum voice, with eight steps per bank. Longer recordings use additional banks; scroll Instrument to reach them. Click or tap an empty position to add a hit. Click a hit to change normal velocity to accent, then remove it. Drag a hit to change its timing or move it to another voice row. Arrow keys move a focused hit; Delete removes it. Adding, painting, changing, moving, removing and clearing hits keeps playback running without restarting its timing. Changes can be undone and redone during playback. Hit editing is unavailable during Count-in and recording. Pad mode fills the Instrument with four drum pads for freeform playing.
+    Grid mode shows sequencer hits or the selected Playlist recording. While recording, the playhead follows the recording position from the first step, and captured hits appear as they are played with their exact timing. Recording starts after Count-in, or immediately when Count-in is Off; waiting before the first hit leaves that time empty. During loop recording, overwritten hits disappear as the recording cursor passes them. Each row controls one drum voice, with eight steps per bank. Longer recordings use additional banks; scroll Instrument to reach them. Click or tap an empty position to add a hit. Click a hit to change normal velocity to accent, then remove it. Drag a hit to change its timing or move it to another voice row. Arrow keys move a focused hit; Delete removes it. Adding, painting, changing, moving, removing and clearing hits keeps playback running without restarting its timing. Changes can be undone and redone during playback. Hit editing is unavailable during Count-in and recording. Pad mode fills Instrument with drum pads for freeform playing. Kick, Snare, Hi-hat and Perc are shown by default.
   </div>
 </div>
 
@@ -33,6 +33,9 @@
     <use href="/icons.svg#view_grid"></use>
   </svg>
   <div class="justify">
+    <h1>Extra pads <span class="object">menu</span></h1>
+    In Instrument → More, show or hide Clap, Low tom, Open hi-hat, Crash and Ride individually. These pads use keys <kbd>5</kbd> to <kbd>9</kbd> respectively. An unpaired pad fills the bottom row. Hiding a pad does not mute its existing hits; show it again to edit or mute them. The four original pads always stay available. <span class="default">Default: all extra pads hidden.</span>
+
     <h1>Mode <span class="object">button</span></h1>
     Switches between Grid sequencing and Pad performance. Press a pad to play its voice, or use its assigned keyboard key. Record captures pad hits with their timing and voice settings. Switching modes preserves the pattern, voice settings and playback state. <span class="default">Default: Pad.</span>
   </div>
@@ -423,7 +426,7 @@
     <use href="/icons.svg#view_list"></use>
   </svg>
   <div class="justify">
-    <h1>Playlist <span class="object">module</span></h1>Stores completed recordings in order. Each row shows the recording name, four-lane preview, duration, hit count, recorded BPM, added time, and separate Play and Remove columns. Drag a column header edge to resize that column. On touchscreens, drag the right side of the header. Double-click or double-tap the edge to restore its default width.
+    <h1>Playlist <span class="object">module</span></h1>Stores completed recordings in order. Each row shows the recording name, voice preview, duration, hit count, recorded BPM, added time, and separate Play and Remove columns. Drag a column header edge to resize that column. On touchscreens, drag the right side of the header. Double-click or double-tap the edge to restore its default width.
   </div>
 </div>
 

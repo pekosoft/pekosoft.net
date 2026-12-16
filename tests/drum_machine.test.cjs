@@ -25,7 +25,7 @@ function createMachine(saved = {}) {
   vm.runInContext(storageSource, context);
   vm.runInContext(fs.readFileSync(require.resolve('../js/tap_tempo.js'), 'utf8'), context);
   vm.runInContext(source.replace('  document.addEventListener("DOMContentLoaded",', `
-    globalThis.api = { DrumMachine, createDefaultState, normalizeState, loadState, normalizeRecording, timeAtStep, stepAtTime };
+    globalThis.api = { DrumMachine, visibleVoices, createDefaultState, normalizeState, loadState, normalizeRecording, timeAtStep, stepAtTime };
     document.addEventListener("DOMContentLoaded",
   `), context);
   const machine = Object.create(context.api.DrumMachine.prototype);
@@ -2004,9 +2004,11 @@ test('Hit edits retain existing banks, cells and hit elements instead of rebuild
   let resets = 0;
   const grid = {
     querySelectorAll: selector => selector === '.sequence-bank' ? banks : buttons,
+    style: { setProperty() {} },
     set textContent(value) { resets++; }
   };
   machine.elements.grid = grid;
+  machine.gridSignature = '2:kick:snare:hat:perc'; // Already rendered.
   machine.buildGrid();
   assert.equal(resets, 0);
   context.document.createElement = () => ({
@@ -2943,7 +2945,7 @@ test('Grid banks reserve their intrinsic height instead of covering the followin
   const grid = styles.match(/\.sequencer-grid\s*\{([^}]+)\}/)[1];
   assert.match(grid, /grid-auto-rows:\s*minmax\(min-content,\s*1fr\)/);
   const bank = styles.match(/\.sequence-bank\s*\{([^}]+)\}/)[1];
-  assert.match(bank, /grid-template-rows:\s*20px repeat\(4,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(bank, /grid-template-rows:\s*20px repeat\(var\(--drum-voice-count, 4\),\s*minmax\(0,\s*1fr\)\)/);
 });
 
 test('Muted hits use opaque grey2 while empty and disabled cells remain opaque black', () => {
@@ -3305,4 +3307,28 @@ test('Loop on exports exactly one cycle at sample zero and tags the WAV with BPM
   assert.ok(renders[1] > frames);
   assert.equal(hits[1].when, 0.02);
   assert.equal(hits[1].exactStart, false);
+});
+
+test('Extra drum and cymbal pads are opt-in, persisted, and keep hits when hidden', () => {
+  const { machine, storage, api } = createMachine();
+  const core = ['kick', 'snare', 'hat', 'perc'];
+  const split = voices => Array.from(voices, ({ id }) => id);
+  assert.deepEqual(split(api.visibleVoices(machine.state.optionalVoices)), core);
+  assert.equal(api.normalizeState({ selectedVoice: 'ride' }, false).selectedVoice, 'kick');
+  machine.state = api.normalizeState({
+    optionalVoices: ['ride', 'clap', 'unknown', 'clap'],
+    selectedVoice: 'ride',
+    pattern: { ride: [2, 0, 0], clap: [0, 1, 0] },
+    freeHits: [{ voice: 'open_hat', step: 2.5, velocity: 2 }]
+  }, false);
+  assert.deepEqual(split(api.visibleVoices(machine.state.optionalVoices)), [...core, 'clap', 'ride']);
+  assert.equal(machine.state.selectedVoice, 'ride');
+  machine.saveState();
+  assert.deepEqual(JSON.parse(storage.get('drum_machine.state')).optionalVoices, ['clap', 'ride']);
+  const hitCount = machine.getPatternHits().length;
+  machine.state.optionalVoices = [];
+  assert.equal(machine.getPatternHits().length, hitCount);
+  assert.equal(machine.getExportData().pattern.ride[0], 2);
+  assert.equal(machine.getExportData().freeHits[0].voice, 'open_hat');
+  assert.deepEqual(split(api.visibleVoices(api.loadState().optionalVoices)), [...core, 'clap', 'ride']);
 });

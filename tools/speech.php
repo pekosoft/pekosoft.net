@@ -51,7 +51,6 @@
       <div class="controls-values wrapper speech-wide-field">
         <div class="pair"><label for="speech-voice" title="English voice">Voice:</label><select id="speech-voice" disabled><option>Loading voices…</option></select></div>
       </div>
-      <p id="speech-online" class="speech-note" hidden>Online voices may send the text you play to the voice provider. Pekosoft doesn’t receive it.</p>
       <div class="controls-values wrapper speech-number-fields">
         <?php foreach ([
           ['speed', 'Speed', 'Speech speed', 0.5, 2, 0.05, 1],
@@ -85,6 +84,7 @@
           <div class="controls-knob"><button class="knob-control" type="button" id="speech-<?= $id ?>-knob" title="<?= $tooltip ?>" aria-label="<?= $label ?>"></button><span title="<?= $tooltip ?>"><?= $label ?></span></div>
         <?php endforeach; ?>
       </div>
+      <p id="speech-online" class="speech-note" hidden>Online voices may send the text you play to the voice provider. Pekosoft doesn’t receive it.</p>
       <p id="speech-status" class="speech-note" role="status" aria-live="polite" hidden></p>
     </div>
     <div class="module-footer wrapper colored"></div>

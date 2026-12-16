@@ -241,8 +241,15 @@
 
 .guitar-chord-playlist.recording-playlist-data {
   width: 100%;
-  min-width: 0;
-  table-layout: fixed;
+  min-width: 38rem;
+  table-layout: auto;
+}
+.guitar-chord-playlist .recording-col-index,
+.guitar-chord-playlist .guitar-col-capo {
+  width: 3rem;
+}
+.guitar-chord-playlist .recording-col-added {
+  width: 9rem;
 }
 .guitar-chord-playlist.recording-playlist-data tbody tr {
   cursor: default;

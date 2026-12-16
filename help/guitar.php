@@ -14,7 +14,7 @@
   </div>
 </div>
 
-<div class="feature-row border"><svg class="standard-image-help"><use href="/icons.svg#undo"></use></svg><div class="justify"><h1>Undo <span class="object">button</span></h1>Restores the previous fret or shape selection. A slide counts as one edit. Changing tuning or fret count, recalling a saved chord, or selecting Reset clears this edit history.</div></div>
+<div class="feature-row border"><svg class="standard-image-help"><use href="/icons.svg#undo"></use></svg><div class="justify"><h1>Undo <span class="object">button</span></h1>Restores the previous fret or shape selection. A slide counts as one edit. Changing tuning or fret count, or selecting Reset clears this edit history.</div></div>
 <div class="feature-row border"><svg class="standard-image-help"><use href="/icons.svg#redo"></use></svg><div class="justify"><h1>Redo <span class="object">button</span></h1>Reapplies the last undone fretboard edit.</div></div>
 
 <div class="feature-row border"><svg class="standard-image-help"><use href="/icons.svg#record"></use></svg><div class="justify"><h1>Record audio <span class="object">button</span></h1>In Controls, select Record audio to capture the Guitar sound. Select it again to stop and download a mono WAV. Recording follows Volume, works with Sound off, and does not use your microphone. Timeline still records notes separately. Recording stops and downloads automatically after 15 minutes.</div></div>
@@ -179,7 +179,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#view_list"></use></svg>
   <div class="justify">
     <h1>Playlist <span class="object">module</span></h1>
-    Lists saved chords and their frets, from lowest to highest string. Chords stay in this browser.
+    Lists saved chords, their frets from lowest to highest string, capo, tuning and date added. Older chords have no date. Chords stay in this browser.
   </div>
 </div>
 
@@ -189,8 +189,8 @@
 </div>
 
 <div class="feature-row border">
-  <svg class="standard-image-help"><use href="/icons.svg#open"></use></svg>
-  <div class="justify"><h1>Recall chord <span class="object">button</span></h1>Loads the saved shape, tuning and capo without playing.</div>
+  <svg class="standard-image-help"><use href="/icons.svg#play"></use></svg>
+  <div class="justify"><h1>Play saved chord <span class="object">button</span></h1>Strums the saved shape once with its tuning and capo, without changing the fretboard.</div>
 </div>
 
 <div class="feature-row border">

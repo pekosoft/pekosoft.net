@@ -293,27 +293,28 @@
     });
   }
 
+  const chordTuningNames = new Map([...tuning.options].map(option => [option.value, option.text]));
+  const chordDateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
+
   function showSaved() {
     const rows = document.createDocumentFragment();
     if (!savedChords.length) {
       const row = document.createElement('tr');
       const cell = document.createElement('td');
-      cell.colSpan = 4;
+      cell.colSpan = 8;
       cell.textContent = 'No saved chords.';
       row.append(cell);
       rows.append(row);
     }
     savedChords.forEach((chart, index) => {
       const row = document.createElement('tr');
-      const name = document.createElement('td');
-      name.textContent = chart.name;
-      const shape = document.createElement('td');
-      shape.textContent = [...chart.frets].reverse().map(n => n < 0 ? '×' : n).join(' ');
-      row.append(name, shape);
-      for (const [action, label, icon, cellClass] of [
-        ['recall', 'Recall chord', 'open', 'recording-col-play'],
-        ['remove', 'Remove saved chord', 'delete', 'recording-col-remove']
-      ]) {
+      const addCell = (value, className = '') => {
+        const cell = document.createElement('td');
+        cell.className = className;
+        cell.textContent = value;
+        row.append(cell);
+      };
+      const addAction = (action, label, icon, cellClass) => {
         const cell = document.createElement('td');
         cell.className = cellClass;
         const button = document.createElement('button');
@@ -322,13 +323,22 @@
         button.title = label;
         button.setAttribute('aria-label', label + ': ' + chart.name);
         button.dataset.helpEntry = label;
-        button.dataset.statusLabel = action === 'recall' ? 'Recall' : 'Remove';
+        button.dataset.statusLabel = action === 'play' ? 'Play' : 'Remove';
         button.dataset.chordAction = action;
         button.dataset.chordIndex = String(index);
         button.innerHTML = '<svg class="icons" aria-hidden="true"><use href="/icons.svg#' + icon + '" /></svg>';
         cell.append(button);
         row.append(cell);
-      }
+      };
+      addCell(index + 1, 'recording-col-index');
+      addAction('play', 'Play saved chord', 'play', 'recording-col-play');
+      addCell(chart.name, 'recording-col-name');
+      addCell([...chart.frets].reverse().map(n => n < 0 ? '×' : n).join(' '));
+      addCell(chart.capo, 'guitar-col-capo');
+      addCell(chordTuningNames.get(chart.tuning) ?? chart.tuning);
+      const hasDate = Number.isFinite(chart.addedAt) && chart.addedAt > 0 && chart.addedAt <= 8.64e15;
+      addCell(hasDate ? chordDateFormat.format(chart.addedAt) : '—', 'recording-col-added');
+      addAction('remove', 'Remove saved chord', 'delete', 'recording-col-remove');
       rows.append(row);
     });
     saved.replaceChildren(rows);
@@ -477,29 +487,19 @@
     const shape = frets();
     if (shape.every(n => n < 0)) { window.PekoStatus?.show('Select a string first.'); return; }
     if (savedChords.length >= 100) { window.PekoStatus?.show('Remove a saved chord first.'); return; }
-    savedChords.push({ name: chordName, tuning: tuning.value, capo: capo(), frets: shape });
+    savedChords.push({ name: chordName, tuning: tuning.value, capo: capo(), frets: shape, addedAt: Date.now() });
     if (!storeChords()) { savedChords.pop(); return; }
     showSaved();
     window.PekoStatus?.show('Chord saved.');
   });
-  function recallChord(chart) {
-    tuning.value = chart.tuning;
-    capoControl.value = String(chart.capo);
-    window.syncControlMenuKnob?.(capoControl);
-    localStorage.setItem('guitar.tuning', chart.tuning);
-    localStorage.setItem('guitar.capo', chart.capo);
-    updateTuningLabels();
-    const highest = Math.max(...chart.frets);
-    if (highest > Number(fretCount.value)) {
-      fretCount.value = highest > 22 ? '24' : '22';
-      localStorage.setItem('guitar.fretCount', fretCount.value);
-      window.syncControlMenuKnob?.(fretCount);
-      updateFretCount();
-    }
-    chart.frets.forEach((fret, string) => select(grid.querySelector('[data-string="' + string + '"][data-fret="' + fret + '"]')));
-    clearShapes(); describe();
-    resetFretHistory();
-    window.PekoStatus?.show('Chord recalled.');
+  function playSavedChord(chart) {
+    const notes = strumNotes(chart.frets, tunings[chart.tuning], chart.capo);
+    if (!notes.length) return;
+    if (!useAudio()) { window.PekoStatus?.show('Audio playback is unavailable.'); return; }
+    notes.forEach(({ midi }) => getStringSample(midi));
+    const start = audio.currentTime + .006;
+    const spacing = Number(speed.value) / 1000;
+    notes.forEach(({ midi }, index) => pluck(midi, start + index * spacing));
   }
 
   saved.addEventListener('click', event => {
@@ -509,8 +509,8 @@
     const index = Number(action.dataset.chordIndex);
     const chart = savedChords[index];
     if (!chart) return;
-    if (action.dataset.chordAction === 'recall') {
-      recallChord(chart);
+    if (action.dataset.chordAction === 'play') {
+      playSavedChord(chart);
       return;
     }
     savedChords.splice(index, 1);
@@ -837,12 +837,13 @@
     }
   }
 
-  function currentStrumNotes() {
-    const shape = frets(), strings = openStrings(), capoFret = capo();
+  function strumNotes(shape, strings, capoFret) {
     const order = direction.value === 'up' ? [0,1,2,3,4,5] : [5,4,3,2,1,0];
     return order.filter(string => shape[string] >= 0)
       .map(string => ({ string, midi: strings[string] + shape[string] + capoFret }));
   }
+
+  const currentStrumNotes = () => strumNotes(frets(), openStrings(), capo());
 
   function encodeStrumWav(buffer) {
     const data = buffer.getChannelData(0);

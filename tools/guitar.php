@@ -130,9 +130,13 @@
       <div class="playlist-table scrollable table-uses-module-frame">
         <table class="recording-playlist-data guitar-chord-playlist" aria-label="Saved chords">
           <thead><tr>
-            <th scope="col">Chord</th>
+            <th scope="col" class="recording-col-index" title="Chord number">#</th>
+            <th scope="col" class="recording-col-play" title="Play saved chord" aria-label="Play"><svg class="icons" aria-hidden="true"><use href="/icons.svg#play" /></svg></th>
+            <th scope="col" class="recording-col-name">Chord</th>
             <th scope="col" title="Fret numbers from lowest to highest string">Frets</th>
-            <th scope="col" class="recording-col-play" title="Recall chord" aria-label="Recall"><svg class="icons" aria-hidden="true"><use href="/icons.svg#open" /></svg></th>
+            <th scope="col" class="guitar-col-capo">Capo</th>
+            <th scope="col">Tuning</th>
+            <th scope="col" class="recording-col-added">Date added</th>
             <th scope="col" class="recording-col-remove" title="Remove saved chord" aria-label="Remove"><svg class="icons" aria-hidden="true"><use href="/icons.svg#delete" /></svg></th>
           </tr></thead>
           <tbody id="guitar-saved-chords"></tbody>

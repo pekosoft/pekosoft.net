@@ -1258,8 +1258,9 @@ class Piano {
         notes: this.recordedNotes.slice()
       });
       this.selectedRecordingIndex = this.recordings.length - 1;
-      this.savePlaylist();
+      const saved = this.savePlaylist();
       this.renderPlaylist();
+      if (saved) window.PekoStatus?.show('Recording saved to Playlist.');
     } else {
       this.restoreWorkingNotes();
     }

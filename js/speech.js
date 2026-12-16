@@ -114,7 +114,7 @@
 
     function confirmAction(message) {
       say('');
-      document.dispatchEvent(new CustomEvent('pekosoft:status-feedback', {detail: {message}}));
+      window.PekoStatus?.show(message);
     }
 
     function saveSettings() {

@@ -482,7 +482,11 @@
     if (persisted) status.textContent = 'Chord removed.';
   });
   document.getElementById('guitar-copy').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(panel.value); status.textContent = 'Chord copied.'; }
+    try {
+      await navigator.clipboard.writeText(panel.value);
+      status.textContent = '';
+      window.PekoStatus?.show('Chord copied.');
+    }
     catch (_) { panel.focus(); panel.select(); status.textContent = 'Text selected. Copy it with your keyboard.'; }
   });
 

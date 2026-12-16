@@ -1247,6 +1247,12 @@ function ensureControlsFooters() {
   });
 }
 
+window.PekoStatus = {
+  show(message) {
+    document.dispatchEvent(new CustomEvent('pekosoft:status-feedback', {detail: {message}}));
+  }
+};
+
 function setupStatusBars() {
   const bars = document.querySelectorAll('[data-statusbar]');
   if (!bars.length) return;

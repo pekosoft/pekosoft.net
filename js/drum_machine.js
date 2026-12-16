@@ -2312,8 +2312,9 @@
       this.selectedRecordingIndex = this.recordings.length - 1;
       this.gridSource = "recording";
       this.refreshGrid();
-      this.saveRecordingPlaylist();
+      const saved = this.saveRecordingPlaylist();
       this.renderRecordingPlaylist();
+      if (saved) window.PekoStatus?.show("Recording saved to Playlist.");
       return recording;
     }
 

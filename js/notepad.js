@@ -155,6 +155,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!navigator.clipboard?.writeText) return;
     try {
       await navigator.clipboard.writeText(getSelectedOrAllText());
+      window.PekoStatus?.show('Text copied.');
     } catch {
       // Clipboard permission is controlled by the browser.
     }

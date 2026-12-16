@@ -1635,12 +1635,15 @@ test('Grid voice clicks and keyboard step editing keep their existing behavior',
   let committed = false;
   machine.commitPatternChange = () => { committed = true; };
   const before = machine.state.pattern.kick[0];
-  machine.handleGridKeyDown({
+  const action = {
     target: { closest: selector => selector === '.step-button' ? { dataset: { voice: 'kick', step: '0' }, disabled: false } : null },
     key: ' ',
     preventDefault() {}
-  });
-  assert.equal(machine.state.pattern.kick[0], (before + 1) % 3);
+  };
+  machine.handleGridKeyDown(action);
+  assert.equal(machine.state.pattern.kick[0], before ? 0 : 1);
+  machine.handleGridKeyDown(action);
+  assert.equal(machine.state.pattern.kick[0], before ? 1 : 0);
   assert.equal(committed, true);
 });
 
@@ -2082,7 +2085,7 @@ test('Hit edits retain existing banks, cells and hit elements instead of rebuild
   machine.renderGridHits();
   assert.equal(buttons.find(button => button.dataset.hit === 'step:kick:0'), kick);
   assert.equal(kick.children[0], mark);
-  assert.match(kick.className, /velocity-1/);
+  assert.equal(kick.className, 'grid-hit square');
   machine.state.pattern.kick[0] = 0;
   machine.renderGridHits();
   assert.equal(buttons.includes(kick), false);
@@ -2869,7 +2872,7 @@ test('Recording keyboard movement retains focus after fractional time conversion
   assert.equal(focused, true);
 });
 
-test('Clicking an off-step hit changes velocity without snapping its timing or moving it on touch cancellation', () => {
+test('Touch cancellation retains an off-step hit and tapping removes it immediately', () => {
   const { machine } = createEditor();
   machine.editGridHit('step:kick:0', 'snare', 3.375, 1);
   machine.getGridPoint = () => ({ voice: 'snare', step: 3.375 });
@@ -2879,13 +2882,12 @@ test('Clicking an off-step hit changes velocity without snapping its timing or m
     target: { closest: selector => selector === '.grid-hit' ? { dataset: { hit: 'free:0' } } : null }
   };
   machine.handleGridPointerDown(event);
-  machine.endPaintGesture({ pointerId: 3, type: 'pointerup' });
-  assert.equal(machine.state.freeHits[0].step, 3.375);
-  assert.equal(machine.state.freeHits[0].velocity, 2);
   const before = machine.patternSnapshot();
-  machine.handleGridPointerDown(event);
   machine.endPaintGesture({ pointerId: 3, type: 'pointercancel' });
   assert.equal(machine.patternSnapshot(), before);
+  machine.handleGridPointerDown(event);
+  machine.endPaintGesture({ pointerId: 3, type: 'pointerup' });
+  assert.equal(machine.state.freeHits.length, 0);
 });
 
 test('Free hits use swung audio timing, bounded lookahead, Length and mutes, and enter recordings once', async () => {

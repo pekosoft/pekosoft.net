@@ -1351,14 +1351,14 @@
           mark.setAttribute("aria-hidden", "true");
           button.appendChild(mark);
         }
-        button.className = `grid-hit square velocity-${hit.velocity}`;
+        button.className = "grid-hit square";
         button.dataset.hit = hit.key;
         button.dataset.step = String(Math.floor(hit.step));
         button.classList.toggle("current-step", Math.floor(hit.step) === this.currentStep);
         button.classList.toggle("muted-hit", this.state.mutes[hit.voice]);
         const recording = this.isRecording ? this.recordingSettings : this.getGridRecording();
         const time = timeAtStep(hit.step, recording?.bpm || this.state.bpm, recording?.swing ?? this.state.swing);
-        const label = `${hit.voice}, ${(time * 1000).toFixed(3)} ms, ${hit.velocity === 2 ? "accent" : "normal"}`;
+        const label = `${hit.voice}, ${(time * 1000).toFixed(3)} ms`;
         button.title = label;
         button.setAttribute("aria-label", label);
         button.setAttribute("aria-keyshortcuts", "ArrowLeft ArrowRight ArrowUp ArrowDown Delete Enter");
@@ -1835,7 +1835,7 @@
       event.preventDefault();
       const voice = button.dataset.voice;
       const step = Number(button.dataset.step);
-      const value = (this.state.pattern[voice][step] + 1) % 3;
+      const value = this.state.pattern[voice][step] ? 0 : 1;
       this.paintGesture = {
         pointerId: event.pointerId,
         before: this.patternSnapshot(),
@@ -1886,7 +1886,7 @@
           this.renderGridHits();
           return;
         }
-        const velocity = gesture.key && !gesture.moved ? (gesture.velocity + 1) % 3 : gesture.velocity;
+        const velocity = gesture.key && !gesture.moved ? 0 : gesture.velocity;
         this.editGridHit(gesture.key, gesture.voice, gesture.step, velocity);
         return;
       }
@@ -1930,11 +1930,11 @@
           const voices = visibleVoices(this.state.optionalVoices, this.state.hiddenCoreVoices);
           const index = voices.findIndex(({ id }) => id === voice);
           voice = voices[Math.max(0, Math.min(voices.length - 1, index + (event.key === "ArrowUp" ? -1 : 1)))].id;
-        } else if (event.key === "Delete" || event.key === "Backspace") velocity = 0;
-        else velocity = (velocity + 1) % 3;
+        } else velocity = 0;
         this.editGridHit(hit.key, voice, step, velocity);
         const edited = this.getGridHits().find((item) => item.voice === voice && Math.abs(item.step - step) < 1e-8 && item.velocity === velocity);
         if (edited) this.elements.grid.querySelector(`.grid-hit[data-hit="${edited.key}"]`)?.focus();
+        else if (!velocity) this.elements.grid.querySelector(`.step-button[data-voice="${voice}"][data-step="${Math.floor(step)}"]`)?.focus();
         return;
       }
       const button = event.target.closest(".step-button");
@@ -1947,7 +1947,7 @@
       const before = this.patternSnapshot();
       const voice = button.dataset.voice;
       const step = Number(button.dataset.step);
-      this.state.pattern[voice][step] = (this.state.pattern[voice][step] + 1) % 3;
+      this.state.pattern[voice][step] = this.state.pattern[voice][step] ? 0 : 1;
       const voiceLabel = VOICES.find((item) => item.id === voice)?.label || voice;
       this.commitPatternChange(before, true, `Changed ${voiceLabel} step ${step + 1}`, "pen");
     }
@@ -3356,15 +3356,14 @@
       const disabled = step >= this.getGridLength() || this.isRecording || this.isCountingIn;
       const muted = this.state.mutes[voice];
       const voiceLabel = VOICES.find((item) => item.id === voice).label;
-      const velocityLabel = velocity === 2 ? "accent" : velocity === 1 ? "on" : "off";
-      button.classList.toggle("velocity-1", velocity === 1);
-      button.classList.toggle("velocity-2", velocity === 2);
+      const stepState = velocity > 0 ? "on" : "off";
+      button.classList.toggle("step-on", velocity > 0);
       button.classList.toggle("muted-step", muted);
       button.classList.toggle("current-step", step === this.currentStep);
       button.disabled = disabled;
       button.setAttribute("aria-pressed", velocity > 0 ? "true" : "false");
-      button.setAttribute("aria-label", `${voiceLabel}, step ${step + 1}, ${disabled ? "disabled" : velocityLabel}`);
-      button.title = `${voiceLabel} step ${step + 1}: ${disabled ? "disabled" : velocityLabel}`;
+      button.setAttribute("aria-label", `${voiceLabel}, step ${step + 1}, ${disabled ? "disabled" : stepState}`);
+      button.title = `${voiceLabel} step ${step + 1}: ${disabled ? "disabled" : stepState}`;
     }
 
     updateControls() {

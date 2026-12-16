@@ -238,3 +238,15 @@
   transform: rotate(var(--guitar-label-rotation, -90deg));
   transform-origin: center;
 }
+
+.guitar-chord-playlist.recording-playlist-data {
+  width: 100%;
+  min-width: 0;
+  table-layout: fixed;
+}
+.guitar-chord-playlist.recording-playlist-data tbody tr {
+  cursor: default;
+}
+.guitar-chord-playlist :is(th, td) {
+  overflow-wrap: anywhere;
+}

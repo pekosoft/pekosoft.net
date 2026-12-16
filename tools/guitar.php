@@ -6,9 +6,10 @@
   $release = "guitar";
   $releaseName = "Guitar";
   $releasePage = "";
-  $availableModules = ["tool", "controls", "timeline", "meters", "panel"];
+  $availableModules = ["tool", "controls", "timeline", "meters", "playlist", "panel"];
   $strings = ['E4', 'B3', 'G3', 'D3', 'A2', 'E2'];
   ?>
+  <link rel="stylesheet" href="/css/recording_playlist.css?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/css/recording_playlist.css'); ?>">
   <link rel="stylesheet" href="/css/guitar.css?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/css/guitar.css'); ?>">
 </head>
 <body>
@@ -124,17 +125,30 @@
 
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/meters.php"); ?>
 
-  <div id="panel-container" class="container">
+  <div id="playlist-container" class="container">
     <div class="module-body standard border">
-      <textarea id="guitar-panel" aria-label="Chord details" readonly></textarea>
-      <div class="controls-buttons wrapper">
-        <div><label for="guitar-saved" title="Choose a saved chord">Saved chords</label> <select id="guitar-saved"><option value="">No saved chords</option></select></div>
-        <button id="guitar-recall" type="button" class="square" title="Recall chord" disabled>Recall</button>
-        <button id="guitar-remove" type="button" class="square" title="Remove saved chord" disabled>Remove</button>
+      <div class="playlist-table scrollable table-uses-module-frame">
+        <table class="recording-playlist-data guitar-chord-playlist" aria-label="Saved chords">
+          <thead><tr>
+            <th scope="col">Chord</th>
+            <th scope="col" title="Fret numbers from lowest to highest string">Frets</th>
+            <th scope="col" class="recording-col-play" title="Recall chord" aria-label="Recall"><svg class="icons" aria-hidden="true"><use href="/icons.svg#open" /></svg></th>
+            <th scope="col" class="recording-col-remove" title="Remove saved chord" aria-label="Remove"><svg class="icons" aria-hidden="true"><use href="/icons.svg#delete" /></svg></th>
+          </tr></thead>
+          <tbody id="guitar-saved-chords"></tbody>
+        </table>
       </div>
     </div>
     <div class="module-footer wrapper colored">
-      <button id="guitar-save" type="button" class="square" title="Save chord"><svg class="icons" aria-hidden="true"><use href="/icons.svg#save" /></svg><span class="button-text">Save chord</span></button>
+      <button id="guitar-save" type="button" class="square" title="Save chord" data-help-entry="Save chord"><svg class="icons" aria-hidden="true"><use href="/icons.svg#save" /></svg><span class="button-text">Save chord</span></button>
+    </div>
+  </div>
+
+  <div id="panel-container" class="container">
+    <div class="module-body standard border">
+      <textarea id="guitar-panel" aria-label="Chord details" readonly></textarea>
+    </div>
+    <div class="module-footer wrapper colored">
       <button id="guitar-copy" type="button" class="square" title="Copy chord"><svg class="icons" aria-hidden="true"><use href="/icons.svg#copy" /></svg><span class="button-text">Copy</span></button>
     </div>
   </div>

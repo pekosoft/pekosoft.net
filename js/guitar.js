@@ -175,9 +175,7 @@
     applySound();
   });
   const panel = document.getElementById('guitar-panel');
-  const saved = document.getElementById('guitar-saved');
-  const recall = document.getElementById('guitar-recall');
-  const remove = document.getElementById('guitar-remove');
+  const saved = document.getElementById('guitar-saved-chords');
   const frets = () => selected.map(button => Number(button.dataset.fret));
   const openStrings = () => tunings[tuning.value] || tunings.standard;
   const validTuning = key => Object.hasOwn(tunings, key);
@@ -295,12 +293,45 @@
     });
   }
 
-  function showSaved(index = 0) {
-    saved.replaceChildren(...(savedChords.length
-      ? savedChords.map((chart, id) => new Option(chart.name, id))
-      : [new Option('No saved chords', '')]));
-    if (savedChords.length) saved.value = String(Math.min(index, savedChords.length - 1));
-    recall.disabled = remove.disabled = savedChords.length === 0;
+  function showSaved() {
+    const rows = document.createDocumentFragment();
+    if (!savedChords.length) {
+      const row = document.createElement('tr');
+      const cell = document.createElement('td');
+      cell.colSpan = 4;
+      cell.textContent = 'No saved chords.';
+      row.append(cell);
+      rows.append(row);
+    }
+    savedChords.forEach((chart, index) => {
+      const row = document.createElement('tr');
+      const name = document.createElement('td');
+      name.textContent = chart.name;
+      const shape = document.createElement('td');
+      shape.textContent = [...chart.frets].reverse().map(n => n < 0 ? '×' : n).join(' ');
+      row.append(name, shape);
+      for (const [action, label, icon, cellClass] of [
+        ['recall', 'Recall chord', 'open', 'recording-col-play'],
+        ['remove', 'Remove saved chord', 'delete', 'recording-col-remove']
+      ]) {
+        const cell = document.createElement('td');
+        cell.className = cellClass;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'square icon-only';
+        button.title = label;
+        button.setAttribute('aria-label', label + ': ' + chart.name);
+        button.dataset.helpEntry = label;
+        button.dataset.statusLabel = action === 'recall' ? 'Recall' : 'Remove';
+        button.dataset.chordAction = action;
+        button.dataset.chordIndex = String(index);
+        button.innerHTML = '<svg class="icons" aria-hidden="true"><use href="/icons.svg#' + icon + '" /></svg>';
+        cell.append(button);
+        row.append(cell);
+      }
+      rows.append(row);
+    });
+    saved.replaceChildren(rows);
   }
 
   function storeChords() {
@@ -447,15 +478,11 @@
     if (shape.every(n => n < 0)) { window.PekoStatus?.show('Select a string first.'); return; }
     if (savedChords.length >= 100) { window.PekoStatus?.show('Remove a saved chord first.'); return; }
     savedChords.push({ name: chordName, tuning: tuning.value, capo: capo(), frets: shape });
-    const persisted = storeChords();
-    showSaved(savedChords.length - 1);
-    if (persisted) {
-      window.PekoStatus?.show('Chord saved.');
-    }
+    if (!storeChords()) { savedChords.pop(); return; }
+    showSaved();
+    window.PekoStatus?.show('Chord saved.');
   });
-  recall.addEventListener('click', () => {
-    const chart = savedChords[Number(saved.value)];
-    if (!chart) return;
+  function recallChord(chart) {
     tuning.value = chart.tuning;
     capoControl.value = String(chart.capo);
     window.syncControlMenuKnob?.(capoControl);
@@ -473,14 +500,27 @@
     clearShapes(); describe();
     resetFretHistory();
     window.PekoStatus?.show('Chord recalled.');
-  });
-  remove.addEventListener('click', () => {
-    const index = Number(saved.value);
-    if (!savedChords[index]) return;
+  }
+
+  saved.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey) return;
+    const action = event.target.closest('button[data-chord-action]');
+    if (!action) return;
+    const index = Number(action.dataset.chordIndex);
+    const chart = savedChords[index];
+    if (!chart) return;
+    if (action.dataset.chordAction === 'recall') {
+      recallChord(chart);
+      return;
+    }
     savedChords.splice(index, 1);
-    const persisted = storeChords();
-    showSaved(index);
-    if (persisted) window.PekoStatus?.show('Chord removed.');
+    if (!storeChords()) { savedChords.splice(index, 0, chart); return; }
+    showSaved();
+    const next = Math.min(index, savedChords.length - 1);
+    const focus = saved.querySelector('[data-chord-action="remove"][data-chord-index="' + next + '"]')
+      || document.getElementById('guitar-save');
+    focus?.focus({preventScroll: true});
+    window.PekoStatus?.show('Chord removed.');
   });
   document.getElementById('guitar-copy').addEventListener('click', async () => {
     try {

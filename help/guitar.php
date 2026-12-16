@@ -163,7 +163,31 @@
   <svg class="standard-image-help"><use href="/icons.svg#panel"></use></svg>
   <div class="justify">
     <h1>Panel <span class="object">module</span></h1>
-    Shows the current chord, fret numbers, notes, tuning and capo. Save a shape with its tuning and capo to recall later, remove unused shapes, or copy the chord details as text. Saved chords stay in this browser.
+    Shows the current chord, fret numbers, notes, tuning and capo. Copy the chord details as text.
+  </div>
+</div>
+
+<div class="feature-row module">
+  <svg class="standard-image-help"><use href="/icons.svg#view_list"></use></svg>
+  <div class="justify">
+    <h1>Playlist <span class="object">module</span></h1>
+    Lists saved chords and their frets, from lowest to highest string. Chords stay in this browser.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#save"></use></svg>
+  <div class="justify"><h1>Save chord <span class="object">button</span></h1>Saves the current shape with its tuning and capo.</div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#open"></use></svg>
+  <div class="justify"><h1>Recall chord <span class="object">button</span></h1>Loads the saved shape, tuning and capo without playing.</div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#delete"></use></svg>
+  <div class="justify"><h1>Remove saved chord <span class="object">button</span></h1>Removes that chord from Playlist without changing the fretboard.
   </div>
 </div>
 

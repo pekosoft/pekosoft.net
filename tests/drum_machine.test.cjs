@@ -29,7 +29,7 @@ function createMachine(saved = {}, iconVersion) {
   vm.runInContext(storageSource, context);
   vm.runInContext(fs.readFileSync(require.resolve('../js/tap_tempo.js'), 'utf8'), context);
   vm.runInContext(source.replace('  document.addEventListener("DOMContentLoaded",', `
-    globalThis.api = { DrumMachine, iconHref, visibleVoices, createDefaultState, normalizeState, loadState, normalizeRecording, timeAtStep, stepAtTime };
+    globalThis.api = { DrumMachine, PAD_PRESETS, iconHref, visibleVoices, createDefaultState, normalizeState, loadState, normalizeRecording, timeAtStep, stepAtTime };
     document.addEventListener("DOMContentLoaded",
   `), context);
   const machine = Object.create(context.api.DrumMachine.prototype);
@@ -3379,6 +3379,30 @@ test('Original pads can be hidden without losing hits, with at least one pad alw
   const event = { key: 'd', preventDefault() { this.defaultPrevented = true; } };
   machine.handleGlobalKeyDown(event);
   assert.equal(event.defaultPrevented, undefined);
+});
+
+test('Pad presets change visibility without changing the sound, pattern, or mutes', () => {
+  const {machine, api} = createMachine();
+  machine.refreshGrid = () => {};
+  const original = ['kick', 'snare', 'hat', 'perc'];
+  const expanded = [...original, 'clap', 'tom', 'open_hat', 'crash', 'ride'];
+  const ids = state => Array.from(api.visibleVoices(state.optionalVoices, state.hiddenCoreVoices), ({ id }) => id);
+  const feel = () => JSON.stringify([machine.state.pattern, machine.state.voices, machine.state.mutes]);
+  assert.deepEqual(ids(machine.state), original);
+  const saved = feel();
+  for (const [label, expected] of [['Basic', original], ['All', expanded],
+    ['Cymbals', ['hat', 'open_hat', 'crash', 'ride']], ['Drums', ['kick', 'snare', 'clap', 'tom']]]) {
+    const preset = api.PAD_PRESETS.find(item => item.label === label);
+    machine.setVisiblePads(preset.ids);
+    assert.deepEqual(ids(api.loadState()), expected);
+  }
+  machine.state.selectedVoice = 'ride';
+  machine.setVisiblePads(original);
+  assert.deepEqual(ids(api.loadState()), original);
+  assert.equal(machine.state.selectedVoice, 'kick');
+  machine.setVisiblePads([]);
+  assert.deepEqual(ids(machine.state), original);
+  assert.equal(feel(), saved);
 });
 
 test('Optional pad keys stay on the home row without stealing Controls shortcuts', () => {

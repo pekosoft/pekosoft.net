@@ -28,6 +28,12 @@
     { id: "ride", label: "Ride", icon: "ride_cymbal", key: "Ø", alternateKey: ";" }
   ];
   const VOICES = [...CORE_VOICES, ...EXTRA_VOICES];
+  const PAD_PRESETS = [
+    { label: "Basic", ids: CORE_VOICES.map(({ id }) => id) },
+    { label: "All", ids: VOICES.map(({ id }) => id) },
+    { label: "Cymbals", ids: ["hat", "open_hat", "crash", "ride"] },
+    { label: "Drums", ids: ["kick", "snare", "clap", "tom"] }
+  ];
 
   const VOICE_ICONS = {
     kick: "beat",
@@ -1151,11 +1157,41 @@
       menu.hidden = false;
     }
 
+    setVisiblePads(ids) {
+      const desired = new Set(ids);
+      const next = VOICES.filter(({ id }) => desired.has(id));
+      if (!next.length) return;
+      this.state.optionalVoices = EXTRA_VOICES.filter(({ id }) => desired.has(id)).map(({ id }) => id);
+      this.state.hiddenCoreVoices = CORE_VOICES.filter(({ id }) => !desired.has(id)).map(({ id }) => id);
+      if (!desired.has(this.state.selectedVoice)) this.state.selectedVoice = next[0].id;
+      this.saveState();
+      this.refreshGrid();
+    }
+
     setupInstrumentMenu() {
       const panel = document.getElementById("tool-icon-panel");
       if (!panel) return;
       const menu = document.createElement("div");
       menu.className = "module-panel-menu";
+
+      const presets = document.createElement("fieldset");
+      presets.className = "module-panel-menu-row";
+      const presetsLegend = document.createElement("legend");
+      presetsLegend.className = "module-panel-menu-label";
+      presetsLegend.textContent = "Presets";
+      const presetButtons = document.createElement("div");
+      presetButtons.className = "module-panel-menu-buttons";
+      this.padPresetButtons = PAD_PRESETS.map(({ label, ids }) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = label;
+        button.title = `${label} pad layout`;
+        button.addEventListener("click", () => this.setVisiblePads(ids));
+        presetButtons.appendChild(button);
+        return { button, ids };
+      });
+      presets.append(presetsLegend, presetButtons);
+
       const row = document.createElement("fieldset");
       row.className = "module-panel-menu-row";
       const legend = document.createElement("legend");
@@ -1171,21 +1207,10 @@
         button.textContent = label;
         button.title = `Show or hide ${label.toLowerCase()} pad`;
         button.addEventListener("click", () => {
-          const optional = new Set(this.state.optionalVoices);
-          const hidden = new Set(this.state.hiddenCoreVoices);
-          const isCore = CORE_VOICES.some((voice) => voice.id === id);
-          const set = isCore ? hidden : optional;
-          if (set.has(id)) set.delete(id);
-          else set.add(id);
-          const next = visibleVoices([...optional], [...hidden]);
-          if (!next.length) return;
-          this.state.optionalVoices = normalizeOptionalVoices([...optional]);
-          this.state.hiddenCoreVoices = normalizeHiddenCoreVoices([...hidden], this.state.optionalVoices);
-          if (!next.some((voice) => voice.id === this.state.selectedVoice)) {
-            this.state.selectedVoice = next[0].id;
-          }
-          this.saveState();
-          this.refreshGrid();
+          const ids = new Set(visibleVoices(this.state.optionalVoices, this.state.hiddenCoreVoices).map((voice) => voice.id));
+          if (ids.has(id)) ids.delete(id);
+          else ids.add(id);
+          this.setVisiblePads(ids);
         });
         this.padButtons.set(id, button);
         buttons.appendChild(button);
@@ -1197,7 +1222,7 @@
         }
       });
       row.append(legend, buttons);
-      menu.appendChild(row);
+      menu.append(presets, row);
       panel.appendChild(menu);
       window.syncModuleMoreButtonState?.(panel.closest(".container"));
     }
@@ -3256,6 +3281,11 @@
       const voices = visibleVoices(this.state.optionalVoices, this.state.hiddenCoreVoices);
       const visibleIds = new Set(voices.map(({ id }) => id));
       this.elements.grid.setAttribute("aria-label", isPadMode ? `${voices.length} drum pads` : recording ? `${recording.name} hit editor` : "16-step drum sequencer");
+      this.padPresetButtons?.forEach(({ button, ids }) => {
+        const active = ids.length === visibleIds.size && ids.every((id) => visibleIds.has(id));
+        button.classList.toggle("button-on", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
       this.padButtons?.forEach((button, id) => {
         const shown = visibleIds.has(id);
         button.classList.toggle("button-on", shown);

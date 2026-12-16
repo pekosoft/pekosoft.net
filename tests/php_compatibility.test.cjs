@@ -382,6 +382,12 @@ test('Beta embeds its own promo with the Beta tools, icon and ending link', () =
   assert.equal(promo.diagnostics, '');
   const scenes = [...promo.body.matchAll(/data-demo-beta-tool="([^"]+)"/g)].map(match => match[1]);
   assert.deepEqual(scenes, cards);
+  assert.equal([...promo.body.matchAll(/data-beta-shape/g)].length, 4);
+  assert.match(promo.body, /data-duration="4000" data-demo-beta-tool="audio_player"/);
+  assert.match(promo.body, /<script src="\/js\/guitar_sound\.js\?v=\d+"><\/script>/);
+  const playerScene = promo.body.match(/data-demo-beta-tool="audio_player"[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.match(playerScene, /data-beta-press/);
+  assert.doesNotMatch(playerScene, /data-beta-(?:wave|head)/);
   assert.match(promo.body, /data-demo-slogan hidden>Beta<\/p>/);
   assert.doesNotMatch(promo.body, /data-demo-beta-ring|data-demo-beta-motion|#0080ff/i);
   for (const marker of ['meter', 'press', 'sector', 'node', 'related', 'hour', 'minute', 'second']) {

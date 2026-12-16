@@ -12,11 +12,14 @@
     <?php endforeach; ?>
     <?php break;
   case 'audio_player': ?>
-    <path data-beta-wave fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
-    <path data-beta-head d="M20 30V130" stroke="#fff" stroke-width="8"/>
-    <?php foreach ([94,256,416] as $x): ?>
-      <rect data-beta-press x="<?= $x - 55 ?>" y="196" width="110" height="120" rx="8" fill="none" stroke="#000" stroke-width="10" visibility="hidden"/>
-    <?php endforeach; ?>
+    <g data-beta-press visibility="hidden">
+      <rect x="27" y="187" width="137" height="138" fill="#000"/>
+      <path d="M54 298.5v-85l85 42.5z" fill="#fff"/>
+    </g>
+    <g data-beta-press visibility="hidden">
+      <rect x="184" y="187" width="143" height="138" fill="#000"/>
+      <path d="M213.5 213.5h40v85h-40zm45 0h40v85h-40z" fill="#fff"/>
+    </g>
     <?php break;
   case 'bpm_circle': ?>
     <path data-beta-sector fill="#000"/>
@@ -55,9 +58,10 @@
     <?php endfor; ?>
     <?php break;
   case 'icons': ?>
-    <?php foreach ([[112,112],[400,110],[112,400],[400,400]] as [$x,$y]): ?>
-      <circle data-beta-press cx="<?= $x ?>" cy="<?= $y ?>" r="41" fill="none" stroke="#000" stroke-width="10" visibility="hidden"/>
-    <?php endforeach; ?>
+    <g data-beta-shape><rect x="22" y="22" width="180" height="180" fill="#fff"/></g>
+    <g data-beta-shape><path d="M310 24h180l-90 180z" fill="#fff"/></g>
+    <g data-beta-shape><path d="M112 302l22 70h71l-57 44 22 70-58-43-58 43 22-70-57-44h71z" fill="#fff"/></g>
+    <g data-beta-shape><circle cx="400" cy="400" r="92" fill="#fff"/></g>
     <?php break;
   case 'notepad': ?>
     <rect x="134" y="62" width="244" height="390" fill="#fff"/>
@@ -79,8 +83,7 @@
     <?php endfor; ?>
     <?php break;
   case 'speech': ?>
-    <text data-beta-speech x="256" y="226" text-anchor="middle" font-size="66" font-weight="bold" fill="#000"></text>
-    <path data-beta-wave fill="none" stroke="#000" stroke-width="7" stroke-linecap="round"/>
+    <text data-beta-speech x="256" y="265" text-anchor="middle" font-size="66" font-weight="bold" fill="#000"></text>
     <?php break;
   case 'system': ?>
     <text x="112" y="155" font-size="24" font-weight="bold" fill="#000">CPU</text>

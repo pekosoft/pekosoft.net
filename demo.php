@@ -206,6 +206,11 @@ $betaPromo = ($_GET['variant'] ?? '') === 'beta';
     <noscript>Enable JavaScript to play the demo.</noscript>
   </main>
   <script src="/js/audio.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/audio.js'); ?>"></script>
+  <?php if ($betaPromo): ?>
+    <script src="/js/guitar_chords.js?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/guitar_chords.js') ?>"></script>
+    <script src="/js/guitar_sound.js?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/guitar_sound.js') ?>"></script>
+    <script src="/js/test_tones.js?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/test_tones.js') ?>"></script>
+  <?php endif; ?>
   <script src="/js/demo.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/demo.js'); ?>"></script>
 </body>
 

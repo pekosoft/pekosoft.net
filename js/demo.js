@@ -367,46 +367,134 @@
     }
   }
 
-  // Short tool-specific phrases share the same clock for sound and motion.
-  const betaPhrases = {
-    audio_calculator: ['click', 410, [48, 60, 67, 72]],
-    audio_player: ['triangle', 440, [48, 55, 60, 55]],
-    bpm_circle: ['sticks', 320, [60, 64, 64, 64, 67, 64, 64, 72]],
-    bpm_curve: ['sine', 330, [48, 52, 57, 60, 57, 52]],
-    circle_of_fifths: ['piano', 450, [60, 67, 62, 69]],
-    clock: ['sticks', 600, [55, 55, 55, 67]],
-    drum_machine: [['kick', 'hat', 'sticks', 'hat', 'kick', 'sticks'], 270, [36, 55, 55, 55, 36, 62]],
-    guitar: ['triangle', 145, [45, 52, 57, 60, 64]],
-    icons: ['click', 370, [57, 69, 60, 72]],
-    notepad: ['sticks', 230, [62, 64, 62, 67, 64]],
-    piano: ['piano', 310, [60, 64, 67, 71, 67]],
-    reference: ['triangle', 420, [48, 60, 67, 72]],
-    speech: ['triangle', 280, [59, 62, 56, 64, 59]],
-    system: ['square', 260, [48, 55, 60]],
-    tuner: ['sine', 520, [68, 69, 69]],
-    video_player: ['click', 340, [57, 60, 57, 65]],
-    visualizer: [['kick', 'hat', 'kick', 'hat', 'sticks'], 310, [36, 62, 40, 67, 65]]
+  // Shared timing for the visible actions in each Beta tool.
+  const betaScenes = {
+    audio_calculator: [410, 4], audio_player: [440, 4],
+    bpm_circle: [320, 8], bpm_curve: [950, 3], circle_of_fifths: [450, 4],
+    clock: [600, 4], drum_machine: [270, 6], guitar: [24, 5],
+    icons: [500, 4], notepad: [230, 8], piano: [310, 5],
+    reference: [420, 4], speech: [280, 5], system: [260, 3],
+    tuner: [520, 3], video_player: [340, 4], visualizer: [310, 5]
   };
   const betaPhraseLead = 180;
+  const pencilBuffers = new WeakMap();
 
-  function scheduleBetaPhrase(phrase, start, elapsed, audioNow) {
-    const [voice, spacing, notes] = phrase;
-    notes.forEach((midi, index) => {
-      const time = start + betaPhraseLead + index * spacing;
-      if (time < elapsed) return;
-      const tone = Array.isArray(voice) ? voice[index] : voice;
-      const percussive = ['click', 'kick', 'hat', 'sticks'].includes(tone);
-      const frequency = 440 * 2 ** ((midi - 69) / 12);
-      const event = window.playTransientSound({
-        audioContext, destinationNode: playbackGain, tone,
-        when: audioNow + (time - elapsed) / 1000,
-        gain: percussive ? 0.24 : tone === 'square' ? 0.048 : 0.13,
-        durationSec: percussive ? 0.12 : Math.min(0.42, spacing / 800),
-        pitchRatio: percussive ? frequency / 261.6256 : 1,
-        baseFrequencyHz: tone === 'kick' ? 48 : frequency
+  function playBetaBuffer(buffer, when, offset = 0, length = buffer.duration - offset, level = 1) {
+    if (!(length > 0)) return;
+    const source = audioContext.createBufferSource();
+    const gain = audioContext.createGain();
+    const edge = Math.min(0.008, length * 0.25);
+    source.buffer = buffer;
+    gain.gain.setValueAtTime(0, when);
+    gain.gain.linearRampToValueAtTime(level, when + edge);
+    gain.gain.setValueAtTime(level, when + length - edge);
+    gain.gain.linearRampToValueAtTime(0, when + length);
+    source.connect(gain);
+    gain.connect(playbackGain);
+    trackSource(source, [gain]);
+    source.start(when, offset, length);
+  }
+
+  function pencilScratch() {
+    if (pencilBuffers.has(audioContext)) return pencilBuffers.get(audioContext);
+    const rate = audioContext.sampleRate;
+    const buffer = audioContext.createBuffer(1, Math.round(rate * 0.2), rate);
+    const data = buffer.getChannelData(0);
+    let previous = 0, friction = 0;
+    for (let i = 0; i < data.length; i++) {
+      const noise = Math.random() * 2 - 1;
+      friction += 0.26 * (noise - previous - friction);
+      previous = noise;
+      const p = i / data.length;
+      const envelope = Math.sin(Math.PI * p) ** 2;
+      data[i] = friction * envelope * (0.52 + 0.48 * Math.sin(2 * Math.PI * (17 * p + 7 * p * p)) ** 2);
+    }
+    pencilBuffers.set(audioContext, buffer);
+    return buffer;
+  }
+
+  function scheduleBetaScene(slug, scene, start, elapsed, audioNow) {
+    const [spacing, count] = scene;
+    const at = ms => audioNow + (start + ms - elapsed) / 1000;
+    const beatTone = window.getDefaultBeatSound?.() || 'click';
+    const base = window.getTransientBaseFrequencyHz?.() || 880;
+    const a4 = Number(localStorage.getItem('global.a4_hz')) || 440;
+    const frequency = midi => a4 * 2 ** ((midi - 69) / 12);
+    const transient = (when, tone, hz, gain, durationSec) => {
+      const note = window.playTransientSound({
+        audioContext, destinationNode: playbackGain, when, tone,
+        pitchRatio: hz / base, baseFrequencyHz: base, gain, durationSec
       });
-      trackSource(event.stopNode);
-    });
+      if (note) trackSource(note.stopNode);
+    };
+
+    if (slug === 'audio_player' && window.PekoTestTones) {
+      // Audio Player's own mono 440 Hz test preset, between Play and Pause.
+      const end = start + 1500;
+      const begin = Math.max(elapsed, start + betaPhraseLead);
+      if (begin < end) {
+        const preset = window.PekoTestTones.createPresets()[1].preset;
+        const buffer = window.PekoTestTones.generateBuffer(audioContext, preset);
+        playBetaBuffer(buffer, audioNow + (begin - elapsed) / 1000,
+          (begin - start - betaPhraseLead) / 1000, (end - begin) / 1000, 0.48);
+      }
+      return;
+    }
+
+    if (slug === 'guitar' && window.PekoGuitarSound && typeof GuitarChords !== 'undefined') {
+      const { defaultChordFrets, createStringSample } = window.PekoGuitarSound;
+      const notes = defaultChordFrets.map((fret, i) => fret < 0 ? null : GuitarChords.strings[i] + fret)
+        .reverse().filter(midi => midi !== null);
+      notes.forEach((midi, index) => {
+        const time = start + betaPhraseLead + index * spacing;
+        const begin = Math.max(time, elapsed);
+        const offset = (begin - time) / 1000;
+        if (offset >= 1.6) return;
+        const buffer = createStringSample(audioContext, midi, a4, 1.6, 'acoustic');
+        playBetaBuffer(buffer, audioNow + (begin - elapsed) / 1000, offset, buffer.duration - offset, 0.82);
+      });
+      return;
+    }
+
+    for (let i = 0; i < count; i++) {
+      const offset = slug === 'notepad' ? 110 + 340 * i : betaPhraseLead + spacing * i;
+      if (start + offset < elapsed) continue;
+      const when = at(offset);
+      switch (slug) {
+        case 'audio_calculator':
+          transient(when, 'click', base, 0.12, 0.06);
+          break;
+        case 'bpm_circle':
+          transient(when, beatTone, i % 4 === 0 ? 1300 : 1000, 0.35, 0.06);
+          break;
+        case 'bpm_curve':
+          transient(when, beatTone, 440, 0.4, 0.06);
+          break;
+        case 'circle_of_fifths':
+          for (const interval of [0, 4, 7]) {
+            transient(when, 'piano', frequency([60, 67, 62, 65][i] + interval), 0.15, 0.38);
+          }
+          break;
+        case 'drum_machine': {
+          const voice = ['kick', 'hat', 'snare', 'hat', 'kick', 'snare'][i];
+          const [frequency, decay, tone, level] = {
+            kick: [55, 0.35, 0.48, 0.9], hat: [8000, 0.06, 0.78, 0.58], snare: [180, 0.2, 0.72, 0.78]
+          }[voice];
+          const hit = window.playDrumSound({
+            audioContext, destinationNode: playbackGain, when, voice, frequency, decay, tone, level, velocity: 0.56
+          });
+          hit.sources.forEach(source => trackSource(source));
+          break;
+        }
+        case 'notepad':
+          playBetaBuffer(pencilScratch(), when, 0, 0.18, 0.12);
+          break;
+        case 'piano':
+          transient(when, 'piano', frequency([60, 64, 67, 64, 60][i]), 0.32, 0.29);
+          break;
+        // Tools without audible actions in these scenes do not get substitute beeps.
+      }
+    }
   }
 
   const betaParts = new WeakMap();
@@ -424,7 +512,7 @@
     return `M${a} A${outside} ${outside} 0 0 1 ${b} L${c} A${inside} ${inside} 0 0 0 ${d} Z`;
   }
 
-  function renderBetaMotion(slide, time, phrase) {
+  function renderBetaMotion(slide, time, scene) {
     if (!betaParts.has(slide)) betaParts.set(slide, new Map());
     const parts = betaParts.get(slide);
     const find = name => {
@@ -439,9 +527,9 @@
     };
     const show = (node, visible) => attr(node, 'visibility', visible ? 'visible' : 'hidden');
     const press = index => find('press').forEach((node, i) => show(node, i === index));
-    const [, spacing, notes] = phrase;
+    const [spacing, count] = scene;
     const elapsed = Math.max(0, time - betaPhraseLead);
-    const step = Math.min(notes.length - 1, Math.floor(elapsed / spacing));
+    const step = Math.min(count - 1, Math.floor(elapsed / spacing));
     const contact = time >= betaPhraseLead && elapsed - step * spacing < Math.min(165, spacing * 0.8);
     const fraction = Math.min(1, time / 2700);
 
@@ -454,11 +542,7 @@
         break;
       }
       case 'audio_player': {
-        const playTime = Math.max(0, Math.min(time, 1500) - betaPhraseLead);
-        const x = 20 + 465 * playTime / (1500 - betaPhraseLead);
-        set('wave', 'd', betaWave.map((v, i) => `M${20 + 20 * i} ${80 - v}v${2 * v}`).join(' '));
-        set('head', 'transform', `translate(${x - 20} 0)`);
-        press(contact ? [0, -1, -1, 1][step] : -1);
+        press(time >= betaPhraseLead ? time < 1500 ? 0 : 1 : -1);
         break;
       }
       case 'bpm_circle': {
@@ -506,17 +590,25 @@
         press(contact ? [0, 6, 9, 7, 0, 10][step] : -1);
         break;
       case 'guitar': {
-        const fret = elapsed - step * spacing;
         find('string').forEach((node, i) => {
           const x = 245 + 4.6 * i, end = 231 + 10 * i;
-          const bend = i === step && contact ? 7 * Math.sin(fret / 12) * Math.max(0, 1 - fret / 130) : 0;
+          const sincePluck = time - betaPhraseLead - (4 - i) * spacing;
+          const bend = i < 5 && sincePluck >= 0
+            ? 6 * Math.sin(sincePluck / 13) * Math.exp(-sincePluck / 360)
+            : 0;
           attr(node, 'd', `M${x} 118 Q${(x + end) / 2 + bend} 264 ${end} 419`);
         });
         break;
       }
-      case 'icons':
-        press(time >= betaPhraseLead ? [0, 1, 2, 3][step] : -1);
+      case 'icons': {
+        const edits = [[18, 12], [-21, 19], [24, -18], [-15, -22]];
+        find('shape').forEach((shape, i) => {
+          const t = Math.max(0, Math.min(1, (time - betaPhraseLead - i * spacing) / 380));
+          const progress = t * t * (3 - 2 * t);
+          attr(shape, 'transform', `translate(${edits[i][0] * progress} ${edits[i][1] * progress})`);
+        });
         break;
+      }
       case 'notepad': {
         const typed = Math.min(8, fraction * 9);
         find('line').forEach((node, i) => attr(node, 'width', [220, 174, 202, 186, 218, 162, 207, 135][i] * Math.max(0, Math.min(1, typed - i))));
@@ -535,8 +627,6 @@
         break;
       case 'speech':
         find('speech')[0].textContent = 'Hello'.slice(0, time < betaPhraseLead ? 0 : step + 1);
-        set('wave', 'd', betaWave.slice(0, 18).map((v, i) =>
-          `M${110 + 17 * i} ${292 - v * (contact ? 0.61 : 0.18)}v${2 * v * (contact ? 0.61 : 0.18)}`).join(' '));
         break;
       case 'system':
         find('system').forEach((node, i) => {
@@ -584,9 +674,9 @@
     for (const slide of slides) {
       const end = start + Number(slide.dataset.duration);
       if (end > elapsed || (slide.contains(platter) && end + audioTailDuration > elapsed)) {
-        const betaPhrase = betaPhrases[slide.dataset.demoBetaTool];
-        if (betaPhrase) {
-          scheduleBetaPhrase(betaPhrase, start, elapsed, audioNow);
+        const betaTool = slide.dataset.demoBetaTool;
+        if (betaScenes[betaTool]) {
+          scheduleBetaScene(betaTool, betaScenes[betaTool], start, elapsed, audioNow);
         } else if (slide.contains(closingUrl)) {
           for (let index = 0; index < closingUrlLabel.length; index += 1) {
             const time = start + (index + 1) * typingInterval;
@@ -684,8 +774,8 @@
       slide.hidden = !(elapsed >= start && (elapsed < end || index === slides.length - 1));
       if (!slide.hidden) {
         const sceneTime = elapsed - start;
-        const betaPhrase = betaPhrases[slide.dataset.demoBetaTool];
-        if (betaPhrase) renderBetaMotion(slide, sceneTime, betaPhrase);
+        const betaScene = betaScenes[slide.dataset.demoBetaTool];
+        if (betaScene) renderBetaMotion(slide, sceneTime, betaScene);
         if (slide.contains(closingIcon)) {
           showingGrain = true;
           closingIcon.style.opacity = String(Math.max(0, Math.min(1,
@@ -714,7 +804,7 @@
         }
         const description = slide.querySelector('[data-demo-description]');
         if (description) {
-          const delay = betaPhrase ? 1600 : descriptionDelay;
+          const delay = descriptionDelay;
           slide.querySelector('h1').style.visibility = sceneTime < delay ? 'visible' : 'hidden';
           description.style.opacity = String(Math.max(0, Math.min(1,
             (sceneTime - delay) / descriptionFadeDuration

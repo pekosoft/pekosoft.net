@@ -84,10 +84,11 @@
           <div class="controls-knob"><button class="knob-control" type="button" id="speech-<?= $id ?>-knob" title="<?= $tooltip ?>" aria-label="<?= $label ?>"></button><span title="<?= $tooltip ?>"><?= $label ?></span></div>
         <?php endforeach; ?>
       </div>
-      <p id="speech-online" class="speech-note" hidden>Text you play may be sent to the voice provider. Pekosoft doesn’t receive it.</p>
       <p id="speech-status" class="speech-note" role="status" aria-live="polite" hidden></p>
     </div>
-    <div class="module-footer wrapper colored"></div>
+    <div class="module-footer wrapper colored">
+      <p id="speech-online" class="speech-note" hidden>Online voices may send the text you play to the voice provider. Pekosoft doesn’t receive it.</p>
+    </div>
   </div>
 
   <div id="playlist-container" class="container">

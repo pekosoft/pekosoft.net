@@ -29,6 +29,10 @@
 .speech-note[hidden] {
   display: none;
 }
+/* Keep the online-voice disclosure visible when optional footers are hidden. */
+body.speech-page.hide-module-footers #controls-container > .module-footer:has(> #speech-online:not([hidden])) {
+  display: flex;
+}
 .speech-playlist-data:not(.table-grid) {
   width: 100%;
   min-width: 748px;

@@ -238,10 +238,3 @@
   font-size: 14px;
   line-height: 1.25;
 }
-
-
-/* Keep the final Beta URL white; playback controls keep their blue on state. */
-.demo-beta .demo-url-typing[data-demo-url-color],
-.demo-beta .demo-url-typing[data-demo-url-color]:visited {
-  color: #fff;
-}

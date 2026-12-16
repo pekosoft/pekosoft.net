@@ -1,14 +1,11 @@
 <?php // Moving parts sit inside their original tool symbols, never on the whole icon. ?>
 <?php switch ($slug) {
   case 'audio_calculator': ?>
-    <rect x="110" y="61" width="292" height="246" fill="#000"/>
+    <rect x="110" y="61" width="292" height="123" fill="#000"/>
     <?php foreach ([128,192,288,352] as $column => $x): ?>
-      <?php for ($bit = 0; $bit < 4; $bit++): ?>
-        <rect x="<?= $x ?>" y="<?= 272 - 64 * $bit ?>" width="32" height="24" data-beta-meter="<?= $column ?>" data-bit="<?= $bit ?>" fill="#fff"/>
+      <?php for ($row = 0; $row < 2; $row++): ?>
+        <rect x="<?= $x ?>" y="<?= 144 - 64 * $row ?>" width="32" height="24" data-beta-meter="<?= $column ?>" data-bit="<?= $row ?>" fill="#fff"/>
       <?php endfor; ?>
-    <?php endforeach; ?>
-    <?php foreach ([[143,416],[256,416],[355,416]] as [$x,$y]): ?>
-      <rect data-beta-press x="<?= $x - 38 ?>" y="<?= $y - 44 ?>" width="76" height="88" rx="6" fill="none" stroke="#fff" stroke-width="7" visibility="hidden"/>
     <?php endforeach; ?>
     <?php break;
   case 'audio_player': ?>
@@ -17,19 +14,22 @@
       <path d="M54 298.5v-85l85 42.5z" fill="#fff"/>
     </g>
     <g data-beta-press visibility="hidden">
-      <rect x="184" y="187" width="143" height="138" fill="#000"/>
-      <path d="M213.5 213.5h40v85h-40zm45 0h40v85h-40z" fill="#fff"/>
+      <rect x="349" y="187" width="135" height="138" fill="#000"/>
+      <circle cx="416.5" cy="256" r="42.5" fill="#fff"/>
     </g>
     <?php break;
   case 'bpm_circle': ?>
-    <path data-beta-sector fill="#000"/>
-    <circle data-beta-beat cx="256" cy="256" r="24" fill="#fff"/>
+    <?php foreach ([8, 4, 2] as $division): ?>
+      <path data-beta-sector="<?= $division ?>" fill="#000"/>
+    <?php endforeach; ?>
+    <path data-beta-beat stroke="#fff" stroke-width="9" stroke-linecap="round"/>
     <?php break;
   case 'bpm_curve': ?>
-    <path data-beta-curve d="M48 341 Q150 341 256 171 Q362 341 464 341" fill="none" stroke="#fff" stroke-width="34" stroke-linecap="round"/>
-    <circle data-beta-node cx="48" cy="341" r="46" fill="#fff"/>
-    <circle data-beta-node cx="256" cy="171" r="46" fill="#fff"/>
-    <circle data-beta-node cx="464" cy="341" r="46" fill="#fff"/>
+    <path data-beta-curve fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+    <path data-beta-curve-played fill="none" stroke="#fff" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle data-beta-node r="42" fill="#fff"/>
+    <circle data-beta-node r="42" fill="#fff"/>
+    <circle data-beta-node r="42" fill="#fff"/>
     <?php break;
   case 'circle_of_fifths': ?>
     <path data-beta-related fill="#000"/><path data-beta-related fill="#000"/><path data-beta-related fill="#000"/>

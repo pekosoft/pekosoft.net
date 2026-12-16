@@ -377,6 +377,75 @@
     tuner: [520, 3], video_player: [340, 4], visualizer: [310, 5]
   };
   const betaPhraseLead = 180;
+  const demoCurvePoints = [[0, 90], [1.8, 160], [4, 96]];
+  const demoCurveDuration = demoCurvePoints[demoCurvePoints.length - 1][0];
+  const demoCurveReferenceHz = 440;
+
+  function demoCurveBpmAt(time) {
+    const right = time <= demoCurvePoints[1][0] ? 1 : 2;
+    const [start, from] = demoCurvePoints[right - 1];
+    const [end, to] = demoCurvePoints[right];
+    const ratio = Math.max(0, Math.min(1, (time - start) / (end - start)));
+    // BPM Curve's default sinusoid interpolation, shared here by the drawing and sound.
+    return from + (to - from) * (1 - Math.cos(Math.PI * ratio)) / 2;
+  }
+
+  function demoCurveBeatTimes() {
+    const times = [0];
+    const step = demoCurveDuration / 320;
+    let previousBpm = demoCurveBpmAt(0), beats = 0, nextBeat = 1;
+    for (let i = 1; i <= 320; i++) {
+      const time = step * i;
+      const bpm = demoCurveBpmAt(time);
+      const increment = (previousBpm + bpm) * step / 120;
+      while (beats + increment >= nextBeat) {
+        times.push(time - step + step * (nextBeat - beats) / increment);
+        nextBeat += 1;
+      }
+      beats += increment;
+      previousBpm = bpm;
+    }
+    return times;
+  }
+
+  const demoCurveX = time => 48 + 416 * time / demoCurveDuration;
+  const demoCurveY = bpm => 410 - (bpm - 60) * 2.38;
+
+  function demoCurvePath(end) {
+    if (end <= 0) return '';
+    const count = Math.max(1, Math.ceil(end * 40));
+    return Array.from({ length: count + 1 }, (_, i) => {
+      const time = end * i / count;
+      return `${i ? 'L' : 'M'}${demoCurveX(time).toFixed(2)} ${demoCurveY(demoCurveBpmAt(time)).toFixed(2)}`;
+    }).join(' ');
+  }
+
+  const fullDemoCurvePath = demoCurvePath(demoCurveDuration);
+
+  function scheduleDemoCurveTone(start, elapsed, audioNow) {
+    const begin = Math.max(start, elapsed);
+    const offset = (begin - start) / 1000;
+    const remaining = demoCurveDuration - offset;
+    if (remaining <= 0) return;
+    const when = audioNow + (begin - elapsed) / 1000;
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    const size = Math.max(2, Math.ceil(remaining * 100) + 1);
+    const frequencies = Float32Array.from({ length: size }, (_, i) =>
+      demoCurveReferenceHz * demoCurveBpmAt(offset + remaining * i / (size - 1)) / 120);
+    const edge = Math.min(0.01, remaining / 4);
+    oscillator.type = 'sine';
+    oscillator.frequency.setValueCurveAtTime(frequencies, when, remaining);
+    gain.gain.setValueAtTime(0, when);
+    gain.gain.linearRampToValueAtTime(0.08, when + edge);
+    gain.gain.setValueAtTime(0.08, when + remaining - edge);
+    gain.gain.linearRampToValueAtTime(0, when + remaining);
+    oscillator.connect(gain);
+    gain.connect(playbackGain);
+    trackSource(oscillator, [gain]);
+    oscillator.start(when);
+    oscillator.stop(when + remaining);
+  }
   const pencilBuffers = new WeakMap();
 
   function playBetaBuffer(buffer, when, offset = 0, length = buffer.duration - offset, level = 1) {
@@ -428,6 +497,25 @@
       if (note) trackSource(note.stopNode);
     };
 
+    if (slug === 'bpm_curve') {
+      for (const beat of demoCurveBeatTimes()) {
+        const offset = 1000 * beat;
+        if (start + offset >= elapsed && beat < demoCurveDuration) {
+          transient(at(offset), beatTone, demoCurveReferenceHz, 0.4, 0.06);
+        }
+      }
+      scheduleDemoCurveTone(start, elapsed, audioNow);
+      return;
+    }
+
+    if (slug === 'bpm_circle') {
+      for (let step = 0; step < 8; step++) {
+        const offset = step * 500;
+        if (start + offset >= elapsed) transient(at(offset), beatTone, 1200, 0.35, 0.06);
+      }
+      return;
+    }
+
     if (slug === 'audio_player' && window.PekoTestTones) {
       // Audio Player's own mono 440 Hz test preset, between Play and Pause.
       const end = start + 1500;
@@ -461,15 +549,6 @@
       if (start + offset < elapsed) continue;
       const when = at(offset);
       switch (slug) {
-        case 'audio_calculator':
-          transient(when, 'click', base, 0.12, 0.06);
-          break;
-        case 'bpm_circle':
-          transient(when, beatTone, i % 4 === 0 ? 1300 : 1000, 0.35, 0.06);
-          break;
-        case 'bpm_curve':
-          transient(when, beatTone, 440, 0.4, 0.06);
-          break;
         case 'circle_of_fifths':
           for (const interval of [0, 4, 7]) {
             transient(when, 'piano', frequency([60, 67, 62, 65][i] + interval), 0.15, 0.38);
@@ -535,35 +614,38 @@
 
     switch (slide.dataset.demoBetaTool) {
       case 'audio_calculator': {
-        const pressIndex = [0, 1, 1, 2][step];
-        press(contact ? pressIndex : -1);
-        const values = [[1, 2, 1, 1], [2, 3, 2, 1], [1, 2, 1, 0], [3, 4, 3, 2]][step];
+        const values = [[1, 2, 1, 1], [2, 2, 1, 0], [1, 0, 1, 2], [2, 1, 2, 1]][step];
         find('meter').forEach(bit => show(bit, Number(bit.dataset.bit) < values[Number(bit.dataset.betaMeter)]));
         break;
       }
       case 'audio_player': {
-        press(time >= betaPhraseLead ? time < 1500 ? 0 : 1 : -1);
+        const running = time >= betaPhraseLead && time < 1500;
+        find('press').forEach(node => show(node, running));
         break;
       }
       case 'bpm_circle': {
-        // The active division changes; none of the circles rotate.
-        const angle = 22.5 + 45 * step;
-        set('sector', 'd', annularSector(angle, 17, 207, 252));
-        point(find('beat')[0], ...polarPoint(43, angle));
+        // Hold the current sector on each ring until its next note division begins.
+        const phase = Math.min(0.99999, time / 4000);
+        const rings = { 8: [201, 252], 4: [138, 184], 2: [67, 120] };
+        find('sector').forEach(node => {
+          const division = Number(node.dataset.betaSector);
+          const held = Math.floor(phase * division);
+          const sectorAngle = 360 / division;
+          const [inside, outside] = rings[division];
+          attr(node, 'd', annularSector((held + 0.5) * sectorAngle, sectorAngle / 2 - 5, inside, outside));
+          attr(node, 'data-held-segment', held);
+        });
+        const [x, y] = polarPoint(53, phase * 360);
+        set('beat', 'd', `M256 256 L${x} ${y}`);
         break;
       }
       case 'bpm_curve': {
-        const poses = [[[48,341],[256,171],[464,341]], [[48,263],[256,171],[464,341]],
-          [[48,263],[296,110],[464,341]], [[48,263],[296,110],[464,239]]];
-        const segment = Math.min(2, Math.floor(time / 950));
-        const progress = Math.min(1, Math.max(0, (time % 950 - 150) / 640));
-        const t = progress ** 2 * (3 - 2 * progress);
-        const nodes = poses[segment].map((p, i) => p.map((v, j) => v + (poses[segment + 1][i][j] - v) * t));
-        if (time >= 2850) nodes.splice(0, 3, ...poses[3]);
-        const [[x1,y1],[x2,y2],[x3,y3]] = nodes;
-        const mid1 = (x1 + x2) / 2, mid2 = (x2 + x3) / 2;
-        set('curve', 'd', `M${x1} ${y1} C${mid1} ${y1} ${mid1} ${y2} ${x2} ${y2} C${mid2} ${y2} ${mid2} ${y3} ${x3} ${y3}`);
-        find('node').forEach((node, i) => point(node, ...nodes[i]));
+        set('curve', 'd', fullDemoCurvePath);
+        set('curve-played', 'd', demoCurvePath(Math.min(demoCurveDuration, time / 1000)));
+        find('node').forEach((node, i) => {
+          const [at, bpm] = demoCurvePoints[i];
+          point(node, demoCurveX(at), demoCurveY(bpm));
+        });
         break;
       }
       case 'circle_of_fifths': {

@@ -2778,12 +2778,12 @@ a:has(> svg.icons) {
     #controls-container > .controls > .controls-knobs.wrapper > .controls-knob {
       flex: 1 1 0;
       min-inline-size: var(--size2);
-      max-inline-size: 188px;
+      max-inline-size: 196px;
       text-align: center;
     }
 
     #controls-container > .controls > .controls-knobs.wrapper .knob-control {
-      inline-size: clamp(var(--size2), min(100%, 100cqh - 2lh - 4px), 188px);
+      inline-size: clamp(var(--size2), min(100%, 100cqh - 2lh - 4px), 196px);
       block-size: auto;
       aspect-ratio: 1;
       overflow: hidden;

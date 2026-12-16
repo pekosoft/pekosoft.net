@@ -8,7 +8,7 @@
 }
 
 .clock-views {
-  container: clock-instrument controls / size;
+  container: clock-instrument / size;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
@@ -79,15 +79,33 @@
   color: var(--color1);
 }
 
-/* Keep the time and fields above the space used for the responsive knobs. */
+/* Center the display, fields and knobs together without hiding them on short screens. */
 #countdown-mode-view {
-  align-content: start;
-  grid-template-rows: auto auto minmax(calc(var(--size2) + 2lh + 20px), 1fr);
+  align-content: safe center;
   gap: clamp(8px, 3cqh, 24px);
 }
 
-#countdown-mode-view > .controls-knobs {
-  align-self: stretch;
+#countdown-mode-view .controls-knobs {
+  --countdown-knob-size: clamp(var(--size2), min(22cqw, 28cqh), 128px);
+  --countdown-knob-column: max(5em, calc(var(--countdown-knob-size) + 8px));
+  flex-wrap: wrap;
+  column-gap: clamp(8px, 4cqw, 64px);
+  row-gap: 8px;
+}
+
+#countdown-mode-view .controls-knob {
+  flex: 0 1 var(--countdown-knob-column);
+  min-inline-size: min(100%, var(--countdown-knob-column));
+}
+
+#countdown-mode-view .knob-control {
+  inline-size: var(--countdown-knob-size);
+  block-size: var(--countdown-knob-size);
+  overflow: hidden;
+}
+
+#countdown-mode-view .knob-control::before {
+  clip-path: none;
 }
 
 #countdown-mode-view.countdown-alarm {

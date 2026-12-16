@@ -2025,6 +2025,30 @@ test('Unchanged gestures leave history intact and typed fields commit normally',
   assert.equal(machine.controlEdit, null);
 });
 
+test('Playable pads, sound buttons and step cells opt out of Button Text mode', () => {
+  const { machine, context } = createEditor();
+  const makeElement = () => ({
+    dataset: {}, classList: { toggle() {}, add() {} }, children: [],
+    appendChild(child) { this.children.push(child); },
+    setAttribute() {}
+  });
+  context.document.createElement = makeElement;
+  machine.elements.grid = {
+    ...makeElement(),
+    querySelectorAll: () => [],
+    style: { setProperty() {} }
+  };
+  machine.buildGrid();
+  for (const bank of machine.elements.grid.children) {
+    for (const [type, count] of [['voice-trigger', 4], ['voice-mute', 4], ['step-button', 32]]) {
+      const cells = bank.children.filter(cell => cell.className?.split(' ').includes(type));
+      assert.equal(cells.length, count);
+      cells.forEach(cell => assert.match(cell.className, /\bicon-only\b/));
+    }
+    assert.match(bank.children.find(cell => cell.className?.startsWith('voice-mute')).innerHTML, /class="icons"/);
+  }
+});
+
 test('Hit edits retain existing banks, cells and hit elements instead of rebuilding Grid', () => {
   const { machine, context } = createEditor();
   const banks = [{}, {}];

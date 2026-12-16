@@ -167,6 +167,14 @@
   </div>
 </div>
 
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#copy"></use></svg>
+  <div class="justify">
+    <h1>Copy <span class="object">button</span></h1>
+    Copies the current chord details.
+  </div>
+</div>
+
 <div class="feature-row module">
   <svg class="standard-image-help"><use href="/icons.svg#view_list"></use></svg>
   <div class="justify">
@@ -188,14 +196,6 @@
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#delete"></use></svg>
   <div class="justify"><h1>Remove saved chord <span class="object">button</span></h1>Removes that chord from Playlist without changing the fretboard.
-  </div>
-</div>
-
-<div class="feature-row border">
-  <svg class="standard-image-help"><use href="/icons.svg#copy"></use></svg>
-  <div class="justify">
-    <h1>Copy <span class="object">button</span></h1>
-    Copies the current chord details.
   </div>
 </div>
 

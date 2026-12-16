@@ -2764,8 +2764,38 @@ a:has(> svg.icons) {
   -webkit-user-select: none;
 }
 
+/* On compact and touch screens, each grid cell gives its knob a size budget. */
+@media (width < 800px), (hover: none), (pointer: coarse) {
+  #controls-container > .controls > .controls-knobs.wrapper {
+    display: grid;
+    flex: 1 0 auto;
+    grid-template-columns: repeat(auto-fit, minmax(min(64px, 100%), 1fr));
+    grid-auto-rows: minmax(calc(var(--size2) + 2lh + 4px), 1fr);
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  #controls-container > .controls > .controls-knobs.wrapper > .controls-knob {
+    container-type: size;
+    justify-content: center;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  #controls-container > .controls > .controls-knobs.wrapper .knob-control {
+    inline-size: clamp(var(--size2), min(75%, 100cqh - 2lh - 8px), 128px);
+    block-size: auto;
+    aspect-ratio: 1;
+    overflow: hidden;
+  }
+
+  #controls-container > .controls > .controls-knobs.wrapper .knob-control::before {
+    clip-path: none;
+  }
+}
+
 /* Let desktop Controls use the space remaining below the buttons and sliders.
-   Keep the existing compact layout for phones and touch-primary devices. */
+   Use the wider horizontal spacing on desktop. */
 @media (min-width: 800px) and (hover: hover) and (pointer: fine) {
   @container controls (min-width: 480px) {
     #controls-container > .controls > .controls-knobs.wrapper {

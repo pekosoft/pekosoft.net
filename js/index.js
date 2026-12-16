@@ -1294,7 +1294,7 @@ function setupStatusBars() {
       textNode.textContent = 'Back: Previous page.';
     };
 
-    if (bar.classList.contains('footer-status')) {
+    if (bar.classList?.contains('footer-status')) {
       root.addEventListener('pekosoft:status-feedback', (event) => {
         const message = event.detail?.message;
         if (typeof message !== 'string' || !message.trim()) return;

@@ -1,7 +1,6 @@
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const path = require('node:path');
-const { readFileSync } = require('node:fs');
 const test = require('node:test');
 
 const root = path.join(__dirname, '..');
@@ -54,7 +53,12 @@ test('section links ignore hidden rows and disambiguate repeated escaped heading
 
 test('overview Help links every tool in landing-page order', () => {
   for (const release of ['index', 'beta']) {
-    const landing = readFileSync(path.join(root, release + '.php'), 'utf8');
+    const landing = execFileSync('php', ['-r', `
+      $_SERVER['DOCUMENT_ROOT'] = $argv[1];
+      $_SERVER['REQUEST_URI'] = $argv[2] === 'index' ? '/' : '/beta';
+      $_SERVER['SCRIPT_NAME'] = '/' . $argv[2] . '.php';
+      $_SERVER['REQUEST_METHOD'] = 'GET';
+      require $argv[1] . '/' . $argv[2] . '.php';`, root, release], { encoding: 'utf8' });
     const cards = [...landing.matchAll(/<a href="(\/[a-z_]+)" title="([^"]+)"/g)]
       .map(([, href, title]) => [href, title]);
     assert.ok(cards.length > 0);

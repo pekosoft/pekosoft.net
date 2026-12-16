@@ -377,7 +377,16 @@ test('TOC omits Demo and Share stays in Settings on official and beta pages', ()
     assert.equal(result.diagnostics, '', file);
     const toc = result.body.slice(result.body.indexOf('<div id="toc"'), result.body.indexOf('<div id="settings-menu-container"'));
     assert.doesNotMatch(toc, /data-href="\/demo"/, file);
-    assert.match(toc, /data-href="\/buy_us_coffee"[\s\S]*data-href="\/contact"[\s\S]*data-href="\/updates"/, file);
+    const beta = file === 'beta.php' || file.endsWith('audio_player.php');
+    for (const href of ['/buy_us_coffee', '/contact', '/updates']) {
+      assert.equal(toc.includes(`data-href="${href}"`), !beta, `${file}: ${href}`);
+    }
+    if (beta) {
+      assert.match(toc, /data-href="\/beta" data-front-page-icon="beta"/, file);
+      assert.doesNotMatch(toc, /data-href="\/"/, file);
+    } else {
+      assert.match(toc, /data-href="\/" title="Pekosoft"/, file);
+    }
     assert.match(result.body, /id="settings-panel"[\s\S]*id="toggle-fullscreen-button"[\s\S]*id="share-settings-button"[\s\S]*id="play-site-button"/, file);
     const shareButton = result.body.match(/<button id="share-settings-button"[^>]*>/)[0];
     assert.doesNotMatch(shareButton, /data-href=/, file);

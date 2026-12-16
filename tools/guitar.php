@@ -136,7 +136,6 @@
     <div class="module-footer wrapper colored">
       <button id="guitar-save" type="button" class="square" title="Save chord"><svg class="icons" aria-hidden="true"><use href="/icons.svg#save" /></svg><span class="button-text">Save chord</span></button>
       <button id="guitar-copy" type="button" class="square" title="Copy chord"><svg class="icons" aria-hidden="true"><use href="/icons.svg#copy" /></svg><span class="button-text">Copy</span></button>
-      <span id="guitar-status" role="status"></span>
     </div>
   </div>
 

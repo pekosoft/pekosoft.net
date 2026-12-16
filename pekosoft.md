@@ -577,7 +577,7 @@ This rule applies to button tooltips and any other hover text that describes a s
 Global status confirmation rule:
 
 - Confirm a completed action when its result is not obvious where the person acted: Copy, Set that applies across tools, and a recording saved to Playlist. Add or Save can also use the bar when the resulting item or saved state is out of sight.
-- Confirm only after the clipboard write or save succeeds. Keep durable warnings and errors that require action with the relevant control. Play, active Record, buttons that visibly toggle, and ordinary field or knob changes do not need a second confirmation.
+- Confirm only after the clipboard write or save succeeds. Show errors from an action in the global status bar too, with a useful next step where possible. Keep persistent notices (such as an online-voice privacy disclosure) separate. Play, active Record, buttons that visibly toggle, and ordinary field or knob changes do not need a second confirmation.
 - Use the shared global status bar for short action confirmations, not new text that moves a module's content. Keep hover and focus descriptions separate.
 
 Tooltip placement rule:

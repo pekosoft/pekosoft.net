@@ -178,7 +178,6 @@
   const saved = document.getElementById('guitar-saved');
   const recall = document.getElementById('guitar-recall');
   const remove = document.getElementById('guitar-remove');
-  const status = document.getElementById('guitar-status');
   const frets = () => selected.map(button => Number(button.dataset.fret));
   const openStrings = () => tunings[tuning.value] || tunings.standard;
   const validTuning = key => Object.hasOwn(tunings, key);
@@ -306,7 +305,7 @@
 
   function storeChords() {
     try { localStorage.setItem('guitar.chords', JSON.stringify(savedChords)); return true; }
-    catch (_) { status.textContent = 'Browser storage is unavailable.'; return false; }
+    catch (_) { window.PekoStatus?.show('Browser storage is unavailable.'); return false; }
   }
 
   function renderShapeMenu() {
@@ -445,13 +444,12 @@
 
   document.getElementById('guitar-save').addEventListener('click', () => {
     const shape = frets();
-    if (shape.every(n => n < 0)) { status.textContent = 'Select a string first.'; return; }
-    if (savedChords.length >= 100) { status.textContent = 'Remove a saved chord first.'; return; }
+    if (shape.every(n => n < 0)) { window.PekoStatus?.show('Select a string first.'); return; }
+    if (savedChords.length >= 100) { window.PekoStatus?.show('Remove a saved chord first.'); return; }
     savedChords.push({ name: chordName, tuning: tuning.value, capo: capo(), frets: shape });
     const persisted = storeChords();
     showSaved(savedChords.length - 1);
     if (persisted) {
-      status.textContent = '';
       window.PekoStatus?.show('Chord saved.');
     }
   });
@@ -474,7 +472,7 @@
     chart.frets.forEach((fret, string) => select(grid.querySelector('[data-string="' + string + '"][data-fret="' + fret + '"]')));
     clearShapes(); describe();
     resetFretHistory();
-    status.textContent = 'Chord recalled.';
+    window.PekoStatus?.show('Chord recalled.');
   });
   remove.addEventListener('click', () => {
     const index = Number(saved.value);
@@ -482,15 +480,14 @@
     savedChords.splice(index, 1);
     const persisted = storeChords();
     showSaved(index);
-    if (persisted) status.textContent = 'Chord removed.';
+    if (persisted) window.PekoStatus?.show('Chord removed.');
   });
   document.getElementById('guitar-copy').addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(panel.value);
-      status.textContent = '';
       window.PekoStatus?.show('Chord copied.');
     }
-    catch (_) { panel.focus(); panel.select(); status.textContent = 'Text selected. Copy it with your keyboard.'; }
+    catch (_) { panel.focus(); panel.select(); window.PekoStatus?.show('Text selected. Copy it with your keyboard.'); }
   });
 
 
@@ -531,7 +528,7 @@
     button: document.getElementById('guitar-record-audio'),
     getSource: () => useAudio() ? { audio, source: volumeGain } : null,
     filename: 'pekosoft_guitar',
-    onStatus: message => { status.textContent = message; }
+    onStatus: message => { window.PekoStatus?.show(message); }
   });
 
   function createStringSample(context, midi, a4, duration, soundType) {
@@ -866,7 +863,7 @@
   openInAudioPlayer.addEventListener('click', event => {
     if (event.ctrlKey || event.metaKey || openInAudioPlayer.disabled) return;
     if (isRecording()) {
-      status.textContent = 'Stop recording before opening Audio Player.';
+      window.PekoStatus?.show('Stop recording before opening Audio Player.');
       return;
     }
     const notes = currentStrumNotes();

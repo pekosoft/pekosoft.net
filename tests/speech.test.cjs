@@ -1,12 +1,23 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { englishVoice, voiceKey, speechChunks, normalizeSettings, countWords, formatAddedTimestamp } = require('../js/speech.js');
+const { englishVoice, voiceKey, speechChunks, normalizeSettings, countWords, formatAddedTimestamp, speechPlayback } = require('../js/speech.js');
 
 test('lists English locales without falling back to other voices', () => {
   for (const lang of ['en', 'EN-us', 'en-GB', 'en-AU', 'en_US']) assert.ok(englishVoice({lang}));
   for (const lang of ['nb-NO', 'no', 'de', 'eng', '', null]) assert.ok(!englishVoice({lang}));
   assert.notEqual(voiceKey({name: 'Alex', lang: 'en-US', localService: true}),
     voiceKey({name: 'Alex', lang: 'en-US', localService: false}));
+});
+
+test('Play reads the placeholder only when the editor has no text', () => {
+  const editor = { value: '', placeholder: 'Type or paste text to speak.', selectionStart: 0, selectionEnd: 0 };
+  assert.deepEqual(speechPlayback(editor), {text: editor.placeholder, source: null});
+  assert.equal(editor.value, '');
+  editor.value = 'Hello Peko';
+  assert.equal(speechPlayback(editor).text, editor.value);
+  editor.selectionStart = 6;
+  editor.selectionEnd = 10;
+  assert.deepEqual(speechPlayback(editor), {text: 'Peko', source: {text: 'Hello Peko', start: 6, end: 6}});
 });
 
 test('splits long text without losing or repeating selections or splitting surrogate pairs', () => {

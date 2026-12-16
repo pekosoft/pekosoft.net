@@ -6,6 +6,16 @@
   const defaults = { voice: '', speed: 1, pitch: 1, volume: 100 };
   const settingsKey = 'speech.settings';
 
+  function speechPlayback({value, placeholder, selectionStart, selectionEnd}) {
+    if (!value.trim()) return {text: placeholder, source: null};
+    const hasSelection = selectionStart !== selectionEnd;
+    const start = hasSelection ? selectionStart : 0;
+    return {
+      text: hasSelection ? value.slice(start, selectionEnd) : value,
+      source: {text: value, start, end: start}
+    };
+  }
+
   function speechChunks(text, limit = 120) {
     const chunks = [];
     while (text.length > limit) {
@@ -60,7 +70,7 @@
   }
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { englishVoice, voiceKey, speechChunks, normalizeSettings, countWords, formatAddedTimestamp };
+    module.exports = { englishVoice, voiceKey, speechChunks, normalizeSettings, countWords, formatAddedTimestamp, speechPlayback };
   }
   if (typeof document === 'undefined') return;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initialize);
@@ -272,7 +282,7 @@
       const previewing = Boolean(current?.preview);
       const reading = Boolean(current && !previewing);
       setToggle('play', reading && !current.paused);
-      setDisabled('play', !reading && !(voice && hasText));
+      setDisabled('play', !reading && !(voice && speechPlayback(editor).text.trim()));
       setDisabled('stop', !current);
       setToggle('preview', previewing);
       setDisabled('preview', !previewing && !voice);
@@ -684,8 +694,8 @@
     });
     get('play').addEventListener('click', () => {
       if (!current || current.preview) {
-        const startIndex = editor.selectionStart === editor.selectionEnd ? 0 : editor.selectionStart;
-        return start(chosenText(), settings, {source: {text: editor.value, start: startIndex, end: startIndex}});
+        const {text, source} = speechPlayback(editor);
+        return start(text, settings, {source});
       }
       current.paused = !current.paused;
       syncSound();

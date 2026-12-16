@@ -1,7 +1,7 @@
 <?php
 $features = [
   ['speech', 'General', '', 'Speech reads text aloud using English voices available in the browser.'],
-  ['tool', 'Instrument', 'module', 'Type or paste text. Play reads the selection or the whole editor when no text is selected.'],
+  ['tool', 'Instrument', 'module', 'Type or paste text. Play reads the selection or the whole editor when no text is selected. When the editor is empty, Play reads the placeholder without adding it to the editor.'],
   ['paste', 'Paste', 'button', 'Inserts clipboard text at the cursor or replaces the selection. If clipboard access is blocked, paste directly into Instrument.'],
   ['copy', 'Copy', 'button', 'Copies the selection or the whole editor when no text is selected.'],
   ['delete', 'Clear', 'button', 'Clears the editor without removing saved playlist entries.'],

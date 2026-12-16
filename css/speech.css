@@ -29,9 +29,17 @@
 .speech-note[hidden] {
   display: none;
 }
-/* Keep the online-voice disclosure visible when optional footers are hidden. */
-body.speech-page.hide-module-footers #controls-container > .module-footer:has(> #speech-online:not([hidden])) {
+/* Keep the same footer height for either voice type, including when the notice wraps. */
+body.speech-page #controls-container > .module-footer:has(> #speech-online) {
   display: flex;
+}
+#speech-online[hidden] {
+  display: block;
+  visibility: hidden;
+}
+/* Keep the privacy disclosure visible even when optional footers are hidden. */
+body.speech-page.hide-module-footers #controls-container > .module-footer:has(> #speech-online[hidden]) {
+  visibility: hidden;
 }
 .speech-playlist-data:not(.table-grid) {
   width: 100%;

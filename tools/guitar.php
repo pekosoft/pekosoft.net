@@ -137,6 +137,8 @@
             <th scope="col" class="guitar-col-capo">Capo</th>
             <th scope="col">Tuning</th>
             <th scope="col" class="recording-col-added">Date added</th>
+            <th scope="col" class="guitar-col-action" title="Download WAV" aria-label="Download"><svg class="icons" aria-hidden="true"><use href="/icons.svg#download" /></svg></th>
+            <th scope="col" class="guitar-col-action" title="Open in Audio Player" aria-label="Open in Audio Player"><svg class="icons" aria-hidden="true"><use href="/icons.svg#player" /></svg></th>
             <th scope="col" class="recording-col-remove" title="Remove saved chord" aria-label="Remove"><svg class="icons" aria-hidden="true"><use href="/icons.svg#delete" /></svg></th>
           </tr></thead>
           <tbody id="guitar-saved-chords"></tbody>

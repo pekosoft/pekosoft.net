@@ -194,6 +194,16 @@
 </div>
 
 <div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#download"></use></svg>
+  <div class="justify"><h1>Download saved chord <span class="object">button</span></h1>Downloads one strum of the saved chord as a WAV.</div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#player"></use></svg>
+  <div class="justify"><h1>Open saved chord in Audio Player <span class="object">button</span></h1>Opens that same WAV in Pekosoft Audio Player without a separate download.</div>
+</div>
+
+<div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#delete"></use></svg>
   <div class="justify"><h1>Remove saved chord <span class="object">button</span></h1>Removes that chord from Playlist without changing the fretboard.
   </div>

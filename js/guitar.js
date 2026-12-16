@@ -301,7 +301,7 @@
     if (!savedChords.length) {
       const row = document.createElement('tr');
       const cell = document.createElement('td');
-      cell.colSpan = 8;
+      cell.colSpan = 10;
       cell.textContent = 'No saved chords.';
       row.append(cell);
       rows.append(row);
@@ -323,7 +323,13 @@
         button.title = label;
         button.setAttribute('aria-label', label + ': ' + chart.name);
         button.dataset.helpEntry = label;
-        button.dataset.statusLabel = action === 'play' ? 'Play' : 'Remove';
+        button.dataset.statusLabel = {
+          play: 'Play', download: 'Download WAV', audioPlayer: 'Open in Audio Player', remove: 'Remove'
+        }[action];
+        if (action === 'download' || action === 'audioPlayer') {
+          button.disabled = !OfflineContext || !chart.frets.some(fret => fret >= 0);
+          button.classList.toggle('grey', button.disabled);
+        }
         button.dataset.chordAction = action;
         button.dataset.chordIndex = String(index);
         button.innerHTML = '<svg class="icons" aria-hidden="true"><use href="/icons.svg#' + icon + '" /></svg>';
@@ -338,6 +344,8 @@
       addCell(chordTuningNames.get(chart.tuning) ?? chart.tuning);
       const hasDate = Number.isFinite(chart.addedAt) && chart.addedAt > 0 && chart.addedAt <= 8.64e15;
       addCell(hasDate ? chordDateFormat.format(chart.addedAt) : '—', 'recording-col-added');
+      addAction('download', 'Download saved chord', 'download', 'guitar-col-action');
+      addAction('audioPlayer', 'Open saved chord in Audio Player', 'player', 'guitar-col-action');
       addAction('remove', 'Remove saved chord', 'delete', 'recording-col-remove');
       rows.append(row);
     });
@@ -513,6 +521,11 @@
       playSavedChord(chart);
       return;
     }
+    if (action.dataset.chordAction === 'download' || action.dataset.chordAction === 'audioPlayer') {
+      exportSavedChord(chart, action);
+      return;
+    }
+    if (action.dataset.chordAction !== 'remove') return;
     savedChords.splice(index, 1);
     if (!storeChords()) { savedChords.splice(index, 0, chart); return; }
     showSaved();
@@ -901,14 +914,9 @@
   document.getElementById('guitar-strum').addEventListener('click', playShape);
   const isRecording = () => ['guitar-record', 'guitar-record-audio'].some(id =>
     document.getElementById(id).getAttribute('aria-pressed') === 'true');
-  openInAudioPlayer.addEventListener('click', event => {
-    if (event.ctrlKey || event.metaKey || openInAudioPlayer.disabled) return;
-    if (isRecording()) {
-      window.PekoStatus?.show('Stop recording before opening Audio Player.');
-      return;
-    }
-    const notes = currentStrumNotes();
-    if (!notes.length) return;
+  function chordWav(shape, strings, capoFret) {
+    const notes = strumNotes(shape, strings, capoFret);
+    if (!notes.length) return null;
     const settings = {
       a4: Number(localStorage.getItem('global.a4_hz')) || 440,
       duration: Number(sustain.value),
@@ -916,10 +924,46 @@
       spacing: Number(speed.value) / 1000,
       level: Number(volume.value) / 100
     };
-    const chord = theory.analyze(frets(), openStrings())[0];
-    const name = chord ? 'Guitar ' + theory.label(chord, capo()).replaceAll('/', '-') : 'Guitar strum';
-    window.AudioHandoff.open(async () => new File([await renderStrumWav(notes, settings)],
-      name + '.wav', { type: 'audio/wav' }), { canLeave: () => !isRecording(), loop: loopEnabled() });
+    const chord = theory.analyze(shape, strings)[0];
+    const name = chord ? 'Guitar ' + theory.label(chord, capoFret).replaceAll('/', '-') : 'Guitar strum';
+    return async () => new File([await renderStrumWav(notes, settings)], name + '.wav', { type: 'audio/wav' });
+  }
+
+  function sendChordToAudioPlayer(makeWav) {
+    if (isRecording()) {
+      window.PekoStatus?.show('Stop recording before opening Audio Player.');
+      return;
+    }
+    if (makeWav) window.AudioHandoff.open(makeWav, { canLeave: () => !isRecording(), loop: loopEnabled() });
+  }
+
+  async function exportSavedChord(chart, button) {
+    const makeWav = chordWav(chart.frets, tunings[chart.tuning], chart.capo);
+    if (!makeWav || !OfflineContext || button.disabled) return;
+    if (button.dataset.chordAction === 'audioPlayer') {
+      sendChordToAudioPlayer(makeWav);
+      return;
+    }
+    button.disabled = true;
+    try {
+      const file = await makeWav();
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(file);
+      link.download = file.name;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    } catch (_) {
+      window.PekoStatus?.show('Couldn’t download this chord.');
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  openInAudioPlayer.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || openInAudioPlayer.disabled) return;
+    sendChordToAudioPlayer(chordWav(frets(), openStrings(), capo()));
   });
   loop.addEventListener('click', event => {
     if (!event.ctrlKey && !event.metaKey) setLoop(!loopEnabled());

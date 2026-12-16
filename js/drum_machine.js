@@ -2,6 +2,10 @@
 // pekosoft.net/js/drum_machine.js
 
 (() => {
+  const iconVersion = document.querySelector?.("script[data-icon-version]")?.dataset.iconVersion;
+  const iconSprite = iconVersion ? `/icons.svg?v=${encodeURIComponent(iconVersion)}` : "/icons.svg";
+  const iconHref = (id) => `${iconSprite}#${id}`;
+
   const STORAGE_KEY = "drum_machine.state";
   const PLAYLIST_STORAGE_KEY = "drum_machine.playlist";
   const STEP_COUNT = 16;
@@ -756,7 +760,7 @@
           playButton.classList.toggle("button-on", this.isRecordingPlayback && index === this.playingRecordingIndex);
           playButton.title = "Toggle recording playback";
           playButton.setAttribute("aria-label", `Play ${recording.name}`);
-          playButton.innerHTML = '<svg class="icons" role="img"><use href="/icons.svg#play" /></svg>';
+          playButton.innerHTML = `<svg class="icons" role="img"><use href="${iconHref("play")}" /></svg>`;
           playButton.addEventListener("click", () => this.toggleRecordingPlayback(index));
 
           const removeButton = document.createElement("button");
@@ -764,7 +768,7 @@
           removeButton.className = "square icon-only";
           removeButton.title = "Remove recording";
           removeButton.setAttribute("aria-label", `Remove ${recording.name}`);
-          removeButton.innerHTML = '<svg class="icons" role="img"><use href="/icons.svg#delete" /></svg>';
+          removeButton.innerHTML = `<svg class="icons" role="img"><use href="${iconHref("delete")}" /></svg>`;
           removeButton.addEventListener("click", () => this.removeRecording(index));
 
           const removeCell = document.createElement("td");
@@ -1482,7 +1486,7 @@
           trigger.dataset.voice = id;
           const iconId = VOICE_ICONS[id] || icon;
           trigger.innerHTML = iconId
-            ? `<svg class="voice-icon" viewBox="0 0 512 512" aria-hidden="true"><use href="/icons.svg#${iconId}" /></svg>`
+            ? `<svg class="voice-icon" viewBox="0 0 512 512" aria-hidden="true"><use href="${iconHref(iconId)}" /></svg>`
             : label;
           if (voices.length % 2 === 1 && index === voices.length - 1) trigger.classList.add("full-width-pad");
           const shortcut = document.createElement("kbd");
@@ -1502,7 +1506,7 @@
           mute.dataset.voice = id;
           mute.title = `Toggle sound ${label.toLowerCase()}`;
           mute.setAttribute("aria-label", `Toggle sound ${label.toLowerCase()}`);
-          mute.innerHTML = '<svg class="icons" role="img"><use href="/icons.svg#sound" /></svg>';
+          mute.innerHTML = `<svg class="icons" role="img"><use href="${iconHref("sound")}" /></svg>`;
           bank.appendChild(mute);
 
           for (let localStep = 0; localStep < 8; localStep++) {
@@ -3229,7 +3233,7 @@
       this.elements.random.disabled = isPadMode || this.isRecording || this.isCountingIn;
       this.elements.clear.disabled = isPadMode || this.isRecording || this.isCountingIn;
       const modeIcon = this.elements.mode.querySelector("use");
-      const modeIconHref = isPadMode ? "/icons.svg#drum_machine" : "/icons.svg#view_grid";
+      const modeIconHref = iconHref(isPadMode ? "drum_machine" : "view_grid");
       if (modeIcon.getAttribute("href") !== modeIconHref) {
         this.elements.mode.classList.toggle("button-on", isPadMode);
         this.elements.mode.setAttribute("aria-pressed", String(isPadMode));

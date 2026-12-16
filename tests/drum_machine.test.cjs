@@ -7,7 +7,7 @@ const vm = require('node:vm');
 const storageSource = fs.readFileSync(require.resolve('../js/recording_playlist_store.js'), 'utf8');
 const source = fs.readFileSync(path.join(__dirname, '..', 'js', 'drum_machine.js'), 'utf8');
 
-function createMachine(saved = {}) {
+function createMachine(saved = {}, iconVersion) {
   const storage = new Map(Object.entries(saved));
   const context = {
     localStorage: {
@@ -17,7 +17,11 @@ function createMachine(saved = {}) {
       setItem: (key, value) => storage.set(key, String(value)),
       removeItem: key => storage.delete(key)
     },
-    document: { addEventListener() {}, getElementById() {}, querySelectorAll: () => [] },
+    document: {
+      addEventListener() {}, getElementById() {}, querySelectorAll: () => [],
+      querySelector: selector => selector === 'script[data-icon-version]' && iconVersion
+        ? { dataset: { iconVersion } } : null
+    },
     window: { addEventListener() {}, bindPekosoftRangeButtons() {} },
     bindKnobControl() {}
   };
@@ -25,7 +29,7 @@ function createMachine(saved = {}) {
   vm.runInContext(storageSource, context);
   vm.runInContext(fs.readFileSync(require.resolve('../js/tap_tempo.js'), 'utf8'), context);
   vm.runInContext(source.replace('  document.addEventListener("DOMContentLoaded",', `
-    globalThis.api = { DrumMachine, visibleVoices, createDefaultState, normalizeState, loadState, normalizeRecording, timeAtStep, stepAtTime };
+    globalThis.api = { DrumMachine, iconHref, visibleVoices, createDefaultState, normalizeState, loadState, normalizeRecording, timeAtStep, stepAtTime };
     document.addEventListener("DOMContentLoaded",
   `), context);
   const machine = Object.create(context.api.DrumMachine.prototype);
@@ -36,6 +40,13 @@ function createMachine(saved = {}) {
   context.window.clearTimeout = () => {};
   return { machine, storage, api: context.api, context };
 }
+
+test('Dynamic drum icons use the same versioned sprite URL as site icons', () => {
+  const { api } = createMachine({}, '1797441271');
+  for (const id of ['beat', 'snare', 'hi_hat', 'maraca', 'clap', 'low_tom', 'open_hi_hat', 'crash_cymbal', 'ride_cymbal']) {
+    assert.equal(api.iconHref(id), `/icons.svg?v=1797441271#${id}`);
+  }
+});
 
 test('Every kit centers kick and snare while retaining hi-hat and percussion panning', () => {
   const { machine, api } = createEditor();

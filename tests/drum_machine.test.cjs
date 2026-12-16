@@ -62,11 +62,28 @@ test('Every kit centers kick and snare while retaining hi-hat and percussion pan
     assert.equal(machine.state.voices.kick.pan, 0, kit);
     assert.equal(machine.state.voices.snare.pan, 0, kit);
     assert.equal(machine.state.voices.hat.pan, hat, kit);
+    assert.equal(machine.state.voices.open_hat.pan, hat, kit);
+    assert.equal(machine.state.voices.ride.pan, -0.24, kit);
     assert.equal(machine.state.voices.perc.pan, perc, kit);
     const restored = api.normalizeState(machine.getExportData(), false);
     assert.equal(restored.voices.kick.pan, 0);
     assert.equal(restored.voices.snare.pan, 0);
   }
+});
+
+test('Legacy default Ride pan updates without changing custom pans or current imports', () => {
+  const load = raw => createMachine({ 'drum_machine.state': JSON.stringify(raw) }).machine.state;
+  assert.equal(load({ voices: { ride: { pan: 0.24 } } }).voices.ride.pan, -0.24);
+  assert.equal(load({ voices: { ride: { pan: 0.37 } } }).voices.ride.pan, 0.37);
+  const deep = load({ kitName: 'deep', voices: { hat: { pan: 0.2 }, open_hat: { pan: 0.16 } } });
+  assert.equal(deep.voices.open_hat.pan, 0.2);
+  assert.equal(load({ voices: { open_hat: { pan: -0.5 } } }).voices.open_hat.pan, -0.5);
+  const { machine, api } = createMachine();
+  assert.equal(machine.state.voices.ride.pan, -0.24);
+  machine.state.voices.ride.pan = 0.24;
+  machine.saveState();
+  assert.equal(api.loadState().voices.ride.pan, 0.24);
+  assert.equal(api.normalizeState({ voices: { ride: { pan: 0.24 } } }, false).voices.ride.pan, 0.24);
 });
 
 test('Blink defaults off and survives save, reload, export and import', () => {

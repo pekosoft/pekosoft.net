@@ -7,6 +7,7 @@
   const iconHref = (id) => `${iconSprite}#${id}`;
 
   const STORAGE_KEY = "drum_machine.state";
+  const PAN_LAYOUT_VERSION = 1;
   const PLAYLIST_STORAGE_KEY = "drum_machine.playlist";
   const STEP_COUNT = 16;
   const SCHEDULE_AHEAD_SEC = 0.1;
@@ -169,9 +170,12 @@
     tom:      { frequency: 86, decay: 0.39, tone: 0.45, level: 0.76, pan: -0.12 },
     open_hat: { frequency: 8100, decay: 0.43, tone: 0.66, level: 0.58, pan: 0.16 },
     crash:    { frequency: 5400, decay: 1.36, tone: 0.64, level: 0.55, pan: -0.24 },
-    ride:     { frequency: 8900, decay: 0.94, tone: 0.49, level: 0.52, pan: 0.24 }
+    ride:     { frequency: 8900, decay: 0.94, tone: 0.49, level: 0.52, pan: -0.24 }
   };
-  Object.values(KIT_PRESETS).forEach((kit) => Object.assign(kit, clone(EXTRA_SETTINGS)));
+  Object.values(KIT_PRESETS).forEach((kit) => {
+    Object.assign(kit, clone(EXTRA_SETTINGS));
+    kit.open_hat.pan = kit.hat.pan;
+  });
   Object.values(PATTERN_PRESETS).forEach((pattern) => {
     EXTRA_VOICES.forEach(({ id }) => { pattern[id] = Array(STEP_COUNT).fill(0); });
   });
@@ -322,7 +326,17 @@
   function loadState() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-      return normalizeState(saved, true);
+      const state = normalizeState(saved, true);
+      if (saved && saved.panLayoutVersion !== PAN_LAYOUT_VERSION) {
+        // Update the old built-in pan positions, not custom pans or saved recordings.
+        if (saved.voices?.ride?.pan === 0.24) state.voices.ride.pan = EXTRA_SETTINGS.ride.pan;
+        const kit = KIT_PRESETS[state.kitName];
+        if (kit && state.voices.hat.pan === kit.hat.pan &&
+            (saved.voices?.open_hat?.pan === undefined || saved.voices.open_hat.pan === 0.16)) {
+          state.voices.open_hat.pan = kit.open_hat.pan;
+        }
+      }
+      return state;
     } catch (_) {
       return createDefaultState();
     }
@@ -3194,7 +3208,7 @@
 
     saveState() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...this.state, panLayoutVersion: PAN_LAYOUT_VERSION }));
       } catch (error) {
         this.reportStorageError("Pattern", error);
       }

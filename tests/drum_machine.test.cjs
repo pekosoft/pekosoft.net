@@ -3393,8 +3393,9 @@ test('Pad presets change visibility without changing the sound, pattern, or mute
   for (const [label, expected] of [['Basic', original], ['All', expanded],
     ['Cymbals', ['hat', 'open_hat', 'crash', 'ride']], ['Drums', ['kick', 'snare', 'clap', 'tom']]]) {
     const preset = api.PAD_PRESETS.find(item => item.label === label);
-    machine.setVisiblePads(preset.ids);
+    machine.setVisiblePads(preset.ids, preset.id);
     assert.deepEqual(ids(api.loadState()), expected);
+    assert.equal(api.loadState().padPreset, preset.id);
   }
   machine.state.selectedVoice = 'ride';
   machine.setVisiblePads(original);
@@ -3403,6 +3404,9 @@ test('Pad presets change visibility without changing the sound, pattern, or mute
   machine.setVisiblePads([]);
   assert.deepEqual(ids(machine.state), original);
   assert.equal(feel(), saved);
+  assert.equal(api.loadState().padPreset, 'drums');
+  assert.equal(machine.getExportData().padPreset, 'drums');
+  assert.equal(api.normalizeState({ optionalVoices: ['clap', 'tom', 'open_hat', 'crash', 'ride'] }, false).padPreset, 'basic');
 });
 
 test('Optional pad keys stay on the home row without stealing Controls shortcuts', () => {

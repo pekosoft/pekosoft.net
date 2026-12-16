@@ -43,10 +43,10 @@
   ];
   const VOICES = [...CORE_VOICES, ...EXTRA_VOICES];
   const PAD_PRESETS = [
-    { label: "Basic", icon: "drum_machine", ids: CORE_VOICES.map(({ id }) => id) },
-    { label: "All", icon: "view_grid", ids: VOICES.map(({ id }) => id) },
-    { label: "Cymbals", icon: "crash_cymbal", ids: ["hat", "open_hat", "crash", "ride"] },
-    { label: "Drums", icon: "snare", ids: ["kick", "snare", "clap", "tom"] }
+    { id: "basic", label: "Basic", icon: "drum_machine", ids: CORE_VOICES.map(({ id }) => id) },
+    { id: "all", label: "All", icon: "view_grid", ids: VOICES.map(({ id }) => id) },
+    { id: "cymbals", label: "Cymbals", icon: "crash_cymbal", ids: ["hat", "open_hat", "crash", "ride"] },
+    { id: "drums", label: "Drums", icon: "snare", ids: ["kick", "snare", "clap", "tom"] }
   ];
 
   const VOICE_ICONS = {
@@ -287,6 +287,7 @@
       mode: "pad",
       optionalVoices: [],
       hiddenCoreVoices: [],
+      padPreset: "basic",
       blink: false,
       snap: true,
       loop: false,
@@ -328,6 +329,7 @@
       mode: ["grid", "pad"].includes(raw.mode) ? raw.mode : defaults.mode,
       optionalVoices,
       hiddenCoreVoices,
+      padPreset: PAD_PRESETS.some(({ id }) => id === raw.padPreset) ? raw.padPreset : defaults.padPreset,
       blink: raw.blink === undefined ? defaults.blink : !!raw.blink,
       snap: raw.snap === undefined ? defaults.snap : !!raw.snap,
       loop: raw.loop === undefined ? defaults.loop : !!raw.loop,
@@ -1171,10 +1173,11 @@
       menu.hidden = false;
     }
 
-    setVisiblePads(ids) {
+    setVisiblePads(ids, presetId = null) {
       const desired = new Set(ids);
       const next = VOICES.filter(({ id }) => desired.has(id));
       if (!next.length) return;
+      if (presetId !== null) this.state.padPreset = presetId;
       this.state.optionalVoices = EXTRA_VOICES.filter(({ id }) => desired.has(id)).map(({ id }) => id);
       this.state.hiddenCoreVoices = CORE_VOICES.filter(({ id }) => !desired.has(id)).map(({ id }) => id);
       if (!desired.has(this.state.selectedVoice)) this.state.selectedVoice = next[0].id;
@@ -1195,9 +1198,11 @@
       presetsLegend.textContent = "Presets:";
       const presetButtons = document.createElement("div");
       presetButtons.className = "module-panel-menu-buttons";
-      PAD_PRESETS.forEach(({ label, icon, ids }) => {
+      this.padPresetButtons = new Map();
+      PAD_PRESETS.forEach(({ id, label, icon, ids }) => {
         const button = createPadMenuButton(label, icon, `Apply ${label} pad layout`);
-        button.addEventListener("click", () => this.setVisiblePads(ids));
+        button.addEventListener("click", () => this.setVisiblePads(ids, id));
+        this.padPresetButtons.set(id, button);
         presetButtons.appendChild(button);
       });
       presets.append(presetsLegend, presetButtons);
@@ -3066,6 +3071,7 @@
         mode: this.state.mode,
         optionalVoices: [...this.state.optionalVoices],
         hiddenCoreVoices: [...(this.state.hiddenCoreVoices || [])],
+        padPreset: this.state.padPreset,
         blink: this.state.blink,
         snap: this.state.snap,
         loop: this.state.loop,
@@ -3117,7 +3123,7 @@
         this.gridSource = recording ? "recording" : "pattern";
         if (recording) this.selectedRecordingIndex = this.recordings.indexOf(recording);
         const shared = normalizeState({ ...this.state, ...data }, false);
-        for (const property of ["mode", "optionalVoices", "hiddenCoreVoices", "blink", "snap", "loop", "metronome", "countIn",
+        for (const property of ["mode", "optionalVoices", "hiddenCoreVoices", "padPreset", "blink", "snap", "loop", "metronome", "countIn",
           "volume", "sound", "haptic", "timelineGuides", "selectedVoice", "mutes"]) {
           this.state[property] = shared[property];
         }
@@ -3288,6 +3294,11 @@
       const voices = visibleVoices(this.state.optionalVoices, this.state.hiddenCoreVoices);
       const visibleIds = new Set(voices.map(({ id }) => id));
       this.elements.grid.setAttribute("aria-label", isPadMode ? `${voices.length} drum pads` : recording ? `${recording.name} hit editor` : "16-step drum sequencer");
+      this.padPresetButtons?.forEach((button, id) => {
+        const selected = this.state.padPreset === id;
+        button.classList.toggle("button-on", selected);
+        button.setAttribute("aria-pressed", String(selected));
+      });
       this.padButtons?.forEach((button, id) => {
         const shown = visibleIds.has(id);
         button.classList.toggle("button-on", shown);

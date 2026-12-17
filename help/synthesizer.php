@@ -24,7 +24,7 @@
 </div>
 <div class="feature-row module">
   <svg class="standard-image-help"><use href="/icons.svg#timeline"></use></svg>
-  <div class="justify"><h1>Timeline <span class="object">module</span></h1>Shows the final mix, followed by the individual oscillator, noise or string-harmonic waveforms measured before they are mixed. The playhead follows every track. The footer controls the center guide, time and amplitude rulers and guide brightness. Multicolor switches both Timeline and Playlist waveforms between blue and Pekosoft’s bass-to-treble colors.</div>
+  <div class="justify"><h1>Timeline <span class="object">module</span></h1>Shows the final mix, followed by the individual oscillator, noise or string-harmonic waveforms measured before they are mixed. The playhead follows every track. The footer controls the center guide, time and amplitude rulers and guide brightness. Multicolor switches both Timeline and Playlist waveforms between blue and Pekosoft’s bass-to-treble colors. Global Bright updates Timeline, and Global Multicolor updates both waveform views.</div>
 </div>
 <div class="feature-row module">
   <svg class="standard-image-help"><use href="/icons.svg#panel"></use></svg>

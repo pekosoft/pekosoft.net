@@ -119,7 +119,7 @@
     <div class="module-footer wrapper colored">
       <button id="synth-guides" class="square" type="button" title="Toggle guides" aria-label="Guides" aria-pressed="false"><svg class="icons" aria-hidden="true"><use href="/icons.svg#guides"/></svg><span class="button-text">Guides</span></button>
       <button id="synth-rulers" class="square" type="button" title="Toggle rulers" aria-label="Rulers" aria-pressed="false"><svg class="icons" aria-hidden="true"><use href="/icons.svg#ruler"/></svg><span class="button-text">Rulers</span></button>
-      <button id="synth-bright" data-timeline-bright-frame class="square" type="button" title="Toggle brightness" aria-label="Bright" aria-pressed="false"><svg class="icons" aria-hidden="true"><use href="/icons.svg#sun"/></svg><span class="button-text">Bright</span></button>
+      <button id="timeline-bright-button" data-shared-timeline-bright class="square" type="button" title="Toggle brightness" aria-label="Bright" aria-pressed="false"><svg class="icons" aria-hidden="true"><use href="/icons.svg#sun"/></svg><span class="button-text">Bright</span></button>
       <button id="synth-multicolor" class="square" type="button" title="Toggle multi-color waveform" aria-label="Multicolor" aria-pressed="true"><svg class="icons" aria-hidden="true"><use href="/icons.svg#alpha"/></svg><span class="button-text">Multicolor</span></button>
     </div>
   </div>

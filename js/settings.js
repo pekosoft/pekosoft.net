@@ -626,6 +626,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const enabled = !!nextState;
     localStorage.setItem("global.multicolor", String(enabled));
     localStorage.removeItem("speech.multicolor");
+    localStorage.removeItem("synthesizer.multicolor");
     for (let index = localStorage.length - 1; index >= 0; index -= 1) {
       const key = localStorage.key(index);
       if (/^meters\..+\.multicolor$/.test(key || "")) {

@@ -845,7 +845,7 @@ test('Synthesizer provides the six modules and its independent sound library', (
   assert.match(page.body, /id="tool-container"[\s\S]*?id="synth-source-group"[\s\S]*?id="controls-container"/);
   assert.doesNotMatch(page.body, /<summary>Synthesis<\/summary>/);
   assert.match(page.body, /js\/synthesizer_graph\.js\?v=/);
-  assert.match(page.body, /id="synth-bright" data-timeline-bright-frame/);
+  assert.match(page.body, /id="timeline-bright-button" data-shared-timeline-bright/);
   const playlist = page.body.match(/id="playlist-container"[\s\S]*?<\/table>\s*<\/div>\s*<div class="module-footer[^"]*">([\s\S]*?)<\/div>/);
   assert.ok(playlist);
   assert.doesNotMatch(playlist[0], /data-synth-step/);

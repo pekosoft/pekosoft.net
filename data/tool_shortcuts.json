@@ -200,7 +200,7 @@
       ["X", "#synth-stop", "Stop playback", ["Controls|Stop"]],
       ["G", "#synth-guides", "Toggle guides", []],
       ["Q", "#synth-rulers", "Toggle rulers", []],
-      ["H", "#synth-bright", "Toggle brightness", []],
+      ["H", "#timeline-bright-button", "Toggle brightness", []],
       ["C", "#synth-copy", "Copy sound details", []],
       ["L", "#synth-loop", "Toggle loop", []]
     ]

@@ -20,7 +20,17 @@
     } catch { return { loop: false, sound: true, volume: 100 }; }
   })();
   const displayKey = 'synthesizer.timeline';
-  const display = (() => { try { return { guides: true, rulers: true, bright: false, multicolor: true, ...JSON.parse(localStorage.getItem(displayKey)) }; } catch { return { guides: true, rulers: true, bright: false, multicolor: true }; } })();
+  const multicolorKey = 'synthesizer.multicolor';
+  function getMulticolor() {
+    try { return (localStorage.getItem(multicolorKey) ?? localStorage.getItem('global.multicolor')) !== 'false'; }
+    catch { return true; }
+  }
+  const display = (() => {
+    let stored = {};
+    try { stored = JSON.parse(localStorage.getItem(displayKey)) ?? {}; } catch { /* Use defaults. */ }
+    return { guides: stored.guides ?? true, rulers: stored.rulers ?? true,
+      bright: window.PekoBrightGuides?.getTimelineBright() ?? false, multicolor: getMulticolor() };
+  })();
   const saved = (() => { try { return JSON.parse(localStorage.getItem(storageKey)) || {}; } catch { return {}; } })();
   const generatorEdits = saved.generatorEdits && typeof saved.generatorEdits === 'object' ? saved.generatorEdits : {};
   const component = byId('synth-source-group');
@@ -721,21 +731,44 @@
     if (button.dataset.synthPreview !== preset) choose(button.dataset.synthPreview);
     preview();
   });
-  for (const key of ['guides', 'bright', 'multicolor']) {
-    const button = byId('synth-' + key);
-    const sync = () => {
-      button.setAttribute('aria-pressed', String(Boolean(display[key])));
-      button.classList.toggle('button-on', Boolean(display[key]));
-    };
-    button.addEventListener('click', () => {
-      display[key] = !display[key];
-      try { localStorage.setItem(displayKey, JSON.stringify(display)); } catch { /* Storage unavailable. */ }
-      sync();
-      draw(active ? playPosition() / active.buffer.duration : null);
-      if (key === 'multicolor') drawThumbnails();
-    });
-    sync();
+  const redrawTimeline = () => draw(active ? playPosition() / active.buffer.duration : null);
+  const guidesButton = byId('synth-guides');
+  const multicolorButton = byId('synth-multicolor');
+  function syncDisplayButton(button, enabled) {
+    button.setAttribute('aria-pressed', String(enabled));
+    button.classList.toggle('button-on', enabled);
   }
+
+  syncDisplayButton(guidesButton, display.guides);
+  guidesButton.addEventListener('click', () => {
+    display.guides = !display.guides;
+    try { localStorage.setItem(displayKey, JSON.stringify({ guides: display.guides, rulers: display.rulers })); } catch { /* Storage unavailable. */ }
+    syncDisplayButton(guidesButton, display.guides);
+    redrawTimeline();
+  });
+
+  function applyMulticolor(enabled) {
+    display.multicolor = enabled;
+    syncDisplayButton(multicolorButton, enabled);
+    redrawTimeline();
+    drawThumbnails();
+  }
+
+  syncDisplayButton(multicolorButton, display.multicolor);
+  multicolorButton.addEventListener('click', () => {
+    const enabled = !display.multicolor;
+    try { localStorage.setItem(multicolorKey, String(enabled)); } catch { /* Storage unavailable. */ }
+    applyMulticolor(enabled);
+  });
+
+  window.addEventListener('pekosoft:timeline-bright-change', event => {
+    display.bright = Boolean(event.detail?.enabled);
+    redrawTimeline();
+  });
+  window.addEventListener('pekosoft:multicolor-global-change', event => applyMulticolor(Boolean(event.detail?.enabled)));
+  window.addEventListener('storage', event => {
+    if (event.key === 'global.multicolor' || event.key === multicolorKey) applyMulticolor(getMulticolor());
+  });
   byId('synth-copy').addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(panel.value);

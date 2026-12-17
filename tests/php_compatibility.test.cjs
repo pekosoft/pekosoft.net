@@ -424,6 +424,8 @@ test('Beta embeds its own promo with the Beta tools, icon and ending link', () =
   assert.match(promo.body, /\/js\/demo_hello\.js\?v=\d+/);
   assert.match(promo.body, /<text data-beta-speech[^>]*>HELLO WORLD<\/text>/);
   const videoPlayerScene = promo.body.match(/data-demo-beta-tool="video_player"[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.match(videoPlayerScene, /<g data-beta-clapper transform="rotate\(-18\.5 37 213\)"/);
+  assert.doesNotMatch(videoPlayerScene, /#film"/);
   assert.match(videoPlayerScene, /<rect x="88" y="244" width="374"/);
   assert.match(videoPlayerScene, /d="M115 276H435"/);
   assert.match(videoPlayerScene, /data-beta-head x="108"/);

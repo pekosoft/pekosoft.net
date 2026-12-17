@@ -111,8 +111,11 @@
     <circle data-beta-fork-base cx="256" cy="480" r="32" fill="#fff"/>
     <?php break;
   case 'video_player': ?>
-    <?php // Cover the film symbol's original offset slot and center the transport on the clapper body. ?>
-    <rect x="119" y="243" width="377" height="62" fill="#fff"/>
+    <?php // Split the film symbol at the hinge so the striped arm can close independently. ?>
+    <path d="M37 213H512V506H37Z" fill="#fff"/>
+    <g data-beta-clapper transform="rotate(-18.5 37 213)" fill="#fff">
+      <path d="M37 153H92L155 213H37Z M172 153H236L299 213H235Z M316 153H380L443 213H379Z M445 153H512V213H508Z"/>
+    </g>
     <rect x="88" y="244" width="374" height="60" fill="#000"/>
     <path d="M115 276H435" stroke="#fff" stroke-width="6"/>
     <rect data-beta-head x="108" y="257" width="14" height="38" fill="#fff"/>

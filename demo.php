@@ -145,7 +145,7 @@ $betaPromo = ($_GET['variant'] ?? '') === 'beta';
       </section>
       <section class="demo-slide" data-demo-slide data-duration="1000" aria-labelledby="demo-point-documented" hidden>
         <svg class="demo-icon" data-demo-point-icon viewBox="0 0 512 512" aria-hidden="true">
-          <use href="/icons.svg?v=<?php echo $iconVersion; ?>#reference"></use>
+          <use href="/icons.svg?v=<?php echo $iconVersion; ?>#help"></use>
         </svg>
         <h1 id="demo-point-documented">Documented</h1>
       </section>

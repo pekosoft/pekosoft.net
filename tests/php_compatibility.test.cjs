@@ -317,7 +317,7 @@ test('demo presents the four official tools with only playback controls and clea
   assert.doesNotMatch(ending[0], /#logo|pekosoft\.net/);
   for (const [index, [label, icon]] of [
     ['Simple', 'star'],
-    ['Documented', 'reference'],
+    ['Documented', 'help'],
     ['Secure', 'lock'],
     ['Source available', 'github'],
     ['Customizable', 'settings']
@@ -433,6 +433,9 @@ test('Beta embeds its own promo with the Beta tools, icon and ending link', () =
   assert.doesNotMatch(videoPlayerScene, /#film"/);
   assert.match(videoPlayerScene, /<rect data-beta-clapper-label x="88" y="244" width="374"/);
   assert.doesNotMatch(videoPlayerScene, /data-beta-(?:head|play|pause)\b|M115 276H435/);
+  const documented = promo.body.match(/aria-labelledby="demo-point-documented"[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.match(documented, /<use href="\/icons\.svg\?v=\d+#help"/);
+  assert.doesNotMatch(documented, /#reference"/);
   assert.match(promo.body, /data-demo-slogan hidden>Beta<\/p>/);
   assert.doesNotMatch(promo.body, /data-demo-beta-ring|data-demo-beta-motion|#0080ff/i);
   for (const marker of ['meter', 'press', 'sector', 'curve-playhead', 'related', 'hour', 'minute', 'second']) {

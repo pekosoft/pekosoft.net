@@ -14,6 +14,7 @@ return [
   ['piano', 'Piano', 'piano', 'For playing piano.'],
   ['reference', 'Reference', 'reference', 'For looking up musical references.'],
   ['speech', 'Speech', 'speech', 'For turning text into speech.'],
+  ['synthesizer', 'Synthesizer', 'wavelength', 'For exploring and shaping sounds.'],
   ['system', 'System', 'system', 'For viewing computer specs.'],
   ['tuner', 'Tuner', 'tuner', 'For tuning instruments.'],
   ['video_player', 'Video Player', 'film', 'For playing, recording and editing video.'],

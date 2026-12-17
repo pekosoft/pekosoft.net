@@ -375,13 +375,14 @@ test('Beta embeds its own promo with the Beta tools, icon and ending link', () =
   assert.match(beta.body, /class="standard site-intro-frame"[\s\S]*?Pekosoft Beta is free online audio tools\. Have fun with [\s\S]*?Not ready for real use!<\/p>[\s\S]*?title="Pekosoft Beta demo"/);
   assert.match(beta.body, /<iframe src="\/demo\?embedded=1&amp;variant=beta" title="Pekosoft Beta demo"[^>]*allowfullscreen/);
   const cards = [...beta.body.matchAll(/<a href="\/([^"]+)" class="tool-card-icon"[^>]*>\s*<svg class="large-icon"[\s\S]*?<\/svg>\s*<\/a>\s*<h1><a href="\/\1">([^<]+)<\/a><\/h1>\s*<p>([^<]+)<\/p>/g)].map(match => match[1]);
-  assert.equal(cards.length, 17);
+  assert.equal(cards.length, 18);
+  assert.ok(cards.includes('synthesizer'));
 
   const promo = renderPhp('demo.php', 'embedded=1&variant=beta');
   assert.equal(promo.status, 200);
   assert.equal(promo.diagnostics, '');
   const scenes = [...promo.body.matchAll(/data-demo-beta-tool="([^"]+)"/g)].map(match => match[1]);
-  assert.deepEqual(scenes, cards);
+  assert.deepEqual(scenes, cards.filter(slug => slug !== 'synthesizer'));
   assert.equal([...promo.body.matchAll(/data-beta-shape/g)].length, 4);
   const systemScene = promo.body.match(/data-demo-beta-tool="system"[\s\S]*?<\/section>/)?.[0] ?? '';
   assert.equal([...systemScene.matchAll(/data-beta-system/g)].length, 2);
@@ -829,4 +830,18 @@ test('Speech registers supported modules and omits unavailable audio controls', 
   assert.match(help.body, /<title>Pekosoft - Help - Speech<\/title>/);
   assert.doesNotMatch(help.body, /<h1>(?:Meters|Download|Format|Open in Audio Player)\s*<span/);
   assert.match(renderPhp('beta.php').body, /For turning text into speech\./);
+});
+
+test('Synthesizer provides the five modules and its independent sound library', () => {
+  const page = renderPhp('tools/synthesizer.php');
+  assert.equal(page.status, 200);
+  assert.equal(page.diagnostics, '');
+  for (const module of ['controls', 'timeline', 'meters', 'panel', 'playlist']) {
+    assert.match(page.body, new RegExp('id="' + module + '-container"'));
+  }
+  assert.equal([...page.body.matchAll(/data-synth-preset=/g)].length, 28);
+  assert.equal([...page.body.matchAll(/data-synth-knob=/g)].length, 6);
+  assert.match(page.body, /id="synth-waveform"/);
+  assert.match(page.body, /data-synth-preset="guitar:acoustic"/);
+  assert.match(page.body, /data-synth-preset="piano:piano"/);
 });

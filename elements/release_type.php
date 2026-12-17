@@ -16,6 +16,7 @@ function isBetaRelease($release)
     'guitar',
     'audio_player',
     'reference',
+    'synthesizer',
     'system',
     'tuner',
     'video_player',

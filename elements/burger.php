@@ -1,10 +1,10 @@
 <?php
 $release = isset($release) ? $release : '';
-$betaReleases = ['beta', 'audio_calculator', 'audio_player', 'bpm_circle', 'bpm_curve', 'circle_of_fifths', 'clock', 'drum_machine', 'guitar', 'icons', 'notepad', 'piano', 'reference', 'speech', 'system', 'tuner', 'video_player', 'visualizer'];
+$betaReleases = ['beta', 'audio_calculator', 'audio_player', 'bpm_circle', 'bpm_curve', 'circle_of_fifths', 'clock', 'drum_machine', 'guitar', 'icons', 'notepad', 'piano', 'reference', 'speech', 'synthesizer', 'system', 'tuner', 'video_player', 'visualizer'];
 $isBetaRelease = in_array($release, $betaReleases, true);
 $currentFile = basename($_SERVER['SCRIPT_NAME']);
 $requestPath = trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?? '', '/');
-$toolPages = ["metronome.php", "bpm_calculator.php", "tap_pad.php", "turntable.php", "clock.php", "system.php", "bpm_circle.php", "bpm_curve.php", "circle_of_fifths.php", "drum_machine.php", "audio_player.php", "video_player.php", "piano.php", "guitar.php", "audio_calculator.php", "icons.php", "tuner.php", "visualizer.php", "reference.php", "notepad.php", "speech.php"];
+$toolPages = ["metronome.php", "bpm_calculator.php", "tap_pad.php", "turntable.php", "clock.php", "system.php", "bpm_circle.php", "bpm_curve.php", "circle_of_fifths.php", "drum_machine.php", "audio_player.php", "video_player.php", "piano.php", "guitar.php", "audio_calculator.php", "icons.php", "tuner.php", "visualizer.php", "reference.php", "notepad.php", "speech.php", "synthesizer.php"];
 $toolSlugs = array_map(function ($toolPage) {
   return pathinfo($toolPage, PATHINFO_FILENAME);
 }, $toolPages);
@@ -55,6 +55,7 @@ $hasPlaylistModule = in_array('playlist', $availableModules, true);
       <button class="toc-button" data-href="/piano" title="Piano" aria-label="Piano"><svg class="icons" role="img"><use href="/icons.svg#piano"></use></svg>Piano</button>
       <button class="toc-button" data-href="/reference" title="Reference" aria-label="Reference"><svg class="icons" role="img"><use href="/icons.svg#reference"></use></svg>Reference</button>
       <button class="toc-button" data-href="/speech" title="Speech" aria-label="Speech"><svg class="icons" role="img"><use href="/icons.svg#speech"></use></svg>Speech</button>
+      <button class="toc-button" data-href="/synthesizer" title="Synthesizer" aria-label="Synthesizer"><svg class="icons" role="img"><use href="/icons.svg#wavelength"></use></svg>Synthesizer</button>
       <button class="toc-button" data-href="/system" title="System" aria-label="System"><svg class="icons" role="img"><use href="/icons.svg#system"></use></svg>System</button>
       <button class="toc-button" data-href="/tuner" title="Tuner" aria-label="Tuner"><svg class="icons" role="img"><use href="/icons.svg#tuner"></use></svg>Tuner</button>
       <button class="toc-button" data-href="/video_player" title="Video Player" aria-label="Video Player"><svg class="icons" role="img"><use href="/icons.svg#film"></use></svg>Video Player</button>

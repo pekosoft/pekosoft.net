@@ -1,8 +1,18 @@
 /* Pekosoft Contact */
 
 #contact {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  width: 100%;
   margin-top: 0;
   text-align: left;
+}
+
+#contact-form {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
 }
 
 .contact-fields {
@@ -12,6 +22,7 @@
 }
 
 #contact-message {
+  flex: 1 0 auto;
   margin: 8px 0;
   border: 1px solid var(--grey1);
   background-color: var(--field-background);

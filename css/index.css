@@ -2560,12 +2560,12 @@ body.settings-sidebar-open #toggle-settings-panel-button {
   padding-top: 0px;
 }
 
-:is(.about-page, .index-page, .donation-page) {
+:is(.about-page, .index-page, .donation-page, .contact-page) {
   display: flex;
   flex-direction: column;
 }
 
-:is(.index-page, .donation-page) {
+:is(.index-page, .donation-page, .contact-page) {
   min-height: var(--visual-viewport-height, 100dvh);
 }
 

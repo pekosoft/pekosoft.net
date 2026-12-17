@@ -412,8 +412,8 @@ test('Beta embeds its own promo with the Beta tools, icon and ending link', () =
   assert.match(notepadScene, /data-beta-line/);
   assert.doesNotMatch(notepadScene, /data-beta-caret/);
   const visualizerScene = promo.body.match(/data-demo-beta-tool="visualizer"[\s\S]*?<\/section>/)?.[0] ?? '';
-  assert.match(visualizerScene, /<circle data-beta-star/);
-  assert.doesNotMatch(visualizerScene, /data-beta-wave/);
+  assert.match(visualizerScene, /<use data-beta-visualizer href="\/icons\.svg\?v=\d+#visualizer"/);
+  assert.doesNotMatch(visualizerScene, /<circle|data-beta-(?:star|wave)/);
   assert.equal([...promo.body.matchAll(/data-beta-reference-cell/g)].length, 6);
   assert.match(promo.body, /data-demo-slogan hidden>Beta<\/p>/);
   assert.doesNotMatch(promo.body, /data-demo-beta-ring|data-demo-beta-motion|#0080ff/i);

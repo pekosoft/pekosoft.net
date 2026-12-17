@@ -735,17 +735,9 @@
         show(find('pause')[0], playing);
         break;
       }
-      case 'visualizer': {
-        // The tool's Stars mode relocates its dots on each update.
-        const frame = Math.floor(time / 100);
-        find('star').forEach((node, i) => {
-          const angle = ((i * 137.508 + frame * (29 + i % 7 * 11)) % 360) * Math.PI / 180;
-          const radius = 52 * Math.sqrt(((i * 13 + frame * 7) % 19 + 1) / 19);
-          point(node, 256 + Math.cos(angle) * radius, 256 + Math.sin(angle) * radius);
-          attr(node, 'r', 2 + (i * 3 + frame * 2) % 5);
-        });
+      case 'visualizer':
+        set('visualizer', 'transform', `rotate(${-time * 360 / Number(slide.dataset.duration)} 256 256)`);
         break;
-      }
     }
   }
 

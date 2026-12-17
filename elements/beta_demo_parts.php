@@ -116,8 +116,6 @@
     <path data-beta-pause d="M175 354H202V450H175ZM235 354H262V450H235Z" fill="#000" visibility="hidden"/>
     <?php break;
   case 'visualizer': ?>
-    <?php for ($star = 0; $star < 18; $star++): ?>
-      <circle data-beta-star fill="#fff"/>
-    <?php endfor; ?>
+    <use data-beta-visualizer href="/icons.svg?v=<?= $iconVersion ?>#<?= $icon ?>"></use>
     <?php break;
 } ?>

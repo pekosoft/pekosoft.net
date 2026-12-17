@@ -95,6 +95,14 @@
 </div>
 
 <div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#plus"></use></svg>
+  <div class="justify">
+    <h1>Add to Playlist <span class="object">button</span></h1>
+    Adds the current fingering to Playlist with its tuning and capo.
+  </div>
+</div>
+
+<div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#reset"></use></svg>
   <div class="justify">
     <h1>Reset <span class="object">button</span></h1>
@@ -181,11 +189,6 @@
     <h1>Playlist <span class="object">module</span></h1>
     Lists saved chords, their frets from lowest to highest string, capo, tuning and date added. Older chords have no date. Chords stay in this browser.
   </div>
-</div>
-
-<div class="feature-row border">
-  <svg class="standard-image-help"><use href="/icons.svg#save"></use></svg>
-  <div class="justify"><h1>Save chord <span class="object">button</span></h1>Saves the current shape with its tuning and capo.</div>
 </div>
 
 <div class="feature-row border">

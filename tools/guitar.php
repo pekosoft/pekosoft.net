@@ -61,6 +61,10 @@
         <button id="sound-master-button" class="square button-on" type="button" title="Toggle all sounds" aria-pressed="true"><svg class="icons" aria-hidden="true"><use href="/icons.svg#sound" /></svg><span class="button-text">Sound</span></button>
         <button id="guitar-swipe" type="button" class="square" aria-pressed="false" title="Swipe across strings to strum or along one string to slide" aria-label="Swipe"><svg class="icons" aria-hidden="true"><use href="/icons.svg#plectrum" /></svg><span class="button-text">Swipe</span></button>
         <button id="guitar-left-handed" type="button" class="square" aria-pressed="false" title="Invert guitar orientation" aria-label="Invert" data-help-entry="Invert"><svg class="icons" aria-hidden="true"><use href="/icons.svg#reverse" /></svg><span class="button-text">Invert</span></button>
+        <button id="guitar-save" class="square" type="button" title="Add current chord to Playlist" aria-label="Add to Playlist" data-help-entry="Add to Playlist">
+          <svg class="icons" aria-hidden="true"><use href="/icons.svg#plus" /></svg>
+          <span class="button-text">Add to Playlist</span>
+        </button>
         <button id="reset-button" class="square" type="button" title="Reset to default" aria-label="Reset"><svg class="icons" aria-hidden="true"><use href="/icons.svg#reset" /></svg><span class="button-text">Reset</span></button>
       </div>
       <div class="controls-values wrapper">
@@ -146,7 +150,6 @@
       </div>
     </div>
     <div class="module-footer wrapper colored">
-      <button id="guitar-save" type="button" class="square" title="Save chord" data-help-entry="Save chord"><svg class="icons" aria-hidden="true"><use href="/icons.svg#save" /></svg><span class="button-text">Save chord</span></button>
     </div>
   </div>
 

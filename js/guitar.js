@@ -533,7 +533,8 @@
   bindVolumeStep('volume-decrease-button', -1);
   bindVolumeStep('volume-increase-button', 1);
 
-  document.getElementById('guitar-save').addEventListener('click', () => {
+  document.getElementById('guitar-save').addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey) return;
     const shape = frets();
     if (shape.every(n => n < 0)) { window.PekoStatus?.show('Select a string first.'); return; }
     if (savedChords.length >= 100) { window.PekoStatus?.show('Remove a saved chord first.'); return; }

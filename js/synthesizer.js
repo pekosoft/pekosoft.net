@@ -7,6 +7,8 @@
   const play = byId('synth-play');
   const panel = byId('synth-panel');
   const canvas = byId('synth-waveform');
+  const trackTargets = byId('synth-track-targets');
+  let trackTargetKey = '';
   const graph = canvas.getContext('2d');
   const storageKey = 'synthesizer.state';
   const sampleRate = 48000;
@@ -110,7 +112,7 @@
 
   async function render(id, params, includeTracks = true) {
     const [kind, sound] = id.split(':');
-    const offline = new OfflineAudioContext(includeTracks ? 16 : 1, Math.round(sampleRate * params.length / 1000), sampleRate);
+    const offline = new OfflineAudioContext(includeTracks ? 24 : 1, Math.round(sampleRate * params.length / 1000), sampleRate);
     const duration = offline.length / sampleRate;
     const filter = offline.createBiquadFilter();
     filter.type = 'lowpass';
@@ -187,7 +189,8 @@
             animateTransport();
           }
         } else if (active && navigationTarget === null) replacePlayingBuffer(result.audio);
-        shownBuffer = { ...result, duration: result.audio.duration };
+        shownBuffer = { ...result, duration: result.audio.duration, soundId };
+        syncTrackTargets();
         canvas.style.setProperty('--synth-track-height', ((result.tracks.length + 1) * 76) + 'px');
         envelopePath = null;
         waveStyle = null;
@@ -345,6 +348,7 @@
       }
     }
     updateGeneratorControls(controls);
+    syncSelectedTrack();
   }
 
   function syncGeneratorKnob(knob, spec) {
@@ -372,6 +376,47 @@
     for (const control of group.controls) delete generatorEdits[preset][control.key];
     save();
     invalidate(true);
+  });
+
+  function syncSelectedTrack() {
+    for (const button of trackTargets.querySelectorAll('[data-synth-track]')) {
+      button.setAttribute('aria-pressed', String(shownBuffer?.soundId === preset && button.dataset.synthTrack === component.value));
+    }
+  }
+
+  function syncTrackTargets() {
+    const tracks = shownBuffer?.tracks ?? [];
+    const key = JSON.stringify(tracks.map(track => [track.name, track.component]));
+    if (key !== trackTargetKey) {
+      trackTargetKey = key;
+      const items = [document.createElement('span')]; // Mix has no single underlying component.
+      for (const track of tracks) {
+        if (!track.component) { items.push(document.createElement('span')); continue; }
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.synthTrack = track.component;
+        button.title = 'Edit ' + track.name + ' in Instrument';
+        button.setAttribute('aria-label', button.title);
+        items.push(button);
+      }
+      trackTargets.replaceChildren(...items);
+    }
+    syncSelectedTrack();
+  }
+
+  trackTargets.addEventListener('click', event => {
+    const id = event.target.closest('[data-synth-track]')?.dataset.synthTrack;
+    if (!id || shownBuffer?.soundId !== preset || controlsSound !== preset || !sourceGroups.some(group => group.id === id)) return;
+    component.value = id;
+    syncSources(preset);
+    const instrument = byId('tool-container');
+    if (instrument.classList.contains('hidden')) byId('tool-toggle-toc-button')?.click();
+    // Reveal the actual editing fields without changing playback or the sound.
+    const bounds = instrument.getBoundingClientRect();
+    const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
+    if (bounds.bottom <= 64 || bounds.top >= viewportHeight - 48) {
+      instrument.scrollIntoView({ block: 'start' });
+    }
   });
 
   function syncVerticalRuler() {
@@ -480,6 +525,7 @@
     const rect = canvas.getBoundingClientRect();
     const w = Math.floor(rect.width), h = Math.floor(rect.height);
     if (w < 1 || h < 1) return;
+    if (trackTargets.style.height !== h + 'px') trackTargets.style.height = h + 'px';
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
       canvas.width = Math.round(w * dpr);

@@ -46,7 +46,7 @@
         previous = current;
         current = next;
       }
-      if (partial) inspect.addSampleTrack('Harmonic ' + h, partial);
+      if (partial) inspect.addSampleTrack('Harmonic ' + h, partial, owner.id);
     }
     const fuzz = soundType === 'fuzz';
     const output = inspect?.group('string.output', fuzz ? 'Fuzz circuit' : 'String output');

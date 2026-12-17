@@ -113,6 +113,7 @@
         <div class="timeline-vertical-ruler" aria-hidden="true"><svg id="synth-level-ruler"></svg></div>
         <div class="timeline-scroll synth-waveform-plot">
           <canvas id="synth-waveform" role="img" aria-label="Final mix and individual sound source waveforms"></canvas>
+          <div id="synth-track-targets" role="group" aria-label="Timeline track selection"></div>
         </div>
       </div>
     </div>

@@ -96,3 +96,27 @@ button.synth-preset:not(.square):not(.pad):not(.toc-button) { background: transp
 .synth-playlist.table-grid .synth-wave-column canvas {
   height: 60px;
 }
+
+#synth-track-targets {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+  pointer-events: none;
+}
+#synth-track-targets > button {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  background: transparent;
+  touch-action: pan-y;
+  pointer-events: auto;
+}
+#synth-track-targets > button[aria-pressed="true"] {
+  box-shadow: inset 3px 0 var(--color1);
+}
+#synth-track-targets > button:focus-visible {
+  outline: 2px solid var(--color1);
+  outline-offset: -2px;
+}

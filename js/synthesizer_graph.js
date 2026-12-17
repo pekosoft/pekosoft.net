@@ -123,6 +123,7 @@
         instrumented.set(node, owner);
         for (const name of params) watchParam(node[name], name, owner);
         if (options.types) watchType(node, owner, options.types === waveformTypes ? 'Waveform' : 'Filter type', options.types);
+        if (options.source || options.track) tracks.push({ node, name: owner.name, component: owner.id });
         if (options.source) {
           if (options.buffer) {
             for (const property of ['loop', 'loopStart', 'loopEnd']) {
@@ -141,7 +142,6 @@
               });
             }
           }
-          tracks.push({ node, name: owner.name });
           for (const methodName of ['start', 'stop']) {
             const schedule = node[methodName].bind(node);
             node[methodName] = (when = 0, offset, duration) => {
@@ -162,7 +162,7 @@
     wrapFactory('createOscillator', 'Oscillator', ['frequency', 'detune'], { source: true, types: waveformTypes });
     wrapFactory('createBufferSource', 'Noise source', ['playbackRate', 'detune'], { source: true, buffer: true });
     wrapFactory('createGain', 'Gain / envelope', ['gain']);
-    wrapFactory('createBiquadFilter', 'Filter', ['frequency', 'detune', 'Q', 'gain'], { types: filterTypes });
+    wrapFactory('createBiquadFilter', 'Filter', ['frequency', 'detune', 'Q', 'gain'], { types: filterTypes, track: true });
     wrapFactory('createStereoPanner', 'Stereo panner', ['pan']);
     const createWave = context.createPeriodicWave.bind(context);
     context.createPeriodicWave = (real, imag, opts) => {
@@ -186,7 +186,7 @@
         const track = tracks.find(track => track.node === node);
         if (track) track.name = name;
       },
-      addSampleTrack(name, samples) { tracks.push({ name, samples }); },
+      addSampleTrack(name, samples, component) { tracks.push({ name, samples, component }); },
       async render() {
         let count = 1;
         for (const track of tracks) {
@@ -200,6 +200,7 @@
         mono.copyToChannel(rendered.getChannelData(0), 0);
         const lanes = tracks.map(track => ({
           name: track.name,
+          component: track.component,
           samples: track.samples ?? (track.channel ? rendered.getChannelData(track.channel) : null)
         })).filter(track => track.samples);
         return { audio: mono, tracks: lanes, groups: groups.map(owner => ({ ...owner, controls: [...owner.controls.values()] })) };

@@ -842,6 +842,7 @@ test('Synthesizer provides the six modules and its independent sound library', (
   assert.equal([...page.body.matchAll(/data-synth-preset=/g)].length, 28);
   assert.equal([...page.body.matchAll(/data-synth-knob=/g)].length, 6);
   assert.match(page.body, /id="synth-waveform"/);
+  assert.match(page.body, /id="synth-track-targets" role="group" aria-label="Timeline track selection"/);
   assert.match(page.body, /id="tool-container"[\s\S]*?id="synth-source-group"[\s\S]*?id="controls-container"/);
   assert.doesNotMatch(page.body, /<summary>Synthesis<\/summary>/);
   assert.match(page.body, /js\/synthesizer_graph\.js\?v=/);

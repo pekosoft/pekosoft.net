@@ -702,11 +702,15 @@
 
   const { defaultChordFrets, createStringSample } = window.PekoGuitarSound;
 
+  function renderGuitarString(context, midi, a4, duration, soundType) {
+    return createStringSample(context, midi, a4, duration, soundType, null, { smoothRelease: true });
+  }
+
   function getStringSample(midi) {
     const a4 = Number(localStorage.getItem('global.a4_hz')) || 440;
     if (a4 !== sampledA4) { samples.clear(); sampledA4 = a4; }
     if (!samples.has(midi)) {
-      samples.set(midi, createStringSample(audio, midi, a4, Number(sustain.value), stringSound.value));
+      samples.set(midi, renderGuitarString(audio, midi, a4, Number(sustain.value), stringSound.value));
     }
     return samples.get(midi);
   }
@@ -958,7 +962,7 @@
     gain.connect(context.destination);
     for (const [index, { midi }] of notes.entries()) {
       const source = context.createBufferSource();
-      source.buffer = createStringSample(context, midi, a4, duration, soundType);
+      source.buffer = renderGuitarString(context, midi, a4, duration, soundType);
       source.connect(gain);
       source.start(Math.round(index * spacing * sampleRate) / sampleRate);
     }

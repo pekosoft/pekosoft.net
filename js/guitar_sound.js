@@ -2,7 +2,7 @@
 (() => {
   const defaultChordFrets = Object.freeze([0, 1, 0, 2, 3, -1]);
 
-  function createStringSample(context, midi, a4, duration, soundType, inspect = null) {
+  function createStringSample(context, midi, a4, duration, soundType, inspect = null, { smoothRelease = false } = {}) {
     const frequency = a4 * 2 ** ((midi - 69) / 12);
     const originalProfile = {
       acoustic: { harmonics: 10, position: .18, falloff: 1.5, decay: 2.1, damping: .65, attack: .003 },
@@ -24,6 +24,9 @@
     const endFade = control(shape, 'fade', 'End fade', 30, .1, 300, .1, 'ms') / 1000;
     const sample = context.createBuffer(1, Math.ceil(context.sampleRate * duration), context.sampleRate);
     const data = sample.getChannelData(0);
+    const releaseSeconds = Math.min(.32, duration * .28);
+    const releaseFloor = Math.exp(-7);
+    const lastSampleTime = (data.length - 1) / context.sampleRate;
     const harmonics = Math.min(profile.harmonics, Math.floor(context.sampleRate / (2 * frequency)));
     const angular = 2 * Math.PI * frequency / context.sampleRate;
     // Advance each damped oscillator by recurrence rather than recalculating sine
@@ -58,7 +61,18 @@
     let dc = fuzz ? (bias === .14 ? .14 / 1.14 : bias / (1 + Math.abs(bias))) : 0, speaker = 0;
     for (let i = 0; i < data.length; i++) {
       const time = i / context.sampleRate;
-      const envelope = Math.min(1, time / profile.attack, (duration - time) / endFade);
+      let release = (duration - time) / endFade;
+      if (smoothRelease) {
+        // A curved taper enters with zero slope and reaches silence at the buffer end.
+        const remaining = lastSampleTime - time;
+        if (remaining >= releaseSeconds) release = 1;
+        else if (remaining <= 0) release = 0;
+        else {
+          const progress = 1 - remaining / releaseSeconds;
+          release = (Math.exp(-7 * progress * progress) - releaseFloor) / (1 - releaseFloor);
+        }
+      }
+      const envelope = Math.min(1, time / profile.attack, release);
       if (fuzz) {
         // Drive the pluck into an asymmetric clipper and roll off the harsh top end.
         const drive = data[i] * driveLevel + bias;

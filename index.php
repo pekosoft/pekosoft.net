@@ -23,7 +23,7 @@ if (!in_array($requestPath, ['/', '/index.php'], true)) {
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/elements/toc.php"); ?>
 
   <section class="standard site-intro-frame">
-    <p class="site-intro">Pekosoft is free online audio tools. Have fun with <a href="/metronome">Metronome</a>, <a href="/bpm_calculator">BPM Calculator</a>, <a href="/tap_pad">Tap Pad</a> and <a href="/turntable">Turntable</a>. Fast, responsive and straightforward to use.</p>
+    <p class="site-intro">Pekosoft is free online audio tools. Fast, responsive and straightforward to use.</p>
   </section>
 
   <div class="standard border index-demo">

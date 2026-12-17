@@ -15,7 +15,7 @@
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/elements/toc.php"); ?>
 
   <section class="standard site-intro-frame">
-    <p class="site-intro">Pekosoft Beta is free online audio tools. Have fun with <a href="/audio_player">Audio Player</a>, <a href="/bpm_curve">BPM Curve</a>, <a href="/drum_machine">Drum Machine</a> and <a href="/guitar">Guitar</a>. Not ready for real use!</p>
+    <p class="site-intro">Pekosoft Beta is free online audio tools. Not ready for real use!</p>
   </section>
 
   <div class="standard border index-demo">

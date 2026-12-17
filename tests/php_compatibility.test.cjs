@@ -372,7 +372,7 @@ test('Beta embeds its own promo with the Beta tools, icon and ending link', () =
   const beta = renderPhp('beta.php');
   assert.equal(beta.status, 200);
   assert.equal(beta.diagnostics, '');
-  assert.match(beta.body, /class="standard site-intro-frame"[\s\S]*?Pekosoft Beta is free online audio tools\. Have fun with [\s\S]*?Not ready for real use!<\/p>[\s\S]*?title="Pekosoft Beta demo"/);
+  assert.match(beta.body, /class="standard site-intro-frame"[\s\S]*?Pekosoft Beta is free online audio tools\. Not ready for real use!<\/p>[\s\S]*?title="Pekosoft Beta demo"/);
   assert.match(beta.body, /<iframe src="\/demo\?embedded=1&amp;variant=beta" title="Pekosoft Beta demo"[^>]*allowfullscreen/);
   const cards = [...beta.body.matchAll(/<a href="\/([^"]+)" class="tool-card-icon"[^>]*>\s*<svg class="large-icon"[\s\S]*?<\/svg>\s*<\/a>\s*<h1><a href="\/\1">([^<]+)<\/a><\/h1>\s*<p>([^<]+)<\/p>/g)].map(match => match[1]);
   assert.equal(cards.length, 18);
@@ -653,7 +653,7 @@ test('launch introduction and shared previews use the approved product descripti
   assert.match(frontPage.body, /<meta name="description" content="Free online audio tools\.">/);
   assert.match(frontPage.body, /<meta property="og:description" content="Free online audio tools\.">/);
   const intro = frontPage.body.match(/<p class="site-intro">([^]*?)<\/p>/)?.[1];
-  assert.equal(intro?.replace(/<\/?a\b[^>]*>/g, ''), 'Pekosoft is free online audio tools. Have fun with Metronome, BPM Calculator, Tap Pad and Turntable. Fast, responsive and straightforward to use.');
+  assert.equal(intro?.replace(/<\/?a\b[^>]*>/g, ''), 'Pekosoft is free online audio tools. Fast, responsive and straightforward to use.');
   const helpText = help.body.replace(/<\/?a\b[^>]*>/g, '').replace(/\s+/g, ' ');
   assert.match(helpText, /Pekosoft is free online audio tools\. Have fun with Metronome, BPM Calculator, Tap Pad and Turntable\./);
   assert.doesNotMatch(help.body, /alpha versions|Not ready for real use|<h1>Open source<\/h1>/);

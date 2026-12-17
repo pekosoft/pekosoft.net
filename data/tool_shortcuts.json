@@ -194,6 +194,12 @@
       ["A", "#speech-add-controls", "Add to Playlist", ["Playlist|Add"]]
     ]
   },
+  "synthesizer": {
+    "bindings": [
+      ["P", "#synth-play", "Play or stop the sound", ["Controls|Play"]],
+      ["X", "#synth-stop", "Stop playback", ["Controls|Stop"]]
+    ]
+  },
   "system": {
     "bindings": [
       ["F", "#system-update-button", "Refresh system information", ["Instrument|Update"]],

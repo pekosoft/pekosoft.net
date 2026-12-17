@@ -10,6 +10,14 @@
   <svg class="standard-image-help"><use href="/icons.svg#controls"></use></svg>
   <div class="justify"><h1>Controls <span class="object">module</span></h1>Play the sound or adjust Pitch, Length, Attack, Release, Brightness and Volume. Reset restores the selected sound's starting values.</div>
 </div>
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#play"></use></svg>
+  <div class="justify"><h1>Play <span class="object">button</span></h1>Plays the selected sound. Press again to stop.</div>
+</div>
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#stop"></use></svg>
+  <div class="justify"><h1>Stop <span class="object">button</span></h1>Stops playback.</div>
+</div>
 <div class="feature-row module">
   <svg class="standard-image-help"><use href="/icons.svg#timeline"></use></svg>
   <div class="justify"><h1>Timeline <span class="object">module</span></h1>Shows the preview waveform and a moving playhead.</div>

@@ -214,9 +214,7 @@
   function setPlaying(on) {
     play.setAttribute('aria-pressed', String(on));
     play.classList.toggle('button-on', on);
-    play.querySelector('use').setAttribute('href', '/icons.svg#' + (on ? 'stop' : 'play'));
-    play.querySelector('.button-text').textContent = on ? 'Stop' : 'Play';
-    play.title = on ? 'Stop sound' : 'Play sound';
+    byId('synth-stop').disabled = !on;
   }
 
   function stop() {
@@ -309,6 +307,7 @@
     preview();
   });
   play.addEventListener('click', preview);
+  byId('synth-stop').addEventListener('click', stop);
   byId('synth-reset').addEventListener('click', () => { delete edits[preset]; choose(preset); });
   window.addEventListener('pekosoft:global-sound-change', updateGlobalSound);
   new ResizeObserver(() => draw()).observe(canvas);

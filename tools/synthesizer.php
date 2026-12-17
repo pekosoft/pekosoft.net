@@ -48,6 +48,9 @@
         <button id="synth-play" class="square" type="button" title="Play sound" aria-pressed="false">
           <svg class="icons" aria-hidden="true"><use href="/icons.svg#play"/></svg><span class="button-text">Play</span>
         </button>
+        <button id="synth-stop" class="square" type="button" title="Stop playback" disabled>
+          <svg class="icons" aria-hidden="true"><use href="/icons.svg#stop"/></svg><span class="button-text">Stop</span>
+        </button>
         <button id="synth-reset" class="square" type="button" title="Reset sound parameters">
           <svg class="icons" aria-hidden="true"><use href="/icons.svg#reset"/></svg><span class="button-text">Reset</span>
         </button>

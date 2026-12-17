@@ -18,6 +18,7 @@
     <a href="/piano">Piano</a>,
     <a href="/reference">Reference</a>,
     <a href="/speech">Speech</a>,
+    <a href="/synthesizer">Synthesizer</a>,
     <a href="/system">System</a>,
     <a href="/tuner">Tuner</a>,
     <a href="/video_player">Video Player</a> and <a href="/visualizer">Visualizer</a>. Not ready for real use!

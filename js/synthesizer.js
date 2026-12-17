@@ -233,13 +233,16 @@
         input.id = 'synth-generator-' + index;
         label.htmlFor = input.id;
         label.textContent = control.name + ':';
+        const tooltip = control.name + (control.unit ? ' (' + control.unit + ')' : '');
+        label.title = tooltip;
+        input.title = tooltip;
         if (control.choices) {
           const options = [...new Set([...control.choices, control.original])];
           for (const name of options) input.add(new Option(name, name));
         } else {
           input.type = 'number';
           input.min = control.min; input.max = control.max; input.step = 'any';
-          input.title = control.name + (control.unit ? ' (' + control.unit + ')' : '');
+
         }
         const selectedControls = () => sourceGroups.find(group => group.id === component.value)?.controls ?? [];
         const current = () => selectedControls()[index];
@@ -261,7 +264,8 @@
         knob.setAttribute('aria-label', control.name);
         knob.setAttribute('aria-controls', input.id);
         knob.dataset.generatorIndex = index;
-        knob.title = control.name;
+        knob.title = tooltip;
+        caption.title = tooltip;
         caption.textContent = control.name;
         const apply = (delta, initial, restore = false) => {
           const spec = current();

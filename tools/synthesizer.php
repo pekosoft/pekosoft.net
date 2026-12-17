@@ -92,7 +92,7 @@
       <details class="synth-source-controls">
         <summary>Synthesis</summary>
         <div class="controls-values wrapper">
-          <div class="pair"><label for="synth-source-group">Component:</label><select id="synth-source-group"></select></div>
+          <div class="pair"><label for="synth-source-group" title="Sound component">Component:</label><select id="synth-source-group" title="Sound component"></select></div>
         </div>
         <div id="synth-source-fields" class="controls-values wrapper"></div>
         <div id="synth-source-knobs" class="controls-knobs wrapper"></div>

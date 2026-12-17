@@ -8,11 +8,14 @@ const js = fs.readFileSync(path.join(__dirname, '../js/guitar.js'), 'utf8');
 const css = fs.readFileSync(path.join(__dirname, '../css/guitar.css'), 'utf8');
 const code = js.slice(js.indexOf('  function swipeFretAt('), js.indexOf("  grid.addEventListener('click'"));
 
-function harness(rotated) {
+const shapeFretCode = js.slice(js.indexOf('  const shapeFret ='), js.indexOf('  const physicalFret ='));
+
+function harness(rotated, capoFret = 0) {
   const callbacks = {};
   const row = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 40, height: 40 }) };
   const target = (string, fret, isFret = true) => ({
     dataset: { string, fret },
+    disabled: isFret && fret < capoFret,
     closest(selector) {
       return selector === '.guitar-string' ? row : isFret ? this : null;
     }
@@ -24,7 +27,8 @@ function harness(rotated) {
     addEventListener: (name, callback) => { callbacks[name] = callback; },
     contains: () => true
   };
-  vm.runInNewContext('let gesture = null; let suppressClick = false;\n' + code, {
+  vm.runInNewContext('let gesture = null; let suppressClick = false;\n' + shapeFretCode + code, {
+    capo: () => capoFret,
     grid, swipeString: string => taps.push(string),
     startSlide: drag => taps.push(drag.startFret),
     slideTo: (_, button) => taps.push(button.dataset.fret),
@@ -61,6 +65,16 @@ for (const rotated of [false, true]) {
     assert.deepEqual(taps, [1, 3]);
   });
 }
+
+test('Guitar Swipe ignores frets behind the capo and starts at the relative fret', () => {
+  const { target, down, move, taps } = harness(false, 2);
+  down(target(0, 1));
+  move(target(0, 5), true);
+  assert.deepEqual(taps, []);
+  down(target(0, 3));
+  move(target(0, 5), true);
+  assert.deepEqual(taps, [1, 5]);
+});
 
 test('Guitar Swipe only overrides native touch gestures on frets', () => {
   const rules = [...css.matchAll(/([^{}]+)\{\s*touch-action:\s*none;/g)];

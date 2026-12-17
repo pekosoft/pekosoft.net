@@ -11,7 +11,11 @@
   const grid = document.getElementById('guitar-strings');
   if (!grid) return;
   const capoGuide = grid.querySelector('.guitar-capo-guide');
-  const selected = [...grid.querySelectorAll('[data-fret="0"]')];
+  const stringRows = [...grid.querySelectorAll('.guitar-string')];
+  const fretButtons = stringRows.map(row => new Map([...row.querySelectorAll('[data-fret]')]
+    .map(button => [Number(button.dataset.fret), button])));
+  const selectedFrets = stringRows.map(() => 0);
+  const visualSelection = fretButtons.map(buttons => buttons.get(0));
   const voices = new Set();
   let audio, output, pre, volumeGain, sampledA4;
   const bendKnob = document.getElementById('guitar-bend-knob');
@@ -141,7 +145,7 @@
     // Expanded view uses the available height; normal view keeps its usual fret spacing.
     const labelLength = grid.classList.contains('show-rulers') ? 44 : 0;
     const controlsLength = 64 + labelLength;
-    const counts = Array.from({ length: Number(fretCount.value) || 12 }, (_, i) => 2 ** (-i / 12));
+    const counts = Array.from({ length: visibleFretCount() }, (_, i) => 2 ** (-i / 12));
     const span = (expanded ? counts : counts.slice(0, 6)).reduce((sum, weight) => sum + weight, 0);
     const firstFret = expanded
       ? Math.max(24, Math.floor((usableHeight - controlsLength - counts.length / 2) / span))
@@ -177,7 +181,15 @@
   const panel = document.getElementById('guitar-panel');
   const saved = document.getElementById('guitar-saved-chords');
   const savePlaylistButton = document.getElementById('playlist-save-button');
-  const frets = () => selected.map(button => Number(button.dataset.fret));
+  const frets = () => [...selectedFrets];
+  const shapeFret = button => {
+    const fret = Number(button.dataset.fret);
+    return fret <= 0 ? fret : fret - capo();
+  };
+  const physicalFret = fret => fret < 0 ? fret : fret + capo();
+  const visibleFretCount = () => Math.max(Number(fretCount.value) || 12, capo(), ...selectedFrets.map(physicalFret));
+  let renderedFretCount = 0;
+  let renderedTuningLabels = '';
   const openStrings = () => tunings[tuning.value] || tunings.standard;
   const validTuning = key => Object.hasOwn(tunings, key);
   const savedTuning = localStorage.getItem('guitar.tuning');
@@ -233,7 +245,13 @@
     });
   }
   function updateFretCount() {
-    const max = Number(fretCount.value);
+    const shapeMax = Number(fretCount.value);
+    selectedFrets.forEach((fret, string) => {
+      if (fret > shapeMax) selectedFrets[string] = 0;
+    });
+    const max = visibleFretCount();
+    if (renderedFretCount === max) return;
+    renderedFretCount = max;
     const base = 'var(--ruler-width) 32px 32px ' + Array.from({length: max}, (_, i) =>
       'minmax(' + Math.max(22, Math.round(47 * 2 ** (-i / 12))) + 'px, ' + (1.58 * 2 ** (-i / 12)).toFixed(3) + 'fr)').join(' ');
     grid.style.setProperty('--horizontal-fret-tracks', base);
@@ -243,9 +261,6 @@
       if (el.classList.contains('guitar-fret')) el.classList.toggle('is-last-fret', Number(el.dataset.fret) === max);
     });
     updateRotation();
-    selected.forEach((button, string) => {
-      if (Number(button.dataset.fret) > max) select(grid.querySelector('[data-string="' + string + '"][data-fret="0"]'));
-    });
   }
   const activeChordKey = 'guitar.activeChord';
   let savedChords = [];
@@ -264,6 +279,9 @@
   }
 
   function describe() {
+    updateFretCount();
+    updateTuningLabels();
+    syncFretSelection();
     const capoFret = capo();
     capoGuide.hidden = false;
     capoGuide.toggleAttribute('data-open', capoFret === 0);
@@ -280,21 +298,45 @@
       ? theory.label(top) + (capo() ? ' shape · Sounds ' + theory.label(top, capo()) : '')
       : (notes.length > 1 ? 'No exact chord match' : notes.length ? theory.names[(notes[0] + capo()) % 12] : 'No strings selected');
     const alternatives = matches.slice(1, 4).map(result => theory.label(result, capo()));
-    panel.value = [chordName, 'Frets (low to high): ' + [...shape].reverse().map(n => n < 0 ? '×' : n).join(' '),
+    const formatFrets = values => [...values].reverse().map(n => n < 0 ? '×' : n).join(' ');
+    panel.value = [chordName, (capoFret ? 'Shape frets' : 'Frets') + ' (low to high): ' + formatFrets(shape),
+      capoFret ? 'Fretboard frets (low to high): ' + formatFrets(shape.map(physicalFret)) : '',
       'Tuning: ' + tuning.selectedOptions[0].text, 'Capo: ' + capo(), 'Notes: ' + (names.join(' ') || 'None'),
       alternatives.length ? 'Also: ' + alternatives.join(', ') : ''].filter(Boolean).join('\n');
   }
 
   function updateTuningLabels() {
-    openStrings().forEach((note, i) => {
-      const name = theory.names[note % 12] + (Math.floor(note / 12) - 1);
-      grid.querySelector('[data-guitar-string-name="' + i + '"]').textContent = name;
-      grid.querySelectorAll('[data-string="' + i + '"]').forEach(button => {
-        const n = Number(button.dataset.fret);
-        const label = n < 0 ? 'Mute ' + name : name + (n === 0 ? ' open' : ' fret ' + n);
+    const capoFret = capo();
+    const key = tuning.value + ':' + capoFret;
+    if (key === renderedTuningLabels) return;
+    renderedTuningLabels = key;
+    const noteName = midi => theory.names[midi % 12] + (Math.floor(midi / 12) - 1);
+    openStrings().forEach((note, string) => {
+      const name = noteName(note + capoFret);
+      stringRows[string].querySelector('[data-guitar-string-name]').textContent = name;
+      for (const [fret, button] of fretButtons[string]) {
+        const behindCapo = fret > 0 && fret < capoFret;
+        button.disabled = behindCapo;
+        const label = fret < 0 ? 'Mute ' + name
+          : fret === 0 ? name + ' open'
+          : behindCapo ? 'Fret ' + fret + ' behind capo'
+          : noteName(note + fret) + ' at fret ' + fret;
         button.title = label;
         button.setAttribute('aria-label', label);
-      });
+      }
+    });
+  }
+
+  function syncFretSelection() {
+    selectedFrets.forEach((fret, string) => {
+      const previous = visualSelection[string];
+      const button = fretButtons[string].get(physicalFret(fret));
+      if (previous === button) return;
+      previous.classList.remove('button-on');
+      previous.setAttribute('aria-pressed', 'false');
+      button.classList.add('button-on');
+      button.setAttribute('aria-pressed', 'true');
+      visualSelection[string] = button;
     });
   }
 
@@ -394,7 +436,7 @@
   }
 
   function applyFrets(values) {
-    values.forEach((fret, string) => select(grid.querySelector('[data-string="' + string + '"][data-fret="' + fret + '"]')));
+    values.forEach((fret, string) => { selectedFrets[string] = fret; });
   }
 
   function showShape() {
@@ -728,7 +770,7 @@
     source.connect(pre);
     voices.add(source);
     source.addEventListener('ended', () => { voices.delete(source); source.disconnect(); }, { once: true });
-    const row = Number.isInteger(string) ? selected[string]?.closest('.guitar-string') : null;
+    const row = Number.isInteger(string) ? stringRows[string] : null;
     if (row) {
       let active = false;
       const timer = window.setTimeout(() => {
@@ -754,22 +796,17 @@
   }
 
   function selectDefaultChord() {
-    defaultChordFrets.forEach((fret, string) => select(grid.querySelector('[data-string="' + string + '"][data-fret="' + fret + '"]')));
+    applyFrets(defaultChordFrets);
   }
 
   function select(button) {
-    const string = Number(button.dataset.string);
-    selected[string]?.classList.remove('button-on');
-    selected[string]?.setAttribute('aria-pressed', 'false');
-    selected[string] = button;
-    button.classList.add('button-on');
-    button.setAttribute('aria-pressed', 'true');
+    selectedFrets[Number(button.dataset.string)] = shapeFret(button);
   }
 
   let gesture = null;
   let suppressClick = false;
   function swipeString(string) {
-    const fret = Number(selected[string].dataset.fret);
+    const fret = selectedFrets[string];
     if (fret >= 0 && useAudio()) playLiveNote(openStrings()[string] + fret + capo(), audio.currentTime, string);
   }
 
@@ -782,8 +819,8 @@
   }
 
   function slideTo(drag, button) {
-    const fret = Number(button.dataset.fret);
-    if (button.hidden || fret === drag.lastFret) return;
+    const fret = shapeFret(button);
+    if (button.hidden || button.disabled || fret === drag.lastFret) return;
     if (drag.source && voices.has(drag.source)) {
       const midi = drag.startMidi + fret - drag.startFret;
       const now = audio.currentTime;
@@ -799,7 +836,7 @@
 
   function swipeFretAt(target) {
     const fret = target?.closest('.guitar-fret[data-string][data-fret]');
-    return fret && grid.contains(fret) && !fret.hidden ? fret : null;
+    return fret && grid.contains(fret) && !fret.hidden && !fret.disabled ? fret : null;
   }
 
   grid.addEventListener('pointerdown', event => {
@@ -812,7 +849,7 @@
     gesture = {
       id: event.pointerId, x: event.clientX, y: event.clientY,
       rotated: grid.classList.contains('rotated'), row, string, lastString: string,
-      lastFret: Number(hit.dataset.fret), mode: null
+      lastFret: shapeFret(hit), mode: null
     };
   });
 
@@ -867,12 +904,12 @@
   grid.addEventListener('click', event => {
     if (suppressClick && event.detail !== 0) { suppressClick = false; event.preventDefault(); return; }
     const button = event.target.closest('[data-string][data-fret]');
-    if (!button || event.ctrlKey || event.metaKey) return;
+    if (!button || button.disabled || button.hidden || event.ctrlKey || event.metaKey) return;
     select(button);
     clearShapes();
     describe();
     commitFretEdit();
-    const fret = Number(button.dataset.fret);
+    const fret = shapeFret(button);
     if (fret >= 0 && useAudio()) playLiveNote(openStrings()[Number(button.dataset.string)] + fret + capo(), audio.currentTime, Number(button.dataset.string));
   });
 

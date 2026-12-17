@@ -90,7 +90,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#field"></use></svg>
   <div class="justify">
     <h1>Capo <span class="object">menu</span></h1>
-    Raises playback by the selected number of semitones and shows the sounding chord alongside the shape name. A blue line on the neck marks the selected capo fret. At 0 it sits just before fret 1, where the strings are open.
+    Raises playback by the selected number of semitones and shows the sounding chord alongside the shape name. The blue line marks the capo. Fingering dots follow it to the physical fret positions. The string labels show the pitches at the capo, and the Panel lists the physical frets as well as the shape frets. At capo 0, the line sits just before fret 1.
   </div>
 </div>
 

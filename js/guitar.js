@@ -176,6 +176,7 @@
   });
   const panel = document.getElementById('guitar-panel');
   const saved = document.getElementById('guitar-saved-chords');
+  const savePlaylistButton = document.getElementById('playlist-save-button');
   const frets = () => selected.map(button => Number(button.dataset.fret));
   const openStrings = () => tunings[tuning.value] || tunings.standard;
   const validTuning = key => Object.hasOwn(tunings, key);
@@ -354,7 +355,23 @@
       rows.append(row);
     });
     saved.replaceChildren(rows);
+    savePlaylistButton.disabled = !savedChords.length;
+    savePlaylistButton.classList.toggle('grey', savePlaylistButton.disabled);
   }
+
+  savePlaylistButton.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || !savedChords.length) return;
+    const playlist = { format: 'pekosoft-guitar-playlist', version: 1, chords: savedChords };
+    const json = JSON.stringify(playlist, null, 2) + '\n';
+    const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'pekosoft-guitar-playlist.json';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+  });
 
   function storeChords() {
     try { localStorage.setItem('guitar.chords', JSON.stringify(savedChords)); return true; }

@@ -132,7 +132,7 @@
   <div id="playlist-container" class="container">
     <div class="module-body standard border">
       <div class="playlist-table scrollable table-uses-module-frame" tabindex="0" role="region" aria-label="Guitar playlist">
-        <table id="guitar-chord-playlist" class="recording-playlist-data guitar-chord-playlist" aria-label="Saved chords">
+        <table id="guitar-chord-playlist" class="recording-playlist-data guitar-chord-playlist" aria-label="Saved chords" data-view-key="guitar.playlist_table_view" data-view-button="playlist-view-button" data-grid-heading="Chord">
           <thead><tr>
             <th scope="col" class="recording-col-index" title="Chord number" data-column-base-width="48">#</th>
             <th scope="col" class="recording-col-play" title="Play saved chord" data-compact-column><span class="compact-column-label">Play</span></th>
@@ -142,7 +142,7 @@
             <th scope="col" title="String tuning" data-column-base-width="172">Tuning</th>
             <th scope="col" class="recording-col-added" title="Date the chord was added" data-column-base-width="160">Date added</th>
             <th scope="col" class="guitar-col-action" title="Download saved chord as WAV" data-compact-column><span class="compact-column-label">Download</span></th>
-            <th scope="col" class="guitar-col-action" title="Open saved chord in Audio Player" data-compact-column><span class="compact-column-label">Open in Audio Player</span></th>
+            <th scope="col" class="guitar-col-action" title="Open saved chord in Audio Player" data-column-key="Open in Audio Player" data-compact-column><span class="compact-column-label">Audio Player</span></th>
             <th scope="col" class="recording-col-remove" title="Remove saved chord" data-compact-column><span class="compact-column-label">Remove</span></th>
           </tr></thead>
           <tbody id="guitar-saved-chords"></tbody>
@@ -150,6 +150,14 @@
       </div>
     </div>
     <div class="module-footer wrapper colored">
+      <button id="playlist-view-button" class="square" type="button" title="Table view. Switch to Grid view." aria-pressed="false" data-help-release="index" data-help-entry="Table view">
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#view_table" /></svg>
+        <span class="button-text">View</span>
+      </button>
+      <button id="playlist-save-button" class="square grey" type="button" title="Save playlist" aria-label="Save playlist" data-help-entry="Save playlist" disabled>
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#download" /></svg>
+        <span class="button-text">Save</span>
+      </button>
     </div>
   </div>
 

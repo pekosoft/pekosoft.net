@@ -45,7 +45,7 @@ test('compact headings retain names and cover row buttons, symbols and selection
   const templates = [
     ['tools/audio_player.php', ['Play', 'Delete', 'Play', 'Remove']],
     ['elements/recording_playlist.php', ['Play', 'Remove']],
-    ['tools/guitar.php', ['Play', 'Download', 'Open in Audio Player', 'Remove']],
+    ['tools/guitar.php', ['Play', 'Download', 'Audio Player', 'Remove']],
     ['tools/bpm_calculator.php', ['Select', 'Play', 'Note', 'Rest', 'Close']]
   ];
   for (const [file, labels] of templates) {

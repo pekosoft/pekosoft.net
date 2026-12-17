@@ -187,8 +187,13 @@
   <svg class="standard-image-help"><use href="/icons.svg#view_list"></use></svg>
   <div class="justify">
     <h1>Playlist <span class="object">module</span></h1>
-    Lists saved chords, their frets from lowest to highest string, capo, tuning and date added. Older chords have no date. Chords stay in this browser.
+    Lists saved chords, their frets from lowest to highest string, capo, tuning and date added. Older chords have no date. Chords stay in this browser. View switches between the table and cards.
   </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#download"></use></svg>
+  <div class="justify"><h1>Save playlist <span class="object">button</span></h1>Downloads all saved chords as a JSON file, including their frets, tuning and capo. Use Download saved chord for a WAV of one strum.</div>
 </div>
 
 <div class="feature-row border">

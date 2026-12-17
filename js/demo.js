@@ -372,11 +372,17 @@
     audio_calculator: [410, 4], audio_player: [440, 4],
     bpm_circle: [320, 8], bpm_curve: [950, 3], circle_of_fifths: [450, 4],
     clock: [1000, 4], drum_machine: [250, 16], guitar: [24, 5],
-    icons: [500, 4], notepad: [230, 8], piano: [310, 5],
+    icons: [500, 4], notepad: [440, 8], piano: [310, 5],
     reference: [420, 4], speech: [280, 5], system: [260, 3],
     tuner: [520, 3], video_player: [340, 4], visualizer: [310, 5]
   };
   const betaPhraseLead = 180;
+  const betaPencilLead = 110;
+  const betaPencilStrokeSec = 0.35;
+  const betaPlayerMelody = [
+    [180, 60, 0.19], [435, 64, 0.19], [690, 67, 0.24],
+    [1000, 69, 0.19], [1255, 67, 0.19], [1510, 72, 0.34]
+  ];
   const betaClockTickMs = 1000;
   // Two bars of eighth notes in 4/4 at 120 BPM.
   const betaDrumStepMs = 250;
@@ -478,19 +484,39 @@
     source.start(when, offset, length);
   }
 
+  const helloBuffers = new WeakMap();
+
+  function demoHello() {
+    if (helloBuffers.has(audioContext)) return helloBuffers.get(audioContext);
+    const bytes = atob(window.PekoDemoHello);
+    const buffer = audioContext.createBuffer(1, bytes.length, 8000);
+    const samples = buffer.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) {
+      const code = bytes.charCodeAt(i) ^ 255;
+      const amplitude = (((code & 15) * 8 + 132) << ((code >> 4) & 7)) - 132;
+      samples[i] = (code & 128 ? -amplitude : amplitude) / 32768;
+    }
+    helloBuffers.set(audioContext, buffer);
+    return buffer;
+  }
+
   function pencilScratch() {
     if (pencilBuffers.has(audioContext)) return pencilBuffers.get(audioContext);
     const rate = audioContext.sampleRate;
-    const buffer = audioContext.createBuffer(1, Math.round(rate * 0.2), rate);
+    const buffer = audioContext.createBuffer(1, Math.round(rate * betaPencilStrokeSec), rate);
     const data = buffer.getChannelData(0);
-    let previous = 0, friction = 0;
+    const lowCoeff = 1 - Math.exp(-2 * Math.PI * 500 / rate);
+    const highCoeff = 1 - Math.exp(-2 * Math.PI * 2900 / rate);
+    let low = 0, high = 0, pressure = 0;
     for (let i = 0; i < data.length; i++) {
       const noise = Math.random() * 2 - 1;
-      friction += 0.26 * (noise - previous - friction);
-      previous = noise;
+      low += lowCoeff * (noise - low);
+      high += highCoeff * (noise - high);
+      pressure += 0.013 * (noise - pressure);
       const p = i / data.length;
-      const envelope = Math.sin(Math.PI * p) ** 2;
-      data[i] = friction * envelope * (0.52 + 0.48 * Math.sin(2 * Math.PI * (17 * p + 7 * p * p)) ** 2);
+      const contact = Math.min(1, p * 22, (1 - p) * 14);
+      const drag = 0.42 + 0.58 * Math.sin(Math.PI * p) ** 2;
+      data[i] = (high - low) * contact * drag * (0.58 + 1.65 * Math.abs(pressure));
     }
     pencilBuffers.set(audioContext, buffer);
     return buffer;
@@ -553,17 +579,52 @@
       return;
     }
 
-    if (slug === 'audio_player' && window.PekoTestTones) {
-      // Audio Player's own mono 440 Hz test preset, between Play and Pause.
-      const end = start + 1500;
-      const begin = Math.max(elapsed, start + betaPhraseLead);
-      if (begin < end) {
-        const preset = window.PekoTestTones.createPresets()[1].preset;
-        const buffer = window.PekoTestTones.generateBuffer(audioContext, preset);
-        playBetaBuffer(buffer, audioNow + (begin - elapsed) / 1000,
-          (begin - start - betaPhraseLead) / 1000, (end - begin) / 1000, 0.48);
+    if (slug === 'audio_player') {
+      for (const [offset, midi, duration] of betaPlayerMelody) {
+        if (start + offset >= elapsed) transient(at(offset), 'piano', frequency(midi), 0.32, duration);
       }
       return;
+    }
+
+    const cue = (offset, tone, hz, gain, duration) => {
+      if (start + offset >= elapsed) transient(at(offset), tone, hz, gain, duration);
+    };
+    switch (slug) {
+      case 'icons':
+        cue(180, 'click', 950, 0.16, 0.03);
+        cue(1080, 'click', 650, 0.18, 0.04);
+        return;
+      case 'reference':
+        cue(660, 'click', 950, 0.16, 0.03);
+        cue(2620, 'click', 750, 0.16, 0.03);
+        return;
+      case 'speech': {
+        if (!window.PekoDemoHello) return;
+        const buffer = demoHello();
+        for (const offset of [180, 2030]) {
+          const from = Math.max(0, (elapsed - start - offset) / 1000);
+          if (from < buffer.duration) playBetaBuffer(buffer, at(offset) + from, from, buffer.duration - from, 0.7);
+        }
+        return;
+      }
+      case 'system':
+        cue(180, 'sine', 440, 0.12, 0.13);
+        cue(2130, 'sine', 660, 0.12, 0.12);
+        cue(2630, 'sine', 880, 0.12, 0.12);
+        return;
+      case 'tuner':
+        cue(180, 'sine', a4, 0.18, 1.15);
+        return;
+      case 'video_player':
+        cue(180, 'click', 850, 0.18, 0.035);
+        [[240, 67], [570, 71], [900, 74], [1230, 79]].forEach(([ms, midi]) => {
+          cue(ms, 'triangle', frequency(midi), 0.13, 0.23);
+        });
+        cue(1750, 'click', 650, 0.16, 0.035);
+        return;
+      case 'visualizer':
+        [72, 76, 79, 84].forEach((midi, i) => cue(180 + 850 * i, 'piano', frequency(midi), 0.16, 0.37));
+        return;
     }
 
     if (slug === 'guitar' && window.PekoGuitarSound && typeof GuitarChords !== 'undefined') {
@@ -582,12 +643,12 @@
     }
 
     for (let i = 0; i < count; i++) {
-      const offset = slug === 'notepad' ? 110 + 340 * i : betaPhraseLead + spacing * i;
+      const offset = slug === 'notepad' ? betaPencilLead + spacing * i : betaPhraseLead + spacing * i;
       if (start + offset < elapsed) continue;
       const when = at(offset);
       switch (slug) {
         case 'audio_calculator':
-          transient(when, 'sine', [740, 880, 740, 988][i], 0.24, 0.085);
+          transient(when, 'sine', 880, 0.24, 0.026);
           break;
         case 'circle_of_fifths':
           for (const interval of [0, 4, 7]) {
@@ -595,12 +656,11 @@
           }
           break;
         case 'notepad':
-          playBetaBuffer(pencilScratch(), when, 0, 0.18, 0.12);
+          playBetaBuffer(pencilScratch(), when, 0, betaPencilStrokeSec, [0.22, 0.19, 0.24][i % 3]);
           break;
         case 'piano':
           transient(when, 'piano', frequency([60, 64, 67, 64, 60][i]), 0.32, 0.29);
           break;
-        // Tools without audible actions in these scenes do not get substitute beeps.
       }
     }
   }
@@ -638,7 +698,6 @@
     const elapsed = Math.max(0, time - betaPhraseLead);
     const step = Math.min(count - 1, Math.floor(elapsed / spacing));
     const contact = time >= betaPhraseLead && elapsed - step * spacing < Math.min(165, spacing * 0.8);
-    const fraction = Math.min(1, time / 2700);
 
     switch (slide.dataset.demoBetaTool) {
       case 'audio_calculator': {
@@ -721,8 +780,10 @@
         break;
       }
       case 'notepad': {
-        const typed = Math.min(8, fraction * 9);
-        find('line').forEach((node, i) => attr(node, 'width', [220, 174, 202, 186, 218, 162, 207, 135][i] * Math.max(0, Math.min(1, typed - i))));
+        find('line').forEach((node, i) => {
+          const progress = Math.max(0, Math.min(1, (time - betaPencilLead - spacing * i) / (1000 * betaPencilStrokeSec)));
+          attr(node, 'width', [220, 174, 202, 186, 218, 162, 207, 135][i] * progress);
+        });
         break;
       }
       case 'piano':
@@ -730,13 +791,15 @@
         break;
       case 'reference': {
         // The Reference tool switches the same entries between Table and Grid.
-        const t = Math.max(0, Math.min(1, (time - 950) / 520));
+        const toGrid = (time - 660) / 680;
+        const toList = (3300 - time) / 680;
+        const t = Math.max(0, Math.min(1, toGrid, toList));
         const progress = t * t * (3 - 2 * t);
         const mix = (from, to) => from + (to - from) * progress;
         find('reference-cell').forEach((node, i) => {
-          point(node, mix(217, 217 + i % 2 * 104), mix(78 + i * 32, 78 + Math.floor(i / 2) * 66), 'x', 'y');
-          attr(node, 'width', mix(188, 84));
-          attr(node, 'height', mix(20, 48));
+          point(node, mix(211, 211 + i % 2 * 102), mix(66 + i * 44, 66 + Math.floor(i / 2) * 86), 'x', 'y');
+          attr(node, 'width', mix(188, 86));
+          attr(node, 'height', mix(22, 64));
         });
         break;
       }

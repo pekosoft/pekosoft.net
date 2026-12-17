@@ -85,13 +85,13 @@
     <?php endfor; ?>
     <?php break;
   case 'piano': ?>
-    <?php foreach ([15,191,367] as $x): ?>
-      <rect data-beta-press x="<?= $x ?>" y="456" width="130" height="48" fill="#000" visibility="hidden"/>
+    <?php foreach (['M28 18H88V347H132V494H28Z', 'M226 18H286V347H308V494H204V347H226Z', 'M424 18H484V494H380V347H424Z'] as $keyPath): ?>
+      <path data-beta-press d="<?= $keyPath ?>" fill="none" stroke="#000" stroke-width="18" visibility="hidden"/>
     <?php endforeach; ?>
     <?php break;
   case 'reference': ?>
     <?php for ($cell = 0; $cell < 6; $cell++): ?>
-      <rect data-beta-reference-cell x="215" y="88" width="0" height="0" fill="#000"/>
+      <rect data-beta-reference-cell x="211" y="<?= 66 + 44 * $cell ?>" width="188" height="22" fill="#fff"/>
     <?php endfor; ?>
     <?php break;
   case 'speech': ?>
@@ -108,13 +108,14 @@
     <?php break;
   case 'tuner': ?>
     <path data-beta-fork fill="#fff"/>
+    <circle data-beta-fork-base cx="256" cy="480" r="32" fill="#fff"/>
     <?php break;
   case 'video_player': ?>
     <rect x="120" y="244" width="375" height="60" fill="#000"/>
     <path d="M147 276H466" stroke="#fff" stroke-width="6"/>
     <rect data-beta-head x="142" y="257" width="14" height="38" fill="#fff"/>
-    <path data-beta-play d="M175 350V455L271 402Z" fill="#000"/>
-    <path data-beta-pause d="M175 354H202V450H175ZM235 354H262V450H235Z" fill="#000" visibility="hidden"/>
+    <path data-beta-play d="M208 350V455L304 402.5Z" fill="#000"/>
+    <path data-beta-pause d="M208 354H241V450H208ZM271 354H304V450H271Z" fill="#000" visibility="hidden"/>
     <?php break;
   case 'visualizer': ?>
     <use data-beta-visualizer href="/icons.svg?v=<?= $iconVersion ?>#<?= $icon ?>"></use>

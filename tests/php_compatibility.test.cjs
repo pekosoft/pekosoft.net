@@ -388,8 +388,11 @@ test('Beta embeds its own promo with the Beta tools, icon and ending link', () =
   assert.equal([...systemScene.matchAll(/data-beta-system/g)].length, 2);
   assert.doesNotMatch(systemScene, /<text\b/);
   const tunerScene = promo.body.match(/data-demo-beta-tool="tuner"[\s\S]*?<\/section>/)?.[0] ?? '';
-  assert.equal([...tunerScene.matchAll(/data-beta-fork/g)].length, 1);
+  assert.equal([...tunerScene.matchAll(/data-beta-fork\s/g)].length, 1);
   assert.doesNotMatch(tunerScene, /<text\b|data-beta-needle/);
+  assert.match(tunerScene, /<circle data-beta-fork-base cx="256" cy="480" r="32"/);
+  const pianoScene = promo.body.match(/data-demo-beta-tool="piano"[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.equal([...pianoScene.matchAll(/<path data-beta-press[^>]*fill="none"[^>]*stroke-width="18"/g)].length, 3);
   assert.match(promo.body, /data-beta-speech[^>]*>HELLO<\/text>/);
   assert.match(promo.body, /data-duration="4000" data-demo-beta-tool="audio_player"/);
   assert.match(promo.body, /<script src="\/js\/guitar_sound\.js\?v=\d+"><\/script>/);
@@ -415,7 +418,11 @@ test('Beta embeds its own promo with the Beta tools, icon and ending link', () =
   const visualizerScene = promo.body.match(/data-demo-beta-tool="visualizer"[\s\S]*?<\/section>/)?.[0] ?? '';
   assert.match(visualizerScene, /<use data-beta-visualizer href="\/icons\.svg\?v=\d+#visualizer"/);
   assert.doesNotMatch(visualizerScene, /<circle|data-beta-(?:star|wave)/);
-  assert.equal([...promo.body.matchAll(/data-beta-reference-cell/g)].length, 6);
+  assert.equal([...promo.body.matchAll(/data-beta-reference-cell[^>]*fill="#fff"/g)].length, 6);
+  assert.match(promo.body, /\/js\/demo_hello\.js\?v=\d+/);
+  const videoPlayerScene = promo.body.match(/data-demo-beta-tool="video_player"[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.match(videoPlayerScene, /data-beta-play d="M208 350V455L304 402\.5Z"/);
+  assert.match(videoPlayerScene, /data-beta-pause d="M208 354[^"]*H304V450/);
   assert.match(promo.body, /data-demo-slogan hidden>Beta<\/p>/);
   assert.doesNotMatch(promo.body, /data-demo-beta-ring|data-demo-beta-motion|#0080ff/i);
   for (const marker of ['meter', 'press', 'sector', 'node', 'related', 'hour', 'minute', 'second']) {

@@ -387,7 +387,7 @@
   const betaSpeechLeadMs = 300;
   const betaVideoClapMs = 300;
   const betaVideoClapSec = 0.105;
-  const betaVideoPauseMs = 1750;
+  const betaVideoStaticEndMs = 1750;
   const betaPencilLead = 110;
   const betaPencilStrokeSec = 0.35;
   // A short electric-piano-style phrase over a warm, syncopated chord bed.
@@ -637,7 +637,7 @@
   function videoStatic() {
     if (videoStaticBuffers.has(audioContext)) return videoStaticBuffers.get(audioContext);
     const rate = audioContext.sampleRate;
-    const length = Math.ceil(rate * (betaVideoPauseMs - betaVideoClapMs) / 1000);
+    const length = Math.ceil(rate * (betaVideoStaticEndMs - betaVideoClapMs) / 1000);
     const buffer = audioContext.createBuffer(1, length, rate);
     const data = buffer.getChannelData(0);
     const bassCoeff = 1 - Math.exp(-2 * Math.PI * 220 / rate);
@@ -766,7 +766,7 @@
         return;
       case 'video_player': {
         playBetaCue(videoClap, betaVideoClapMs, betaVideoClapSec, 0.36, start, elapsed, at);
-        playBetaCue(videoStatic, betaVideoClapMs, (betaVideoPauseMs - betaVideoClapMs) / 1000,
+        playBetaCue(videoStatic, betaVideoClapMs, (betaVideoStaticEndMs - betaVideoClapMs) / 1000,
           0.24, start, elapsed, at);
         return;
       }
@@ -997,11 +997,6 @@
       case 'video_player': {
         const close = Math.max(0, Math.min(1, (time - 65) / (betaVideoClapMs - 65)));
         set('clapper', 'transform', `rotate(${-18.5 * (1 - close ** 2)} 37 213)`);
-        const progress = Math.max(0, Math.min(1, (time - betaVideoClapMs) / (betaVideoPauseMs - betaVideoClapMs)));
-        set('head', 'x', 108 + 320 * progress);
-        const playing = time >= betaVideoClapMs && time < betaVideoPauseMs;
-        show(find('play')[0], !playing);
-        show(find('pause')[0], playing);
         break;
       }
       case 'visualizer':

@@ -116,11 +116,6 @@
     <g data-beta-clapper transform="rotate(-18.5 37 213)" fill="#fff">
       <path d="M37 153H92L155 213H37Z M172 153H236L299 213H235Z M316 153H380L443 213H379Z M445 153H512V213H508Z"/>
     </g>
-    <rect x="88" y="244" width="374" height="60" fill="#000"/>
-    <path d="M115 276H435" stroke="#fff" stroke-width="6"/>
-    <rect data-beta-head x="108" y="257" width="14" height="38" fill="#fff"/>
-    <path data-beta-play d="M227 350V455L323 402.5Z" fill="#000"/>
-    <path data-beta-pause d="M227 354H260V450H227ZM290 354H323V450H290Z" fill="#000" visibility="hidden"/>
     <?php break;
   case 'visualizer': ?>
     <use data-beta-visualizer href="/icons.svg?v=<?= $iconVersion ?>#<?= $icon ?>"></use>

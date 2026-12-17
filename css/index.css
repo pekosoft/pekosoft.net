@@ -1596,6 +1596,19 @@ li h1 img {
   margin: 16px auto 0;
 }
 
+/* Keep the credits at the bottom on short home pages without pinning them over content. */
+.index-page > :is(.site-intro-frame, .index-demo, .releases, .index-site-info) {
+  width: 100%;
+}
+
+.index-page > .releases {
+  margin-bottom: 16px;
+}
+
+.index-page > .index-site-info {
+  margin-top: auto;
+}
+
 .index-page .releases {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
@@ -2547,14 +2560,21 @@ body.settings-sidebar-open #toggle-settings-panel-button {
   padding-top: 0px;
 }
 
-.about-page {
+:is(.about-page, .index-page, .donation-page) {
   display: flex;
   flex-direction: column;
+}
+
+:is(.index-page, .donation-page) {
+  min-height: var(--visual-viewport-height, 100dvh);
+}
+
+.about-page {
   height: var(--visual-viewport-height, 100dvh);
   min-height: min-content;
 }
 
-.about-page > .three-columns-container {
+:is(.about-page, .donation-page) > .three-columns-container {
   flex: 1 1 auto;
   min-height: min-content;
   width: 100%;
@@ -2586,7 +2606,7 @@ body.settings-sidebar-open #toggle-settings-panel-button {
 }
 
 /* The speaker mask fills the column without reserving space for the hidden SVG. */
-.about-page .column-sides .speaker {
+:is(.about-page, .donation-page) .column-sides .speaker {
   display: none;
 }
 

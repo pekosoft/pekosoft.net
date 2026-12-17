@@ -14,7 +14,7 @@
   <link rel="stylesheet" type="text/css" href="/css/bitcoin.css?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/css/bitcoin.css'); ?>">
 </head>
 
-<body>
+<body class="donation-page">
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/elements/toc.php"); ?>
 
   <div class="three-columns-container">

@@ -41,6 +41,8 @@ if (file_exists($textFile)) {
   $releasePage = "About";
   $footerPath = isBetaRelease($release) ? "/elements/beta_footer.php" : "/elements/footer.php";
   $toolPages = ["metronome.php", "bpm_calculator.php", "tap_pad.php", "turntable.php", "bpm_circle.php", "bpm_curve.php", "circle_of_fifths.php", "drum_machine.php", "audio_player.php", "video_player.php", "piano.php", "guitar.php", "audio_calculator.php", "icons.php", "tuner.php", "visualizer.php", "reference.php", "notepad.php", "speech.php"];
+  $betaToolIcons = array_column(require $_SERVER['DOCUMENT_ROOT'] . '/elements/beta_tools.php', 2, 0);
+  $releaseIcon = $betaToolIcons[$release] ?? $release;
   $releaseHref = $release === 'index' ? '/' : '/' . $release;
   ?>
 </head>
@@ -58,7 +60,7 @@ if (file_exists($textFile)) {
     <div class="three-columns column-middle-about colored">
       <a href="<?php echo $releaseHref; ?>">
         <svg class="large-icon" role="img" aria-label="<?php echo htmlspecialchars($releaseName); ?>" title="<?php echo htmlspecialchars($releaseName); ?>">
-            <use href="/icons.svg#<?php echo match ($release) { 'audio_player' => 'player', 'video_player' => 'film', default => $release }; ?>" />
+            <use href="/icons.svg#<?php echo htmlspecialchars($releaseIcon, ENT_QUOTES, 'UTF-8'); ?>" />
         </svg>
       </a>
       <?php if (count($lines) >= 4): ?>

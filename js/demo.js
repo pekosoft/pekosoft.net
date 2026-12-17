@@ -380,7 +380,14 @@
   const betaBitPattern = [1, 2, 0, 1, 0, 2, 1, 2];
   const betaIconSweepSec = 0.24;
   const betaIconSweepLeadMs = 155;
-  const betaSynthSec = 4;
+  // One unchanging, readable cycle per oscillator, with a matched audible tone.
+  const betaSynthStepMs = 1000;
+  const betaSynthShapes = [
+    ['sine', 'M34 256C108 112 182 112 256 256S404 400 478 256', 0.16],
+    ['triangle', 'M34 256L145 146L367 366L478 256', 0.16],
+    ['sawtooth', 'M34 256L256 146V366L478 256', 0.10],
+    ['square', 'M34 366H145V146H367V366H478', 0.085]
+  ];
   const betaIconSwapMs = [660, 1680, 2700, 3540];
   const betaPageTurnMs = [660, 2620];
   const betaPageTurnSec = 0.43;
@@ -542,7 +549,6 @@
   }
 
   const iconSweepBuffers = new WeakMap();
-  const synthCueBuffers = new WeakMap();
 
   function iconSweep() {
     if (iconSweepBuffers.has(audioContext)) return iconSweepBuffers.get(audioContext);
@@ -556,25 +562,6 @@
       data[i] = (0.85 * Math.sin(phase) + 0.15 * Math.sin(2 * phase)) * Math.sin(Math.PI * p) ** 1.6;
     }
     iconSweepBuffers.set(audioContext, buffer);
-    return buffer;
-  }
-
-  function demoSynthSample(phase, time) {
-    const shape = Math.sin(Math.PI * Math.max(0, Math.min(1, time / betaSynthSec))) ** 2;
-    return (Math.sin(phase) + shape * (0.48 * Math.sin(2 * phase) + 0.27 * Math.sin(3 * phase))) / (1 + 0.4 * shape);
-  }
-
-  function synthCue() {
-    if (synthCueBuffers.has(audioContext)) return synthCueBuffers.get(audioContext);
-    const rate = audioContext.sampleRate;
-    const buffer = audioContext.createBuffer(1, rate * betaSynthSec, rate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < data.length; i++) {
-      const t = i / rate;
-      // Same oscillator and harmonic blend as the waveform in the scene.
-      data[i] = demoSynthSample(2 * Math.PI * 130.8128 * t, t) * Math.min(1, 24 * t, 10 * (betaSynthSec - t));
-    }
-    synthCueBuffers.set(audioContext, buffer);
     return buffer;
   }
 
@@ -737,7 +724,12 @@
           betaIconSweepSec, 0.115, start, elapsed, at));
         return;
       case 'synthesizer':
-        playBetaCue(synthCue, 0, betaSynthSec, 0.16, start, elapsed, at);
+        betaSynthShapes.forEach(([tone, , level], index) => {
+          const offset = index * betaSynthStepMs;
+          const begin = Math.max(offset, elapsed - start);
+          const remaining = (offset + betaSynthStepMs - begin) / 1000;
+          if (remaining > 0.008) transient(at(begin), tone, frequency(48), level, remaining);
+        });
         return;
       case 'reference':
         for (const offset of betaPageTurnMs) {
@@ -970,13 +962,8 @@
         break;
       }
       case 'synthesizer': {
-        const marks = 64;
-        const path = Array.from({ length: marks + 1 }, (_, i) => {
-          const fraction = i / marks;
-          const y = 256 - 111 * demoSynthSample(2 * Math.PI * fraction, time / 1000);
-          return `${i ? 'L' : 'M'}${34 + 444 * fraction} ${y.toFixed(2)}`;
-        }).join(' ');
-        set('synth-wave', 'd', path);
+        const shape = betaSynthShapes[Math.min(betaSynthShapes.length - 1, Math.floor(time / betaSynthStepMs))];
+        set('synth-wave', 'd', shape[1]);
         break;
       }
       case 'system':

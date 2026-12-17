@@ -179,7 +179,7 @@
     }
 
     return {
-      group, setting, hideNode,
+      group, setting, hideNode, captureTracks: context.destination.channelCount > 1,
       renameNode(node, name) {
         const owner = instrumented.get(node);
         if (owner) owner.name = name;

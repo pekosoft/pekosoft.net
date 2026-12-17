@@ -42,13 +42,16 @@
 </head>
 <body>
   <?php require $_SERVER['DOCUMENT_ROOT'] . '/elements/toc.php'; ?>
-  <div id="tool-container" class="container">
+  <div id="tool-container" class="container" data-controls-knob-layout>
     <div class="module-body controls border synth-source-controls">
       <div class="controls-values wrapper">
         <div class="pair"><label for="synth-source-group" title="Sound component">Component:</label><select id="synth-source-group" title="Sound component"></select></div>
       </div>
       <div id="synth-source-fields" class="controls-values wrapper"></div>
       <div id="synth-source-knobs" class="controls-knobs wrapper"></div>
+    </div>
+    <div class="module-footer wrapper colored">
+      <button id="synth-reset-component" class="square" type="button" title="Reset component" aria-label="Reset component"><svg class="icons" aria-hidden="true"><use href="/icons.svg#reset"/></svg><span class="button-text">Reset</span></button>
     </div>
   </div>
 
@@ -117,6 +120,7 @@
       <button id="synth-guides" class="square" type="button" title="Toggle guides" aria-label="Guides" aria-pressed="false"><svg class="icons" aria-hidden="true"><use href="/icons.svg#guides"/></svg><span class="button-text">Guides</span></button>
       <button id="synth-rulers" class="square" type="button" title="Toggle rulers" aria-label="Rulers" aria-pressed="false"><svg class="icons" aria-hidden="true"><use href="/icons.svg#ruler"/></svg><span class="button-text">Rulers</span></button>
       <button id="synth-bright" class="square" type="button" title="Toggle brightness" aria-label="Bright" aria-pressed="false"><svg class="icons" aria-hidden="true"><use href="/icons.svg#sun"/></svg><span class="button-text">Bright</span></button>
+      <button id="synth-multicolor" class="square" type="button" title="Toggle multi-color waveform" aria-label="Multicolor" aria-pressed="true"><svg class="icons" aria-hidden="true"><use href="/icons.svg#alpha"/></svg><span class="button-text">Multicolor</span></button>
     </div>
   </div>
 
@@ -133,7 +137,7 @@
   <div id="playlist-container" class="container">
     <div class="module-body border synth-playlist-body">
       <table class="synth-playlist" aria-label="Synthesizer sounds">
-        <thead><tr><th scope="col" class="synth-index-column">#</th><th scope="col" class="synth-play-column" title="Play sound" aria-label="Play"><svg class="icons" aria-hidden="true"><use href="/icons.svg#play"/></svg></th><th scope="col" class="synth-sound-column">Sound</th><th scope="col" class="synth-group-column">Group</th></tr></thead>
+        <thead><tr><th scope="col" class="synth-index-column">#</th><th scope="col" class="synth-play-column" title="Play sound" aria-label="Play"></th><th scope="col" class="synth-sound-column">Sound</th><th scope="col" class="synth-group-column">Group</th><th scope="col" class="synth-wave-column">Waveform</th></tr></thead>
         <tbody>
           <?php $index = 0; foreach ($presets as $group => $sounds): ?>
             <?php foreach ($sounds as [$sound, $label, $length]): ?>
@@ -144,6 +148,7 @@
                 </button></td>
                 <td><button type="button" class="synth-preset" data-synth-preset="<?= $sound ?>" data-group="<?= $group ?>" data-length="<?= $length ?>" aria-pressed="false"><?= $label ?></button></td>
                 <td class="synth-group-column"><?= $group ?></td>
+                <td class="synth-wave-column"><canvas data-synth-thumbnail="<?= $sound ?>" role="img" aria-label="<?= $label ?> waveform"></canvas></td>
               </tr>
             <?php endforeach; ?>
           <?php endforeach; ?>
@@ -156,7 +161,7 @@
     </div>
   </div>
 
-  <?php foreach (['modules', 'drag', 'audio', 'guitar_sound', 'svg_timeline', 'synthesizer_graph', 'synthesizer'] as $script): ?>
+  <?php foreach (['modules', 'drag', 'audio', 'guitar_sound', 'svg_timeline', 'synthesizer_graph', 'synthesizer_waveforms', 'synthesizer'] as $script): ?>
     <script src="/js/<?= $script ?>.js?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/' . $script . '.js') ?>"></script>
   <?php endforeach; ?>
   <?php require $_SERVER['DOCUMENT_ROOT'] . '/elements/beta_footer.php'; ?>

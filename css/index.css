@@ -16,6 +16,7 @@
   --size2: 32px;
   --size3: 40px;
   --status-footer-height: 48px;
+  --module-footer-gap: 16px;
   --toc-section-gap: 24px;
   --visual-viewport-height: 100dvh;
   --visual-viewport-offset-top: 0px;
@@ -600,9 +601,9 @@ html.modules-page body:not(.layout-two-columns) > .container.first-module {
   margin-top: 0;
 }
 
-/* The module-order anchor is not layout content. Reserve just the fixed status bar. */
+/* The module-order anchor takes no space. Keep one gutter above the status bar. */
 html.modules-page body {
-  padding-bottom: var(--page-footer-space, var(--status-footer-height));
+  padding-bottom: calc(var(--page-footer-space, var(--status-footer-height)) + var(--module-footer-gap));
 }
 
 html.modules-page body > .footer-spacer {
@@ -626,7 +627,7 @@ html.modules-page body > .container:not(.hidden):not(:has(~ .container:not(.hidd
     width: 100%;
     max-width: var(--maxwidth);
     margin: 0 auto;
-    padding: 114px 0 var(--page-footer-space, var(--status-footer-height));
+    padding: 114px 0 calc(var(--page-footer-space, var(--status-footer-height)) + var(--module-footer-gap));
   }
 
   html.modules-page.layout-two-columns .container,
@@ -1775,6 +1776,10 @@ a > .assets {
   container: controls / inline-size;
 }
 
+#tool-container[data-controls-knob-layout] {
+  container: controls / inline-size;
+}
+
 @media (min-width: 800px) {
   html.modules-page.layout-two-columns #controls-container {
     margin-left: 0;
@@ -2768,7 +2773,7 @@ a:has(> svg.icons) {
 }
 
 /* Use the space below the label/value pairs without letting dials overlap them. */
-#controls-container > .controls > .controls-knobs.wrapper {
+:is(#controls-container, #tool-container[data-controls-knob-layout]) > .controls > .controls-knobs.wrapper {
   --control-knob-max: 128px;
   display: grid;
   flex: 1 0 auto;
@@ -2779,20 +2784,20 @@ a:has(> svg.icons) {
   padding-block: 12px;
 }
 
-#controls-container > .controls > .controls-knobs.wrapper > .controls-knob {
+:is(#controls-container, #tool-container[data-controls-knob-layout]) > .controls > .controls-knobs.wrapper > .controls-knob {
   container-type: size;
   min-inline-size: 0;
   justify-content: safe center;
   text-align: center;
 }
 
-#controls-container > .controls > .controls-knobs.wrapper > .controls-knob > span {
+:is(#controls-container, #tool-container[data-controls-knob-layout]) > .controls > .controls-knobs.wrapper > .controls-knob > span {
   max-inline-size: 100%;
   font-size: min(1em, 20.5cqw);
   white-space: nowrap;
 }
 
-#controls-container > .controls > .controls-knobs.wrapper .knob-control {
+:is(#controls-container, #tool-container[data-controls-knob-layout]) > .controls > .controls-knobs.wrapper .knob-control {
   flex: none;
   font: inherit;
   inline-size: clamp(var(--size2), min(75%, 100cqh - 1lh - 8px), var(--control-knob-max));
@@ -2801,13 +2806,13 @@ a:has(> svg.icons) {
   overflow: hidden;
 }
 
-#controls-container > .controls > .controls-knobs.wrapper .knob-control::before {
+:is(#controls-container, #tool-container[data-controls-knob-layout]) > .controls > .controls-knobs.wrapper .knob-control::before {
   clip-path: none;
 }
 
 /* Four compact columns on phones, including desktop-site mode. */
 @media (pointer: coarse) and (width <= 1024px) {
-  #controls-container > .controls > .controls-knobs.wrapper {
+  :is(#controls-container, #tool-container[data-controls-knob-layout]) > .controls > .controls-knobs.wrapper {
     grid-template-columns: repeat(auto-fit, minmax(min(calc((100% - 24px) / 4), 100%), 1fr));
   }
 }
@@ -2815,7 +2820,7 @@ a:has(> svg.icons) {
 /* Keep the wider horizontal spacing when a desktop Controls module has room. */
 @media (min-width: 800px) and (hover: hover) and (pointer: fine) {
   @container controls (min-width: 480px) {
-    #controls-container > .controls > .controls-knobs.wrapper {
+    :is(#controls-container, #tool-container[data-controls-knob-layout]) > .controls > .controls-knobs.wrapper {
       display: flex;
       flex: 1 0 calc(var(--size2) + 1lh + 32px);
       align-items: safe center;
@@ -2823,14 +2828,14 @@ a:has(> svg.icons) {
       container: control-knob-row / size;
     }
 
-    #controls-container > .controls > .controls-knobs.wrapper > .controls-knob {
+    :is(#controls-container, #tool-container[data-controls-knob-layout]) > .controls > .controls-knobs.wrapper > .controls-knob {
       flex: 1 1 0;
       container-type: inline-size;
       min-inline-size: var(--size2);
       max-inline-size: calc(var(--control-knob-max) + 160px);
     }
 
-    #controls-container > .controls > .controls-knobs.wrapper .knob-control {
+    :is(#controls-container, #tool-container[data-controls-knob-layout]) > .controls > .controls-knobs.wrapper .knob-control {
       inline-size: clamp(var(--size2), min(65%, 100cqh - 1lh - 8px), var(--control-knob-max));
     }
   }

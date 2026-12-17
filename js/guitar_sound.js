@@ -38,7 +38,7 @@
       let previous = 0;
       let current = Math.sin(phase) * decay * Math.sin(h * Math.PI * profile.position) / h ** profile.falloff;
       if (inspect) current *= control(owner, 'level', 'Level multiplier', 1, 0, 4, .01, '×');
-      const partial = inspect ? new Float32Array(data.length) : null;
+      const partial = inspect && inspect.captureTracks !== false ? new Float32Array(data.length) : null;
       for (let i = 1; i < data.length; i++) {
         data[i] += current;
         if (partial) partial[i] = current;

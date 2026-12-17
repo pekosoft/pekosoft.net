@@ -4,8 +4,13 @@
 .synth-playlist .synth-index-column { width: var(--size2); padding-inline: 0; }
 .synth-playlist .synth-play-column { width: var(--size3); padding-inline: 0; text-align: center; }
 .synth-play-column button { margin-inline: auto; block-size: var(--size2); }
-.synth-playlist .synth-group-column { width: 30%; text-align: start; white-space: normal; overflow-wrap: anywhere; }
+.synth-playlist .synth-group-column { width: 23%; text-align: start; white-space: normal; overflow-wrap: anywhere; }
 .synth-playlist .synth-sound-column { text-align: start; }
+.synth-playlist .synth-wave-column { width: 25%; }
+.synth-wave-column canvas { display: block; width: 100%; height: 24px; background: transparent; }
+@media (max-width: 440px) {
+  .synth-playlist .synth-wave-column { font-size: min(1em, 4vw); overflow-wrap: anywhere; white-space: normal; }
+}
 .synth-preset {
   display: block;
   width: 100%;
@@ -36,17 +41,22 @@ button.synth-preset:not(.square):not(.pad):not(.toc-button) { background: transp
   overflow: auto;
   overscroll-behavior: contain;
 }
-.synth-source-controls #synth-source-knobs {
-  flex: none;
-  flex-wrap: wrap;
-  justify-content: center;
-  padding: 4px;
+.synth-source-controls #synth-source-knobs .controls-knob > span {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
-.synth-source-controls #synth-source-knobs .controls-knob {
-  max-width: 9em;
-  text-align: center;
+
+@media (min-width: 800px) and (hover: hover) and (pointer: fine) {
+  @container controls (min-width: 480px) {
+    #tool-container[data-controls-knob-layout] > .synth-source-controls > #synth-source-knobs:has(> .controls-knob:nth-child(7)) {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 100px), 1fr));
+      align-items: stretch;
+      container-type: normal;
+    }
+  }
 }
-.synth-source-controls #synth-source-knobs span { font-size: .75em; }
+
 .synth-source-controls [type="number"] { min-width: 0; }
 .synth-source-controls label { white-space: normal; overflow-wrap: anywhere; }
 

@@ -20,7 +20,7 @@
     } catch { return { loop: false, sound: true, volume: 100 }; }
   })();
   const displayKey = 'synthesizer.timeline';
-  const display = (() => { try { return { guides: true, rulers: true, bright: false, ...JSON.parse(localStorage.getItem(displayKey)) }; } catch { return { guides: true, rulers: true, bright: false }; } })();
+  const display = (() => { try { return { guides: true, rulers: true, bright: false, multicolor: true, ...JSON.parse(localStorage.getItem(displayKey)) }; } catch { return { guides: true, rulers: true, bright: false, multicolor: true }; } })();
   const saved = (() => { try { return JSON.parse(localStorage.getItem(storageKey)) || {}; } catch { return {}; } })();
   const generatorEdits = saved.generatorEdits && typeof saved.generatorEdits === 'object' ? saved.generatorEdits : {};
   const component = byId('synth-source-group');
@@ -30,7 +30,10 @@
   const edits = saved.edits && typeof saved.edits === 'object' ? saved.edits : {};
   let preset = rows.has(saved.preset) ? saved.preset : 'beat:click';
   let values, buffer, shownBuffer, pending, revision = 0, shownRevision = -1, transport = 0, engine, output, monitorGain, active, startTime, frame, timer;
-  let envelopePath, waveStyle, rulerKey;
+  let envelopePath, waveStyle, rulerKey, navigationTarget = null;
+  const thumbnailNodes = new Map([...document.querySelectorAll('[data-synth-thumbnail]')].map(node => [node.dataset.synthThumbnail, node]));
+  const thumbnails = new Map(), visibleThumbnails = new Set();
+  let thumbnailBusy = false;
   const previewVoices = new Map();
   const rulerLayout = window.PekoSvgTimeline.createRulerLayout({
     container: byId('timeline-container'),
@@ -73,14 +76,16 @@
     for (const [key, row] of rows) row.setAttribute('aria-pressed', String(key === preset));
   }
 
-  function choose(id) {
+  function choose(id, continuePlaying = false) {
     if (!rows.has(id)) return;
+    const playing = continuePlaying && play.getAttribute('aria-pressed') === 'true';
+    navigationTarget = playing ? id : null;
     preset = id;
     const base = defaults(id);
     values = Object.fromEntries([...fields.keys()].map(key => [key, normalized(key, edits[id]?.[key] ?? base[key], base[key])]));
     syncFields();
     save();
-    invalidate();
+    invalidate(playing);
   }
 
   function change(key, value) {
@@ -93,9 +98,9 @@
     invalidate();
   }
 
-  async function render(id, params) {
+  async function render(id, params, includeTracks = true) {
     const [kind, sound] = id.split(':');
-    const offline = new OfflineAudioContext(16, Math.round(sampleRate * params.length / 1000), sampleRate);
+    const offline = new OfflineAudioContext(includeTracks ? 16 : 1, Math.round(sampleRate * params.length / 1000), sampleRate);
     const duration = offline.length / sampleRate;
     const filter = offline.createBiquadFilter();
     filter.type = 'lowpass';
@@ -164,7 +169,14 @@
       // waiting for the last input event. Playback still uses only the final render.
       if (soundId === preset && ticket > shownRevision) {
         shownRevision = ticket;
-        if (active) replacePlayingBuffer(result.audio);
+        if (navigationTarget === soundId && ticket === revision) {
+          navigationTarget = null;
+          if (active) replacePlayingBuffer(result.audio, true);
+          else if (engine?.state === 'running' && play.getAttribute('aria-pressed') === 'true') {
+            startVoice(result.audio, engine.currentTime);
+            animateTransport();
+          }
+        } else if (active && navigationTarget === null) replacePlayingBuffer(result.audio);
         shownBuffer = { ...result, duration: result.audio.duration };
         canvas.style.setProperty('--synth-track-height', ((result.tracks.length + 1) * 76) + 'px');
         envelopePath = null;
@@ -173,12 +185,16 @@
       }
       if (ticket !== revision) return null;
       buffer = result.audio;
+      setThumbnail(soundId, buffer, thumbnailKey(soundId));
       sourceGroups = result.groups;
       syncSources(soundId);
       updatePanel();
       return buffer;
     }).catch(() => {
-      if (ticket === revision) panel.value = 'Sound could not be rendered in this browser.';
+      if (ticket === revision) {
+        if (navigationTarget === soundId) { navigationTarget = null; if (!active) stop(); }
+        panel.value = 'Sound could not be rendered in this browser.';
+      }
       return null;
     });
     return pending;
@@ -324,6 +340,14 @@
   }
 
   component.addEventListener('change', () => syncSources(preset));
+  byId('synth-reset-component').addEventListener('click', () => {
+    if (controlsSound !== preset) return;
+    const group = sourceGroups.find(item => item.id === component.value);
+    if (!group || !generatorEdits[preset]) return;
+    for (const control of group.controls) delete generatorEdits[preset][control.key];
+    save();
+    invalidate(true);
+  });
 
   function syncVerticalRuler() {
     byId('synth-level-ruler').style.transform = 'translateY(' + (-canvas.parentElement.scrollTop) + 'px)';
@@ -363,6 +387,70 @@
     });
   }
 
+  function thumbnailKey(id) {
+    return JSON.stringify([edits[id] ?? {}, generatorEdits[id] ?? {}]);
+  }
+
+  function setThumbnail(id, audio, key) {
+    thumbnails.set(id, { audio, key, path: null });
+    drawThumbnail(id);
+  }
+
+  function drawThumbnail(id) {
+    const node = thumbnailNodes.get(id);
+    const item = thumbnails.get(id);
+    if (!node || !item?.audio) return;
+    const width = Math.floor(node.clientWidth), height = Math.floor(node.clientHeight);
+    if (!width || !height) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    node.width = Math.round(width * dpr);
+    node.height = Math.round(height * dpr);
+    const ctx = node.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!item.path || item.width !== width || item.height !== height) {
+      item.width = width; item.height = height;
+      item.path = window.PekoSynthWaveforms.paths(item.audio.getChannelData(0), width, height / 2, height / 2 - 1, item.audio.sampleRate);
+    }
+    window.PekoSynthWaveforms.draw(ctx, item.path, getComputedStyle(node), display.multicolor);
+  }
+
+  function drawThumbnails() { for (const id of visibleThumbnails) drawThumbnail(id); }
+
+  async function queueThumbnails() {
+    if (thumbnailBusy) return;
+    const id = [...visibleThumbnails].find(key => thumbnails.get(key)?.key !== thumbnailKey(key) && !(key === preset && !buffer));
+    if (!id) return;
+    const signature = thumbnailKey(id);
+    thumbnailBusy = true;
+    const params = Object.fromEntries(Object.entries(defaults(id)).map(([key, value]) => [key, normalized(key, edits[id]?.[key] ?? value, value)]));
+    try {
+      const preview = await render(id, params, false);
+      if (signature === thumbnailKey(id)) setThumbnail(id, preview.audio, signature);
+    } catch {
+      // Do not retry a preset with invalid settings on every idle pass.
+      if (signature === thumbnailKey(id)) thumbnails.set(id, { key: signature, audio: null });
+    } finally {
+      thumbnailBusy = false;
+      setTimeout(queueThumbnails, 28);
+    }
+  }
+
+  const thumbnailObserver = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      const id = entry.target.dataset.synthThumbnail;
+      if (entry.isIntersecting) { visibleThumbnails.add(id); drawThumbnail(id); }
+      else visibleThumbnails.delete(id);
+    }
+    queueThumbnails();
+  });
+  const thumbnailResize = new ResizeObserver(entries => {
+    for (const entry of entries) drawThumbnail(entry.target.dataset.synthThumbnail);
+  });
+  for (const node of thumbnailNodes.values()) {
+    thumbnailObserver.observe(node);
+    thumbnailResize.observe(node);
+  }
+
   function draw(progress = null) {
     const rect = canvas.getBoundingClientRect();
     const w = Math.floor(rect.width), h = Math.floor(rect.height);
@@ -393,20 +481,10 @@
     const labelHeight = lanes.length > 1 ? 15 : 0;
     if (!envelopePath || waveStyle !== w + ':' + h) {
       waveStyle = w + ':' + h;
-      envelopePath = new Path2D();
       const height = Math.max(1, (laneHeight - labelHeight) / 2 - 2);
-      lanes.forEach(({ samples: data }, lane) => {
+      envelopePath = lanes.map(({ samples }, lane) => {
         const center = lane * laneHeight + (laneHeight + labelHeight) / 2;
-        for (let x = 0; x < w; x++) {
-          const first = Math.min(data.length - 1, Math.floor(x * data.length / w));
-          const last = Math.max(first + 1, Math.floor((x + 1) * data.length / w));
-          let high = data[first], low = high;
-          for (let i = first + 1; i < last; i++) {
-            high = Math.max(high, data[i]); low = Math.min(low, data[i]);
-          }
-          envelopePath.moveTo(x + .5, center - Math.min(1, high) * height);
-          envelopePath.lineTo(x + .5, center - Math.max(-1, low) * height + 1);
-        }
+        return window.PekoSynthWaveforms.paths(samples, w, center, height, sampleRate);
       });
     }
     if (lanes.length > 1) {
@@ -429,8 +507,10 @@
       }
       graph.globalAlpha = 1;
     }
-    graph.stroke(envelopePath);
+    const style = getComputedStyle(canvas);
+    for (const plot of envelopePath) window.PekoSynthWaveforms.draw(graph, plot, style, display.multicolor);
     if (progress !== null) {
+      graph.strokeStyle = fg;
       const x = Math.min(w - 1, Math.max(0, w * progress));
       graph.beginPath();
       graph.moveTo(x + .5, 0); graph.lineTo(x + .5, h); graph.stroke();
@@ -453,6 +533,7 @@
 
   function stop() {
     transport++;
+    navigationTarget = null;
     cancelAnimationFrame(frame);
     active = null;
     for (const source of previewVoices.keys()) {
@@ -478,7 +559,10 @@
     source.connect(gain).connect(monitorGain);
     source.onended = () => {
       releaseVoice(source);
-      if (active === source) stop();
+      if (active === source) {
+        if (navigationTarget !== null) active = null;
+        else stop();
+      }
     };
     source.start(now, offset);
     previewVoices.set(source, gain);
@@ -486,15 +570,19 @@
     startTime = now - offset;
   }
 
-  function replacePlayingBuffer(sound) {
+  function replacePlayingBuffer(sound, restart = false) {
     const previous = active;
     const previousGain = previewVoices.get(previous);
     const now = engine.currentTime;
     const position = playPosition(now);
-    const offset = monitor.loop ? position % sound.duration : position;
+    const offset = restart ? 0 : monitor.loop ? position % sound.duration : position;
     const fade = monitor.loop ? .012 : Math.min(.012, (previous.buffer.duration - position) / 2, (sound.duration - offset) / 2);
     // Let a one-shot that is already ending finish instead of replaying its attack.
-    if (!previousGain || fade < .001) return;
+    if (!previousGain) return;
+    if (fade < .001) {
+      if (restart) { startVoice(sound, now); previous.stop(now); }
+      return;
+    }
     startVoice(sound, now, offset, fade);
     const envelope = previousGain.gain;
     if (typeof envelope.cancelAndHoldAtTime === 'function') envelope.cancelAndHoldAtTime(now);
@@ -505,6 +593,16 @@
     }
     envelope.linearRampToValueAtTime(0, now + fade);
     previous.stop(now + fade);
+  }
+
+  function animateTransport() {
+    cancelAnimationFrame(frame);
+    const animate = () => {
+      if (!active) return;
+      draw(playPosition() / active.buffer.duration);
+      frame = requestAnimationFrame(animate);
+    };
+    animate();
   }
 
   function updateGlobalSound() {
@@ -539,13 +637,7 @@
         if (ticket !== transport) return;
       } while (!sound && renderRevision !== revision);
       if (!sound) { stop(); return; }
-      startVoice(sound, engine.currentTime);
-      const animate = () => {
-        if (!active) return;
-        draw(playPosition() / active.buffer.duration);
-        frame = requestAnimationFrame(animate);
-      };
-      animate();
+      if (!active) { startVoice(sound, engine.currentTime); animateTransport(); }
     } catch {
       if (ticket === transport) { stop(); panel.value = 'Audio playback is not available in this browser.'; }
     }
@@ -585,14 +677,14 @@
   for (const button of document.querySelectorAll('[data-synth-step]')) button.addEventListener('click', () => {
     const index = presetOrder.indexOf(preset);
     const step = Number(button.dataset.synthStep);
-    choose(presetOrder[(index + step + presetOrder.length) % presetOrder.length]);
+    choose(presetOrder[(index + step + presetOrder.length) % presetOrder.length], true);
   });
   for (const [id, row] of rows) row.addEventListener('click', () => { if (id !== preset) choose(id); });
   for (const button of document.querySelectorAll('[data-synth-preview]')) button.addEventListener('click', () => {
     if (button.dataset.synthPreview !== preset) choose(button.dataset.synthPreview);
     preview();
   });
-  for (const key of ['guides', 'bright']) {
+  for (const key of ['guides', 'bright', 'multicolor']) {
     const button = byId('synth-' + key);
     const sync = () => {
       button.setAttribute('aria-pressed', String(Boolean(display[key])));
@@ -603,6 +695,7 @@
       try { localStorage.setItem(displayKey, JSON.stringify(display)); } catch { /* Storage unavailable. */ }
       sync();
       draw(active ? playPosition() / active.buffer.duration : null);
+      if (key === 'multicolor') drawThumbnails();
     });
     sync();
   }
@@ -642,6 +735,6 @@
   window.addEventListener('pekosoft:global-sound-change', updateGlobalSound);
   new ResizeObserver(() => draw()).observe(canvas);
   canvas.parentElement.addEventListener('scroll', syncVerticalRuler, { passive: true });
-  new MutationObserver(() => draw()).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(() => { draw(); drawThumbnails(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   choose(preset);
 })();

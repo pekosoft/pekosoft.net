@@ -119,7 +119,7 @@
     <div class="module-footer wrapper colored">
       <button id="synth-guides" class="square" type="button" title="Toggle guides" aria-label="Guides" aria-pressed="false"><svg class="icons" aria-hidden="true"><use href="/icons.svg#guides"/></svg><span class="button-text">Guides</span></button>
       <button id="synth-rulers" class="square" type="button" title="Toggle rulers" aria-label="Rulers" aria-pressed="false"><svg class="icons" aria-hidden="true"><use href="/icons.svg#ruler"/></svg><span class="button-text">Rulers</span></button>
-      <button id="synth-bright" class="square" type="button" title="Toggle brightness" aria-label="Bright" aria-pressed="false"><svg class="icons" aria-hidden="true"><use href="/icons.svg#sun"/></svg><span class="button-text">Bright</span></button>
+      <button id="synth-bright" data-timeline-bright-frame class="square" type="button" title="Toggle brightness" aria-label="Bright" aria-pressed="false"><svg class="icons" aria-hidden="true"><use href="/icons.svg#sun"/></svg><span class="button-text">Bright</span></button>
       <button id="synth-multicolor" class="square" type="button" title="Toggle multi-color waveform" aria-label="Multicolor" aria-pressed="true"><svg class="icons" aria-hidden="true"><use href="/icons.svg#alpha"/></svg><span class="button-text">Multicolor</span></button>
     </div>
   </div>
@@ -136,17 +136,17 @@
 
   <div id="playlist-container" class="container">
     <div class="module-body border synth-playlist-body">
-      <table class="synth-playlist" aria-label="Synthesizer sounds">
+      <table class="synth-playlist" aria-label="Synthesizer sounds" data-view-key="synthesizer.playlist_view" data-view-button="synth-playlist-view" data-grid-heading="Sound">
         <thead><tr><th scope="col" class="synth-index-column">#</th><th scope="col" class="synth-play-column" title="Play sound" aria-label="Play"></th><th scope="col" class="synth-sound-column">Sound</th><th scope="col" class="synth-group-column">Group</th><th scope="col" class="synth-wave-column">Waveform</th></tr></thead>
         <tbody>
           <?php $index = 0; foreach ($presets as $group => $sounds): ?>
             <?php foreach ($sounds as [$sound, $label, $length]): ?>
               <tr>
                 <td class="synth-index-column"><?= ++$index ?></td>
-                <td class="synth-play-column"><button type="button" class="square icon-only" data-synth-preview="<?= $sound ?>" title="Play <?= $group ?>: <?= $label ?>" aria-label="Play <?= $group ?>: <?= $label ?>">
+                <td class="synth-play-column recording-col-play"><button type="button" class="square icon-only" data-synth-preview="<?= $sound ?>" title="Play <?= $group ?>: <?= $label ?>" aria-label="Play <?= $group ?>: <?= $label ?>">
                   <svg class="icons" aria-hidden="true"><use href="/icons.svg#play"/></svg>
                 </button></td>
-                <td><button type="button" class="synth-preset" data-synth-preset="<?= $sound ?>" data-group="<?= $group ?>" data-length="<?= $length ?>" aria-pressed="false"><?= $label ?></button></td>
+                <td class="synth-sound-column" data-card-copy-value="<?= $label ?>"><button type="button" class="synth-preset" data-synth-preset="<?= $sound ?>" data-group="<?= $group ?>" data-length="<?= $length ?>" aria-pressed="false"><?= $label ?></button></td>
                 <td class="synth-group-column"><?= $group ?></td>
                 <td class="synth-wave-column"><canvas data-synth-thumbnail="<?= $sound ?>" role="img" aria-label="<?= $label ?> waveform"></canvas></td>
               </tr>
@@ -156,8 +156,8 @@
       </table>
     </div>
     <div class="module-footer wrapper colored">
-        <button class="square" type="button" data-synth-step="-1" title="Previous sound" aria-label="Previous sound"><svg class="icons" aria-hidden="true"><use href="/icons.svg#skip_prev"/></svg><span class="button-text">Prev</span></button>
-        <button class="square" type="button" data-synth-step="1" title="Next sound" aria-label="Next sound"><svg class="icons" aria-hidden="true"><use href="/icons.svg#skip_next"/></svg><span class="button-text">Next</span></button>
+      <button id="synth-playlist-view" class="square" type="button" title="Table view. Switch to Grid view." aria-pressed="false"><svg class="icons" aria-hidden="true"><use href="/icons.svg#view_table"/></svg><span class="button-text">View</span></button>
+      <button id="synth-export-playlist" class="square" type="button" title="Export playlist" aria-label="Export playlist"><svg class="icons" aria-hidden="true"><use href="/icons.svg#download"/></svg><span class="button-text">Export</span></button>
     </div>
   </div>
 

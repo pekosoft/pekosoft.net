@@ -8,7 +8,7 @@
 </div>
 <div class="feature-row module">
   <svg class="standard-image-help"><use href="/icons.svg#view_list"></use></svg>
-  <div class="justify"><h1>Playlist <span class="object">module</span></h1>Choose a sound to see its waveform and settings. Play previews that row. Previous and Next in the Playlist footer and Controls step through the same sounds and keep playback going if it was already running. Waveform shows a preview of each sound. Edits are saved in this browser, separately for each sound.</div>
+  <div class="justify"><h1>Playlist <span class="object">module</span></h1>Choose a sound to see its waveform and settings. Play previews that row. Previous and Next in Controls step through the same sounds and keep playback going if it was already running. Waveform shows a preview of each sound. View in the Playlist footer switches between the table and cards. Export saves all sound settings and edits to a JSON file. Edits are saved in this browser, separately for each sound.</div>
 </div>
 <div class="feature-row module">
   <svg class="standard-image-help"><use href="/icons.svg#controls"></use></svg>

@@ -1,15 +1,15 @@
 .synth-playlist-body { padding: 0; margin: 0; }
 .synth-playlist { width: 100%; margin: 0; border: 0; }
 .synth-playlist :is(th, td) { min-width: 0; width: auto; padding: 0 .3em; }
-.synth-playlist .synth-index-column { width: var(--size2); padding-inline: 0; }
-.synth-playlist .synth-play-column { width: var(--size3); padding-inline: 0; text-align: center; }
+.synth-playlist:not(.table-grid) .synth-index-column { width: var(--size2); padding-inline: 0; }
+.synth-playlist:not(.table-grid) .synth-play-column { width: var(--size3); padding-inline: 0; text-align: center; }
 .synth-play-column button { margin-inline: auto; block-size: var(--size2); }
-.synth-playlist .synth-group-column { width: 23%; text-align: start; white-space: normal; overflow-wrap: anywhere; }
+.synth-playlist:not(.table-grid) .synth-group-column { width: 23%; text-align: start; white-space: normal; overflow-wrap: anywhere; }
 .synth-playlist .synth-sound-column { text-align: start; }
-.synth-playlist .synth-wave-column { width: 25%; }
+.synth-playlist:not(.table-grid) .synth-wave-column { width: 25%; }
 .synth-wave-column canvas { display: block; width: 100%; height: 24px; background: transparent; }
 @media (max-width: 440px) {
-  .synth-playlist .synth-wave-column { font-size: min(1em, 4vw); overflow-wrap: anywhere; white-space: normal; }
+  .synth-playlist:not(.table-grid) .synth-wave-column { font-size: min(1em, 4vw); overflow-wrap: anywhere; white-space: normal; }
 }
 .synth-preset {
   display: block;
@@ -41,9 +41,22 @@ button.synth-preset:not(.square):not(.pad):not(.toc-button) { background: transp
   overflow: auto;
   overscroll-behavior: contain;
 }
-.synth-source-controls #synth-source-knobs .controls-knob > span {
-  white-space: normal;
-  overflow-wrap: anywhere;
+#tool-container[data-controls-knob-layout] > .synth-source-controls > #synth-source-knobs .controls-knob > .synth-knob-caption {
+  inline-size: 100%;
+  flex: none;
+  font-size: clamp(8px, calc(175cqw / var(--caption-chars, 8)), 1em);
+  line-height: 1.15;
+  text-align: center;
+}
+
+.synth-knob-caption > span {
+  display: block;
+  white-space: nowrap;
+}
+
+#tool-container[data-controls-knob-layout] > .synth-source-controls > #synth-source-knobs .knob-control {
+  max-block-size: max(var(--size2), calc(100cqh - 2lh - 8px));
+  max-inline-size: max(var(--size2), calc(100cqh - 2lh - 8px));
 }
 
 @media (min-width: 800px) and (hover: hover) and (pointer: fine) {
@@ -67,4 +80,19 @@ button.synth-preset:not(.square):not(.pad):not(.toc-button) { background: transp
   width: 100%;
   height: 100%;
   min-height: var(--synth-track-height, 0px);
+}
+
+#playlist-container table.synth-playlist.table-grid > tbody > tr {
+  min-height: 0;
+  padding-bottom: 8px;
+}
+#playlist-container table.synth-playlist.table-grid > tbody > tr > .synth-index-column {
+  display: none;
+}
+#playlist-container table.synth-playlist.table-grid > tbody > tr > .synth-group-column::before,
+#playlist-container table.synth-playlist.table-grid > tbody > tr > .synth-wave-column::before {
+  content: none;
+}
+.synth-playlist.table-grid .synth-wave-column canvas {
+  height: 60px;
 }

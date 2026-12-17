@@ -708,11 +708,11 @@ body:not(.hide-module-footers) .container > .module-body:has(+ .module-footer) {
 }
 
 /* Frame the viewport, not the plot that scrolls inside it. */
-#timeline-container:has(#timeline-bright-button.button-on) :is(.player-ruler-layout, .timeline-ruler-layout):has(> .timeline-scroll) {
+#timeline-container:has(:is(#timeline-bright-button, [data-timeline-bright-frame]).button-on) :is(.player-ruler-layout, .timeline-ruler-layout):has(> .timeline-scroll) {
   position: relative;
 }
 
-#timeline-container:has(#timeline-bright-button.button-on) :is(.player-ruler-layout, .timeline-ruler-layout):has(> .timeline-scroll)::after {
+#timeline-container:has(:is(#timeline-bright-button, [data-timeline-bright-frame]).button-on) :is(.player-ruler-layout, .timeline-ruler-layout):has(> .timeline-scroll)::after {
   content: "";
   position: absolute;
   inset: 0;

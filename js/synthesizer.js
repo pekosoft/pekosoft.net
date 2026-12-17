@@ -284,7 +284,22 @@
         knob.dataset.generatorIndex = index;
         knob.title = tooltip;
         caption.title = tooltip;
-        caption.textContent = control.name;
+        const parts = control.name.split(' · ');
+        let lines = parts.length > 1 ? [parts[0], parts.slice(1).join(' · ')
+          .replace('Exponential ramp', 'Exp.').replace('Linear ramp', 'Ramp').replace('time constant', 'slew')] : parts;
+        if (lines.length === 1 && lines[0].length > 12 && lines[0].includes(' ')) {
+          const words = lines[0].split(' ');
+          const split = words.reduce((best, _, i) => i > 0 && Math.abs(words.slice(0, i).join(' ').length - words.slice(i).join(' ').length) < best[0]
+            ? [Math.abs(words.slice(0, i).join(' ').length - words.slice(i).join(' ').length), i] : best, [Infinity, 1])[1];
+          lines = [words.slice(0, split).join(' '), words.slice(split).join(' ')];
+        }
+        caption.classList.add('synth-knob-caption');
+        caption.style.setProperty('--caption-chars', Math.max(...lines.map(line => line.length)));
+        for (const line of lines) {
+          const lineElement = document.createElement('span');
+          lineElement.textContent = line;
+          caption.append(lineElement);
+        }
         const apply = (delta, initial, restore = false) => {
           const spec = current();
           if (!spec) return;
@@ -673,11 +688,33 @@
     for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) knob.addEventListener(name, () => { drag = null; });
   }
 
+  byId('synth-export-playlist').addEventListener('click', () => {
+    const sounds = [...rows].map(([id, row]) => ({
+      id,
+      name: row.textContent.trim(),
+      group: row.dataset.group,
+      settings: Object.fromEntries(Object.entries(defaults(id)).map(([key, value]) =>
+        [key, normalized(key, edits[id]?.[key] ?? value, value)])),
+      generatorEdits: generatorEdits[id] ?? {}
+    }));
+    const json = JSON.stringify({ format: 'pekosoft-synthesizer-playlist', version: 1, sounds }, null, 2) + '\n';
+    const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'pekosoft-synthesizer-playlist.json';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    window.PekoStatus?.show('Playlist export ready.');
+  });
   const presetOrder = [...rows.keys()];
   for (const button of document.querySelectorAll('[data-synth-step]')) button.addEventListener('click', () => {
     const index = presetOrder.indexOf(preset);
     const step = Number(button.dataset.synthStep);
-    choose(presetOrder[(index + step + presetOrder.length) % presetOrder.length], true);
+    const next = presetOrder[(index + step + presetOrder.length) % presetOrder.length];
+    choose(next, true);
+
   });
   for (const [id, row] of rows) row.addEventListener('click', () => { if (id !== preset) choose(id); });
   for (const button of document.querySelectorAll('[data-synth-preview]')) button.addEventListener('click', () => {

@@ -622,24 +622,15 @@
         break;
       }
       case 'audio_player': {
-        const running = time >= betaPhraseLead && time < 1500;
-        find('press').forEach(node => show(node, running));
+        find('press').forEach((node, i) => show(node, !(contact && i === step % 3)));
         break;
       }
       case 'bpm_circle': {
-        // Hold the current sector on each ring until its next note division begins.
         const phase = Math.min(0.99999, time / 4000);
-        const rings = { 8: [201, 252], 4: [138, 184], 2: [67, 120] };
         find('sector').forEach(node => {
-          const division = Number(node.dataset.betaSector);
-          const held = Math.floor(phase * division);
-          const sectorAngle = 360 / division;
-          const [inside, outside] = rings[division];
-          attr(node, 'd', annularSector((held + 0.5) * sectorAngle, sectorAngle / 2 - 5, inside, outside));
-          attr(node, 'data-held-segment', held);
+          const active = Math.floor(phase * Number(node.dataset.betaSector));
+          show(node, Number(node.dataset.betaSegment) !== active);
         });
-        const [x, y] = polarPoint(53, phase * 360);
-        set('beat', 'd', `M256 256 L${x} ${y}`);
         break;
       }
       case 'bpm_curve': {
@@ -667,7 +658,7 @@
         break;
       }
       case 'clock': {
-        const seconds = 10 + Math.floor(time / 150);
+        const seconds = 10 + Math.floor(time / 1000);
         set('hour', 'transform', `rotate(${305 + seconds / 120} 256 256)`);
         set('minute', 'transform', `rotate(${60 + seconds / 10} 256 256)`);
         set('second', 'transform', `rotate(${seconds * 6} 256 256)`);
@@ -700,11 +691,6 @@
       case 'notepad': {
         const typed = Math.min(8, fraction * 9);
         find('line').forEach((node, i) => attr(node, 'width', [220, 174, 202, 186, 218, 162, 207, 135][i] * Math.max(0, Math.min(1, typed - i))));
-        const lines = find('line');
-        const row = Math.min(lines.length - 1, Math.floor(typed));
-        const caret = find('caret')[0];
-        attr(caret, 'transform', `translate(${Number(lines[row].getAttribute('width'))} ${50 * row})`);
-        show(caret, Math.floor(time / 250) % 2 === 0);
         break;
       }
       case 'piano':

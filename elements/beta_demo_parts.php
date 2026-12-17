@@ -9,14 +9,27 @@
     <?php endforeach; ?>
     <?php break;
   case 'audio_player': ?>
-    <path data-beta-press d="M37 326V185L176 256Z" fill="none" stroke="#000" stroke-width="8" stroke-linejoin="round" visibility="hidden"/>
-    <circle data-beta-press cx="416.5" cy="256" r="67" fill="none" stroke="#000" stroke-width="8" visibility="hidden"/>
+    <path d="M0 146h512v220H0z M0 378h112v16H0z M400 378h112v16H400z" fill="#fff"/>
+    <path data-beta-press d="M54 213.5v85l85-42.5z" fill="#000"/>
+    <path data-beta-press d="M213.5 213.5h39.844v85H213.5z M258.656 213.5H298.5v85h-39.844z" fill="#000"/>
+    <circle data-beta-press cx="416.5" cy="256" r="42.5" fill="#000"/>
     <?php break;
   case 'bpm_circle': ?>
-    <?php foreach ([8, 4, 2] as $division): ?>
-      <path data-beta-sector="<?= $division ?>" fill="#000"/>
-    <?php endforeach; ?>
-    <path data-beta-beat stroke="#fff" stroke-width="9" stroke-linecap="round"/>
+    <?php // Keep the sprite's exact segment shapes, and switch those paths off instead of overlaying them. ?>
+    <path data-beta-sector="8" data-beta-segment="0" d="M262,.076v58.023c50.148,1.493,95.607,21.632,129.693,53.723l41.033-41.033 C388.122,28.216,328.162,1.598,262,.076Z" fill="#fff"/>
+    <path data-beta-sector="8" data-beta-segment="1" d="M441.211,79.274l-41.033,41.033c32.092,34.085,52.23,79.545,53.723,129.693h58.023 c-1.522-66.162-28.14-126.122-70.713-170.726Z" fill="#fff"/>
+    <path data-beta-sector="8" data-beta-segment="2" d="M511.924,262h-58.023c-1.493,50.148-21.632,95.607-53.723,129.693l41.033,41.033 c42.573-44.604,69.19-104.564,70.713-170.726Z" fill="#fff"/>
+    <path data-beta-sector="8" data-beta-segment="3" d="M391.693,400.178c-34.085,32.092-79.545,52.23-129.693,53.723v58.023 c66.162-1.522,126.122-28.14,170.726-70.713l-41.033-41.033Z" fill="#fff"/>
+    <path data-beta-sector="8" data-beta-segment="4" d="M250,511.924v-58.023c-50.148-1.493-95.607-21.632-129.693-53.723l-41.033,41.033 c44.604,42.573,104.564,69.19,170.726,70.713Z" fill="#fff"/>
+    <path data-beta-sector="8" data-beta-segment="5" d="M70.789,432.726l41.033-41.033c-32.092-34.085-52.23-79.545-53.723-129.693H.076 c1.522,66.162,28.14,126.122,70.713,170.726Z" fill="#fff"/>
+    <path data-beta-sector="8" data-beta-segment="6" d="M.076,250h58.023c1.493-50.148,21.632-95.607,53.723-129.693l-41.033-41.033 C28.216,123.878,1.598,183.838.076,250Z" fill="#fff"/>
+    <path data-beta-sector="8" data-beta-segment="7" d="M120.307,111.822c34.085-32.091,79.545-52.23,129.693-53.723V.076 c-66.162,1.522-126.122,28.14-170.726,70.713l41.033,41.033Z" fill="#fff"/>
+    <path data-beta-sector="4" data-beta-segment="0" d="M262,122.14c69.231,3.052,124.808,58.629,127.86,127.86h52.034 c-3.106-97.954-81.94-176.788-179.894-179.894v52.034Z" fill="#fff"/>
+    <path data-beta-sector="4" data-beta-segment="1" d="M389.86,262c-3.052,69.231-58.629,124.808-127.86,127.86v52.034 c97.954-3.106,176.788-81.94,179.894-179.894h-52.034Z" fill="#fff"/>
+    <path data-beta-sector="4" data-beta-segment="2" d="M250,389.86c-69.231-3.052-124.808-58.629-127.86-127.86h-52.034 c3.106,97.954,81.94,176.788,179.894,179.894v-52.034Z" fill="#fff"/>
+    <path data-beta-sector="4" data-beta-segment="3" d="M122.14,250c3.052-69.231,58.629-124.808,127.86-127.86v-52.034 c-97.954,3.106-176.788,81.94-179.894,179.894h52.034Z" fill="#fff"/>
+    <path data-beta-sector="2" data-beta-segment="0" d="M262,134.148v58.141c32.531,3.026,58,30.389,58,63.711s-25.469,60.685-58,63.711v58.141 c64.591-3.128,116-56.485,116-121.852s-51.409-118.723-116-121.852Z" fill="#fff"/>
+    <path data-beta-sector="2" data-beta-segment="1" d="M250,319.711c-32.531-3.026-58-30.389-58-63.711s25.469-60.685,58-63.711v-58.141 c-64.591,3.128-116,56.485-116,121.852s51.409,118.723,116,121.852v-58.141Z" fill="#fff"/>
     <?php break;
   case 'bpm_curve': ?>
     <path data-beta-curve fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
@@ -34,12 +47,18 @@
     <?php endforeach; ?>
     <?php break;
   case 'clock': ?>
-    <circle cx="256" cy="256" r="240" fill="none" stroke="#fff" stroke-width="32"/>
-    <path d="M256 48V77M256 435V464M48 256H77M435 256H464" stroke="#fff" stroke-width="10"/>
-    <path data-beta-hour d="M256 256V144" stroke="#fff" stroke-width="27" stroke-linecap="round"/>
-    <path data-beta-minute d="M256 256V92" stroke="#fff" stroke-width="19" stroke-linecap="round"/>
-    <path data-beta-second d="M256 287V82" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
-    <circle cx="256" cy="256" r="17" fill="#fff"/>
+    <?php // Clock tool face: 4 hollow cardinal marks, 8 solid intermediate dots. ?>
+    <circle cx="256" cy="256" r="256" fill="#fff"/>
+    <?php foreach ([[256,45.6],[466.4,256],[256,466.4],[45.6,256]] as [$x,$y]): ?>
+      <circle data-beta-clock-mark cx="<?= $x ?>" cy="<?= $y ?>" r="11.8" fill="none" stroke="#000" stroke-width="8.8"/>
+    <?php endforeach; ?>
+    <?php foreach ([[360.96,74.24],[437.76,151.04],[437.76,360.96],[360.96,437.76],[151.04,437.76],[74.24,360.96],[74.24,151.04],[151.04,74.24]] as [$x,$y]): ?>
+      <circle data-beta-clock-dot cx="<?= $x ?>" cy="<?= $y ?>" r="8.8" fill="#000"/>
+    <?php endforeach; ?>
+    <path data-beta-hour d="M256 256V126.5" stroke="#000" stroke-width="8"/>
+    <path data-beta-minute d="M256 256V82.4" stroke="#000" stroke-width="8"/>
+    <path data-beta-second d="M256 256V58.8" stroke="#000" stroke-width="4"/>
+    <circle cx="256" cy="256" r="23.5" fill="#000"/>
     <?php break;
   case 'drum_machine': ?>
     <?php for ($pad = 0; $pad < 12; $pad++): ?>
@@ -63,7 +82,6 @@
     <?php for ($line = 0; $line < 8; $line++): ?>
       <rect data-beta-line x="146" y="<?= 71 + 50 * $line ?>" width="0" height="20" fill="#000"/>
     <?php endfor; ?>
-    <path data-beta-caret d="M146 65V97" stroke="#000" stroke-width="8"/>
     <?php break;
   case 'piano': ?>
     <?php foreach ([15,191,367] as $x): ?>

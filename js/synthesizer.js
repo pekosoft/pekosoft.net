@@ -25,7 +25,18 @@
   const edits = saved.edits && typeof saved.edits === 'object' ? saved.edits : {};
   let preset = rows.has(saved.preset) ? saved.preset : 'beat:click';
   let values, buffer, shownBuffer, pending, revision = 0, shownRevision = -1, transport = 0, engine, output, monitorGain, active, startTime, frame, timer;
-  let envelopePath, waveStyle;
+  let envelopePath, waveStyle, rulerKey;
+  const rulerLayout = window.PekoSvgTimeline.createRulerLayout({
+    container: byId('timeline-container'),
+    scrollElement: canvas.parentElement,
+    cornerRuler: byId('synth-ruler-corner'),
+    verticalRuler: byId('synth-level-ruler'),
+    horizontalRuler: byId('synth-time-ruler'),
+    button: byId('synth-rulers'),
+    storageKey: 'synthesizer.rulers',
+    defaultVisible: display.rulers,
+    onVisibilityChange: () => { rulerKey = null; draw(); }
+  });
 
   function defaults(id) {
     const length = Number(rows.get(id).dataset.length);
@@ -173,6 +184,32 @@
     panel.value = lines.join('\n');
   }
 
+  function drawRulers(width, height, foreground) {
+    if (!rulerLayout?.getVisible()) return;
+    const duration = shownBuffer?.duration ?? values.length / 1000;
+    const style = getComputedStyle(canvas);
+    const color = display.bright ? foreground : (style.getPropertyValue('--grey2').trim() || foreground);
+    const key = [width, height, duration, color, display.bright].join('|');
+    if (key === rulerKey) return;
+    rulerKey = key;
+    const divisions = Math.max(2, Math.min(8, Math.floor(width / 90)));
+    const ticks = [{ position: 1, label: '0 s', drawLine: false }];
+    for (let i = 1; i <= divisions; i++) {
+      ticks.push({
+        position: width * i / divisions,
+        label: (duration * i / divisions).toFixed(3) + ' s',
+        labelPosition: i === divisions ? 'before' : 'after',
+        drawLine: i < divisions
+      });
+    }
+    const labels = [{ position: 1, label: '+1' }, { position: height / 2, label: '0' }, { position: height - 1, label: '−1' }];
+    rulerLayout.render({
+      width, height, color, bright: display.bright,
+      drawHorizontal: (svg, options) => window.PekoSvgTimeline.drawHorizontalRuler(svg, { ...options, color, ticks }),
+      drawVertical: (svg, options) => window.PekoSvgTimeline.drawVerticalRuler(svg, { ...options, color, labels })
+    });
+  }
+
   function draw(progress = null) {
     const rect = canvas.getBoundingClientRect();
     const w = Math.floor(rect.width), h = Math.floor(rect.height);
@@ -185,9 +222,9 @@
     }
     graph.setTransform(dpr, 0, 0, dpr, 0, 0);
     graph.clearRect(0, 0, w, h);
-    const bottom = display.rulers ? 25 : 0;
-    const middle = (h - bottom) / 2;
+    const middle = h / 2;
     const fg = getComputedStyle(canvas).color;
+    drawRulers(w, h, fg);
     graph.strokeStyle = fg;
     if (display.guides) {
       graph.globalAlpha = display.bright ? 1 : .25;
@@ -198,8 +235,8 @@
     }
     graph.globalAlpha = 1;
     if (!shownBuffer) return;
-    if (!envelopePath || waveStyle !== w + ':' + h + ':' + bottom) {
-      waveStyle = w + ':' + h + ':' + bottom;
+    if (!envelopePath || waveStyle !== w + ':' + h) {
+      waveStyle = w + ':' + h;
       envelopePath = new Path2D();
       const data = shownBuffer.getChannelData(0), height = Math.max(1, middle - 2);
       for (let x = 0; x < w; x++) {
@@ -214,18 +251,10 @@
       }
     }
     graph.stroke(envelopePath);
-    if (display.rulers) {
-      graph.fillStyle = fg;
-      graph.font = '12px Arial';
-      graph.fillText('0 s', 5, h - 7);
-      graph.textAlign = 'right';
-      graph.fillText(shownBuffer.duration.toFixed(3) + ' s', w - 5, h - 7);
-      graph.textAlign = 'left';
-    }
     if (progress !== null) {
       const x = Math.min(w - 1, Math.max(0, w * progress));
       graph.beginPath();
-      graph.moveTo(x + .5, 0); graph.lineTo(x + .5, h - bottom); graph.stroke();
+      graph.moveTo(x + .5, 0); graph.lineTo(x + .5, h); graph.stroke();
     }
   }
 
@@ -326,12 +355,18 @@
     for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) knob.addEventListener(name, () => { drag = null; });
   }
 
+  const presetOrder = [...rows.keys()];
+  for (const button of document.querySelectorAll('[data-synth-step]')) button.addEventListener('click', () => {
+    const index = presetOrder.indexOf(preset);
+    const step = Number(button.dataset.synthStep);
+    choose(presetOrder[(index + step + presetOrder.length) % presetOrder.length]);
+  });
   for (const [id, row] of rows) row.addEventListener('click', () => { if (id !== preset) choose(id); });
   for (const button of document.querySelectorAll('[data-synth-preview]')) button.addEventListener('click', () => {
     if (button.dataset.synthPreview !== preset) choose(button.dataset.synthPreview);
     preview();
   });
-  for (const key of ['guides', 'rulers', 'bright']) {
+  for (const key of ['guides', 'bright']) {
     const button = byId('synth-' + key);
     const sync = () => {
       button.setAttribute('aria-pressed', String(Boolean(display[key])));

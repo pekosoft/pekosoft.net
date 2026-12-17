@@ -8,7 +8,7 @@
 </div>
 <div class="feature-row module">
   <svg class="standard-image-help"><use href="/icons.svg#controls"></use></svg>
-  <div class="justify"><h1>Controls <span class="object">module</span></h1>Play the sound or adjust Pitch, Length, Attack, Release, Brightness and Volume. Reset restores the selected sound's starting values.</div>
+  <div class="justify"><h1>Controls <span class="object">module</span></h1>Play the sound or adjust Pitch, Length, Attack, Release, Brightness and Volume. Reset restores the selected sound's starting values. Loop repeats the preview. Sound and the playback Volume slider affect listening without changing the saved sound or waveform.</div>
 </div>
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#play"></use></svg>
@@ -20,11 +20,11 @@
 </div>
 <div class="feature-row module">
   <svg class="standard-image-help"><use href="/icons.svg#timeline"></use></svg>
-  <div class="justify"><h1>Timeline <span class="object">module</span></h1>Shows the preview waveform and a moving playhead.</div>
+  <div class="justify"><h1>Timeline <span class="object">module</span></h1>Shows the preview waveform and a moving playhead. The footer controls the center guide, time rulers and guide brightness.</div>
 </div>
 <div class="feature-row module">
   <svg class="standard-image-help"><use href="/icons.svg#panel"></use></svg>
-  <div class="justify"><h1>Panel <span class="object">module</span></h1>Shows the sound settings, sample rate, duration and peak level.</div>
+  <div class="justify"><h1>Panel <span class="object">module</span></h1>Shows the sound settings, sample rate, duration and peak level. Use Copy in the footer to copy these details.</div>
 </div>
 <div class="feature-row module">
   <svg class="standard-image-help"><use href="/icons.svg#meter"></use></svg>

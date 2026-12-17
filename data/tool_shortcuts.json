@@ -197,7 +197,12 @@
   "synthesizer": {
     "bindings": [
       ["P", "#synth-play", "Play or stop the sound", ["Controls|Play"]],
-      ["X", "#synth-stop", "Stop playback", ["Controls|Stop"]]
+      ["X", "#synth-stop", "Stop playback", ["Controls|Stop"]],
+      ["G", "#synth-guides", "Toggle guides", []],
+      ["Q", "#synth-rulers", "Toggle rulers", []],
+      ["H", "#synth-bright", "Toggle brightness", []],
+      ["C", "#synth-copy", "Copy sound details", []],
+      ["L", "#synth-loop", "Toggle loop", []]
     ]
   },
   "system": {

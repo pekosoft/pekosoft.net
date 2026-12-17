@@ -1,8 +1,10 @@
 .synth-playlist { width: 100%; }
 .synth-playlist :is(th, td) { padding: .2em .35em; }
-.synth-playlist td:nth-child(2) { text-align: start; }
+.synth-sound-column, .synth-preset { text-align: start; }
+.synth-playlist .synth-play-column { text-align: center; }
+.synth-play-column button { margin-inline: auto; block-size: var(--size2); }
 .synth-preset { font: inherit; text-align: start; }
-.synth-preset[aria-pressed="true"] { color: var(--blue); }
+.synth-preset[aria-pressed="true"] { color: var(--color1); }
 
 .synth-timeline {
   position: relative;

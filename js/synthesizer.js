@@ -12,10 +12,19 @@
   const sampleRate = 48000;
   const drumPitch = {kick:55,snare:180,hat:8000,perc:620,clap:1550,tom:86,open_hat:8100,crash:5400,ride:8900,sticks:1160,splash:8800,ride_crown:2820,snare_rim:392};
   const defaultDecay = {kick:.35,snare:.2,hat:.06,perc:.14,clap:.24,tom:.39,open_hat:.43,crash:1.36,ride:.94,sticks:.075,splash:.31,ride_crown:.62,snare_rim:.14};
+  const monitorKey = 'synthesizer.monitor';
+  const monitor = (() => {
+    try {
+      const prefs = JSON.parse(localStorage.getItem(monitorKey));
+      return { loop: prefs?.loop === true, sound: prefs?.sound !== false, volume: Math.max(0, Math.min(100, Number(prefs?.volume ?? 100))) || 0 };
+    } catch { return { loop: false, sound: true, volume: 100 }; }
+  })();
+  const displayKey = 'synthesizer.timeline';
+  const display = (() => { try { return { guides: true, rulers: true, bright: false, ...JSON.parse(localStorage.getItem(displayKey)) }; } catch { return { guides: true, rulers: true, bright: false }; } })();
   const saved = (() => { try { return JSON.parse(localStorage.getItem(storageKey)) || {}; } catch { return {}; } })();
   const edits = saved.edits && typeof saved.edits === 'object' ? saved.edits : {};
   let preset = rows.has(saved.preset) ? saved.preset : 'beat:click';
-  let values, buffer, pending, revision = 0, transport = 0, engine, output, active, startTime, frame, timer;
+  let values, buffer, shownBuffer, pending, revision = 0, shownRevision = -1, transport = 0, engine, output, monitorGain, active, startTime, frame, timer;
   let envelopePath, waveStyle;
 
   function defaults(id) {
@@ -120,24 +129,28 @@
     revision++;
     pending = null;
     buffer = null;
-    envelopePath = null;
-    waveStyle = null;
-    draw();
     updatePanel();
-    clearTimeout(timer);
-    timer = setTimeout(renderCurrent, 65);
+    if (!timer) timer = setTimeout(renderCurrent, 32);
   }
 
   function renderCurrent() {
-    if (pending) return pending;
     clearTimeout(timer);
+    timer = null;
+    if (pending) return pending;
     const ticket = revision;
-    pending = render(preset, { ...values }).then(result => {
+    const soundId = preset;
+    pending = render(soundId, { ...values }).then(result => {
+      // During a continuous drag, show the newest completed waveform rather than
+      // waiting for the last input event. Playback still uses only the final render.
+      if (soundId === preset && ticket > shownRevision) {
+        shownRevision = ticket;
+        shownBuffer = result;
+        envelopePath = null;
+        waveStyle = null;
+        draw();
+      }
       if (ticket !== revision) return null;
       buffer = result;
-      envelopePath = null;
-      waveStyle = null;
-      draw();
       updatePanel();
       return result;
     }).catch(() => {
@@ -172,20 +185,23 @@
     }
     graph.setTransform(dpr, 0, 0, dpr, 0, 0);
     graph.clearRect(0, 0, w, h);
-    const middle = (h - 25) / 2;
+    const bottom = display.rulers ? 25 : 0;
+    const middle = (h - bottom) / 2;
     const fg = getComputedStyle(canvas).color;
-    graph.globalAlpha = .25;
     graph.strokeStyle = fg;
-    graph.beginPath();
-    graph.moveTo(0, middle);
-    graph.lineTo(w, middle);
-    graph.stroke();
+    if (display.guides) {
+      graph.globalAlpha = display.bright ? 1 : .25;
+      graph.beginPath();
+      graph.moveTo(0, middle);
+      graph.lineTo(w, middle);
+      graph.stroke();
+    }
     graph.globalAlpha = 1;
-    if (!buffer) return;
-    if (!envelopePath || waveStyle !== w + ':' + h) {
-      waveStyle = w + ':' + h;
+    if (!shownBuffer) return;
+    if (!envelopePath || waveStyle !== w + ':' + h + ':' + bottom) {
+      waveStyle = w + ':' + h + ':' + bottom;
       envelopePath = new Path2D();
-      const data = buffer.getChannelData(0), height = Math.max(1, middle - 2);
+      const data = shownBuffer.getChannelData(0), height = Math.max(1, middle - 2);
       for (let x = 0; x < w; x++) {
         const first = Math.min(data.length - 1, Math.floor(x * data.length / w));
         const last = Math.max(first + 1, Math.floor((x + 1) * data.length / w));
@@ -198,16 +214,18 @@
       }
     }
     graph.stroke(envelopePath);
-    graph.fillStyle = fg;
-    graph.font = '12px Arial';
-    graph.fillText('0 s', 5, h - 7);
-    graph.textAlign = 'right';
-    graph.fillText(buffer.duration.toFixed(3) + ' s', w - 5, h - 7);
-    graph.textAlign = 'left';
+    if (display.rulers) {
+      graph.fillStyle = fg;
+      graph.font = '12px Arial';
+      graph.fillText('0 s', 5, h - 7);
+      graph.textAlign = 'right';
+      graph.fillText(shownBuffer.duration.toFixed(3) + ' s', w - 5, h - 7);
+      graph.textAlign = 'left';
+    }
     if (progress !== null) {
       const x = Math.min(w - 1, Math.max(0, w * progress));
       graph.beginPath();
-      graph.moveTo(x + .5, 0); graph.lineTo(x + .5, h - 24); graph.stroke();
+      graph.moveTo(x + .5, 0); graph.lineTo(x + .5, h - bottom); graph.stroke();
     }
   }
 
@@ -232,7 +250,10 @@
   }
 
   function updateGlobalSound() {
-    if (output) output.gain.value = localStorage.getItem('global.sound') === 'false' ? 0 : 1;
+    if (output) {
+      output.gain.setTargetAtTime(monitor.sound && localStorage.getItem('global.sound') !== 'false' ? 1 : 0, engine.currentTime, .01);
+      monitorGain.gain.setTargetAtTime(monitor.volume / 100, engine.currentTime, .01);
+    }
   }
 
   async function preview() {
@@ -243,9 +264,12 @@
       if (!engine) {
         engine = new (window.AudioContext || window.webkitAudioContext)();
         output = engine.createGain();
+        monitorGain = engine.createGain();
+        monitorGain.gain.value = monitor.volume / 100;
+        output.gain.value = monitor.sound && localStorage.getItem('global.sound') !== 'false' ? 1 : 0;
         const analyser = engine.createAnalyser();
         analyser.fftSize = 2048;
-        analyser.connect(output).connect(window.getOutputDestination?.(engine) ?? engine.destination);
+        monitorGain.connect(analyser).connect(output).connect(window.getOutputDestination?.(engine) ?? engine.destination);
         window.__pekosoftMetersSource = { analyser, channelCount: 1, sampleRate: engine.sampleRate };
         updateGlobalSound();
       }
@@ -255,14 +279,15 @@
       if (!sound) { stop(); return; }
       const source = engine.createBufferSource();
       source.buffer = sound;
-      source.connect(window.__pekosoftMetersSource.analyser);
+      source.loop = monitor.loop;
+      source.connect(monitorGain);
       active = source;
       startTime = engine.currentTime;
       source.onended = () => { if (active === source) { active = null; source.disconnect(); stop(); } };
       source.start(startTime);
       const animate = () => {
         if (active !== source) return;
-        draw((engine.currentTime - startTime) / sound.duration);
+        draw(((engine.currentTime - startTime) % sound.duration) / sound.duration);
         frame = requestAnimationFrame(animate);
       };
       animate();
@@ -306,6 +331,50 @@
     if (button.dataset.synthPreview !== preset) choose(button.dataset.synthPreview);
     preview();
   });
+  for (const key of ['guides', 'rulers', 'bright']) {
+    const button = byId('synth-' + key);
+    const sync = () => {
+      button.setAttribute('aria-pressed', String(Boolean(display[key])));
+      button.classList.toggle('button-on', Boolean(display[key]));
+    };
+    button.addEventListener('click', () => {
+      display[key] = !display[key];
+      try { localStorage.setItem(displayKey, JSON.stringify(display)); } catch { /* Storage unavailable. */ }
+      sync();
+      draw(active && buffer ? (engine.currentTime - startTime) / buffer.duration : null);
+    });
+    sync();
+  }
+  byId('synth-copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(panel.value);
+      window.PekoStatus?.show('Sound details copied.');
+    } catch {
+      panel.focus();
+      panel.select();
+      window.PekoStatus?.show('Text selected. Copy it with your keyboard.');
+    }
+  });
+  const monitorSlider = byId('volume-slider');
+  function syncMonitor(save = false) {
+    for (const key of ['loop', 'sound']) {
+      const control = byId('synth-' + key);
+      control.setAttribute('aria-pressed', String(monitor[key]));
+      control.classList.toggle('button-on', monitor[key]);
+    }
+    monitorSlider.value = monitor.volume;
+    if (active) active.loop = monitor.loop;
+    updateGlobalSound();
+    if (save) try { localStorage.setItem(monitorKey, JSON.stringify(monitor)); } catch { /* Storage unavailable. */ }
+  }
+  for (const key of ['loop', 'sound']) byId('synth-' + key).addEventListener('click', () => {
+    monitor[key] = !monitor[key];
+    syncMonitor(true);
+  });
+  monitorSlider.addEventListener('input', () => { monitor.volume = Number(monitorSlider.value); syncMonitor(true); });
+  byId('synth-volume-down').addEventListener('click', () => { monitor.volume = Math.max(0, monitor.volume - 1); syncMonitor(true); });
+  byId('synth-volume-up').addEventListener('click', () => { monitor.volume = Math.min(100, monitor.volume + 1); syncMonitor(true); });
+  syncMonitor();
   play.addEventListener('click', preview);
   byId('synth-stop').addEventListener('click', stop);
   byId('synth-reset').addEventListener('click', () => { delete edits[preset]; choose(preset); });

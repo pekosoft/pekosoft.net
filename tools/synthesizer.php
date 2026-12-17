@@ -43,13 +43,19 @@
 <body>
   <?php require $_SERVER['DOCUMENT_ROOT'] . '/elements/toc.php'; ?>
   <div id="controls-container" class="container">
-    <div class="module-body standard border">
+    <div class="module-body controls border">
       <div class="controls-buttons wrapper">
         <button id="synth-play" class="square" type="button" title="Play sound" aria-pressed="false">
           <svg class="icons" aria-hidden="true"><use href="/icons.svg#play"/></svg><span class="button-text">Play</span>
         </button>
         <button id="synth-stop" class="square" type="button" title="Stop playback" disabled>
           <svg class="icons" aria-hidden="true"><use href="/icons.svg#stop"/></svg><span class="button-text">Stop</span>
+        </button>
+        <button id="synth-loop" class="square" type="button" title="Toggle loop" aria-label="Loop" aria-pressed="false">
+          <svg class="icons" aria-hidden="true"><use href="/icons.svg#loop"/></svg><span class="button-text">Loop</span>
+        </button>
+        <button id="synth-sound" class="square" type="button" title="Toggle sound" aria-label="Sound" aria-pressed="true">
+          <svg class="icons" aria-hidden="true"><use href="/icons.svg#sound"/></svg><span class="button-text">Sound</span>
         </button>
         <button id="synth-reset" class="square" type="button" title="Reset sound parameters">
           <svg class="icons" aria-hidden="true"><use href="/icons.svg#reset"/></svg><span class="button-text">Reset</span>
@@ -63,6 +69,15 @@
               min="<?= $min ?>" max="<?= $max ?>" step="<?= $step ?>" value="<?= $value ?>" title="<?= $title ?>">
           </div>
         <?php endforeach; ?>
+      </div>
+      <div class="controls-sliders">
+        <div class="controls-slider-block">
+          <div class="range-input-wrapper">
+            <button id="synth-volume-down" class="square icon-only colored" type="button" title="Decrease playback volume" aria-label="Decrease playback volume"><svg class="icons" aria-hidden="true"><use href="/icons.svg#chevron_left"/></svg></button>
+            <input type="range" id="volume-slider" min="0" max="100" value="100" aria-label="Playback volume" title="Playback volume">
+            <button id="synth-volume-up" class="square icon-only colored" type="button" title="Increase playback volume" aria-label="Increase playback volume"><svg class="icons" aria-hidden="true"><use href="/icons.svg#chevron_right"/></svg></button>
+          </div>
+        </div>
       </div>
       <div class="controls-knobs wrapper">
         <?php foreach ($parameters as [$id, $label, $title]): ?>
@@ -79,11 +94,19 @@
     <div class="module-body border synth-timeline">
       <canvas id="synth-waveform" role="img" aria-label="Sound waveform over time"></canvas>
     </div>
+    <div class="module-footer wrapper colored">
+      <button id="synth-guides" class="square" type="button" title="Toggle guides" aria-label="Guides" aria-pressed="false"><svg class="icons" aria-hidden="true"><use href="/icons.svg#guides"/></svg><span class="button-text">Guides</span></button>
+      <button id="synth-rulers" class="square" type="button" title="Toggle rulers" aria-label="Rulers" aria-pressed="false"><svg class="icons" aria-hidden="true"><use href="/icons.svg#ruler"/></svg><span class="button-text">Rulers</span></button>
+      <button id="synth-bright" class="square" type="button" title="Toggle brightness" aria-label="Bright" aria-pressed="false"><svg class="icons" aria-hidden="true"><use href="/icons.svg#sun"/></svg><span class="button-text">Bright</span></button>
+    </div>
   </div>
 
   <div id="panel-container" class="container">
     <div class="module-body standard border">
       <textarea id="synth-panel" class="info-text" readonly aria-label="Sound and waveform values"></textarea>
+    </div>
+    <div class="module-footer wrapper colored">
+      <button id="synth-copy" class="square" type="button" title="Copy sound details"><svg class="icons" aria-hidden="true"><use href="/icons.svg#copy"/></svg><span class="button-text">Copy</span></button>
     </div>
   </div>
   <?php require $_SERVER['DOCUMENT_ROOT'] . '/meters.php'; ?>
@@ -91,17 +114,17 @@
   <div id="playlist-container" class="container">
     <div class="module-body standard border">
       <table class="synth-playlist">
-        <thead><tr><th scope="col">#</th><th scope="col">Sound</th><th scope="col">Group</th><th scope="col">Play</th></tr></thead>
+        <thead><tr><th scope="col">#</th><th scope="col" class="synth-play-column" title="Play sound" aria-label="Play"><svg class="icons" aria-hidden="true"><use href="/icons.svg#play"/></svg></th><th scope="col" class="synth-sound-column">Sound</th><th scope="col">Group</th></tr></thead>
         <tbody>
           <?php $index = 0; foreach ($presets as $group => $sounds): ?>
             <?php foreach ($sounds as [$sound, $label, $length]): ?>
               <tr>
                 <td><?= ++$index ?></td>
+                <td class="synth-play-column"><button type="button" class="square icon-only" data-synth-preview="<?= $sound ?>" title="Play <?= $group ?>: <?= $label ?>" aria-label="Play <?= $group ?>: <?= $label ?>">
+                  <svg class="icons" aria-hidden="true"><use href="/icons.svg#play"/></svg>
+                </button></td>
                 <td><button type="button" class="synth-preset" data-synth-preset="<?= $sound ?>" data-group="<?= $group ?>" data-length="<?= $length ?>" aria-pressed="false"><?= $label ?></button></td>
                 <td><?= $group ?></td>
-                <td><button type="button" class="square" data-synth-preview="<?= $sound ?>" title="Play <?= $group ?>: <?= $label ?>" aria-label="Play <?= $group ?>: <?= $label ?>">
-                  <svg class="icons" aria-hidden="true"><use href="/icons.svg#play"/></svg><span class="button-text">Play</span>
-                </button></td>
               </tr>
             <?php endforeach; ?>
           <?php endforeach; ?>

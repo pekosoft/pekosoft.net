@@ -382,7 +382,8 @@ test('Beta embeds its own promo with the Beta tools, icon and ending link', () =
   assert.equal(promo.status, 200);
   assert.equal(promo.diagnostics, '');
   const scenes = [...promo.body.matchAll(/data-demo-beta-tool="([^"]+)"/g)].map(match => match[1]);
-  assert.deepEqual(scenes, cards.filter(slug => slug !== 'synthesizer'));
+  assert.deepEqual(scenes, cards);
+  assert.match(promo.body, /data-demo-beta-tool="synthesizer"[\s\S]*?<path data-beta-synth-wave/);
   assert.equal([...promo.body.matchAll(/data-beta-shape/g)].length, 4);
   const systemScene = promo.body.match(/data-demo-beta-tool="system"[\s\S]*?<\/section>/)?.[0] ?? '';
   assert.equal([...systemScene.matchAll(/data-beta-system/g)].length, 2);

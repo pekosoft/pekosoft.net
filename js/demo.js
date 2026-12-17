@@ -369,14 +369,18 @@
 
   // Shared timing for the visible actions in each Beta tool.
   const betaScenes = {
-    audio_calculator: [90, 4], audio_player: [440, 4],
+    audio_calculator: [90, 45], audio_player: [440, 4],
     bpm_circle: [320, 8], bpm_curve: [950, 3], circle_of_fifths: [450, 4],
     clock: [1000, 4], drum_machine: [250, 16], guitar: [24, 5],
     icons: [500, 4], notepad: [440, 8], piano: [310, 5],
-    reference: [420, 4], speech: [280, 5], system: [260, 3],
+    reference: [420, 4], speech: [280, 5], synthesizer: [4000, 1], system: [260, 3],
     tuner: [520, 3], video_player: [340, 4], visualizer: [310, 5]
   };
   const betaPhraseLead = 180;
+  const betaBitPattern = [1, 2, 0, 1, 0, 2, 1, 2];
+  const betaIconSweepSec = 0.24;
+  const betaIconSweepLeadMs = 155;
+  const betaSynthSec = 4;
   const betaIconSwapMs = [660, 1680, 2700, 3540];
   const betaPageTurnMs = [660, 2620];
   const betaPageTurnSec = 0.43;
@@ -526,6 +530,48 @@
     return buffer;
   }
 
+  const iconSweepBuffers = new WeakMap();
+  const synthCueBuffers = new WeakMap();
+
+  function iconSweep() {
+    if (iconSweepBuffers.has(audioContext)) return iconSweepBuffers.get(audioContext);
+    const rate = audioContext.sampleRate;
+    const buffer = audioContext.createBuffer(1, Math.round(rate * betaIconSweepSec), rate);
+    const data = buffer.getChannelData(0);
+    let phase = 0;
+    for (let i = 0; i < data.length; i++) {
+      const p = i / data.length;
+      phase += 2 * Math.PI * (1480 * (380 / 1480) ** p) / rate;
+      data[i] = (0.85 * Math.sin(phase) + 0.15 * Math.sin(2 * phase)) * Math.sin(Math.PI * p) ** 1.6;
+    }
+    iconSweepBuffers.set(audioContext, buffer);
+    return buffer;
+  }
+
+  function demoSynthSample(phase, time) {
+    const shape = Math.sin(Math.PI * Math.max(0, Math.min(1, time / betaSynthSec))) ** 2;
+    return (Math.sin(phase) + shape * (0.48 * Math.sin(2 * phase) + 0.27 * Math.sin(3 * phase))) / (1 + 0.4 * shape);
+  }
+
+  function synthCue() {
+    if (synthCueBuffers.has(audioContext)) return synthCueBuffers.get(audioContext);
+    const rate = audioContext.sampleRate;
+    const buffer = audioContext.createBuffer(1, rate * betaSynthSec, rate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) {
+      const t = i / rate;
+      // Same oscillator and harmonic blend as the waveform in the scene.
+      data[i] = demoSynthSample(2 * Math.PI * 130.8128 * t, t) * Math.min(1, 24 * t, 10 * (betaSynthSec - t));
+    }
+    synthCueBuffers.set(audioContext, buffer);
+    return buffer;
+  }
+
+  function playBetaCue(bufferFactory, offset, duration, level, start, elapsed, at) {
+    const from = Math.max(0, (elapsed - start - offset) / 1000);
+    if (from < duration) playBetaBuffer(bufferFactory(), at(offset) + from, from, duration - from, level);
+  }
+
   const pageTurnBuffers = new WeakMap();
 
   function paperTurn() {
@@ -654,7 +700,11 @@
     };
     switch (slug) {
       case 'icons':
-        betaIconSwapMs.forEach((offset, i) => cue(offset, 'click', i % 2 ? 650 : 950, 0.16, 0.035));
+        betaIconSwapMs.forEach(offset => playBetaCue(iconSweep, offset - betaIconSweepLeadMs,
+          betaIconSweepSec, 0.115, start, elapsed, at));
+        return;
+      case 'synthesizer':
+        playBetaCue(synthCue, 0, betaSynthSec, 0.16, start, elapsed, at);
         return;
       case 'reference':
         for (const offset of betaPageTurnMs) {
@@ -711,7 +761,8 @@
     }
 
     for (let i = 0; i < count; i++) {
-      const offset = slug === 'notepad' ? betaPencilLead + spacing * i : betaPhraseLead + spacing * i;
+      const lead = slug === 'audio_calculator' ? 0 : slug === 'notepad' ? betaPencilLead : betaPhraseLead;
+      const offset = lead + spacing * i;
       if (start + offset < elapsed) continue;
       const when = at(offset);
       switch (slug) {
@@ -763,13 +814,14 @@
     const show = (node, visible) => attr(node, 'visibility', visible ? 'visible' : 'hidden');
     const press = index => find('press').forEach((node, i) => show(node, i === index));
     const [spacing, count] = scene;
-    const elapsed = Math.max(0, time - betaPhraseLead);
+    const tool = slide.dataset.demoBetaTool;
+    const elapsed = Math.max(0, time - (tool === 'audio_calculator' ? 0 : betaPhraseLead));
     const step = Math.min(count - 1, Math.floor(elapsed / spacing));
     const contact = time >= betaPhraseLead && elapsed - step * spacing < Math.min(165, spacing * 0.8);
 
-    switch (slide.dataset.demoBetaTool) {
+    switch (tool) {
       case 'audio_calculator': {
-        const momentary = [1, 2, 0, 1][step];
+        const momentary = betaBitPattern[step % betaBitPattern.length];
         const history = step === 0 ? 1 : 2;
         find('meter').forEach(bit => {
           const column = Number(bit.dataset.betaMeter);
@@ -875,6 +927,16 @@
         set('speech', 'x', 458 - distance);
         break;
       }
+      case 'synthesizer': {
+        const marks = 64;
+        const path = Array.from({ length: marks + 1 }, (_, i) => {
+          const fraction = i / marks;
+          const y = 256 - 111 * demoSynthSample(2 * Math.PI * fraction, time / 1000);
+          return `${i ? 'L' : 'M'}${34 + 444 * fraction} ${y.toFixed(2)}`;
+        }).join(' ');
+        set('synth-wave', 'd', path);
+        break;
+      }
       case 'system':
         find('system').forEach((node, i) => {
           const progress = Math.min(1, elapsed / (i === 0 ? 2450 : 1950));
@@ -883,7 +945,8 @@
         });
         break;
       case 'tuner': {
-        const elapsed = Math.max(0, time - betaPhraseLead);
+        const tool = slide.dataset.demoBetaTool;
+    const elapsed = Math.max(0, time - (tool === 'audio_calculator' ? 0 : betaPhraseLead));
         const bend = 15 * Math.sin(elapsed / 28) * Math.exp(-elapsed / 1050);
         // One continuous silhouette: outer bowl into stem, with the inner U traced back up.
         set('fork', 'd', `M${176 + bend} 0H${208 + bend}Q208 135 208 272A48 48 0 0 0 304 272Q304 135 ${304 - bend} 0H${336 - bend}Q336 135 336 272C336 313 309 344 272 350V480A16 16 0 0 1 240 480V350C203 344 176 313 176 272Q176 135 ${176 + bend} 0Z`);

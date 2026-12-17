@@ -99,6 +99,9 @@
       <text data-beta-speech x="458" y="286" font-size="104" font-weight="bold" fill="#000">HELLO WORLD</text>
     </g>
     <?php break;
+  case 'synthesizer': ?>
+    <path data-beta-synth-wave fill="none" stroke="#fff" stroke-width="68" stroke-linecap="round" stroke-linejoin="round"/>
+    <?php break;
   case 'system': ?>
     <rect data-beta-system x="110" y="136" width="68" height="40" fill="#000"/>
     <rect data-beta-system x="110" y="206" width="170" height="40" fill="#000"/>

@@ -2574,7 +2574,7 @@ body.settings-sidebar-open #toggle-settings-panel-button {
   min-height: min-content;
 }
 
-:is(.about-page, .donation-page) > .three-columns-container {
+:is(.about-page, .donation-page, .contact-page) > .three-columns-container {
   flex: 1 1 auto;
   min-height: min-content;
   width: 100%;
@@ -2606,7 +2606,7 @@ body.settings-sidebar-open #toggle-settings-panel-button {
 }
 
 /* The speaker mask fills the column without reserving space for the hidden SVG. */
-:is(.about-page, .donation-page) .column-sides .speaker {
+:is(.about-page, .donation-page, .contact-page) .column-sides .speaker {
   display: none;
 }
 

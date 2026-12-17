@@ -1,5 +1,11 @@
 /* Pekosoft Contact */
 
+.contact-page .column-middle {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
 #contact {
   display: flex;
   flex: 1 0 auto;
@@ -21,17 +27,25 @@
   margin-bottom: 8px;
 }
 
+.contact-fields .pair > :is(label, input, select),
+#contact-message,
+.contact-notice {
+  border: 4px solid var(--grey1);
+}
+
+.contact-fields .pair > :is(label, input, select) {
+  padding-block: 4px;
+}
+
 #contact-message {
   flex: 1 0 auto;
   margin: 8px 0;
-  border: 1px solid var(--grey1);
   background-color: var(--field-background);
 }
 
 .contact-notice {
   padding: 8px;
   margin: 0 0 16px;
-  border: 1px solid var(--grey1);
 }
 
 .contact-notice p,

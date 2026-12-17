@@ -15,21 +15,26 @@
     <circle data-beta-press cx="416.5" cy="256" r="42.5" fill="#000"/>
     <?php break;
   case 'bpm_circle': ?>
-    <g data-beta-circle-outline transform="translate(5.12 5.12) scale(.98)" stroke="#fff" stroke-width="8" stroke-linejoin="round">
-    <path data-beta-sector="8" data-beta-segment="0" d="M262,.076v58.023c50.148,1.493,95.607,21.632,129.693,53.723l41.033-41.033 C388.122,28.216,328.162,1.598,262,.076Z" fill="#fff"/>
-    <path data-beta-sector="8" data-beta-segment="1" d="M441.211,79.274l-41.033,41.033c32.092,34.085,52.23,79.545,53.723,129.693h58.023 c-1.522-66.162-28.14-126.122-70.713-170.726Z" fill="#fff"/>
-    <path data-beta-sector="8" data-beta-segment="2" d="M511.924,262h-58.023c-1.493,50.148-21.632,95.607-53.723,129.693l41.033,41.033 c42.573-44.604,69.19-104.564,70.713-170.726Z" fill="#fff"/>
-    <path data-beta-sector="8" data-beta-segment="3" d="M391.693,400.178c-34.085,32.092-79.545,52.23-129.693,53.723v58.023 c66.162-1.522,126.122-28.14,170.726-70.713l-41.033-41.033Z" fill="#fff"/>
-    <path data-beta-sector="8" data-beta-segment="4" d="M250,511.924v-58.023c-50.148-1.493-95.607-21.632-129.693-53.723l-41.033,41.033 c44.604,42.573,104.564,69.19,170.726,70.713Z" fill="#fff"/>
-    <path data-beta-sector="8" data-beta-segment="5" d="M70.789,432.726l41.033-41.033c-32.092-34.085-52.23-79.545-53.723-129.693H.076 c1.522,66.162,28.14,126.122,70.713,170.726Z" fill="#fff"/>
-    <path data-beta-sector="8" data-beta-segment="6" d="M.076,250h58.023c1.493-50.148,21.632-95.607,53.723-129.693l-41.033-41.033 C28.216,123.878,1.598,183.838.076,250Z" fill="#fff"/>
-    <path data-beta-sector="8" data-beta-segment="7" d="M120.307,111.822c34.085-32.091,79.545-52.23,129.693-53.723V.076 c-66.162,1.522-126.122,28.14-170.726,70.713l41.033,41.033Z" fill="#fff"/>
-    <path data-beta-sector="4" data-beta-segment="0" d="M262,122.14c69.231,3.052,124.808,58.629,127.86,127.86h52.034 c-3.106-97.954-81.94-176.788-179.894-179.894v52.034Z" fill="#fff"/>
-    <path data-beta-sector="4" data-beta-segment="1" d="M389.86,262c-3.052,69.231-58.629,124.808-127.86,127.86v52.034 c97.954-3.106,176.788-81.94,179.894-179.894h-52.034Z" fill="#fff"/>
-    <path data-beta-sector="4" data-beta-segment="2" d="M250,389.86c-69.231-3.052-124.808-58.629-127.86-127.86h-52.034 c3.106,97.954,81.94,176.788,179.894,179.894v-52.034Z" fill="#fff"/>
-    <path data-beta-sector="4" data-beta-segment="3" d="M122.14,250c3.052-69.231,58.629-124.808,127.86-127.86v-52.034 c-97.954,3.106-176.788,81.94-179.894,179.894h52.034Z" fill="#fff"/>
-    <path data-beta-sector="2" data-beta-segment="0" d="M262,134.148v58.141c32.531,3.026,58,30.389,58,63.711s-25.469,60.685-58,63.711v58.141 c64.591-3.128,116-56.485,116-121.852s-51.409-118.723-116-121.852Z" fill="#fff"/>
-    <path data-beta-sector="2" data-beta-segment="1" d="M250,319.711c-32.531-3.026-58-30.389-58-63.711s25.469-60.685,58-63.711v-58.141 c-64.591,3.128-116,56.485-116,121.852s51.409,118.723,116,121.852v-58.141Z" fill="#fff"/>
+    <?php
+    // Keep a consistent gap across rings and subdivisions after the outline stroke.
+    $circlePoint = static fn ($radius, $angle) => sprintf('%.3F %.3F',
+        256 + $radius * cos($angle), 256 + $radius * sin($angle));
+    ?>
+    <g data-beta-circle-outline stroke="#fff" stroke-width="8" stroke-linejoin="round">
+    <?php foreach ([[8, 209, 251], [4, 138, 187], [2, 63, 116]] as [$divisions, $inner, $outer]):
+        $step = 2 * M_PI / $divisions;
+        $innerInset = asin(12 / $inner);
+        $outerInset = asin(12 / $outer);
+        for ($piece = 0; $piece < $divisions; $piece++):
+            $a = -M_PI / 2 + $piece * $step;
+            $b = $a + $step;
+            $path = 'M ' . $circlePoint($outer, $a + $outerInset)
+                . " A $outer $outer 0 0 1 " . $circlePoint($outer, $b - $outerInset)
+                . ' L ' . $circlePoint($inner, $b - $innerInset)
+                . " A $inner $inner 0 0 0 " . $circlePoint($inner, $a + $innerInset) . ' Z';
+        ?>
+        <path data-beta-sector="<?= $divisions ?>" data-beta-segment="<?= $piece ?>" d="<?= $path ?>" fill="#fff"/>
+    <?php endfor; endforeach; ?>
     </g>
     <?php break;
   case 'bpm_curve': ?>

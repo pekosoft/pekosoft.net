@@ -392,9 +392,10 @@
   const betaPageTurnMs = [660, 2620];
   const betaPageTurnSec = 0.43;
   const betaSpeechLeadMs = 300;
+  // Speak each word just after its first letters enter the scrolling window.
+  const betaSpeechCuesMs = [betaSpeechLeadMs + 140, betaSpeechLeadMs + 1100];
   const betaVideoClapMs = 300;
   const betaVideoClapSec = 0.105;
-  const betaVideoStaticEndMs = 1750;
   const betaPencilLead = 110;
   const betaPencilStrokeSec = 0.35;
   // A short electric-piano-style phrase over a warm, syncopated chord bed.
@@ -426,7 +427,7 @@
   ];
   const betaPianoKeys = [0, 1, 2, 1, 0];
   const betaPianoMidi = [60, 64, 67];
-  const betaPianoEnding = [3810, 0, 0.42];
+  const betaPianoEnding = [3810, 0.42];
   const betaVisualizerEnding = [3780, 84, 0.46];
   const betaTunerToneSec = 1.75;
   const betaDrumVoices = {
@@ -515,16 +516,19 @@
 
   function demoHello() {
     if (helloBuffers.has(audioContext)) return helloBuffers.get(audioContext);
-    const bytes = atob(window.PekoDemoHello);
-    const buffer = audioContext.createBuffer(1, bytes.length, 8000);
-    const samples = buffer.getChannelData(0);
-    for (let i = 0; i < samples.length; i++) {
-      const code = bytes.charCodeAt(i) ^ 255;
-      const amplitude = (((code & 15) * 8 + 132) << ((code >> 4) & 7)) - 132;
-      samples[i] = (code & 128 ? -amplitude : amplitude) / 32768;
-    }
-    helloBuffers.set(audioContext, buffer);
-    return buffer;
+    const buffers = window.PekoDemoHello.map(word => {
+      const bytes = atob(word);
+      const buffer = audioContext.createBuffer(1, bytes.length, 8000);
+      const samples = buffer.getChannelData(0);
+      for (let i = 0; i < samples.length; i++) {
+        const code = bytes.charCodeAt(i) ^ 255;
+        const amplitude = (((code & 15) * 8 + 132) << ((code >> 4) & 7)) - 132;
+        samples[i] = (code & 128 ? -amplitude : amplitude) / 32768;
+      }
+      return buffer;
+    });
+    helloBuffers.set(audioContext, buffers);
+    return buffers;
   }
 
   function pencilScratch() {
@@ -620,28 +624,6 @@
     return buffer;
   }
 
-  const videoStaticBuffers = new WeakMap();
-
-  function videoStatic() {
-    if (videoStaticBuffers.has(audioContext)) return videoStaticBuffers.get(audioContext);
-    const rate = audioContext.sampleRate;
-    const length = Math.ceil(rate * (betaVideoStaticEndMs - betaVideoClapMs) / 1000);
-    const buffer = audioContext.createBuffer(1, length, rate);
-    const data = buffer.getChannelData(0);
-    const bassCoeff = 1 - Math.exp(-2 * Math.PI * 220 / rate);
-    const trebleCoeff = 1 - Math.exp(-2 * Math.PI * 4500 / rate);
-    let bass = 0, treble = 0;
-    for (let i = 0; i < length; i++) {
-      const snow = Math.random() * 2 - 1;
-      bass += bassCoeff * (snow - bass);
-      treble += trebleCoeff * (snow - treble);
-      const flutter = 0.86 + 0.14 * Math.sin(2 * Math.PI * 19 * i / rate);
-      data[i] = (treble - bass) * flutter;
-    }
-    videoStaticBuffers.set(audioContext, buffer);
-    return buffer;
-  }
-
   function scheduleBetaScene(slug, scene, start, elapsed, audioNow, destination) {
     const [spacing, count] = scene;
     const at = ms => audioNow + (start + ms - elapsed) / 1000;
@@ -702,8 +684,8 @@
             attack.connect(destination);
           }
           const hit = window.playDrumSound({
-            audioContext, destinationNode: attack ?? destination, when, voice, frequency, decay, tone, level,
-            velocity: ending ? 0.28 : 0.56
+            audioContext, destinationNode: attack ?? destination, when, voice, frequency, decay: ending ? 0.72 : decay, tone, level,
+            velocity: ending ? 0.42 : 0.56
           });
           hit.sources.forEach((source, index) => trackSource(source, attack && index === 0 ? [attack] : []));
         }
@@ -752,11 +734,9 @@
         return;
       case 'speech': {
         if (!window.PekoDemoHello) return;
-        const buffer = demoHello();
-        const from = Math.max(0, (elapsed - start - betaSpeechLeadMs) / 1000);
-        if (from < buffer.duration) {
-          playBetaBuffer(buffer, at(betaSpeechLeadMs) + from, from, buffer.duration - from, 0.7);
-        }
+        demoHello().forEach((buffer, index) => {
+          playBetaCue(() => buffer, betaSpeechCuesMs[index], buffer.duration, 0.7, start, elapsed, at);
+        });
         return;
       }
       case 'system':
@@ -769,14 +749,12 @@
         return;
       case 'video_player': {
         playBetaCue(videoClap, betaVideoClapMs, betaVideoClapSec, 0.36, start, elapsed, at);
-        playBetaCue(videoStatic, betaVideoClapMs, (betaVideoStaticEndMs - betaVideoClapMs) / 1000,
-          0.24, start, elapsed, at);
         return;
       }
       case 'piano': {
         betaPianoKeys.forEach((key, i) => cue(betaPhraseLead + i * spacing, 'piano', frequency(betaPianoMidi[key]), 0.32, 0.29));
-        const [offset, key, duration] = betaPianoEnding;
-        cue(offset, 'piano', frequency(betaPianoMidi[key]), 0.32, duration);
+        const [offset, duration] = betaPianoEnding;
+        betaPianoMidi.forEach((midi, i) => cue(offset, 'piano', frequency(midi), i === 0 ? 0.21 : 0.16, duration));
         return;
       }
       case 'visualizer': {
@@ -945,11 +923,12 @@
         break;
       }
       case 'piano': {
-        const [offset, key] = betaPianoEnding;
-        const active = time >= offset && time < offset + 150 ? key : contact ? betaPianoKeys[step] : -1;
+        const [offset] = betaPianoEnding;
+        const chord = time >= offset && time < offset + 150;
         find('piano-key').forEach((key, i) => {
-          attr(key, 'fill', i === active ? '#000' : '#fff');
-          attr(key, 'stroke', i === active ? '#fff' : 'none');
+          const active = chord || (contact && i === betaPianoKeys[step]);
+          attr(key, 'fill', active ? '#000' : '#fff');
+          attr(key, 'stroke', active ? '#fff' : 'none');
         });
         break;
       }

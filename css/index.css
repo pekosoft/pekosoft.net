@@ -2541,20 +2541,18 @@ body.settings-sidebar-open #toggle-settings-panel-button {
   padding: 0px;
   background-color: var(--grey1);
   -webkit-mask-image: var(--speaker-mask-image);
-  -webkit-mask-repeat: no-repeat;
-  -webkit-mask-size: contain;
-  -webkit-mask-position: center;
+  -webkit-mask-repeat: repeat-y;
+  -webkit-mask-size: 100% auto;
   -webkit-mask-origin: content-box;
   -webkit-mask-clip: content-box;
   mask-image: var(--speaker-mask-image);
-  mask-repeat: no-repeat;
-  mask-size: contain;
-  mask-position: center;
+  mask-repeat: repeat-y;
+  mask-size: 100% auto;
   mask-origin: content-box;
   mask-clip: content-box;
 }
 
-/* Fit the speaker intact inside the stretched column, without sizing the column from the SVG. */
+/* Tile the speaker mask through the column without reserving space for the hidden SVG. */
 .column-sides .speaker {
   display: none;
 }

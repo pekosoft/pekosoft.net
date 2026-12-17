@@ -377,6 +377,7 @@
     tuner: [520, 3], video_player: [340, 4], visualizer: [310, 5]
   };
   const betaPhraseLead = 180;
+  const betaVideoPauseMs = 1750;
   const betaPencilLead = 110;
   const betaPencilStrokeSec = 0.35;
   const betaPlayerMelody = [
@@ -522,6 +523,28 @@
     return buffer;
   }
 
+  const videoStaticBuffers = new WeakMap();
+
+  function videoStatic() {
+    if (videoStaticBuffers.has(audioContext)) return videoStaticBuffers.get(audioContext);
+    const rate = audioContext.sampleRate;
+    const length = Math.ceil(rate * (betaVideoPauseMs - betaPhraseLead) / 1000);
+    const buffer = audioContext.createBuffer(1, length, rate);
+    const data = buffer.getChannelData(0);
+    const bassCoeff = 1 - Math.exp(-2 * Math.PI * 220 / rate);
+    const trebleCoeff = 1 - Math.exp(-2 * Math.PI * 4500 / rate);
+    let bass = 0, treble = 0;
+    for (let i = 0; i < length; i++) {
+      const snow = Math.random() * 2 - 1;
+      bass += bassCoeff * (snow - bass);
+      treble += trebleCoeff * (snow - treble);
+      const flutter = 0.86 + 0.14 * Math.sin(2 * Math.PI * 19 * i / rate);
+      data[i] = (treble - bass) * flutter;
+    }
+    videoStaticBuffers.set(audioContext, buffer);
+    return buffer;
+  }
+
   function scheduleBetaScene(slug, scene, start, elapsed, audioNow) {
     const [spacing, count] = scene;
     const at = ms => audioNow + (start + ms - elapsed) / 1000;
@@ -615,13 +638,15 @@
       case 'tuner':
         cue(180, 'sine', a4, 0.18, 1.15);
         return;
-      case 'video_player':
-        cue(180, 'click', 850, 0.18, 0.035);
-        [[240, 67], [570, 71], [900, 74], [1230, 79]].forEach(([ms, midi]) => {
-          cue(ms, 'triangle', frequency(midi), 0.13, 0.23);
-        });
-        cue(1750, 'click', 650, 0.16, 0.035);
+      case 'video_player': {
+        const begin = Math.max(start + betaPhraseLead, elapsed);
+        const end = start + betaVideoPauseMs;
+        if (begin < end) {
+          playBetaBuffer(videoStatic(), at(begin - start), (begin - start - betaPhraseLead) / 1000,
+            (end - begin) / 1000, 0.24);
+        }
         return;
+      }
       case 'visualizer':
         [72, 76, 79, 84].forEach((midi, i) => cue(180 + 850 * i, 'piano', frequency(midi), 0.16, 0.37));
         return;
@@ -771,8 +796,7 @@
       }
       case 'icons': {
         const travel = [[288, 0], [0, 288], [0, -288], [-288, 0]];
-        const t = Math.max(0, Math.min(1, (time - betaPhraseLead) / 900));
-        const progress = t * t * (3 - 2 * t);
+        const progress = Math.max(0, Math.min(1, (time - betaPhraseLead) / 900));
         find('shape').forEach((shape, i) => {
           const [x, y] = travel[i];
           attr(shape, 'transform', `translate(${x * progress} ${y * progress})`);
@@ -786,9 +810,14 @@
         });
         break;
       }
-      case 'piano':
-        press(contact ? [0, 1, 2, 1, 0][step] : -1);
+      case 'piano': {
+        const active = contact ? [0, 1, 2, 1, 0][step] : -1;
+        find('piano-key').forEach((key, i) => {
+          attr(key, 'fill', i === active ? '#000' : '#fff');
+          attr(key, 'stroke', i === active ? '#fff' : 'none');
+        });
         break;
+      }
       case 'reference': {
         // The Reference tool switches the same entries between Table and Grid.
         const toGrid = (time - 660) / 680;
@@ -823,9 +852,9 @@
         break;
       }
       case 'video_player': {
-        const progress = Math.max(0, Math.min(1, (time - betaPhraseLead) / 1570));
+        const progress = Math.max(0, Math.min(1, (time - betaPhraseLead) / (betaVideoPauseMs - betaPhraseLead)));
         set('head', 'x', 142 + 316 * progress);
-        const playing = time >= betaPhraseLead && time < 1750;
+        const playing = time >= betaPhraseLead && time < betaVideoPauseMs;
         show(find('play')[0], !playing);
         show(find('pause')[0], playing);
         break;

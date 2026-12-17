@@ -85,8 +85,8 @@
     <?php endfor; ?>
     <?php break;
   case 'piano': ?>
-    <?php foreach (['M28 18H88V347H132V494H28Z', 'M226 18H286V347H308V494H204V347H226Z', 'M424 18H484V494H380V347H424Z'] as $keyPath): ?>
-      <path data-beta-press d="<?= $keyPath ?>" fill="none" stroke="#000" stroke-width="18" visibility="hidden"/>
+    <?php foreach (['M10 0H105.847V329.535H150V512H10Z', 'M207.984 0H304.016V329.538H326V512H186V329.538H207.984Z', 'M406.153 0H502V512H362V329.535H406.153Z'] as $keyPath): ?>
+      <path data-beta-piano-key d="<?= $keyPath ?>" fill="#fff" stroke="none" stroke-width="14"/>
     <?php endforeach; ?>
     <?php break;
   case 'reference': ?>

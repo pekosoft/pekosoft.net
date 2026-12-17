@@ -38,8 +38,8 @@
     <?php break;
   case 'circle_of_fifths': ?>
     <path data-beta-related fill="#000"/><path data-beta-related fill="#000"/><path data-beta-related fill="#000"/>
-    <circle cx="256" cy="256" r="70" fill="none" stroke="#fff" stroke-width="8"/>
-    <text data-beta-note x="256" y="280" text-anchor="middle" font-size="68" font-weight="bold" fill="#fff">C</text>
+    <path data-beta-relative-sector fill="#000"/>
+    <text data-beta-relative-minor text-anchor="middle" dominant-baseline="middle" font-size="25" font-weight="bold" fill="#fff">Am</text>
     <?php foreach (['C','G','D'] as $note): ?>
       <text data-beta-neighbor text-anchor="middle" dominant-baseline="middle" font-size="24" font-weight="bold" fill="#fff"><?= $note ?></text>
     <?php endforeach; ?>

@@ -411,6 +411,10 @@ test('Beta embeds its own promo with the Beta tools, icon and ending link', () =
   assert.equal([...circleScene.matchAll(/data-beta-segment=/g)].length, 14);
   assert.match(circleScene, /<g data-beta-circle-outline[^>]*stroke="#fff" stroke-width="8"/);
   assert.doesNotMatch(circleScene, /data-beta-beat/);
+  const fifthsScene = promo.body.match(/data-demo-beta-tool="circle_of_fifths"[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.match(fifthsScene, /<path data-beta-relative-sector/);
+  assert.match(fifthsScene, /<text data-beta-relative-minor[^>]*>Am<\/text>/);
+  assert.doesNotMatch(fifthsScene, /data-beta-note/);
   const clockScene = promo.body.match(/data-demo-beta-tool="clock"[\s\S]*?<\/section>/)?.[0] ?? '';
   assert.equal([...clockScene.matchAll(/data-beta-clock-mark/g)].length, 4);
   assert.equal([...clockScene.matchAll(/data-beta-clock-dot/g)].length, 8);

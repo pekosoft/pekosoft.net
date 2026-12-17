@@ -821,7 +821,8 @@
   }
 
   const betaParts = new WeakMap();
-  const fifthsNotes = ['C', 'G', 'D', 'A', 'E', 'B', 'F?', 'D?', 'A?', 'E?', 'B?', 'F'];
+  const fifthsNotes = ['C', 'G', 'D', 'A', 'E', 'B', 'F♯', 'D♭', 'A♭', 'E♭', 'B♭', 'F'];
+  const fifthsRelativeMinors = ['Am', 'Em', 'Bm', 'F♯m', 'C♯m', 'G♯m', 'D♯m', 'B♭m', 'Fm', 'Cm', 'Gm', 'Dm'];
 
   function polarPoint(radius, angle) {
     const rad = angle * Math.PI / 180;
@@ -885,7 +886,11 @@
       }
       case 'circle_of_fifths': {
         const selected = [0, 1, 2, 11][step];
-        find('note')[0].textContent = fifthsNotes[selected];
+        const tonicAngle = selected * 30;
+        set('relative-sector', 'd', annularSector(tonicAngle, 10, 139, 181));
+        const minor = find('relative-minor')[0];
+        point(minor, ...polarPoint(160, tonicAngle), 'x', 'y');
+        minor.textContent = fifthsRelativeMinors[selected];
         find('related').forEach((node, i) => {
           const index = (selected + 11 + i) % 12;
           const angle = 30 * index;

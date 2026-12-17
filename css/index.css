@@ -2536,45 +2536,43 @@ body.settings-sidebar-open #toggle-settings-panel-button {
 }
 
 .column-sides {
-  --speaker-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 514'%3E%3Cpath fill='white' d='M64,170c0-35.346,28.654-64,64-64s64,28.654,64,64-28.654,64-64,64-64-28.654-64-64ZM256,0v496h-16v16h-72v-16h-80v16H16v-16H0V0h256ZM240,16H16v464h224V16ZM192,36H64v40h128v-40ZM32,352c0-53.019,42.981-96,96-96s96,42.981,96,96-42.981,96-96,96-96-42.981-96-96ZM99.473,352c0,15.755,12.772,28.527,28.527,28.527s28.527-12.772,28.527-28.527-12.772-28.527-28.527-28.527-28.527,12.772-28.527,28.527Z' /%3E%3C/svg%3E");
+  --speaker-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 514' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M64,170c0-35.346,28.654-64,64-64s64,28.654,64,64-28.654,64-64,64-64-28.654-64-64ZM256,0v496h-16v16h-72v-16h-80v16H16v-16H0V0h256ZM240,16H16v464h224V16ZM192,36H64v40h128v-40ZM32,352c0-53.019,42.981-96,96-96s96,42.981,96,96-42.981,96-96,96-96-42.981-96-96ZM99.473,352c0,15.755,12.772,28.527,28.527,28.527s28.527-12.772,28.527-28.527-12.772-28.527-28.527-28.527-28.527,12.772-28.527,28.527Z' /%3E%3C/svg%3E");
   flex: 0.5;
   padding: 0px;
   background-color: var(--grey1);
   -webkit-mask-image: var(--speaker-mask-image);
-  -webkit-mask-repeat: repeat-y;
-  -webkit-mask-size: 100% auto;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
   -webkit-mask-origin: content-box;
   -webkit-mask-clip: content-box;
   mask-image: var(--speaker-mask-image);
-  mask-repeat: repeat-y;
-  mask-size: 100% auto;
+  mask-repeat: no-repeat;
+  mask-size: 100% 100%;
   mask-origin: content-box;
   mask-clip: content-box;
 }
 
+/* The mask paints the full-height speaker without a second SVG sizing the column. */
 .column-sides .speaker {
-  visibility: hidden;
+  display: none;
 }
 
 .column-middle {
   padding-top: 0px;
 }
 
-:is(.about-page, .index-page, .donation-page, .contact-page) {
+body:is(.index-page, :has(> .three-columns-container > .column-sides)) {
   display: flex;
   flex-direction: column;
-}
-
-:is(.index-page, .donation-page, .contact-page) {
   min-height: var(--visual-viewport-height, 100dvh);
 }
 
-.about-page {
+body.about-page {
   height: var(--visual-viewport-height, 100dvh);
   min-height: min-content;
 }
 
-:is(.about-page, .donation-page, .contact-page) > .three-columns-container {
+.three-columns-container:has(> .column-sides) {
   flex: 1 1 auto;
   min-height: min-content;
   width: 100%;
@@ -2603,11 +2601,6 @@ body.settings-sidebar-open #toggle-settings-panel-button {
 
 .column-middle-about .large-icon {
   width: min(100cqw, 100cqh);
-}
-
-/* The speaker mask fills the column without reserving space for the hidden SVG. */
-:is(.about-page, .donation-page, .contact-page) .column-sides .speaker {
-  display: none;
 }
 
 .column-left {

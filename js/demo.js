@@ -410,6 +410,15 @@
     ['kick', 'hat'], ['hat'], ['snare', 'hat'], ['hat'],
     ['kick', 'hat'], ['hat'], ['snare', 'hat'], ['hat']
   ];
+  const betaDrumHits = [
+    ...betaDrumPattern.map((voices, step) => [step * betaDrumStepMs, voices]),
+    [3875, ['kick']]
+  ];
+  const betaPianoKeys = [0, 1, 2, 1, 0];
+  const betaPianoMidi = [60, 64, 67];
+  const betaPianoEnding = [3810, 0, 0.42];
+  const betaVisualizerEnding = [3780, 84, 0.46];
+  const betaTunerToneSec = 1.75;
   const betaDrumVoices = {
     kick: [0, 55, 0.35, 0.48, 0.9],
     hat: [6, 8000, 0.06, 0.78, 0.58],
@@ -666,8 +675,7 @@
     }
 
     if (slug === 'drum_machine') {
-      betaDrumPattern.forEach((voices, step) => {
-        const offset = step * betaDrumStepMs;
+      betaDrumHits.forEach(([offset, voices]) => {
         if (start + offset < elapsed) return;
         for (const voice of voices) {
           const [, frequency, decay, tone, level] = betaDrumVoices[voice];
@@ -729,7 +737,7 @@
         cue(2630, 'sine', 880, 0.12, 0.12);
         return;
       case 'tuner':
-        cue(180, 'sine', a4, 0.18, 1.15);
+        cue(betaPhraseLead, 'sine', a4, 0.18, betaTunerToneSec);
         return;
       case 'video_player': {
         const begin = Math.max(start + betaPhraseLead, elapsed);
@@ -740,9 +748,18 @@
         }
         return;
       }
-      case 'visualizer':
-        [72, 76, 79, 84].forEach((midi, i) => cue(180 + 850 * i, 'piano', frequency(midi), 0.16, 0.37));
+      case 'piano': {
+        betaPianoKeys.forEach((key, i) => cue(betaPhraseLead + i * spacing, 'piano', frequency(betaPianoMidi[key]), 0.32, 0.29));
+        const [offset, key, duration] = betaPianoEnding;
+        cue(offset, 'piano', frequency(betaPianoMidi[key]), 0.32, duration);
         return;
+      }
+      case 'visualizer': {
+        [72, 76, 79, 84].forEach((midi, i) => cue(180 + 850 * i, 'piano', frequency(midi), 0.16, 0.37));
+        const [offset, midi, duration] = betaVisualizerEnding;
+        cue(offset, 'piano', frequency(midi), 0.16, duration);
+        return;
+      }
     }
 
     if (slug === 'guitar' && window.PekoGuitarSound && typeof GuitarChords !== 'undefined') {
@@ -776,9 +793,6 @@
           break;
         case 'notepad':
           playBetaBuffer(pencilScratch(), when, 0, betaPencilStrokeSec, [0.22, 0.19, 0.24][i % 3]);
-          break;
-        case 'piano':
-          transient(when, 'piano', frequency([60, 64, 67, 64, 60][i]), 0.32, 0.29);
           break;
       }
     }
@@ -868,8 +882,8 @@
         break;
       }
       case 'drum_machine': {
-        const voices = betaDrumPattern[Math.floor(time / betaDrumStepMs)] || [];
-        const pads = time % betaDrumStepMs < 100 ? voices.map(voice => betaDrumVoices[voice][0]) : [];
+        const hit = betaDrumHits.find(([offset]) => time >= offset && time < offset + 100);
+        const pads = hit ? hit[1].map(voice => betaDrumVoices[voice][0]) : [];
         find('press').forEach((node, i) => show(node, pads.includes(i)));
         break;
       }
@@ -901,7 +915,8 @@
         break;
       }
       case 'piano': {
-        const active = contact ? [0, 1, 2, 1, 0][step] : -1;
+        const [offset, key] = betaPianoEnding;
+        const active = time >= offset && time < offset + 150 ? key : contact ? betaPianoKeys[step] : -1;
         find('piano-key').forEach((key, i) => {
           attr(key, 'fill', i === active ? '#000' : '#fff');
           attr(key, 'stroke', i === active ? '#fff' : 'none');
@@ -945,9 +960,9 @@
         });
         break;
       case 'tuner': {
-        const tool = slide.dataset.demoBetaTool;
-    const elapsed = Math.max(0, time - (tool === 'audio_calculator' ? 0 : betaPhraseLead));
-        const bend = 15 * Math.sin(elapsed / 28) * Math.exp(-elapsed / 1050);
+        const bend = 15 * Math.sin(elapsed / 28)
+          * Math.exp(-elapsed / 1050)
+          * Math.max(0, Math.min(1, (betaTunerToneSec * 1000 - elapsed) / 130));
         // One continuous silhouette: outer bowl into stem, with the inner U traced back up.
         set('fork', 'd', `M${176 + bend} 0H${208 + bend}Q208 135 208 272A48 48 0 0 0 304 272Q304 135 ${304 - bend} 0H${336 - bend}Q336 135 336 272C336 313 309 344 272 350V480A16 16 0 0 1 240 480V350C203 344 176 313 176 272Q176 135 ${176 + bend} 0Z`);
         break;

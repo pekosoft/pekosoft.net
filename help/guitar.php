@@ -193,7 +193,7 @@
 
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#play"></use></svg>
-  <div class="justify"><h1>Play saved chord <span class="object">button</span></h1>Strums the saved shape once with its tuning and capo, without changing the fretboard.</div>
+  <div class="justify"><h1>Play saved chord <span class="object">button</span></h1>Loads the saved fingering, tuning and capo in Instrument and strums it once. Undo restores the previous fingering and guitar setup.</div>
 </div>
 
 <div class="feature-row border">

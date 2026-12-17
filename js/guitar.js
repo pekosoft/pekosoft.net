@@ -403,7 +403,30 @@
 
   const undoStates = [], redoStates = [];
   let lastFretState;
-  const fretState = () => ({ frets: frets(), root: root.value, type: type.value, shapes, shapeIndex, lookupActive });
+  const fretState = () => ({
+    frets: frets(), root: root.value, type: type.value, shapes, shapeIndex, lookupActive,
+    tuning: tuning.value, capo: capo(), fretCount: fretCount.value
+  });
+
+  function applyFretContext(state) {
+    if (tuning.value !== state.tuning) {
+      tuning.value = state.tuning;
+      localStorage.setItem('guitar.tuning', tuning.value);
+      window.syncControlMenuKnob?.(tuning);
+      updateTuningLabels();
+    }
+    if (capo() !== state.capo) {
+      capoControl.value = String(state.capo);
+      localStorage.setItem('guitar.capo', capo());
+      window.syncControlMenuKnob?.(capoControl);
+    }
+    if (fretCount.value !== state.fretCount) {
+      fretCount.value = state.fretCount;
+      localStorage.setItem('guitar.fretCount', fretCount.value);
+      window.syncControlMenuKnob?.(fretCount);
+      updateFretCount();
+    }
+  }
 
   function saveActiveChord({ frets, root, type, lookupActive }) {
     try {
@@ -457,6 +480,8 @@
   function commitFretEdit() {
     const current = fretState();
     if (!lastFretState || (current.root === lastFretState.root && current.type === lastFretState.type &&
+        current.tuning === lastFretState.tuning && current.capo === lastFretState.capo &&
+        current.fretCount === lastFretState.fretCount &&
         current.lookupActive === lastFretState.lookupActive && current.shapeIndex === lastFretState.shapeIndex &&
         current.frets.every((fret, string) => fret === lastFretState.frets[string]))) return;
     undoStates.push(lastFretState);
@@ -471,6 +496,7 @@
     if (event.ctrlKey || event.metaKey || !from.length) return;
     to.push(lastFretState);
     const state = from.pop();
+    applyFretContext(state);
     root.value = state.root;
     type.value = state.type;
     [root, type].forEach(menu => window.syncControlMenuKnob?.(menu));
@@ -495,7 +521,11 @@
     showShape();
     commitFretEdit();
   });
-  capoControl.addEventListener('change', () => { localStorage.setItem('guitar.capo', capo()); describe(); });
+  capoControl.addEventListener('change', () => {
+    localStorage.setItem('guitar.capo', capo());
+    describe();
+    commitFretEdit();
+  });
   tuning.addEventListener('change', () => {
     localStorage.setItem('guitar.tuning', tuning.value);
     updateTuningLabels();
@@ -546,13 +576,35 @@
     window.PekoStatus?.show('Chord saved.');
   });
   function playSavedChord(chart) {
-    const notes = strumNotes(chart.frets, tunings[chart.tuning], chart.capo);
+    const highestFret = Math.max(...chart.frets);
+    const visibleFrets = highestFret > Number(fretCount.value)
+      ? String([12, 22, 24].find(count => count >= highestFret)) : fretCount.value;
+    applyFretContext({ tuning: chart.tuning, capo: chart.capo, fretCount: visibleFrets });
+    applyFrets(chart.frets);
+    const match = theory.analyze(chart.frets, openStrings())[0];
+    const quality = match ? theory.definitions.findIndex(def => def.suffix === match.suffix.replace(/\(no5\)$/, '')) : -1;
+    if (match && quality >= 0) {
+      root.value = String(match.root);
+      type.value = String(quality);
+      [root, type].forEach(menu => window.syncControlMenuKnob?.(menu));
+      shapes = theory.voicings(match.root, quality, 36, openStrings(), Number(fretCount.value));
+      shapeIndex = shapes.findIndex(shape => shape.every((fret, string) => fret === chart.frets[string]));
+      lookupActive = shapeIndex >= 0;
+      if (!lookupActive) { shapes = []; shapeIndex = 0; }
+    } else {
+      clearShapes();
+    }
+    renderShapeMenu();
+    describe();
+    commitFretEdit();
+
+    const notes = currentStrumNotes();
     if (!notes.length) return;
     if (!useAudio()) { window.PekoStatus?.show('Audio playback is unavailable.'); return; }
     notes.forEach(({ midi }) => getStringSample(midi));
     const start = audio.currentTime + .006;
     const spacing = Number(speed.value) / 1000;
-    notes.forEach(({ midi }, index) => pluck(midi, start + index * spacing));
+    notes.forEach(({ midi, string }, index) => pluck(midi, start + index * spacing, string));
   }
 
   saved.addEventListener('click', event => {

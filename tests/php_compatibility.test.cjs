@@ -422,8 +422,11 @@ test('Beta embeds its own promo with the Beta tools, icon and ending link', () =
   assert.match(promo.body, /\/js\/demo_hello\.js\?v=\d+/);
   assert.match(promo.body, /<text data-beta-speech[^>]*>HELLO WORLD<\/text>/);
   const videoPlayerScene = promo.body.match(/data-demo-beta-tool="video_player"[\s\S]*?<\/section>/)?.[0] ?? '';
-  assert.match(videoPlayerScene, /data-beta-play d="M208 350V455L304 402\.5Z"/);
-  assert.match(videoPlayerScene, /data-beta-pause d="M208 354[^"]*H304V450/);
+  assert.match(videoPlayerScene, /<rect x="88" y="244" width="374"/);
+  assert.match(videoPlayerScene, /d="M115 276H435"/);
+  assert.match(videoPlayerScene, /data-beta-head x="108"/);
+  assert.match(videoPlayerScene, /data-beta-play d="M227 350V455L323 402\.5Z"/);
+  assert.match(videoPlayerScene, /data-beta-pause d="M227 354[^"]*H323V450/);
   assert.match(promo.body, /data-demo-slogan hidden>Beta<\/p>/);
   assert.doesNotMatch(promo.body, /data-demo-beta-ring|data-demo-beta-motion|#0080ff/i);
   for (const marker of ['meter', 'press', 'sector', 'node', 'related', 'hour', 'minute', 'second']) {

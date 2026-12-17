@@ -879,7 +879,7 @@
       }
       case 'video_player': {
         const progress = Math.max(0, Math.min(1, (time - betaPhraseLead) / (betaVideoPauseMs - betaPhraseLead)));
-        set('head', 'x', 142 + 316 * progress);
+        set('head', 'x', 108 + 320 * progress);
         const playing = time >= betaPhraseLead && time < betaVideoPauseMs;
         show(find('play')[0], !playing);
         show(find('pause')[0], playing);

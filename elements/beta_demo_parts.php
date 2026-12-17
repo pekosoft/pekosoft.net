@@ -111,11 +111,13 @@
     <circle data-beta-fork-base cx="256" cy="480" r="32" fill="#fff"/>
     <?php break;
   case 'video_player': ?>
-    <rect x="120" y="244" width="375" height="60" fill="#000"/>
-    <path d="M147 276H466" stroke="#fff" stroke-width="6"/>
-    <rect data-beta-head x="142" y="257" width="14" height="38" fill="#fff"/>
-    <path data-beta-play d="M208 350V455L304 402.5Z" fill="#000"/>
-    <path data-beta-pause d="M208 354H241V450H208ZM271 354H304V450H271Z" fill="#000" visibility="hidden"/>
+    <?php // Cover the film symbol's original offset slot and center the transport on the clapper body. ?>
+    <rect x="119" y="243" width="377" height="62" fill="#fff"/>
+    <rect x="88" y="244" width="374" height="60" fill="#000"/>
+    <path d="M115 276H435" stroke="#fff" stroke-width="6"/>
+    <rect data-beta-head x="108" y="257" width="14" height="38" fill="#fff"/>
+    <path data-beta-play d="M227 350V455L323 402.5Z" fill="#000"/>
+    <path data-beta-pause d="M227 354H260V450H227ZM290 354H323V450H290Z" fill="#000" visibility="hidden"/>
     <?php break;
   case 'visualizer': ?>
     <use data-beta-visualizer href="/icons.svg?v=<?= $iconVersion ?>#<?= $icon ?>"></use>

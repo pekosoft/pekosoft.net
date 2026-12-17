@@ -398,7 +398,8 @@ test('Beta embeds its own promo with the Beta tools, icon and ending link', () =
   assert.equal([...calculatorScene.matchAll(/data-beta-meter=/g)].length, 8);
   assert.doesNotMatch(calculatorScene, /data-beta-press/);
   assert.match(promo.body, /data-beta-sector="8"[\s\S]*?data-beta-sector="4"[\s\S]*?data-beta-sector="2"/);
-  assert.match(promo.body, /data-beta-curve-played/);
+  assert.match(promo.body, /<line data-beta-curve-playhead\b/);
+  assert.doesNotMatch(promo.body, /data-beta-curve-played/);
   assert.doesNotMatch(playerScene, /data-beta-(?:wave|head)/);
   assert.match(promo.body, /data-demo-slogan hidden>Beta<\/p>/);
   assert.doesNotMatch(promo.body, /data-demo-beta-ring|data-demo-beta-motion|#0080ff/i);

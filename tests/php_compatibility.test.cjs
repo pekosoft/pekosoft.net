@@ -387,7 +387,7 @@ test('Beta embeds its own promo with the Beta tools, icon and ending link', () =
   assert.equal([...systemScene.matchAll(/data-beta-system/g)].length, 2);
   assert.doesNotMatch(systemScene, /<text\b/);
   const tunerScene = promo.body.match(/data-demo-beta-tool="tuner"[\s\S]*?<\/section>/)?.[0] ?? '';
-  assert.equal([...tunerScene.matchAll(/data-beta-prong/g)].length, 2);
+  assert.equal([...tunerScene.matchAll(/data-beta-fork/g)].length, 1);
   assert.doesNotMatch(tunerScene, /<text\b|data-beta-needle/);
   assert.match(promo.body, /data-beta-speech[^>]*>HELLO<\/text>/);
   assert.match(promo.body, /data-duration="4000" data-demo-beta-tool="audio_player"/);
@@ -400,7 +400,11 @@ test('Beta embeds its own promo with the Beta tools, icon and ending link', () =
   assert.match(promo.body, /data-beta-sector="8"[\s\S]*?data-beta-sector="4"[\s\S]*?data-beta-sector="2"/);
   assert.match(promo.body, /<line data-beta-curve-playhead\b/);
   assert.doesNotMatch(promo.body, /data-beta-curve-played/);
-  assert.doesNotMatch(playerScene, /data-beta-(?:wave|head)/);
+  assert.doesNotMatch(playerScene, /<rect\b|data-beta-(?:wave|head)/);
+  const visualizerScene = promo.body.match(/data-demo-beta-tool="visualizer"[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.match(visualizerScene, /<circle data-beta-star/);
+  assert.doesNotMatch(visualizerScene, /data-beta-wave/);
+  assert.equal([...promo.body.matchAll(/data-beta-reference-cell/g)].length, 6);
   assert.match(promo.body, /data-demo-slogan hidden>Beta<\/p>/);
   assert.doesNotMatch(promo.body, /data-demo-beta-ring|data-demo-beta-motion|#0080ff/i);
   for (const marker of ['meter', 'press', 'sector', 'node', 'related', 'hour', 'minute', 'second']) {

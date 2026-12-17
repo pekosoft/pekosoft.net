@@ -578,7 +578,6 @@
 
   const betaParts = new WeakMap();
   const fifthsNotes = ['C', 'G', 'D', 'A', 'E', 'B', 'F♯', 'D♭', 'A♭', 'E♭', 'B♭', 'F'];
-  const betaWave = [8, 16, 25, 13, 36, 24, 45, 20, 29, 12, 18, 33, 8, 12, 18, 9, 22, 12, 35, 43, 18, 30, 10, 21];
 
   function polarPoint(radius, angle) {
     const rad = angle * Math.PI / 180;
@@ -614,8 +613,12 @@
 
     switch (slide.dataset.demoBetaTool) {
       case 'audio_calculator': {
-        const values = [[1, 2, 1, 1], [2, 2, 1, 0], [1, 0, 1, 2], [2, 1, 2, 1]][step];
-        find('meter').forEach(bit => show(bit, Number(bit.dataset.bit) < values[Number(bit.dataset.betaMeter)]));
+        const momentary = [1, 2, 0, 1][step];
+        const history = step === 0 ? 1 : 2;
+        find('meter').forEach(bit => {
+          const column = Number(bit.dataset.betaMeter);
+          show(bit, Number(bit.dataset.bit) < (column === 0 || column === 3 ? history : momentary));
+        });
         break;
       }
       case 'audio_player': {
@@ -685,11 +688,12 @@
         break;
       }
       case 'icons': {
-        const edits = [[18, 12], [-21, 19], [24, -18], [-15, -22]];
+        const travel = [[288, 0], [0, 288], [0, -288], [-288, 0]];
+        const t = Math.max(0, Math.min(1, (time - betaPhraseLead) / 900));
+        const progress = t * t * (3 - 2 * t);
         find('shape').forEach((shape, i) => {
-          const t = Math.max(0, Math.min(1, (time - betaPhraseLead - i * spacing) / 380));
-          const progress = t * t * (3 - 2 * t);
-          attr(shape, 'transform', `translate(${edits[i][0] * progress} ${edits[i][1] * progress})`);
+          const [x, y] = travel[i];
+          attr(shape, 'transform', `translate(${x * progress} ${y * progress})`);
         });
         break;
       }
@@ -706,29 +710,35 @@
       case 'piano':
         press(contact ? [0, 1, 2, 1, 0][step] : -1);
         break;
-      case 'reference':
-        press(time >= betaPhraseLead ? [0, 1, 2, 1][step] : -1);
+      case 'reference': {
+        // The Reference tool switches the same entries between Table and Grid.
+        const t = Math.max(0, Math.min(1, (time - 950) / 520));
+        const progress = t * t * (3 - 2 * t);
+        const mix = (from, to) => from + (to - from) * progress;
+        find('reference-cell').forEach((node, i) => {
+          point(node, mix(217, 217 + i % 2 * 104), mix(78 + i * 32, 78 + Math.floor(i / 2) * 66), 'x', 'y');
+          attr(node, 'width', mix(188, 84));
+          attr(node, 'height', mix(20, 48));
+        });
         break;
+      }
       case 'speech': {
-        const phase = Math.min(1, (time % 940) / 720);
-        set('speech', 'x', 458 - 720 * phase);
+        const distance = Math.min(790, (time % 1850) * 0.5);
+        set('speech', 'x', 458 - distance);
         break;
       }
       case 'system':
         find('system').forEach((node, i) => {
-          const progress = Math.min(1, elapsed / 1500);
-          attr(node, 'width', i === 0 ? 68 + progress * 194 : 170 + progress * 86);
+          const progress = Math.min(1, elapsed / (i === 0 ? 2450 : 1950));
+          const start = i === 0 ? 68 : 170;
+          attr(node, 'width', start + progress * (292 - start));
         });
         break;
       case 'tuner': {
-        // The stem is fixed; only the two fork prongs flex and settle.
         const elapsed = Math.max(0, time - betaPhraseLead);
-        const deflection = 15 * Math.sin(elapsed / 28) * Math.exp(-elapsed / 1050);
-        find('prong').forEach((node, i) => {
-          const x = i ? 304 : 176;
-          const bend = (i ? -1 : 1) * deflection;
-          attr(node, 'd', `M${x} 272 Q${x} 135 ${x + bend} 0 H${x + bend + 32} Q${x + 32} 135 ${x + 32} 272 Z`);
-        });
+        const bend = 15 * Math.sin(elapsed / 28) * Math.exp(-elapsed / 1050);
+        // One continuous silhouette: outer bowl into stem, with the inner U traced back up.
+        set('fork', 'd', `M${176 + bend} 0H${208 + bend}Q208 135 208 272A48 48 0 0 0 304 272Q304 135 ${304 - bend} 0H${336 - bend}Q336 135 336 272C336 313 309 344 272 350V480A16 16 0 0 1 240 480V350C203 344 176 313 176 272Q176 135 ${176 + bend} 0Z`);
         break;
       }
       case 'video_player': {
@@ -740,10 +750,14 @@
         break;
       }
       case 'visualizer': {
-        const level = contact ? 1 : 0.53;
-        const shift = Math.floor(time / 135);
-        const wave = betaWave.slice(0, 15).map((_, i) => `${154 + 14 * i},${256 + (i % 2 ? 1 : -1) * betaWave[(i + shift) % betaWave.length] * level}`);
-        set('wave', 'd', `M${wave.join('L')}`);
+        // The tool's Stars mode relocates its dots on each update.
+        const frame = Math.floor(time / 100);
+        find('star').forEach((node, i) => {
+          const angle = ((i * 137.508 + frame * (29 + i % 7 * 11)) % 360) * Math.PI / 180;
+          const radius = 52 * Math.sqrt(((i * 13 + frame * 7) % 19 + 1) / 19);
+          point(node, 256 + Math.cos(angle) * radius, 256 + Math.sin(angle) * radius);
+          attr(node, 'r', 2 + (i * 3 + frame * 2) % 5);
+        });
         break;
       }
     }

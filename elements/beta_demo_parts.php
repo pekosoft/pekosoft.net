@@ -9,14 +9,8 @@
     <?php endforeach; ?>
     <?php break;
   case 'audio_player': ?>
-    <g data-beta-press visibility="hidden">
-      <rect x="27" y="187" width="137" height="138" fill="#000"/>
-      <path d="M54 298.5v-85l85 42.5z" fill="#fff"/>
-    </g>
-    <g data-beta-press visibility="hidden">
-      <rect x="349" y="187" width="135" height="138" fill="#000"/>
-      <circle cx="416.5" cy="256" r="42.5" fill="#fff"/>
-    </g>
+    <path data-beta-press d="M37 326V185L176 256Z" fill="none" stroke="#000" stroke-width="8" stroke-linejoin="round" visibility="hidden"/>
+    <circle data-beta-press cx="416.5" cy="256" r="67" fill="none" stroke="#000" stroke-width="8" visibility="hidden"/>
     <?php break;
   case 'bpm_circle': ?>
     <?php foreach ([8, 4, 2] as $division): ?>
@@ -77,10 +71,8 @@
     <?php endforeach; ?>
     <?php break;
   case 'reference': ?>
-    <rect x="215" y="88" width="220" height="146" rx="8" fill="#000"/>
-    <?php for ($line = 0; $line < 3; $line++): ?>
-      <rect x="235" y="<?= 107 + 42 * $line ?>" width="<?= 175 - 17 * $line ?>" height="10" fill="#fff"/>
-      <rect data-beta-press x="221" y="<?= 97 + 42 * $line ?>" width="202" height="30" rx="4" fill="none" stroke="#fff" stroke-width="4" visibility="hidden"/>
+    <?php for ($cell = 0; $cell < 6; $cell++): ?>
+      <rect data-beta-reference-cell x="215" y="88" width="0" height="0" fill="#000"/>
     <?php endfor; ?>
     <?php break;
   case 'speech': ?>
@@ -88,7 +80,7 @@
       <rect x="54" y="160" width="404" height="152"/>
     </clipPath></defs>
     <g clip-path="url(#demo-beta-speech-window)">
-      <text data-beta-speech x="458" y="275" font-size="72" font-weight="bold" fill="#000">HELLO</text>
+      <text data-beta-speech x="458" y="286" font-size="104" font-weight="bold" fill="#000">HELLO</text>
     </g>
     <?php break;
   case 'system': ?>
@@ -96,10 +88,7 @@
     <rect data-beta-system x="110" y="206" width="170" height="40" fill="#000"/>
     <?php break;
   case 'tuner': ?>
-    <path d="M176 272a80 80 0 0 0 160 0h-32a48 48 0 0 1-96 0h-32Z M240 336h32v144h-32Z" fill="#fff"/>
-    <circle cx="256" cy="480" r="32" fill="#fff"/>
-    <path data-beta-prong d="M176 272V0h32v272Z" fill="#fff"/>
-    <path data-beta-prong d="M304 272V0h32v272Z" fill="#fff"/>
+    <path data-beta-fork fill="#fff"/>
     <?php break;
   case 'video_player': ?>
     <rect x="120" y="244" width="375" height="60" fill="#000"/>
@@ -109,7 +98,8 @@
     <path data-beta-pause d="M175 354H202V450H175ZM235 354H262V450H235Z" fill="#000" visibility="hidden"/>
     <?php break;
   case 'visualizer': ?>
-    <circle cx="256" cy="256" r="106" fill="#000" stroke="#fff" stroke-width="5"/>
-    <path data-beta-wave fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>
+    <?php for ($star = 0; $star < 18; $star++): ?>
+      <circle data-beta-star fill="#fff"/>
+    <?php endfor; ?>
     <?php break;
 } ?>

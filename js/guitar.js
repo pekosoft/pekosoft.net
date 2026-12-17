@@ -226,6 +226,7 @@
         if (lookupActive) updateShapes(true);
         else describe();
         resetFretHistory();
+        saveActiveChord(lastFretState);
       }
       else samples.clear();
     });
@@ -245,6 +246,7 @@
       if (Number(button.dataset.fret) > max) select(grid.querySelector('[data-string="' + string + '"][data-fret="0"]'));
     });
   }
+  const activeChordKey = 'guitar.activeChord';
   let savedChords = [];
   try {
     const records = JSON.parse(localStorage.getItem('guitar.chords') || '[]');
@@ -400,6 +402,43 @@
   const undoStates = [], redoStates = [];
   let lastFretState;
   const fretState = () => ({ frets: frets(), root: root.value, type: type.value, shapes, shapeIndex, lookupActive });
+
+  function saveActiveChord({ frets, root, type, lookupActive }) {
+    try {
+      localStorage.setItem(activeChordKey, JSON.stringify({ frets, root, type, lookupActive }));
+    } catch (_) {
+      window.PekoStatus?.show('Couldn’t autosave this fingering.');
+    }
+  }
+
+  function restoreActiveChord() {
+    let state;
+    try { state = JSON.parse(localStorage.getItem(activeChordKey) || 'null'); } catch (_) { return false; }
+    if (!state || typeof state.lookupActive !== 'boolean' ||
+        ![...root.options].some(option => option.value === state.root) ||
+        ![...type.options].some(option => option.value === state.type) ||
+        !Array.isArray(state.frets) || state.frets.length !== 6 ||
+        !state.frets.every(fret => Number.isInteger(fret) && fret >= -1 && fret <= Number(fretCount.value))) return false;
+
+    root.value = state.root;
+    type.value = state.type;
+    [root, type].forEach(menu => window.syncControlMenuKnob?.(menu));
+    applyFrets(state.frets);
+    lookupActive = state.lookupActive;
+    if (lookupActive) {
+      shapes = theory.voicings(Number(root.value), Number(type.value), 36, openStrings(), Number(fretCount.value));
+      const index = shapes.findIndex(shape => shape.every((fret, string) => fret === state.frets[string]));
+      if (index >= 0) shapeIndex = index;
+      else if (shapes.length) {
+        // The actual frets take precedence if the voicing library has changed.
+        lookupActive = false;
+        shapes = [];
+      }
+    }
+    renderShapeMenu();
+    describe();
+    return true;
+  }
   function syncHistoryButtons() {
     undo.disabled = !undoStates.length;
     redo.disabled = !redoStates.length;
@@ -422,6 +461,7 @@
     if (undoStates.length > 100) undoStates.shift();
     redoStates.length = 0;
     lastFretState = current;
+    saveActiveChord(current);
     syncHistoryButtons();
   }
 
@@ -437,6 +477,7 @@
     renderShapeMenu();
     describe();
     lastFretState = state;
+    saveActiveChord(state);
     syncHistoryButtons();
   }
 
@@ -459,6 +500,7 @@
     if (lookupActive) updateShapes(true);
     else describe();
     resetFretHistory();
+    saveActiveChord(lastFretState);
   });
   direction.addEventListener('change', () => localStorage.setItem('guitar.direction', direction.value));
   volume.addEventListener('input', () => { localStorage.setItem('guitar.volume', volume.value); applySound(); });
@@ -960,10 +1002,18 @@
     for (const key of ['capo', 'tuning', 'volume', 'direction', 'strumSpeed', 'swipe', 'leftHanded', 'rulers', 'bright', 'rotate']) localStorage.removeItem('guitar.' + key);
     updateTuningLabels(); applySound();
     updateShapes(true);
+    localStorage.removeItem(activeChordKey);
     resetFretHistory();
   });
 
-  updateFretCount(); selectDefaultChord(); updateTuningLabels(); showSaved(); updateShapes(true); resetFretHistory();
+  updateFretCount();
+  updateTuningLabels();
+  showSaved();
+  if (!restoreActiveChord()) {
+    selectDefaultChord();
+    updateShapes(true);
+  }
+  resetFretHistory();
   if (typeof ResizeObserver !== 'undefined') {
     const rotationObserver = new ResizeObserver(updateRotation);
     rotationObserver.observe(grid);

@@ -2982,7 +2982,7 @@ button.grey .icons {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: .25em .8em;
+  gap: .65em clamp(1.15em, 3vw, 2.5em);
   margin-bottom: 16px;
   padding: var(--text-panel-padding);
   background-color: var(--black);

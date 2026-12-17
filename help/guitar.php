@@ -66,7 +66,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#loop"></use></svg>
   <div class="justify">
     <h1>Loop <span class="object">button</span></h1>
-    Repeats the selected chord so you can use Bend while it plays. Turn Loop off or select Reset to stop repeating.
+    Makes the next Strum repeat. Turning Loop on does not play the chord. Turn Loop off or select Reset to stop repeating.
   </div>
 </div>
 

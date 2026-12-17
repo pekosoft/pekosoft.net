@@ -953,8 +953,7 @@
   function setLoop(enabled) {
     loop.classList.toggle('button-on', enabled);
     loop.setAttribute('aria-pressed', String(enabled));
-    if (enabled) playShape();
-    else {
+    if (!enabled) {
       window.clearTimeout(loopTimer);
       loopTimer = null;
     }

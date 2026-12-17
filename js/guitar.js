@@ -313,15 +313,17 @@
     }
     savedChords.forEach((chart, index) => {
       const row = document.createElement('tr');
-      const addCell = (value, className = '') => {
+      const addCell = (value, className = '', title = '') => {
         const cell = document.createElement('td');
         cell.className = className;
         cell.textContent = value;
+        if (title) cell.title = title;
         row.append(cell);
       };
-      const addAction = (action, label, icon, cellClass) => {
+      const addAction = (action, label, icon, cellClass, cardSlot) => {
         const cell = document.createElement('td');
         cell.className = cellClass;
+        if (cardSlot) cell.dataset.cardSlot = cardSlot;
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'square icon-only';
@@ -341,16 +343,16 @@
         cell.append(button);
         row.append(cell);
       };
-      addCell(index + 1, 'recording-col-index');
+      addCell(index + 1, 'recording-col-index', 'Chord number');
       addAction('play', 'Play saved chord', 'play', 'recording-col-play');
-      addCell(chart.name, 'recording-col-name');
-      addCell([...chart.frets].reverse().map(n => n < 0 ? '×' : n).join(' '));
-      addCell(chart.capo, 'guitar-col-capo');
-      addCell(chordTuningNames.get(chart.tuning) ?? chart.tuning);
+      addCell(chart.name, 'recording-col-name', 'Chord');
+      addCell([...chart.frets].reverse().map(n => n < 0 ? '×' : n).join(' '), '', 'Frets');
+      addCell(chart.capo, 'guitar-col-capo', 'Capo');
+      addCell(chordTuningNames.get(chart.tuning) ?? chart.tuning, '', 'Tuning');
       const hasDate = Number.isFinite(chart.addedAt) && chart.addedAt > 0 && chart.addedAt <= 8.64e15;
-      addCell(hasDate ? chordDateFormat.format(chart.addedAt) : '—', 'recording-col-added');
-      addAction('download', 'Download saved chord', 'download', 'guitar-col-action');
-      addAction('audioPlayer', 'Open saved chord in Audio Player', 'player', 'guitar-col-action');
+      addCell(hasDate ? chordDateFormat.format(chart.addedAt) : '—', 'recording-col-added', 'Date added');
+      addAction('download', 'Download saved chord', 'download', 'guitar-col-action', 'top-end');
+      addAction('audioPlayer', 'Open saved chord in Audio Player', 'player', 'guitar-col-action', 'bottom-start');
       addAction('remove', 'Remove saved chord', 'delete', 'recording-col-remove');
       rows.append(row);
     });

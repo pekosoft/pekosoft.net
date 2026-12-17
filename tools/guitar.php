@@ -132,7 +132,7 @@
   <div id="playlist-container" class="container">
     <div class="module-body standard border">
       <div class="playlist-table scrollable table-uses-module-frame" tabindex="0" role="region" aria-label="Guitar playlist">
-        <table id="guitar-chord-playlist" class="recording-playlist-data guitar-chord-playlist" aria-label="Saved chords" data-view-key="guitar.playlist_table_view" data-view-button="playlist-view-button" data-grid-heading="Chord">
+        <table id="guitar-chord-playlist" class="recording-playlist-data guitar-chord-playlist" aria-label="Saved chords" data-view-key="guitar.playlist_table_view" data-view-button="playlist-view-button" data-grid-heading="Chord" data-card-values-only data-card-no-copy>
           <thead><tr>
             <th scope="col" class="recording-col-index" title="Chord number" data-column-base-width="48">#</th>
             <th scope="col" class="recording-col-play" title="Play saved chord" data-compact-column><span class="compact-column-label">Play</span></th>

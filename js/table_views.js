@@ -81,7 +81,9 @@
           cell.dataset.cardLabel = label;
           cell.dataset.cardHeading = String(!!label && label === this.table.dataset.gridHeading);
         });
-        if (!message && !row.querySelector('.table-card-actions')) this.addCopyButton(row);
+        if (!message && this.table.dataset.cardNoCopy === undefined && !row.querySelector('.table-card-actions')) {
+          this.addCopyButton(row);
+        }
       }
       this.observer.observe(this.table, {
         subtree: true, childList: true, characterData: true,

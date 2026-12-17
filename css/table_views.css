@@ -62,7 +62,7 @@ table.table-grid > tbody > tr > td {
   overflow: visible;
 }
 
-table.table-grid > tbody > tr > td[data-card-label]:not([data-card-label=""]):not([data-card-heading="true"])::before {
+table.table-grid:not([data-card-values-only]) > tbody > tr > td[data-card-label]:not([data-card-label=""]):not([data-card-heading="true"])::before {
   content: attr(data-card-label) ": ";
   flex: none;
   color: var(--grey3);
@@ -112,7 +112,7 @@ table.table-grid [hidden] {
   padding-bottom: 36px;
 }
 
-#playlist-container table.table-grid > tbody > tr > :is(.col-play, .col-remove, .recording-col-play, .recording-col-remove) {
+#playlist-container table.table-grid > tbody > tr > :is(.col-play, .col-remove, .recording-col-play, .recording-col-remove, [data-card-slot]) {
   position: absolute;
   padding: 0;
 }
@@ -127,11 +127,21 @@ table.table-grid [hidden] {
   right: 4px;
 }
 
-#playlist-container table.table-grid > tbody > tr > :is(.col-play, .col-remove, .recording-col-play, .recording-col-remove)::before {
+#playlist-container table.table-grid > tbody > tr > td[data-card-slot="top-end"] {
+  inset-block-start: 4px;
+  inset-inline-end: 4px;
+}
+
+#playlist-container table.table-grid > tbody > tr > td[data-card-slot="bottom-start"] {
+  inset-block-end: 4px;
+  inset-inline-start: 4px;
+}
+
+#playlist-container table.table-grid > tbody > tr > :is(.col-play, .col-remove, .recording-col-play, .recording-col-remove, [data-card-slot])::before {
   content: none;
 }
 
-#playlist-container table.table-grid :is(.col-play, .col-remove, .recording-col-play, .recording-col-remove, .table-card-actions) button {
+#playlist-container table.table-grid :is(.col-play, .col-remove, .recording-col-play, .recording-col-remove, [data-card-slot], .table-card-actions) button {
   width: 24px;
   min-width: 24px;
   height: 24px;
@@ -140,7 +150,7 @@ table.table-grid [hidden] {
   margin: 0;
 }
 
-#playlist-container table.table-grid :is(.col-play, .col-remove, .recording-col-play, .recording-col-remove, .table-card-actions) button .icons {
+#playlist-container table.table-grid :is(.col-play, .col-remove, .recording-col-play, .recording-col-remove, [data-card-slot], .table-card-actions) button .icons {
   width: 16px;
   height: 16px;
 }

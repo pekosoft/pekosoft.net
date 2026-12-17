@@ -16,6 +16,22 @@
 <body>
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/elements/toc.php"); ?>
 
+  <template id="curve-presets-template">
+    <div class="module-panel-menu">
+      <fieldset class="module-panel-menu-row">
+        <legend class="module-panel-menu-label">Presets:</legend>
+        <div class="module-panel-menu-buttons">
+          <select id="curve-preset-select" aria-label="Curve preset">
+            <option value="" selected disabled>Load a preset</option>
+            <option value="gentle-push-pull">Gentle Push and Pull</option>
+            <option value="build-and-drop">Build and Drop</option>
+            <option value="tempo-practice">Tempo Practice</option>
+          </select>
+        </div>
+      </fieldset>
+    </div>
+  </template>
+
   <div id="tool-container" class="container">
     <div class="module-body curve-view border">
       <svg id="curve-svg" viewBox="0 0 960 520" preserveAspectRatio="none" role="img" aria-label="BPM curve editor">
@@ -237,6 +253,8 @@
       </div>
 
       <div class="controls-knobs wrapper">
+        <div class="controls-knob"><button id="duration-knob" class="knob-control" type="button" title="Curve duration" aria-label="Duration" aria-controls="duration-input"></button><span title="Curve duration">Duration</span></div>
+        <div class="controls-knob"><button id="curve-knob" class="knob-control" type="button" title="Curve interpolation" aria-label="Curve" aria-controls="curve-select" data-control-menu-knob></button><span title="Curve interpolation">Curve</span></div>
         <div class="controls-knob"><button id="beat-knob" class="knob-control" type="button" title="Beat sound" aria-label="Beat" aria-controls="beat-sound-type" data-control-menu-knob></button><span title="Beat sound">Beat</span></div>
         <div class="controls-knob"><button id="tone-knob" class="knob-control" type="button" title="Tone sound" aria-label="Tone" aria-controls="tone-type" data-control-menu-knob></button><span title="Tone sound">Tone</span></div>
       </div>

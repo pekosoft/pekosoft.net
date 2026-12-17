@@ -54,6 +54,7 @@ class BPMCurve {
     this.positionInput = document.getElementById('position-input');
     this.hzInput = document.getElementById('hz-input');
     this.durationInput = document.getElementById('duration-input');
+    this.durationKnob = document.getElementById('duration-knob');
     this.beatSelect = document.getElementById('beat-sound-type');
     this.toneSelect = document.getElementById('tone-type');
     this.curveSelect = document.getElementById('curve-select');
@@ -156,6 +157,8 @@ class BPMCurve {
 
     this.loadState();
     this.bindEvents();
+    this.setupPresetMenu();
+    this.syncCurveSelectToSelection();
     this.syncButtonStates();
     this.render();
   }
@@ -176,6 +179,59 @@ class BPMCurve {
       this.createPoint(this.defaultDuration / 2, 240),
       this.createPoint(this.defaultDuration, 120)
     ];
+  }
+
+  setupPresetMenu() {
+    const panel = document.getElementById('tool-icon-panel');
+    const template = document.getElementById('curve-presets-template');
+    if (panel && template) {
+      panel.append(template.content.cloneNode(true));
+      const menu = panel.querySelector('#curve-preset-select');
+      menu.addEventListener('change', () => {
+        if (!this.applyPreset(menu.value)) return;
+        menu.value = '';
+        const more = document.querySelector('#tool-container .module-more-btn');
+        if (more?.getAttribute('aria-expanded') === 'true') {
+          more.click();
+          more.focus();
+        }
+      });
+    }
+
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('preset') && this.applyPreset(url.searchParams.get('preset'))) {
+      url.searchParams.delete('preset');
+      window.history.replaceState(window.history.state, '', url);
+    }
+  }
+
+  applyPreset(id) {
+    // Points are in seconds. The gentle and build ramps average their endpoint tempos.
+    const gentleHalf = 32 * 60 / 122;
+    const build = 16 * 60 / 130;
+    const presets = new Map([
+      ['gentle-push-pull', [[0, 120], [gentleHalf, 124], [2 * gentleHalf, 120]]],
+      ['build-and-drop', [[0, 120], [build, 140, 'linear'], [build + 0.25, 120], [build + 4.25, 120]]],
+      ['tempo-practice', [[0, 120], [8, 120, 'linear'], [8.2, 108], [17.09, 108, 'linear'],
+        [17.29, 120], [25.29, 120, 'linear'], [25.49, 108], [34.38, 108]]]
+    ]);
+    const points = presets.get(id);
+    if (!points) return false;
+
+    this.recordUndoState();
+    this.stopPlayback();
+    const duration = Math.round(points.at(-1)[0] * 100) / 100;
+    this.durationInput.value = String(duration);
+    this.points = points.map(([time, bpm, curve], index) =>
+      this.createPoint(index === points.length - 1 ? duration : time, bpm, curve));
+    this.playPosition = 0;
+    this.selectedPointId = null;
+    this.isAllPointsSelected = false;
+    // Preserve Link ends without letting it silently change a preset's endpoint.
+    if (this.points[0].bpm !== this.points.at(-1).bpm) this.areEndsLinked = false;
+    this.syncCurveSelectToSelection();
+    this.render();
+    return true;
   }
 
   bindEvents() {
@@ -310,9 +366,17 @@ class BPMCurve {
       }
     });
 
-    this.durationInput.addEventListener('input', () => {
-      const nextDuration = Math.max(1, parseFloat(this.durationInput.value) || this.defaultDuration);
-      this.setDuration(nextDuration);
+    const commitDuration = () => {
+      const nextDuration = parseFloat(this.durationInput.value);
+      this.setDuration(Number.isFinite(nextDuration) ? nextDuration : this.defaultDuration);
+    };
+    this.durationInput.addEventListener('change', commitDuration);
+    bindKnobControl(this.durationKnob, {
+      get: () => this.getDuration(),
+      nudge: direction => this.setDuration(this.getDuration() + direction * 0.1),
+      drag: (duration, distance) => this.setDuration(duration + Math.round(distance / 4) * 0.1),
+      home: () => this.setDuration(1),
+      reset: () => this.setDuration(this.defaultDuration)
     });
 
     this.hzInput.addEventListener('input', () => {
@@ -720,6 +784,7 @@ class BPMCurve {
     const targetPoint = this.getCurveTargetPoint();
     if (!targetPoint) return;
     this.curveSelect.value = targetPoint.curve || this.defaultCurve;
+    window.syncControlMenuKnob?.(this.curveSelect);
   }
 
   applyCurveToSelection(curve) {
@@ -1165,9 +1230,12 @@ class BPMCurve {
   }
 
   setDuration(nextDuration) {
+    const previousDuration = Math.max(1, this.getSortedPoints().at(-1)?.time ?? this.defaultDuration);
+    const duration = Math.max(1, Number(nextDuration.toFixed(2)));
+    // The number field has already changed by the time its change event fires.
+    this.durationInput.value = String(previousDuration);
+    if (duration === previousDuration) return;
     this.recordUndoState();
-    const previousDuration = this.getDuration();
-    const duration = Math.max(1, nextDuration);
     const scale = previousDuration > 0 ? duration / previousDuration : 1;
     this.durationInput.value = duration.toFixed(2).replace(/\.00$/, '');
     this.points = this.points.map((point) => ({
@@ -1175,6 +1243,7 @@ class BPMCurve {
       time: this.clamp(point.time * scale, 0, duration)
     }));
     this.playPosition = this.clamp(this.playPosition * scale, 0, duration);
+    if (this.isPlaying) this.playStartedAt = performance.now() - this.playPosition * 1000;
     this.render();
     this.saveState();
   }
@@ -1800,7 +1869,12 @@ class BPMCurve {
     if (document.activeElement !== this.hzInput) {
       this.hzInput.value = this.getCurrentCurveHz().toFixed(2).replace(/\.00$/, '');
     }
-    this.durationInput.value = this.getDuration().toFixed(2).replace(/\.00$/, '');
+    const duration = this.getDuration();
+    this.durationInput.value = duration.toFixed(2).replace(/\.00$/, '');
+    if (this.durationKnob) {
+      this.durationKnob.style.setProperty('--knob-angle', `${-135 + 270 * Math.min(1, Math.log(duration) / Math.log(120))}deg`);
+      this.durationKnob.setAttribute('aria-description', `${duration} seconds`);
+    }
   }
 
   renderSummary() {

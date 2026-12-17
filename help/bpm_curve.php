@@ -14,7 +14,7 @@
   </svg>
   <div class="justify">
     <h1>Instrument <span class="object">module</span></h1>
-    The Instrument module shows the editable curve, point handles and the live playhead. The curve summary in the footer updates as you edit points or scrub the playhead.
+    The Instrument module shows the editable curve, point handles and the live playhead. The curve summary in the footer updates as you edit points or scrub the playhead. Open Instrument More to load a preset, or try <a href="/bpm_curve?preset=gentle-push-pull">Gentle Push and Pull</a>, which eases from 120 to 124 BPM and back. Presets load without starting playback. Undo restores your previous curve.
   </div>
 </div>
 
@@ -352,7 +352,7 @@
   </svg>
   <div class="justify">
     <h1>Duration <span class="object">field</span></h1>
-    Sets the total curve length in seconds.
+    Sets the total curve length in seconds. The Duration knob adjusts the same value, and the points scale to fit.
   </div>
 </div>
 
@@ -410,7 +410,7 @@
   </svg>
   <div class="justify">
     <h1>Curve <span class="object">menu</span></h1>
-    Chooses interpolation family: Linear, Exponential, Logarithmic or Sinusoid. <span class="default">Default: Sinusoid.</span>
+    Chooses interpolation family: Linear, Exponential, Logarithmic or Sinusoid. The Curve knob controls the same menu. <span class="default">Default: Sinusoid.</span>
   </div>
 </div>
 

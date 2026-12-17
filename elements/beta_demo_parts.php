@@ -26,10 +26,10 @@
     <?php break;
   case 'bpm_curve': ?>
     <path data-beta-curve fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
-    <path data-beta-curve-played fill="none" stroke="#fff" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
     <circle data-beta-node r="42" fill="#fff"/>
     <circle data-beta-node r="42" fill="#fff"/>
     <circle data-beta-node r="42" fill="#fff"/>
+    <line data-beta-curve-playhead x1="48" x2="48" y1="48" y2="464" stroke="#fff" stroke-width="8"/>
     <?php break;
   case 'circle_of_fifths': ?>
     <path data-beta-related fill="#000"/><path data-beta-related fill="#000"/><path data-beta-related fill="#000"/>

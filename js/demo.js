@@ -411,16 +411,16 @@
   const demoCurveX = time => 48 + 416 * time / demoCurveDuration;
   const demoCurveY = bpm => 410 - (bpm - 60) * 2.38;
 
-  function demoCurvePath(end) {
-    if (end <= 0) return '';
-    const count = Math.max(1, Math.ceil(end * 40));
+  function demoCurvePath() {
+    if (demoCurveDuration <= 0) return '';
+    const count = Math.max(1, Math.ceil(demoCurveDuration * 40));
     return Array.from({ length: count + 1 }, (_, i) => {
-      const time = end * i / count;
+      const time = demoCurveDuration * i / count;
       return `${i ? 'L' : 'M'}${demoCurveX(time).toFixed(2)} ${demoCurveY(demoCurveBpmAt(time)).toFixed(2)}`;
     }).join(' ');
   }
 
-  const fullDemoCurvePath = demoCurvePath(demoCurveDuration);
+  const fullDemoCurvePath = demoCurvePath();
 
   function scheduleDemoCurveTone(start, elapsed, audioNow) {
     const begin = Math.max(start, elapsed);
@@ -641,7 +641,9 @@
       }
       case 'bpm_curve': {
         set('curve', 'd', fullDemoCurvePath);
-        set('curve-played', 'd', demoCurvePath(Math.min(demoCurveDuration, time / 1000)));
+        const x = demoCurveX(Math.max(0, Math.min(demoCurveDuration, time / 1000)));
+        set('curve-playhead', 'x1', x);
+        set('curve-playhead', 'x2', x);
         find('node').forEach((node, i) => {
           const [at, bpm] = demoCurvePoints[i];
           point(node, demoCurveX(at), demoCurveY(bpm));

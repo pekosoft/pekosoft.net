@@ -30,12 +30,25 @@ button.synth-preset:not(.square):not(.pad):not(.toc-button) { background: transp
   color: var(--white);
 }
 
-.synth-waveform-plot { position: relative; overflow: hidden; }
+.synth-waveform-plot { position: relative; overflow: auto; overscroll-behavior: contain; }
+.synth-source-controls { flex: none; }
+.synth-source-controls summary { cursor: pointer; padding: .35em; }
+.synth-source-controls #synth-source-knobs {
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 4px;
+}
+.synth-source-controls #synth-source-knobs .controls-knob {
+  max-width: 9em;
+  text-align: center;
+}
+.synth-source-controls #synth-source-knobs span { font-size: .75em; }
+.synth-source-controls [type="number"] { min-width: 0; }
+.synth-source-controls label { white-space: normal; overflow-wrap: anywhere; }
+
 
 #synth-waveform {
-  position: absolute;
-  inset: 0;
   display: block;
   width: 100%;
-  height: 100%;
+  height: max(100%, var(--synth-track-height, 0px));
 }

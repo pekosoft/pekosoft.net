@@ -89,6 +89,14 @@
           </div>
         <?php endforeach; ?>
       </div>
+      <details class="synth-source-controls">
+        <summary>Synthesis</summary>
+        <div class="controls-values wrapper">
+          <div class="pair"><label for="synth-source-group">Component:</label><select id="synth-source-group"></select></div>
+        </div>
+        <div id="synth-source-fields" class="controls-values wrapper"></div>
+        <div id="synth-source-knobs" class="controls-knobs wrapper"></div>
+      </details>
     </div>
   </div>
 
@@ -99,7 +107,7 @@
         <div class="timeline-horizontal-ruler" aria-hidden="true"><svg id="synth-time-ruler"></svg></div>
         <div class="timeline-vertical-ruler" aria-hidden="true"><svg id="synth-level-ruler"></svg></div>
         <div class="timeline-scroll synth-waveform-plot">
-          <canvas id="synth-waveform" role="img" aria-label="Sound waveform over time"></canvas>
+          <canvas id="synth-waveform" role="img" aria-label="Final mix and individual sound source waveforms"></canvas>
         </div>
       </div>
     </div>
@@ -146,7 +154,7 @@
     </div>
   </div>
 
-  <?php foreach (['modules', 'drag', 'audio', 'guitar_sound', 'svg_timeline', 'synthesizer'] as $script): ?>
+  <?php foreach (['modules', 'drag', 'audio', 'guitar_sound', 'svg_timeline', 'synthesizer_graph', 'synthesizer'] as $script): ?>
     <script src="/js/<?= $script ?>.js?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/' . $script . '.js') ?>"></script>
   <?php endforeach; ?>
   <?php require $_SERVER['DOCUMENT_ROOT'] . '/elements/beta_footer.php'; ?>

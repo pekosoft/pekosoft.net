@@ -22,6 +22,11 @@
   const displayKey = 'synthesizer.timeline';
   const display = (() => { try { return { guides: true, rulers: true, bright: false, ...JSON.parse(localStorage.getItem(displayKey)) }; } catch { return { guides: true, rulers: true, bright: false }; } })();
   const saved = (() => { try { return JSON.parse(localStorage.getItem(storageKey)) || {}; } catch { return {}; } })();
+  const generatorEdits = saved.generatorEdits && typeof saved.generatorEdits === 'object' ? saved.generatorEdits : {};
+  const component = byId('synth-source-group');
+  const sourceFields = byId('synth-source-fields');
+  const sourceKnobs = byId('synth-source-knobs');
+  let sourceGroups = [], controlSchema = '', visibleSourceIds = '', controlsSound = null;
   const edits = saved.edits && typeof saved.edits === 'object' ? saved.edits : {};
   let preset = rows.has(saved.preset) ? saved.preset : 'beat:click';
   let values, buffer, shownBuffer, pending, revision = 0, shownRevision = -1, transport = 0, engine, output, monitorGain, active, startTime, frame, timer;
@@ -50,7 +55,7 @@
   }
 
   function save() {
-    try { localStorage.setItem(storageKey, JSON.stringify({ preset, edits })); } catch { /* May be unavailable in private browsing. */ }
+    try { localStorage.setItem(storageKey, JSON.stringify({ preset, edits, generatorEdits })); } catch { /* May be unavailable in private browsing. */ }
   }
 
   function syncFields() {
@@ -89,7 +94,7 @@
 
   async function render(id, params) {
     const [kind, sound] = id.split(':');
-    const offline = new OfflineAudioContext(1, Math.round(sampleRate * params.length / 1000), sampleRate);
+    const offline = new OfflineAudioContext(16, Math.round(sampleRate * params.length / 1000), sampleRate);
     const duration = offline.length / sampleRate;
     const filter = offline.createBiquadFilter();
     filter.type = 'lowpass';
@@ -105,8 +110,10 @@
     } else shape.gain.setValueAtTime(level, 0);
     shape.gain.setValueAtTime(level, duration - release);
     shape.gain.linearRampToValueAtTime(0, duration);
-    if (params.brightness === 100) shape.connect(offline.destination);
-    else shape.connect(filter).connect(offline.destination);
+    const mix = offline.createGain();
+    if (params.brightness === 100) shape.connect(mix);
+    else shape.connect(filter).connect(mix);
+    const synthesis = window.PekoSynthGraph.create(offline, mix, generatorEdits[id] ?? {});
 
     const ratio = 2 ** (params.pitch / 12);
     if (kind === 'drum') {
@@ -114,7 +121,8 @@
         when: 0, frequency: drumPitch[sound] * ratio, decay: defaultDecay[sound] * params.length / defaults(id).length });
     } else if (kind === 'guitar') {
       const source = offline.createBufferSource();
-      source.buffer = window.PekoGuitarSound.createStringSample(offline, 52 + params.pitch, 440, duration, sound);
+      synthesis.renameNode(source, 'String buffer');
+      source.buffer = window.PekoGuitarSound.createStringSample(offline, 52 + params.pitch, 440, duration, sound, synthesis);
       source.connect(shape);
       source.start(0);
     } else if (kind === 'beat' && sound !== 'tick') {
@@ -132,7 +140,7 @@
       window.createSustainedToneVoice({ audioContext: offline, destinationNode: shape, tone: sound,
         frequency: (kind === 'piano' ? 261.625565 : 440) * ratio, standardGain: .5, attackSec: .003 });
     }
-    return offline.startRendering();
+    return synthesis.render();
   }
 
   function invalidate() {
@@ -155,15 +163,18 @@
       // waiting for the last input event. Playback still uses only the final render.
       if (soundId === preset && ticket > shownRevision) {
         shownRevision = ticket;
-        shownBuffer = result;
+        shownBuffer = { ...result, duration: result.audio.duration };
+        canvas.style.setProperty('--synth-track-height', ((result.tracks.length + 1) * 76) + 'px');
         envelopePath = null;
         waveStyle = null;
         draw();
       }
       if (ticket !== revision) return null;
-      buffer = result;
+      buffer = result.audio;
+      sourceGroups = result.groups;
+      syncSources(soundId);
       updatePanel();
-      return result;
+      return buffer;
     }).catch(() => {
       if (ticket === revision) panel.value = 'Sound could not be rendered in this browser.';
       return null;
@@ -178,10 +189,138 @@
     if (buffer) {
       let peak = 0;
       for (const sample of buffer.getChannelData(0)) peak = Math.max(peak, Math.abs(sample));
+      if (sourceGroups.length) lines.push('', 'Synthesis: ' + sourceGroups.map(group => group.name).join(', '));
       lines.push('', 'Sample rate: ' + buffer.sampleRate + ' Hz', 'Channels: ' + buffer.numberOfChannels,
         'Duration: ' + buffer.duration.toFixed(3) + ' s', 'Peak: ' + (peak ? (20 * Math.log10(peak)).toFixed(3) : '−∞') + ' dBFS');
     }
     panel.value = lines.join('\n');
+  }
+
+  function changeGenerator(control, value, restore = false) {
+    if (controlsSound !== preset) return;
+    const patch = generatorEdits[preset] ??= {};
+    if (restore) delete patch[control.key];
+    else {
+      if (!control.choices && !Number.isFinite(value)) return;
+      patch[control.key] = control.choices ? value : Math.max(control.min, Math.min(control.max, value));
+    }
+    control.value = patch[control.key] ?? control.original;
+    save();
+    invalidate();
+  }
+
+  function syncSources(soundId) {
+    const groups = sourceGroups.filter(group => group.controls.length);
+    const ids = soundId + '|' + groups.map(group => group.id).join('|');
+    if (ids !== visibleSourceIds) {
+      const selected = controlsSound === soundId ? component.value : '';
+      visibleSourceIds = ids;
+      controlsSound = soundId;
+      component.replaceChildren(...groups.map(group => new Option(group.name, group.id)));
+      if (groups.some(group => group.id === selected)) component.value = selected;
+      controlSchema = '';
+    }
+    const controls = groups.find(group => group.id === component.value)?.controls ?? [];
+    const schema = controls.map(control => control.key + ':' + (control.choices ?? '')).join('|');
+    if (schema !== controlSchema) {
+      controlSchema = schema;
+      sourceFields.replaceChildren();
+      sourceKnobs.replaceChildren();
+      for (const [index, control] of controls.entries()) {
+        const pair = document.createElement('div'), label = document.createElement('label');
+        const input = document.createElement(control.choices ? 'select' : 'input');
+        pair.className = 'pair';
+        input.id = 'synth-generator-' + index;
+        label.htmlFor = input.id;
+        label.textContent = control.name + ':';
+        if (control.choices) {
+          const options = [...new Set([...control.choices, control.original])];
+          for (const name of options) input.add(new Option(name, name));
+        } else {
+          input.type = 'number';
+          input.min = control.min; input.max = control.max; input.step = 'any';
+          input.title = control.name + (control.unit ? ' (' + control.unit + ')' : '');
+        }
+        const selectedControls = () => sourceGroups.find(group => group.id === component.value)?.controls ?? [];
+        const current = () => selectedControls()[index];
+        input.addEventListener('change', () => {
+          const spec = current();
+          if (!spec) return;
+          changeGenerator(spec, spec.choices ? input.value : input.valueAsNumber);
+          input.value = spec.value;
+          updateGeneratorControls(selectedControls());
+        });
+        pair.append(label, input);
+        sourceFields.append(pair);
+        if (control.choices) continue;
+        const cell = document.createElement('div'), knob = document.createElement('button'), caption = document.createElement('span');
+        cell.className = 'controls-knob';
+        knob.className = 'knob-control';
+        knob.type = 'button';
+        knob.setAttribute('role', 'slider');
+        knob.setAttribute('aria-label', control.name);
+        knob.setAttribute('aria-controls', input.id);
+        knob.dataset.generatorIndex = index;
+        knob.title = control.name;
+        caption.textContent = control.name;
+        const apply = (delta, initial, restore = false) => {
+          const spec = current();
+          if (!spec) return;
+          changeGenerator(spec, initial + delta, restore);
+          input.value = spec.value;
+          syncGeneratorKnob(knob, spec);
+        };
+        knob.addEventListener('keydown', event => {
+          const spec = current();
+          const steps = { ArrowUp:1, ArrowRight:1, ArrowDown:-1, ArrowLeft:-1, PageUp:10, PageDown:-10 };
+          if (!spec || !(event.key in steps)) return;
+          event.preventDefault();
+          apply(steps[event.key] * spec.step, spec.value);
+        });
+        knob.addEventListener('dblclick', () => apply(0, 0, true));
+        let drag;
+        knob.addEventListener('pointerdown', event => {
+          if (event.button !== 0) return;
+          const spec = current();
+          if (!spec) return;
+          knob.setPointerCapture(event.pointerId);
+          drag = { id: event.pointerId, x: event.clientX, y: event.clientY, value: spec.value };
+        });
+        knob.addEventListener('pointermove', event => {
+          const spec = current();
+          if (!spec || drag?.id !== event.pointerId) return;
+          const distance = (drag.y - event.clientY + event.clientX - drag.x) * (spec.max - spec.min) / 300;
+          apply(Math.round(distance / spec.step) * spec.step, drag.value);
+        });
+        for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) knob.addEventListener(name, () => { drag = null; });
+        cell.append(knob, caption);
+        sourceKnobs.append(cell);
+      }
+    }
+    updateGeneratorControls(controls);
+  }
+
+  function syncGeneratorKnob(knob, spec) {
+    const fraction = Math.max(0, Math.min(1, (spec.value - spec.min) / (spec.max - spec.min)));
+    knob.style.setProperty('--knob-angle', (-135 + fraction * 270) + 'deg');
+    knob.setAttribute('aria-valuemin', spec.min);
+    knob.setAttribute('aria-valuemax', spec.max);
+    knob.setAttribute('aria-valuenow', spec.value);
+    knob.setAttribute('aria-valuetext', spec.value + (spec.unit ? ' ' + spec.unit : ''));
+  }
+
+  function updateGeneratorControls(controls) {
+    const inputs = sourceFields.querySelectorAll('input, select');
+    controls.forEach((spec, index) => {
+      if (document.activeElement !== inputs[index]) inputs[index].value = spec.value;
+    });
+    for (const knob of sourceKnobs.querySelectorAll('[data-generator-index]')) syncGeneratorKnob(knob, controls[Number(knob.dataset.generatorIndex)]);
+  }
+
+  component.addEventListener('change', () => syncSources(preset));
+
+  function syncVerticalRuler() {
+    byId('synth-level-ruler').style.transform = 'translateY(' + (-canvas.parentElement.scrollTop) + 'px)';
   }
 
   function drawRulers(width, height, foreground) {
@@ -189,7 +328,7 @@
     const duration = shownBuffer?.duration ?? values.length / 1000;
     const style = getComputedStyle(canvas);
     const color = display.bright ? foreground : (style.getPropertyValue('--grey2').trim() || foreground);
-    const key = [width, height, duration, color, display.bright].join('|');
+    const key = [width, height, duration, color, display.bright, shownBuffer?.tracks.length].join('|');
     if (key === rulerKey) return;
     rulerKey = key;
     const divisions = Math.max(2, Math.min(8, Math.floor(width / 90)));
@@ -202,7 +341,15 @@
         drawLine: i < divisions
       });
     }
-    const labels = [{ position: 1, label: '+1' }, { position: height / 2, label: '0' }, { position: height - 1, label: '−1' }];
+    const laneCount = (shownBuffer?.tracks.length ?? 0) + 1;
+    const laneHeight = height / laneCount;
+    const labels = Array.from({ length: laneCount }, (_, lane) => {
+      const top = lane * laneHeight, labelHeight = laneCount > 1 ? 15 : 0;
+      return [{ position: top + labelHeight + 2, label: '+1' }, { position: top + (laneHeight + labelHeight) / 2, label: '0' },
+        { position: top + laneHeight - 4, label: '−1' }];
+    }).flat();
+    byId('synth-level-ruler').style.height = height + 'px';
+    syncVerticalRuler();
     rulerLayout.render({
       width, height, color, bright: display.bright,
       drawHorizontal: (svg, options) => window.PekoSvgTimeline.drawHorizontalRuler(svg, { ...options, color, ticks }),
@@ -226,7 +373,7 @@
     const fg = getComputedStyle(canvas).color;
     drawRulers(w, h, fg);
     graph.strokeStyle = fg;
-    if (display.guides) {
+    if (display.guides && !shownBuffer?.tracks.length) {
       graph.globalAlpha = display.bright ? 1 : .25;
       graph.beginPath();
       graph.moveTo(0, middle);
@@ -235,20 +382,46 @@
     }
     graph.globalAlpha = 1;
     if (!shownBuffer) return;
+    const lanes = [{ name: 'Mix', samples: shownBuffer.audio.getChannelData(0) }, ...shownBuffer.tracks];
+    const laneHeight = h / lanes.length;
+    const labelHeight = lanes.length > 1 ? 15 : 0;
     if (!envelopePath || waveStyle !== w + ':' + h) {
       waveStyle = w + ':' + h;
       envelopePath = new Path2D();
-      const data = shownBuffer.getChannelData(0), height = Math.max(1, middle - 2);
-      for (let x = 0; x < w; x++) {
-        const first = Math.min(data.length - 1, Math.floor(x * data.length / w));
-        const last = Math.max(first + 1, Math.floor((x + 1) * data.length / w));
-        let high = data[first], low = high;
-        for (let i = first + 1; i < last; i++) {
-          high = Math.max(high, data[i]); low = Math.min(low, data[i]);
+      const height = Math.max(1, (laneHeight - labelHeight) / 2 - 2);
+      lanes.forEach(({ samples: data }, lane) => {
+        const center = lane * laneHeight + (laneHeight + labelHeight) / 2;
+        for (let x = 0; x < w; x++) {
+          const first = Math.min(data.length - 1, Math.floor(x * data.length / w));
+          const last = Math.max(first + 1, Math.floor((x + 1) * data.length / w));
+          let high = data[first], low = high;
+          for (let i = first + 1; i < last; i++) {
+            high = Math.max(high, data[i]); low = Math.min(low, data[i]);
+          }
+          envelopePath.moveTo(x + .5, center - Math.min(1, high) * height);
+          envelopePath.lineTo(x + .5, center - Math.max(-1, low) * height + 1);
         }
-        envelopePath.moveTo(x + .5, middle - high * height);
-        envelopePath.lineTo(x + .5, middle - low * height + 1);
+      });
+    }
+    if (lanes.length > 1) {
+      graph.strokeStyle = fg;
+      graph.globalAlpha = display.bright ? 1 : .24;
+      graph.fillStyle = fg;
+      graph.font = '12px Arial';
+      for (let lane = 0; lane < lanes.length; lane++) {
+        const top = lane * laneHeight;
+        graph.beginPath();
+        if (lane) { graph.moveTo(0, top); graph.lineTo(w, top); }
+        if (display.guides) {
+          const y = top + (laneHeight + labelHeight) / 2;
+          graph.moveTo(0, y); graph.lineTo(w, y);
+        }
+        graph.stroke();
+        graph.globalAlpha = 1;
+        graph.fillText(lanes[lane].name, 6, top + 12);
+        graph.globalAlpha = display.bright ? 1 : .24;
       }
+      graph.globalAlpha = 1;
     }
     graph.stroke(envelopePath);
     if (progress !== null) {
@@ -412,9 +585,10 @@
   syncMonitor();
   play.addEventListener('click', preview);
   byId('synth-stop').addEventListener('click', stop);
-  byId('synth-reset').addEventListener('click', () => { delete edits[preset]; choose(preset); });
+  byId('synth-reset').addEventListener('click', () => { delete edits[preset]; delete generatorEdits[preset]; choose(preset); });
   window.addEventListener('pekosoft:global-sound-change', updateGlobalSound);
   new ResizeObserver(() => draw()).observe(canvas);
+  canvas.parentElement.addEventListener('scroll', syncVerticalRuler, { passive: true });
   new MutationObserver(() => draw()).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   choose(preset);
 })();

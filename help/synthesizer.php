@@ -8,7 +8,7 @@
 </div>
 <div class="feature-row module">
   <svg class="standard-image-help"><use href="/icons.svg#controls"></use></svg>
-  <div class="justify"><h1>Controls <span class="object">module</span></h1>Play the sound or adjust Pitch, Length, Attack, Release, Brightness and Volume. Reset restores the selected sound's starting values. Loop repeats the preview. Sound and the playback Volume slider affect listening without changing the saved sound or waveform.</div>
+  <div class="justify"><h1>Controls <span class="object">module</span></h1>Play the sound or adjust Pitch, Length, Attack, Release, Brightness and Volume. Open Synthesis to edit the selected sound's components, such as its oscillators, automation, filters or harmonics. Reset restores the selected sound's starting values. Loop repeats the preview. Sound and the playback Volume slider affect listening without changing the saved sound or waveform.</div>
 </div>
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#play"></use></svg>
@@ -20,7 +20,7 @@
 </div>
 <div class="feature-row module">
   <svg class="standard-image-help"><use href="/icons.svg#timeline"></use></svg>
-  <div class="justify"><h1>Timeline <span class="object">module</span></h1>Shows the preview waveform and a moving playhead. The footer controls the center guide, time and amplitude rulers and guide brightness.</div>
+  <div class="justify"><h1>Timeline <span class="object">module</span></h1>Shows the final mix, followed by the individual oscillator, noise or string-harmonic waveforms measured before they are mixed. The playhead follows every track. The footer controls the center guide, time and amplitude rulers and guide brightness.</div>
 </div>
 <div class="feature-row module">
   <svg class="standard-image-help"><use href="/icons.svg#panel"></use></svg>

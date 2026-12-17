@@ -842,6 +842,8 @@ test('Synthesizer provides the five modules and its independent sound library', 
   assert.equal([...page.body.matchAll(/data-synth-preset=/g)].length, 28);
   assert.equal([...page.body.matchAll(/data-synth-knob=/g)].length, 6);
   assert.match(page.body, /id="synth-waveform"/);
+  assert.match(page.body, /id="synth-source-group"/);
+  assert.match(page.body, /js\/synthesizer_graph\.js\?v=/);
   assert.match(page.body, /data-synth-preset="guitar:acoustic"/);
   assert.match(page.body, /data-synth-preset="piano:piano"/);
 });

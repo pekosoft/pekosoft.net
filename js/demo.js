@@ -372,7 +372,7 @@
     audio_calculator: [90, 45], audio_player: [440, 4],
     bpm_circle: [320, 8], bpm_curve: [950, 3], circle_of_fifths: [450, 4],
     clock: [1000, 4], drum_machine: [250, 16], guitar: [24, 5],
-    icons: [500, 4], notepad: [440, 8], piano: [310, 5],
+    icons: [500, 4], notepad: [850, 4], piano: [310, 5],
     reference: [420, 4], speech: [280, 5], synthesizer: [4000, 1], system: [260, 3],
     tuner: [520, 3], video_player: [340, 4], visualizer: [310, 5]
   };
@@ -929,7 +929,7 @@
       case 'notepad': {
         find('line').forEach((node, i) => {
           const progress = Math.max(0, Math.min(1, (time - betaPencilLead - spacing * i) / (1000 * betaPencilStrokeSec)));
-          attr(node, 'width', [220, 174, 202, 186, 218, 162, 207, 135][i] * progress);
+          attr(node, 'width', [220, 174, 202, 186][i] * progress);
         });
         break;
       }
@@ -943,17 +943,30 @@
         break;
       }
       case 'reference': {
-        // The Reference tool switches the same entries between Table and Grid.
-        const toGrid = (time - betaPageTurnMs[0]) / 680;
-        const toList = (betaPageTurnMs[1] + 680 - time) / 680;
-        const t = Math.max(0, Math.min(1, toGrid, toList));
-        const progress = t * t * (3 - 2 * t);
-        const mix = (from, to) => from + (to - from) * progress;
-        find('reference-cell').forEach((node, i) => {
-          point(node, mix(211, 211 + i % 2 * 102), mix(66 + i * 44, 66 + Math.floor(i / 2) * 86), 'x', 'y');
-          attr(node, 'width', mix(188, 86));
-          attr(node, 'height', mix(22, 64));
-        });
+        const durationMs = betaPageTurnSec * 1000;
+        const finished = betaPageTurnMs.filter(offset => time >= offset + durationMs).length;
+        const turning = betaPageTurnMs.find(offset => time >= offset && time < offset + durationMs);
+        const progress = turning === undefined ? 0 : (time - turning) / durationMs;
+        const spread = finished + (progress >= 0.5 ? 1 : 0);
+        const linePatterns = [[154, 173, 122], [174, 116, 153], [129, 155, 172]];
+        const lines = (x, index) => linePatterns[index % linePatterns.length]
+          .map((length, i) => `M${x} ${166 + i * 55}h${length}`).join(' ');
+        set('reference-left', 'd', lines(49, spread));
+        set('reference-right', 'd', lines(295, spread + 1));
+        show(find('reference-turn')[0], turning !== undefined);
+        if (turning !== undefined) {
+          // A leaf rotates around the spine, foreshortening edge-on and bowing as it turns.
+          const width = 225 * Math.cos(Math.PI * progress);
+          const curl = Math.sin(Math.PI * progress);
+          const edge = 256 + width;
+          const lift = 57 * curl;
+          set('reference-leaf', 'd', `M256 120Q${256 + width * 0.47} ${79 - lift} ${edge} ${92 - lift}
+            L${edge} ${375 - lift}Q${256 + width * 0.48} ${370 - lift} 256 404Z`);
+          const ink = Math.abs(width) < 30 ? '' : [182, 239, 296].map((y, i) =>
+            `M${256 + width * 0.16} ${y - lift * 0.20}Q${256 + width * 0.45} ${y - 18 - lift * 0.7}
+              ${256 + width * (i === 2 ? 0.74 : 0.84)} ${y - 16 - lift * 0.86}`).join(' ');
+          set('reference-ink', 'd', ink);
+        }
         break;
       }
       case 'speech': {

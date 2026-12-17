@@ -77,8 +77,8 @@
     <?php break;
   case 'notepad': ?>
     <rect x="134" y="62" width="244" height="390" fill="#fff"/>
-    <?php for ($line = 0; $line < 8; $line++): ?>
-      <rect data-beta-line x="146" y="<?= 71 + 50 * $line ?>" width="0" height="20" fill="#000"/>
+    <?php for ($line = 0; $line < 4; $line++): ?>
+      <rect data-beta-line x="146" y="<?= 104 + 82 * $line ?>" width="0" height="20" fill="#000"/>
     <?php endfor; ?>
     <?php break;
   case 'piano': ?>
@@ -87,9 +87,14 @@
     <?php endforeach; ?>
     <?php break;
   case 'reference': ?>
-    <?php for ($cell = 0; $cell < 6; $cell++): ?>
-      <rect data-beta-reference-cell x="211" y="<?= 66 + 44 * $cell ?>" width="188" height="22" fill="#fff"/>
-    <?php endfor; ?>
+    <path d="M256 404C194 375 118 365 18 376V90C113 80 200 90 256 120C312 90 399 80 494 90V376C394 365 318 375 256 404Z" fill="#fff" stroke="#000" stroke-width="8"/>
+    <path d="M256 120V404" stroke="#000" stroke-width="8"/>
+    <path data-beta-reference-left fill="none" stroke="#000" stroke-width="11" stroke-linecap="round"/>
+    <path data-beta-reference-right fill="none" stroke="#000" stroke-width="11" stroke-linecap="round"/>
+    <g data-beta-reference-turn visibility="hidden">
+      <path data-beta-reference-leaf fill="#fff" stroke="#000" stroke-width="9" stroke-linejoin="round"/>
+      <path data-beta-reference-ink fill="none" stroke="#000" stroke-width="9" stroke-linecap="round"/>
+    </g>
     <?php break;
   case 'speech': ?>
     <defs><clipPath id="demo-beta-speech-window">
@@ -113,6 +118,7 @@
   case 'video_player': ?>
     <?php // Split the film symbol at the hinge so the striped arm can close independently. ?>
     <path d="M37 213H512V506H37Z" fill="#fff"/>
+    <rect data-beta-clapper-label x="88" y="244" width="374" height="60" fill="#000"/>
     <g data-beta-clapper transform="rotate(-18.5 37 213)" fill="#fff">
       <path d="M37 153H92L155 213H37Z M172 153H236L299 213H235Z M316 153H380L443 213H379Z M445 153H512V213H508Z"/>
     </g>

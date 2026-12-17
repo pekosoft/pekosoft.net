@@ -419,18 +419,20 @@ test('Beta embeds its own promo with the Beta tools, icon and ending link', () =
   assert.equal([...clockScene.matchAll(/data-beta-clock-mark/g)].length, 4);
   assert.equal([...clockScene.matchAll(/data-beta-clock-dot/g)].length, 8);
   const notepadScene = promo.body.match(/data-demo-beta-tool="notepad"[\s\S]*?<\/section>/)?.[0] ?? '';
-  assert.match(notepadScene, /data-beta-line/);
+  assert.equal([...notepadScene.matchAll(/data-beta-line/g)].length, 4);
   assert.doesNotMatch(notepadScene, /data-beta-caret/);
   const visualizerScene = promo.body.match(/data-demo-beta-tool="visualizer"[\s\S]*?<\/section>/)?.[0] ?? '';
   assert.match(visualizerScene, /<use data-beta-visualizer href="\/icons\.svg\?v=\d+#visualizer"/);
   assert.doesNotMatch(visualizerScene, /<circle|data-beta-(?:star|wave)/);
-  assert.equal([...promo.body.matchAll(/data-beta-reference-cell[^>]*fill="#fff"/g)].length, 6);
+  assert.match(promo.body, /<g data-beta-reference-turn[^>]*>\s*<path data-beta-reference-leaf/);
+  assert.doesNotMatch(promo.body, /data-beta-reference-cell/);
   assert.match(promo.body, /\/js\/demo_hello\.js\?v=\d+/);
   assert.match(promo.body, /<text data-beta-speech[^>]*>HELLO WORLD<\/text>/);
   const videoPlayerScene = promo.body.match(/data-demo-beta-tool="video_player"[\s\S]*?<\/section>/)?.[0] ?? '';
   assert.match(videoPlayerScene, /<g data-beta-clapper transform="rotate\(-18\.5 37 213\)"/);
   assert.doesNotMatch(videoPlayerScene, /#film"/);
-  assert.doesNotMatch(videoPlayerScene, /data-beta-(?:head|play|pause)\b|<rect|M115 276H435/);
+  assert.match(videoPlayerScene, /<rect data-beta-clapper-label x="88" y="244" width="374"/);
+  assert.doesNotMatch(videoPlayerScene, /data-beta-(?:head|play|pause)\b|M115 276H435/);
   assert.match(promo.body, /data-demo-slogan hidden>Beta<\/p>/);
   assert.doesNotMatch(promo.body, /data-demo-beta-ring|data-demo-beta-motion|#0080ff/i);
   for (const marker of ['meter', 'press', 'sector', 'curve-playhead', 'related', 'hour', 'minute', 'second']) {

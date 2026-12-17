@@ -600,3 +600,14 @@ test('BPM Calculator moves Play in saved layouts without resetting the other col
   assert.deepEqual(body.rows[0].cells.map(cell => cell.textContent), ['radio', 'play', '500', '1/4']);
   assert.equal(environment.storage.get(key + ':play-after-select'), '["Select","Play","Ms","Value"]');
 });
+
+test('Synthesizer Table keeps the shared single-line cell and button styles', () => {
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'css', 'synthesizer.css'), 'utf8');
+  const playlistRules = [...styles.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .filter(([, selectors]) => /\.synth-(?:playlist|preset|index-column|play-column|sound-column|group-column|wave-column)\b/.test(selectors)
+      && !/\.table-grid\b/.test(selectors));
+  assert.ok(playlistRules.length > 0);
+  for (const [, selectors, declarations] of playlistRules) {
+    assert.doesNotMatch(declarations, /\b(?:white-space|overflow-wrap|word-break|font-size)\s*:/, selectors.trim());
+  }
+});

@@ -136,25 +136,33 @@
   <?php require $_SERVER['DOCUMENT_ROOT'] . '/meters.php'; ?>
 
   <div id="playlist-container" class="container">
-    <div class="module-body border synth-playlist-body">
-      <table class="synth-playlist" aria-label="Synthesizer sounds" data-view-key="synthesizer.playlist_view" data-view-button="synth-playlist-view" data-grid-heading="Sound">
-        <thead><tr><th scope="col" class="synth-index-column">#</th><th scope="col" class="synth-play-column" title="Play sound" aria-label="Play"></th><th scope="col" class="synth-sound-column">Sound</th><th scope="col" class="synth-group-column">Group</th><th scope="col" class="synth-wave-column">Waveform</th></tr></thead>
-        <tbody>
-          <?php $index = 0; foreach ($presets as $group => $sounds): ?>
-            <?php foreach ($sounds as [$sound, $label, $length]): ?>
-              <tr>
-                <td class="synth-index-column"><?= ++$index ?></td>
-                <td class="synth-play-column recording-col-play"><button type="button" class="square icon-only" data-synth-preview="<?= $sound ?>" title="Play <?= $group ?>: <?= $label ?>" aria-label="Play <?= $group ?>: <?= $label ?>">
-                  <svg class="icons" aria-hidden="true"><use href="/icons.svg#play"/></svg>
-                </button></td>
-                <td class="synth-sound-column" data-card-copy-value="<?= $label ?>"><button type="button" class="synth-preset" data-synth-preset="<?= $sound ?>" data-group="<?= $group ?>" data-length="<?= $length ?>" aria-pressed="false"><?= $label ?></button></td>
-                <td class="synth-group-column"><?= $group ?></td>
-                <td class="synth-wave-column"><canvas data-synth-thumbnail="<?= $sound ?>" role="img" aria-label="<?= $label ?> waveform"></canvas></td>
-              </tr>
+    <div class="module-body border">
+      <div class="playlist-table scrollable table-uses-module-frame" tabindex="0" role="region" aria-label="Synthesizer playlist">
+        <table class="synth-playlist" aria-label="Synthesizer sounds" data-view-key="synthesizer.playlist_view" data-view-button="synth-playlist-view" data-grid-heading="Sound">
+          <thead><tr>
+            <th scope="col" class="synth-index-column" data-column-base-width="48">#</th>
+            <th scope="col" class="synth-play-column" title="Play sound" data-compact-column><span class="compact-column-label">Play</span></th>
+            <th scope="col" class="synth-sound-column" data-column-fill>Sound</th>
+            <th scope="col" class="synth-group-column" data-column-base-width="200">Group</th>
+            <th scope="col" class="synth-wave-column" data-column-base-width="136">Waveform</th>
+          </tr></thead>
+          <tbody>
+            <?php $index = 0; foreach ($presets as $group => $sounds): ?>
+              <?php foreach ($sounds as [$sound, $label, $length]): ?>
+                <tr>
+                  <td class="synth-index-column"><?= ++$index ?></td>
+                  <td class="synth-play-column recording-col-play"><button type="button" class="square icon-only" data-synth-preview="<?= $sound ?>" title="Play <?= $group ?>: <?= $label ?>" aria-label="Play <?= $group ?>: <?= $label ?>">
+                    <svg class="icons" aria-hidden="true"><use href="/icons.svg#play"/></svg>
+                  </button></td>
+                  <td class="synth-sound-column" data-card-copy-value="<?= $label ?>"><button type="button" class="synth-preset" data-synth-preset="<?= $sound ?>" data-group="<?= $group ?>" data-length="<?= $length ?>" title="<?= $label ?>" aria-pressed="false"><?= $label ?></button></td>
+                  <td class="synth-group-column" title="<?= $group ?>"><?= $group ?></td>
+                  <td class="synth-wave-column"><canvas data-synth-thumbnail="<?= $sound ?>" role="img" aria-label="<?= $label ?> waveform"></canvas></td>
+                </tr>
+              <?php endforeach; ?>
             <?php endforeach; ?>
-          <?php endforeach; ?>
-        </tbody>
-      </table>
+          </tbody>
+        </table>
+      </div>
     </div>
     <div class="module-footer wrapper colored">
       <button id="synth-playlist-view" class="square" type="button" title="Table view. Switch to Grid view." aria-pressed="false"><svg class="icons" aria-hidden="true"><use href="/icons.svg#view_table"/></svg><span class="button-text">View</span></button>

@@ -202,9 +202,13 @@ The Demo is a timed presentation of the logo, approved product description and f
 
 ### Table rows
 
-Never wrap or break text in tables. Keep table cells on one line with
-`white-space: nowrap` so rows retain a uniform height. Use horizontal scrolling
-and column resizing for long values. Cards may wrap text.
+Never wrap or break text in tables, including headers, labels and buttons
+inside cells. In Table view, reuse the shared table styles and keep all data
+rows at the same height at every screen width and Font size. Do not add
+tool-specific wrapping, line breaks or font shrinking to make a table fit.
+Use the shared horizontal scroller and column resizer to keep long text
+readable. If a user narrows a column, clip its text rather than growing the
+row. Wrapping is allowed in Cards view only.
 
 Always center table header text, independently of the table or column's body-cell
 alignment. Scope column-specific alignment rules to `td` so they never override

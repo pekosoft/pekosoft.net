@@ -129,11 +129,17 @@
 .guitar-fret:focus-visible { z-index: 2; }
 #guitar-strings .guitar-string .guitar-fret:hover { background-color: var(--grey2); }
 
+.guitar-string:nth-child(2) { --guitar-string-thickness: 2px; }
+.guitar-string:nth-child(3) { --guitar-string-thickness: 3px; }
+.guitar-string:nth-child(4) { --guitar-string-thickness: 4px; }
+.guitar-string:nth-child(5) { --guitar-string-thickness: 5px; }
+.guitar-string:nth-child(6) { --guitar-string-thickness: 6px; }
+
 .guitar-fret::before {
   content: "";
   position: absolute;
   inset-inline: 0;
-  height: 2px;
+  height: var(--guitar-string-thickness, 1px);
   background: #fff;
   pointer-events: none;
 }

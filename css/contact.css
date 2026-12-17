@@ -7,11 +7,15 @@
 }
 
 #contact {
+  --contact-divider: 4px;
   display: flex;
   flex: 1 0 auto;
   flex-direction: column;
+  gap: var(--contact-divider);
   width: 100%;
   margin-top: 0;
+  padding: 0;
+  background: var(--grey1);
   text-align: left;
 }
 
@@ -19,33 +23,40 @@
   display: flex;
   flex: 1 0 auto;
   flex-direction: column;
+  gap: var(--contact-divider);
 }
 
 .contact-fields {
   display: grid;
-  gap: 8px;
-  margin-bottom: 8px;
+  gap: var(--contact-divider);
 }
 
 .contact-fields .pair > :is(label, input, select),
-#contact-message,
-.contact-notice {
-  border: 4px solid var(--grey1);
+#contact-message {
+  border: 0;
+  background-color: var(--black);
 }
 
-.contact-fields .pair > :is(label, input, select) {
-  padding-block: 4px;
+/* Preserve autocomplete without the browser's light autofill paint. */
+.contact-fields input:is(:autofill, :-webkit-autofill) {
+  box-shadow: inset 0 0 0 100vmax var(--black);
+  -webkit-text-fill-color: var(--white);
+  caret-color: var(--white);
 }
 
 #contact-message {
   flex: 1 0 auto;
-  margin: 8px 0;
-  background-color: var(--field-background);
+  margin: 0;
+}
+
+#contact-form > .wrapper,
+.contact-notice {
+  background-color: var(--black);
 }
 
 .contact-notice {
   padding: 8px;
-  margin: 0 0 16px;
+  margin: 0;
 }
 
 .contact-notice p,

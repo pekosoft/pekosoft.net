@@ -377,7 +377,9 @@
     tuner: [520, 3], video_player: [340, 4], visualizer: [310, 5]
   };
   const betaPhraseLead = 180;
-  const betaIconPairMs = 900;
+  const betaIconSwapMs = [660, 1680, 2700, 3540];
+  const betaPageTurnMs = [660, 2620];
+  const betaPageTurnSec = 0.43;
   const betaSpeechLeadMs = 300;
   const betaVideoPauseMs = 1750;
   const betaPencilLead = 110;
@@ -441,22 +443,8 @@
   }
 
   const demoCurveX = time => 48 + 416 * time / demoCurveDuration;
-  const demoCurveY = bpm => 410 - (bpm - 60) * 2.38;
-
-  function demoCurvePath() {
-    if (demoCurveDuration <= 0) return '';
-    const count = Math.max(1, Math.ceil(demoCurveDuration * 40));
-    return Array.from({ length: count + 1 }, (_, i) => {
-      const time = demoCurveDuration * i / count;
-      return `${i ? 'L' : 'M'}${demoCurveX(time).toFixed(2)} ${demoCurveY(demoCurveBpmAt(time)).toFixed(2)}`;
-    }).join(' ');
-  }
-
-  const fullDemoCurvePath = demoCurvePath();
-  const betaTailScenes = new Set([
-    'audio_player', 'bpm_curve', 'bpm_circle', 'circle_of_fifths',
-    'drum_machine', 'guitar', 'piano', 'visualizer'
-  ]);
+  const betaTailScenes = new Set(['audio_player', 'bpm_curve', 'circle_of_fifths', 'piano', 'visualizer']);
+  const betaShortRoomScenes = new Set(['bpm_circle', 'drum_machine']);
 
   function scheduleDemoCurveTone(start, elapsed, audioNow, destination) {
     const begin = Math.max(start, elapsed);
@@ -535,6 +523,32 @@
       data[i] = (high - low) * contact * drag * (0.58 + 1.65 * Math.abs(pressure));
     }
     pencilBuffers.set(audioContext, buffer);
+    return buffer;
+  }
+
+  const pageTurnBuffers = new WeakMap();
+
+  function paperTurn() {
+    if (pageTurnBuffers.has(audioContext)) return pageTurnBuffers.get(audioContext);
+    const rate = audioContext.sampleRate;
+    const buffer = audioContext.createBuffer(1, Math.round(rate * betaPageTurnSec), rate);
+    const data = buffer.getChannelData(0);
+    let bass = 0, paper = 0;
+    const low = 1 - Math.exp(-2 * Math.PI * 410 / rate);
+    const high = 1 - Math.exp(-2 * Math.PI * 3300 / rate);
+    for (let i = 0; i < data.length; i++) {
+      const p = i / data.length;
+      const noise = Math.random() * 2 - 1;
+      bass += low * (noise - bass);
+      paper += high * (noise - paper);
+      // The page lifts, flutters, then lands with a soft papery snap.
+      const lift = Math.exp(-(((p - 0.18) / 0.13) ** 2));
+      const flutter = Math.exp(-(((p - 0.49) / 0.24) ** 2)) * (0.56 + 0.44 * Math.sin(24 * p) ** 2);
+      const land = Math.exp(-(((p - 0.79) / 0.06) ** 2));
+      data[i] = ((paper - bass) * (0.33 * lift + 0.84 * flutter + 0.52 * land) + bass * 0.23 * land)
+        * Math.min(1, 24 * p, 16 * (1 - p));
+    }
+    pageTurnBuffers.set(audioContext, buffer);
     return buffer;
   }
 
@@ -640,12 +654,15 @@
     };
     switch (slug) {
       case 'icons':
-        cue(180, 'click', 950, 0.16, 0.03);
-        cue(betaPhraseLead + betaIconPairMs, 'click', 650, 0.18, 0.04);
+        betaIconSwapMs.forEach((offset, i) => cue(offset, 'click', i % 2 ? 650 : 950, 0.16, 0.035));
         return;
       case 'reference':
-        cue(660, 'click', 950, 0.16, 0.03);
-        cue(2620, 'click', 750, 0.16, 0.03);
+        for (const offset of betaPageTurnMs) {
+          const from = Math.max(0, (elapsed - start - offset) / 1000);
+          if (from < betaPageTurnSec) {
+            playBetaBuffer(paperTurn(), at(offset) + from, from, betaPageTurnSec - from, 0.42);
+          }
+        }
         return;
       case 'speech': {
         if (!window.PekoDemoHello) return;
@@ -773,14 +790,9 @@
         break;
       }
       case 'bpm_curve': {
-        set('curve', 'd', fullDemoCurvePath);
         const x = demoCurveX(Math.max(0, Math.min(demoCurveDuration, time / 1000)));
         set('curve-playhead', 'x1', x);
         set('curve-playhead', 'x2', x);
-        find('node').forEach((node, i) => {
-          const [at, bpm] = demoCurvePoints[i];
-          point(node, demoCurveX(at), demoCurveY(bpm));
-        });
         break;
       }
       case 'circle_of_fifths': {
@@ -823,9 +835,9 @@
       case 'icons': {
         find('shape').forEach((shape, i) => {
           const row = Math.floor(i / 2);
-          const progress = Math.max(0, Math.min(1, (time - betaPhraseLead - row * betaIconPairMs) / betaIconPairMs));
-          const offset = (row === 0 ? 1 : -1) * 44 * (1 - Math.abs(2 * progress - 1));
-          attr(shape, 'transform', `translate(0 ${offset})`);
+          const swapped = time >= betaIconSwapMs[row] && time < betaIconSwapMs[row + 2];
+          const offset = swapped ? (i % 2 === 0 ? 288 : -288) : 0;
+          attr(shape, 'transform', `translate(${offset} 0)`);
         });
         break;
       }
@@ -846,8 +858,8 @@
       }
       case 'reference': {
         // The Reference tool switches the same entries between Table and Grid.
-        const toGrid = (time - 660) / 680;
-        const toList = (3300 - time) / 680;
+        const toGrid = (time - betaPageTurnMs[0]) / 680;
+        const toList = (betaPageTurnMs[1] + 680 - time) / 680;
         const t = Math.max(0, Math.min(1, toGrid, toList));
         const progress = t * t * (3 - 2 * t);
         const mix = (from, to) => from + (to - from) * progress;
@@ -906,18 +918,23 @@
     let start = 0;
     let pointReverbInput = null;
     let betaTailInput = null;
+    let betaShortRoomInput = null;
     for (const slide of slides) {
       const end = start + Number(slide.dataset.duration);
       if (end > elapsed || (slide.contains(platter) && end + audioTailDuration > elapsed)) {
         const betaTool = slide.dataset.demoBetaTool;
         if (betaScenes[betaTool]) {
-          // Keep one shared, short reverb tail alive across Beta slide boundaries.
-          // Bit beeps and TV static bypass it so their stop stays sharp.
-          if (betaTailScenes.has(betaTool) && !betaTailInput) {
-            betaTailInput = createReverbInput(audioTailDuration / 1000, 0.19);
+          let destination = playbackGain;
+          if (betaTool === 'guitar') {
+            destination = createReverbInput(1.05, 0.19);
+          } else if (betaShortRoomScenes.has(betaTool)) {
+            betaShortRoomInput ??= createReverbInput(0.28, 0.045);
+            destination = betaShortRoomInput;
+          } else if (betaTailScenes.has(betaTool)) {
+            betaTailInput ??= createReverbInput(audioTailDuration / 1000, 0.19);
+            destination = betaTailInput;
           }
-          scheduleBetaScene(betaTool, betaScenes[betaTool], start, elapsed, audioNow,
-            betaTailScenes.has(betaTool) ? betaTailInput : playbackGain);
+          scheduleBetaScene(betaTool, betaScenes[betaTool], start, elapsed, audioNow, destination);
         } else if (slide.contains(closingUrl)) {
           for (let index = 0; index < closingUrlLabel.length; index += 1) {
             const time = start + (index + 1) * typingInterval;

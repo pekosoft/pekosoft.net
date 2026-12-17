@@ -33,10 +33,7 @@
     </g>
     <?php break;
   case 'bpm_curve': ?>
-    <path data-beta-curve fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle data-beta-node r="42" fill="#fff"/>
-    <circle data-beta-node r="42" fill="#fff"/>
-    <circle data-beta-node r="42" fill="#fff"/>
+    <use data-beta-curve href="/icons.svg?v=<?= $iconVersion ?>#<?= $icon ?>" fill="#fff"/>
     <line data-beta-curve-playhead x1="48" x2="48" y1="48" y2="464" stroke="#fff" stroke-width="8"/>
     <?php break;
   case 'circle_of_fifths': ?>

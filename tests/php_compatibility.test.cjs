@@ -402,6 +402,7 @@ test('Beta embeds its own promo with the Beta tools, icon and ending link', () =
   assert.equal([...calculatorScene.matchAll(/data-beta-meter=/g)].length, 8);
   assert.doesNotMatch(calculatorScene, /data-beta-press/);
   assert.match(promo.body, /data-beta-sector="8"[\s\S]*?data-beta-sector="4"[\s\S]*?data-beta-sector="2"/);
+  assert.match(promo.body, /<use data-beta-curve href="\/icons\.svg\?v=\d+#bpm_curve"/);
   assert.match(promo.body, /<line data-beta-curve-playhead\b/);
   assert.doesNotMatch(promo.body, /data-beta-curve-played/);
   assert.doesNotMatch(playerScene, /stroke=|data-beta-(?:wave|head)/);
@@ -429,7 +430,7 @@ test('Beta embeds its own promo with the Beta tools, icon and ending link', () =
   assert.match(videoPlayerScene, /data-beta-pause d="M227 354[^"]*H323V450/);
   assert.match(promo.body, /data-demo-slogan hidden>Beta<\/p>/);
   assert.doesNotMatch(promo.body, /data-demo-beta-ring|data-demo-beta-motion|#0080ff/i);
-  for (const marker of ['meter', 'press', 'sector', 'node', 'related', 'hour', 'minute', 'second']) {
+  for (const marker of ['meter', 'press', 'sector', 'curve-playhead', 'related', 'hour', 'minute', 'second']) {
     assert.match(promo.body, new RegExp('data-beta-' + marker));
   }
   assert.match(promo.body, /data-demo-floppy[^>]*>\s*<use href="\/icons\.svg\?v=\d+#beta"/);

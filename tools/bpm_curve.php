@@ -227,6 +227,18 @@
       </div>
 
       <div class="controls-sliders">
+        <div class="controls-slider-block point-tempo-slider-block">
+          <div class="range-input-wrapper">
+            <button id="point-tempo-decrease-button" type="button" class="square icon-only colored" title="Decrease point tempo" aria-label="Decrease point tempo" disabled>
+              <svg class="icons" role="img"><use href="/icons.svg#chevron_left" /></svg>
+            </button>
+            <input type="range" id="point-tempo-slider" class="labeled-range" data-label="T E M P O" min="0" max="280" step="1" value="120" title="Selected point tempo" aria-label="Tempo" disabled>
+            <button id="point-tempo-increase-button" type="button" class="square icon-only colored" title="Increase point tempo" aria-label="Increase point tempo" disabled>
+              <svg class="icons" role="img"><use href="/icons.svg#chevron_right" /></svg>
+            </button>
+          </div>
+        </div>
+
         <div class="controls-slider-block">
           <div class="range-input-wrapper">
             <button id="beat-volume-decrease-button" class="square icon-only colored" title="Decrease beat volume" aria-label="Decrease beat volume">

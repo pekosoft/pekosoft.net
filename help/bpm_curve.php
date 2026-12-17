@@ -94,7 +94,7 @@
   </svg>
   <div class="justify">
     <h1>Controls <span class="object">module</span></h1>
-    Buttons, fields, menus and toggles are collected in the Controls module.
+    Buttons, fields, menus and toggles are collected in the Controls module. Select one point on the curve, then use the Tempo slider above Beat volume and Tone volume to change that point's BPM.
   </div>
 </div>
 

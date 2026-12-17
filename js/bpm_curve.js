@@ -58,6 +58,9 @@ class BPMCurve {
     this.beatSelect = document.getElementById('beat-sound-type');
     this.toneSelect = document.getElementById('tone-type');
     this.curveSelect = document.getElementById('curve-select');
+    this.pointTempoSlider = document.getElementById('point-tempo-slider');
+    this.pointTempoDecreaseButton = document.getElementById('point-tempo-decrease-button');
+    this.pointTempoIncreaseButton = document.getElementById('point-tempo-increase-button');
     this.beatVolumeSlider = document.getElementById('beat-volume-slider');
     this.beatVolumeDecreaseButton = document.getElementById('beat-volume-decrease-button');
     this.beatVolumeIncreaseButton = document.getElementById('beat-volume-increase-button');
@@ -404,6 +407,39 @@ class BPMCurve {
     this.curveSelect.addEventListener('change', () => {
       this.applyCurveToSelection(this.curveSelect.value);
     });
+
+    if (this.pointTempoSlider) {
+      let drag = null;
+      this.pointTempoSlider.addEventListener('pointerdown', (event) => {
+        drag = { pointerId: event.pointerId, point: this.getTempoPoint(), recorded: false };
+      });
+      const endTempoDrag = (event) => {
+        if (drag?.pointerId === event.pointerId) drag = null;
+      };
+      window.addEventListener('pointerup', endTempoDrag);
+      window.addEventListener('pointercancel', endTempoDrag);
+      this.pointTempoSlider.addEventListener('blur', () => { drag = null; });
+      this.pointTempoSlider.addEventListener('input', () => {
+        const point = this.getTempoPoint();
+        if (drag && drag.point !== point) {
+          this.syncPointTempoControl();
+          return;
+        }
+        if (this.updatePointTempo(Number(this.pointTempoSlider.value), !drag?.recorded) && drag) {
+          drag.recorded = true;
+        }
+      });
+    }
+    for (const [button, step] of [[this.pointTempoDecreaseButton, -1], [this.pointTempoIncreaseButton, 1]]) {
+      const adjust = () => {
+        const point = this.getTempoPoint();
+        if (point) this.updatePointTempo(Math.round(point.bpm) + step);
+      };
+      this.bindHoldButton(button, adjust, () => Boolean(this.getTempoPoint()));
+      button?.addEventListener('click', (event) => {
+        if (event.detail === 0) adjust();
+      });
+    }
 
     this.beatVolumeSlider?.addEventListener('input', () => {
       this.updateBeatVolume(parseInt(this.beatVolumeSlider.value, 10) || 0);
@@ -912,6 +948,38 @@ class BPMCurve {
   setPointBpm(point, bpm) {
     point.bpm = bpm;
     this.syncLinkedEnds(point);
+  }
+
+  getTempoPoint() {
+    return this.isAllPointsSelected ? null : this.getSelectedPoint();
+  }
+
+  updatePointTempo(value, record = true) {
+    const point = this.getTempoPoint();
+    if (!point || !Number.isFinite(value)) return false;
+    const bpm = this.clamp(Math.round(value), this.minBpm, this.maxBpm);
+    if (point.bpm === bpm) return false;
+    if (record) this.recordUndoState();
+    this.setPointBpm(point, bpm);
+    this.render();
+    this.updateContinuousTone();
+    return true;
+  }
+
+  syncPointTempoControl() {
+    const slider = this.pointTempoSlider;
+    if (!slider) return;
+    const point = this.getTempoPoint();
+    const bpm = Math.round(point?.bpm ?? this.sampleBpmAt(this.playPosition));
+    slider.value = String(bpm);
+    slider.disabled = !point;
+    slider.setAttribute('aria-valuetext', point ? `${bpm} BPM` : 'Select one point to edit its tempo');
+    const title = point ? `Selected point tempo: ${bpm} BPM` : 'Select one point to edit its tempo';
+    slider.title = title;
+    this.pointTempoDecreaseButton.disabled = !point || point.bpm <= this.minBpm;
+    this.pointTempoIncreaseButton.disabled = !point || point.bpm >= this.maxBpm;
+    this.pointTempoDecreaseButton.classList.toggle('grey', this.pointTempoDecreaseButton.disabled);
+    this.pointTempoIncreaseButton.classList.toggle('grey', this.pointTempoIncreaseButton.disabled);
   }
 
   moveSelectedPoints(deltaTime, deltaBpm) {
@@ -1928,6 +1996,7 @@ class BPMCurve {
   render() {
     this.points.sort((left, right) => left.time - right.time);
     this.syncLinkedEnds();
+    this.syncPointTempoControl();
     this.updateOutputs();
     this.renderSummary();
     this.renderInstrument();

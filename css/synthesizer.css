@@ -30,7 +30,12 @@ button.synth-preset:not(.square):not(.pad):not(.toc-button) { background: transp
   color: var(--white);
 }
 
-.synth-waveform-plot { position: relative; overflow: auto; overscroll-behavior: contain; }
+#timeline-container .timeline-scroll.synth-waveform-plot {
+  position: relative;
+  justify-content: flex-start;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
 .synth-source-controls { flex: none; }
 .synth-source-controls summary { cursor: pointer; padding: .35em; }
 .synth-source-controls #synth-source-knobs {
@@ -47,8 +52,10 @@ button.synth-preset:not(.square):not(.pad):not(.toc-button) { background: transp
 .synth-source-controls label { white-space: normal; overflow-wrap: anywhere; }
 
 
-#synth-waveform {
+#timeline-container .synth-waveform-plot > #synth-waveform {
   display: block;
+  flex: none;
   width: 100%;
-  height: max(100%, var(--synth-track-height, 0px));
+  height: 100%;
+  min-height: var(--synth-track-height, 0px);
 }

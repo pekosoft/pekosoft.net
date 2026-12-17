@@ -371,13 +371,27 @@
   const betaScenes = {
     audio_calculator: [410, 4], audio_player: [440, 4],
     bpm_circle: [320, 8], bpm_curve: [950, 3], circle_of_fifths: [450, 4],
-    clock: [600, 4], drum_machine: [270, 6], guitar: [24, 5],
+    clock: [1000, 4], drum_machine: [250, 16], guitar: [24, 5],
     icons: [500, 4], notepad: [230, 8], piano: [310, 5],
     reference: [420, 4], speech: [280, 5], system: [260, 3],
     tuner: [520, 3], video_player: [340, 4], visualizer: [310, 5]
   };
   const betaPhraseLead = 180;
-  const demoCurvePoints = [[0, 90], [1.8, 160], [4, 96]];
+  const betaClockTickMs = 1000;
+  // Two bars of eighth notes in 4/4 at 120 BPM.
+  const betaDrumStepMs = 250;
+  const betaDrumPattern = [
+    ['kick', 'hat'], ['hat'], ['snare', 'hat'], ['hat'],
+    ['kick', 'hat'], ['kick', 'hat'], ['snare', 'hat'], ['hat'],
+    ['kick', 'hat'], ['hat'], ['snare', 'hat'], ['hat'],
+    ['kick', 'hat'], ['hat'], ['snare', 'hat'], ['hat']
+  ];
+  const betaDrumVoices = {
+    kick: [0, 55, 0.35, 0.48, 0.9],
+    hat: [6, 8000, 0.06, 0.78, 0.58],
+    snare: [9, 180, 0.2, 0.72, 0.78]
+  };
+  const demoCurvePoints = [[0, 90], [2, 160], [4, 96]];
   const demoCurveDuration = demoCurvePoints[demoCurvePoints.length - 1][0];
   const demoCurveReferenceHz = 440;
 
@@ -516,6 +530,29 @@
       return;
     }
 
+    if (slug === 'clock') {
+      for (let i = 1; i < 4; i++) {
+        const offset = i * betaClockTickMs;
+        if (start + offset >= elapsed) transient(at(offset), 'click', 650, 0.2, 0.035);
+      }
+      return;
+    }
+
+    if (slug === 'drum_machine') {
+      betaDrumPattern.forEach((voices, step) => {
+        const offset = step * betaDrumStepMs;
+        if (start + offset < elapsed) return;
+        for (const voice of voices) {
+          const [, frequency, decay, tone, level] = betaDrumVoices[voice];
+          const hit = window.playDrumSound({
+            audioContext, destinationNode: playbackGain, when: at(offset), voice, frequency, decay, tone, level, velocity: 0.56
+          });
+          hit.sources.forEach(source => trackSource(source));
+        }
+      });
+      return;
+    }
+
     if (slug === 'audio_player' && window.PekoTestTones) {
       // Audio Player's own mono 440 Hz test preset, between Play and Pause.
       const end = start + 1500;
@@ -549,22 +586,14 @@
       if (start + offset < elapsed) continue;
       const when = at(offset);
       switch (slug) {
+        case 'audio_calculator':
+          transient(when, 'sine', [740, 880, 740, 988][i], 0.24, 0.085);
+          break;
         case 'circle_of_fifths':
           for (const interval of [0, 4, 7]) {
             transient(when, 'piano', frequency([60, 67, 62, 65][i] + interval), 0.15, 0.38);
           }
           break;
-        case 'drum_machine': {
-          const voice = ['kick', 'hat', 'snare', 'hat', 'kick', 'snare'][i];
-          const [frequency, decay, tone, level] = {
-            kick: [55, 0.35, 0.48, 0.9], hat: [8000, 0.06, 0.78, 0.58], snare: [180, 0.2, 0.72, 0.78]
-          }[voice];
-          const hit = window.playDrumSound({
-            audioContext, destinationNode: playbackGain, when, voice, frequency, decay, tone, level, velocity: 0.56
-          });
-          hit.sources.forEach(source => trackSource(source));
-          break;
-        }
         case 'notepad':
           playBetaBuffer(pencilScratch(), when, 0, 0.18, 0.12);
           break;
@@ -629,7 +658,7 @@
         const phase = Math.min(0.99999, time / 4000);
         find('sector').forEach(node => {
           const active = Math.floor(phase * Number(node.dataset.betaSector));
-          show(node, Number(node.dataset.betaSegment) !== active);
+          attr(node, 'fill', Number(node.dataset.betaSegment) === active ? 'none' : '#fff');
         });
         break;
       }
@@ -658,15 +687,18 @@
         break;
       }
       case 'clock': {
-        const seconds = 10 + Math.floor(time / 1000);
+        const seconds = 10 + Math.floor(time / betaClockTickMs);
         set('hour', 'transform', `rotate(${305 + seconds / 120} 256 256)`);
         set('minute', 'transform', `rotate(${60 + seconds / 10} 256 256)`);
         set('second', 'transform', `rotate(${seconds * 6} 256 256)`);
         break;
       }
-      case 'drum_machine':
-        press(contact ? [0, 6, 9, 7, 0, 10][step] : -1);
+      case 'drum_machine': {
+        const voices = betaDrumPattern[Math.floor(time / betaDrumStepMs)] || [];
+        const pads = time % betaDrumStepMs < 100 ? voices.map(voice => betaDrumVoices[voice][0]) : [];
+        find('press').forEach((node, i) => show(node, pads.includes(i)));
         break;
+      }
       case 'guitar': {
         find('string').forEach((node, i) => {
           const x = 245 + 4.6 * i, end = 231 + 10 * i;

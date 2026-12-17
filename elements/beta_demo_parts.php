@@ -15,7 +15,7 @@
     <circle data-beta-press cx="416.5" cy="256" r="42.5" fill="#000"/>
     <?php break;
   case 'bpm_circle': ?>
-    <?php // Keep the sprite's exact segment shapes, and switch those paths off instead of overlaying them. ?>
+    <g data-beta-circle-outline transform="translate(5.12 5.12) scale(.98)" stroke="#fff" stroke-width="8" stroke-linejoin="round">
     <path data-beta-sector="8" data-beta-segment="0" d="M262,.076v58.023c50.148,1.493,95.607,21.632,129.693,53.723l41.033-41.033 C388.122,28.216,328.162,1.598,262,.076Z" fill="#fff"/>
     <path data-beta-sector="8" data-beta-segment="1" d="M441.211,79.274l-41.033,41.033c32.092,34.085,52.23,79.545,53.723,129.693h58.023 c-1.522-66.162-28.14-126.122-70.713-170.726Z" fill="#fff"/>
     <path data-beta-sector="8" data-beta-segment="2" d="M511.924,262h-58.023c-1.493,50.148-21.632,95.607-53.723,129.693l41.033,41.033 c42.573-44.604,69.19-104.564,70.713-170.726Z" fill="#fff"/>
@@ -30,6 +30,7 @@
     <path data-beta-sector="4" data-beta-segment="3" d="M122.14,250c3.052-69.231,58.629-124.808,127.86-127.86v-52.034 c-97.954,3.106-176.788,81.94-179.894,179.894h52.034Z" fill="#fff"/>
     <path data-beta-sector="2" data-beta-segment="0" d="M262,134.148v58.141c32.531,3.026,58,30.389,58,63.711s-25.469,60.685-58,63.711v58.141 c64.591-3.128,116-56.485,116-121.852s-51.409-118.723-116-121.852Z" fill="#fff"/>
     <path data-beta-sector="2" data-beta-segment="1" d="M250,319.711c-32.531-3.026-58-30.389-58-63.711s25.469-60.685,58-63.711v-58.141 c-64.591,3.128-116,56.485-116,121.852s51.409,118.723,116,121.852v-58.141Z" fill="#fff"/>
+    </g>
     <?php break;
   case 'bpm_curve': ?>
     <path data-beta-curve fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>

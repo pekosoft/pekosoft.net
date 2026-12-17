@@ -31,6 +31,7 @@
   let preset = rows.has(saved.preset) ? saved.preset : 'beat:click';
   let values, buffer, shownBuffer, pending, revision = 0, shownRevision = -1, transport = 0, engine, output, monitorGain, active, startTime, frame, timer;
   let envelopePath, waveStyle, rulerKey;
+  const previewVoices = new Map();
   const rulerLayout = window.PekoSvgTimeline.createRulerLayout({
     container: byId('timeline-container'),
     scrollElement: canvas.parentElement,
@@ -143,8 +144,8 @@
     return synthesis.render();
   }
 
-  function invalidate() {
-    stop();
+  function invalidate(keepPlaying = false) {
+    if (!keepPlaying) stop();
     revision++;
     pending = null;
     buffer = null;
@@ -163,6 +164,7 @@
       // waiting for the last input event. Playback still uses only the final render.
       if (soundId === preset && ticket > shownRevision) {
         shownRevision = ticket;
+        if (active) replacePlayingBuffer(result.audio);
         shownBuffer = { ...result, duration: result.audio.duration };
         canvas.style.setProperty('--synth-track-height', ((result.tracks.length + 1) * 76) + 'px');
         envelopePath = null;
@@ -206,7 +208,7 @@
     }
     control.value = patch[control.key] ?? control.original;
     save();
-    invalidate();
+    invalidate(true);
   }
 
   function syncSources(soundId) {
@@ -441,18 +443,68 @@
     byId('synth-stop').disabled = !on;
   }
 
+  function releaseVoice(source) {
+    const gain = previewVoices.get(source);
+    if (!gain) return;
+    previewVoices.delete(source);
+    source.disconnect();
+    gain.disconnect();
+  }
+
   function stop() {
     transport++;
     cancelAnimationFrame(frame);
-    if (active) {
-      const previous = active;
-      active = null;
-      previous.onended = null;
-      previous.stop();
-      previous.disconnect();
+    active = null;
+    for (const source of previewVoices.keys()) {
+      source.onended = null;
+      source.stop();
+      releaseVoice(source);
     }
     setPlaying(false);
     draw();
+  }
+
+  function playPosition(now = engine.currentTime) {
+    return active ? Math.max(0, now - startTime) % active.buffer.duration : 0;
+  }
+
+  function startVoice(sound, now, offset = 0, fade = 0) {
+    const source = engine.createBufferSource();
+    const gain = engine.createGain();
+    source.buffer = sound;
+    source.loop = monitor.loop;
+    gain.gain.setValueAtTime(fade ? 0 : 1, now);
+    if (fade) gain.gain.linearRampToValueAtTime(1, now + fade);
+    source.connect(gain).connect(monitorGain);
+    source.onended = () => {
+      releaseVoice(source);
+      if (active === source) stop();
+    };
+    source.start(now, offset);
+    previewVoices.set(source, gain);
+    active = source;
+    startTime = now - offset;
+  }
+
+  function replacePlayingBuffer(sound) {
+    const previous = active;
+    const previousGain = previewVoices.get(previous);
+    const now = engine.currentTime;
+    const position = playPosition(now);
+    const offset = monitor.loop ? position % sound.duration : position;
+    const fade = monitor.loop ? .012 : Math.min(.012, (previous.buffer.duration - position) / 2, (sound.duration - offset) / 2);
+    // Let a one-shot that is already ending finish instead of replaying its attack.
+    if (!previousGain || fade < .001) return;
+    startVoice(sound, now, offset, fade);
+    const envelope = previousGain.gain;
+    if (typeof envelope.cancelAndHoldAtTime === 'function') envelope.cancelAndHoldAtTime(now);
+    else {
+      const level = envelope.value;
+      envelope.cancelScheduledValues(now);
+      envelope.setValueAtTime(level, now);
+    }
+    envelope.linearRampToValueAtTime(0, now + fade);
+    previous.stop(now + fade);
   }
 
   function updateGlobalSound() {
@@ -480,20 +532,17 @@
         updateGlobalSound();
       }
       await engine.resume();
-      const sound = buffer || await renderCurrent();
-      if (ticket !== transport) return;
+      let renderRevision, sound;
+      do {
+        renderRevision = revision;
+        sound = buffer || await renderCurrent();
+        if (ticket !== transport) return;
+      } while (!sound && renderRevision !== revision);
       if (!sound) { stop(); return; }
-      const source = engine.createBufferSource();
-      source.buffer = sound;
-      source.loop = monitor.loop;
-      source.connect(monitorGain);
-      active = source;
-      startTime = engine.currentTime;
-      source.onended = () => { if (active === source) { active = null; source.disconnect(); stop(); } };
-      source.start(startTime);
+      startVoice(sound, engine.currentTime);
       const animate = () => {
-        if (active !== source) return;
-        draw(((engine.currentTime - startTime) % sound.duration) / sound.duration);
+        if (!active) return;
+        draw(playPosition() / active.buffer.duration);
         frame = requestAnimationFrame(animate);
       };
       animate();
@@ -553,7 +602,7 @@
       display[key] = !display[key];
       try { localStorage.setItem(displayKey, JSON.stringify(display)); } catch { /* Storage unavailable. */ }
       sync();
-      draw(active && buffer ? (engine.currentTime - startTime) / buffer.duration : null);
+      draw(active ? playPosition() / active.buffer.duration : null);
     });
     sync();
   }

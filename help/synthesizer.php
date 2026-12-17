@@ -4,7 +4,7 @@
 </div>
 <div class="feature-row module">
   <svg class="standard-image-help"><use href="/icons.svg#tool"></use></svg>
-  <div class="justify"><h1>Instrument <span class="object">module</span></h1>Choose a component to edit its oscillators, automation, filters or harmonics. The fields and knobs depend on the selected sound.</div>
+  <div class="justify"><h1>Instrument <span class="object">module</span></h1>Choose a component to edit its oscillators, automation, filters or harmonics. The fields and knobs depend on the selected sound. You can edit them while a preview plays.</div>
 </div>
 <div class="feature-row module">
   <svg class="standard-image-help"><use href="/icons.svg#view_list"></use></svg>

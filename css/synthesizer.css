@@ -4,7 +4,7 @@
 .synth-playlist .synth-index-column { width: var(--size2); padding-inline: 0; }
 .synth-playlist .synth-play-column { width: var(--size3); padding-inline: 0; text-align: center; }
 .synth-play-column button { margin-inline: auto; block-size: var(--size2); }
-.synth-playlist .synth-group-column { width: 30%; white-space: normal; overflow-wrap: anywhere; }
+.synth-playlist .synth-group-column { width: 30%; text-align: start; white-space: normal; overflow-wrap: anywhere; }
 .synth-playlist .synth-sound-column { text-align: start; }
 .synth-preset {
   display: block;

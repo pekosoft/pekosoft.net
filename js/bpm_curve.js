@@ -101,6 +101,7 @@ class BPMCurve {
     this.minBpm = 0;
     this.maxBpm = 280;
     this.defaultDuration = 10;
+    this.durationSeconds = this.defaultDuration;
     this.defaultHz = 440;
     this.defaultTone = 'sine';
     this.defaultCurve = 'sinusoid';
@@ -221,6 +222,7 @@ class BPMCurve {
     this.recordUndoState();
     this.stopPlayback();
     const duration = Math.round(points.at(-1)[0] * 100) / 100;
+    this.durationSeconds = duration;
     this.durationInput.value = String(duration);
     this.points = points.map(([time, bpm, curve], index) =>
       this.createPoint(index === points.length - 1 ? duration : time, bpm, curve));
@@ -590,7 +592,7 @@ class BPMCurve {
   }
 
   getDuration() {
-    return Math.max(1, parseFloat(this.durationInput.value) || this.defaultDuration);
+    return this.durationSeconds;
   }
 
   getHz() {
@@ -705,6 +707,7 @@ class BPMCurve {
     this.pointIdSeed = this.points.reduce((maxId, point) => Math.max(maxId, point.id), 0) + 1;
     this.selectedPointId = snapshot.selectedPointId;
     this.isAllPointsSelected = !!snapshot.isAllPointsSelected;
+    this.durationSeconds = snapshot.duration;
     this.durationInput.value = String(snapshot.duration);
     this.playPosition = this.clamp(snapshot.playPosition, 0, snapshot.duration);
     this.referenceHz = this.clamp(snapshot.hz, 20, 20000);
@@ -1054,7 +1057,8 @@ class BPMCurve {
     try {
       const state = JSON.parse(saved);
       if (Number.isFinite(state.duration)) {
-        this.durationInput.value = String(state.duration);
+        this.durationSeconds = Math.max(1, state.duration);
+        this.durationInput.value = String(this.durationSeconds);
       }
       if (Number.isFinite(state.position)) {
         this.playPosition = state.position;
@@ -1157,6 +1161,7 @@ class BPMCurve {
 
   resetCurve() {
     this.stopPlayback();
+    this.durationSeconds = this.defaultDuration;
     this.durationInput.value = String(this.defaultDuration);
     this.referenceHz = this.defaultHz;
     this.hzInput.value = String(this.defaultHz);
@@ -1230,14 +1235,13 @@ class BPMCurve {
   }
 
   setDuration(nextDuration) {
-    const previousDuration = Math.max(1, this.getSortedPoints().at(-1)?.time ?? this.defaultDuration);
+    const previousDuration = this.getDuration();
     const duration = Math.max(1, Number(nextDuration.toFixed(2)));
-    // The number field has already changed by the time its change event fires.
-    this.durationInput.value = String(previousDuration);
+    this.durationInput.value = duration.toFixed(2).replace(/\.00$/, '');
     if (duration === previousDuration) return;
     this.recordUndoState();
-    const scale = previousDuration > 0 ? duration / previousDuration : 1;
-    this.durationInput.value = duration.toFixed(2).replace(/\.00$/, '');
+    const scale = duration / previousDuration;
+    this.durationSeconds = duration;
     this.points = this.points.map((point) => ({
       ...point,
       time: this.clamp(point.time * scale, 0, duration)
@@ -1870,7 +1874,9 @@ class BPMCurve {
       this.hzInput.value = this.getCurrentCurveHz().toFixed(2).replace(/\.00$/, '');
     }
     const duration = this.getDuration();
-    this.durationInput.value = duration.toFixed(2).replace(/\.00$/, '');
+    if (document.activeElement !== this.durationInput) {
+      this.durationInput.value = duration.toFixed(2).replace(/\.00$/, '');
+    }
     if (this.durationKnob) {
       this.durationKnob.style.setProperty('--knob-angle', `${-135 + 270 * Math.min(1, Math.log(duration) / Math.log(120))}deg`);
       this.durationKnob.setAttribute('aria-description', `${duration} seconds`);

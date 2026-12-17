@@ -369,7 +369,7 @@
 
   // Shared timing for the visible actions in each Beta tool.
   const betaScenes = {
-    audio_calculator: [410, 4], audio_player: [440, 4],
+    audio_calculator: [90, 4], audio_player: [440, 4],
     bpm_circle: [320, 8], bpm_curve: [950, 3], circle_of_fifths: [450, 4],
     clock: [1000, 4], drum_machine: [250, 16], guitar: [24, 5],
     icons: [500, 4], notepad: [440, 8], piano: [310, 5],
@@ -377,14 +377,25 @@
     tuner: [520, 3], video_player: [340, 4], visualizer: [310, 5]
   };
   const betaPhraseLead = 180;
+  const betaIconPairMs = 900;
+  const betaSpeechLeadMs = 300;
   const betaVideoPauseMs = 1750;
   const betaPencilLead = 110;
   const betaPencilStrokeSec = 0.35;
+  // A short electric-piano-style phrase over a warm, syncopated chord bed.
   const betaPlayerMelody = [
-    [180, 60, 0.19], [435, 64, 0.19], [690, 67, 0.24],
-    [1000, 69, 0.19], [1255, 67, 0.19], [1510, 72, 0.34]
+    [180, 67, 0.29], [495, 69, 0.16], [680, 72, 0.32], [1060, 71, 0.23],
+    [1360, 67, 0.26], [1690, 64, 0.20], [1940, 67, 0.30], [2280, 62, 0.18],
+    [2610, 64, 0.24], [3180, 60, 1.03]
+  ];
+  const betaPlayerHarmony = [
+    [180, [48, 55, 59, 64], 0.70], [970, [45, 55, 60, 64], 0.62],
+    [1740, [41, 53, 57, 60], 0.56], [2390, [43, 53, 59, 62], 0.58],
+    [3180, [48, 55, 59, 64], 1.07]
   ];
   const betaClockTickMs = 1000;
+  const betaCircleBarMs = 2000; // Four quarter notes at 120 BPM.
+  const betaCircleDivisions = [[4, 1000], [16, 1400]];
   // Two bars of eighth notes in 4/4 at 120 BPM.
   const betaDrumStepMs = 250;
   const betaDrumPattern = [
@@ -398,7 +409,7 @@
     hat: [6, 8000, 0.06, 0.78, 0.58],
     snare: [9, 180, 0.2, 0.72, 0.78]
   };
-  const demoCurvePoints = [[0, 90], [2, 160], [4, 96]];
+  const demoCurvePoints = [[0, 120], [2, 160], [4, 120]];
   const demoCurveDuration = demoCurvePoints[demoCurvePoints.length - 1][0];
   const demoCurveReferenceHz = 440;
 
@@ -442,8 +453,12 @@
   }
 
   const fullDemoCurvePath = demoCurvePath();
+  const betaTailScenes = new Set([
+    'audio_player', 'bpm_curve', 'bpm_circle', 'circle_of_fifths',
+    'drum_machine', 'guitar', 'piano', 'visualizer'
+  ]);
 
-  function scheduleDemoCurveTone(start, elapsed, audioNow) {
+  function scheduleDemoCurveTone(start, elapsed, audioNow, destination) {
     const begin = Math.max(start, elapsed);
     const offset = (begin - start) / 1000;
     const remaining = demoCurveDuration - offset;
@@ -462,14 +477,14 @@
     gain.gain.setValueAtTime(0.08, when + remaining - edge);
     gain.gain.linearRampToValueAtTime(0, when + remaining);
     oscillator.connect(gain);
-    gain.connect(playbackGain);
+    gain.connect(destination);
     trackSource(oscillator, [gain]);
     oscillator.start(when);
     oscillator.stop(when + remaining);
   }
   const pencilBuffers = new WeakMap();
 
-  function playBetaBuffer(buffer, when, offset = 0, length = buffer.duration - offset, level = 1) {
+  function playBetaBuffer(buffer, when, offset = 0, length = buffer.duration - offset, level = 1, destination = playbackGain) {
     if (!(length > 0)) return;
     const source = audioContext.createBufferSource();
     const gain = audioContext.createGain();
@@ -480,7 +495,7 @@
     gain.gain.setValueAtTime(level, when + length - edge);
     gain.gain.linearRampToValueAtTime(0, when + length);
     source.connect(gain);
-    gain.connect(playbackGain);
+    gain.connect(destination);
     trackSource(source, [gain]);
     source.start(when, offset, length);
   }
@@ -545,7 +560,7 @@
     return buffer;
   }
 
-  function scheduleBetaScene(slug, scene, start, elapsed, audioNow) {
+  function scheduleBetaScene(slug, scene, start, elapsed, audioNow, destination) {
     const [spacing, count] = scene;
     const at = ms => audioNow + (start + ms - elapsed) / 1000;
     const beatTone = window.getDefaultBeatSound?.() || 'click';
@@ -554,7 +569,7 @@
     const frequency = midi => a4 * 2 ** ((midi - 69) / 12);
     const transient = (when, tone, hz, gain, durationSec) => {
       const note = window.playTransientSound({
-        audioContext, destinationNode: playbackGain, when, tone,
+        audioContext, destinationNode: destination, when, tone,
         pitchRatio: hz / base, baseFrequencyHz: base, gain, durationSec
       });
       if (note) trackSource(note.stopNode);
@@ -567,20 +582,23 @@
           transient(at(offset), beatTone, demoCurveReferenceHz, 0.4, 0.06);
         }
       }
-      scheduleDemoCurveTone(start, elapsed, audioNow);
+      scheduleDemoCurveTone(start, elapsed, audioNow, destination);
       return;
     }
 
     if (slug === 'bpm_circle') {
-      for (let step = 0; step < 8; step++) {
-        const offset = step * 500;
-        if (start + offset >= elapsed) transient(at(offset), beatTone, 1200, 0.35, 0.06);
+      // The tool's default Beat sound and frequency mappings, with no tone track.
+      for (const [division, hz] of betaCircleDivisions) {
+        for (let step = 0; step < 2 * division; step++) {
+          const offset = step * betaCircleBarMs / division;
+          if (start + offset >= elapsed) transient(at(offset), 'click', hz, 0.35, 0.06);
+        }
       }
       return;
     }
 
     if (slug === 'clock') {
-      for (let i = 1; i < 4; i++) {
+      for (let i = 0; i < 4; i++) {
         const offset = i * betaClockTickMs;
         if (start + offset >= elapsed) transient(at(offset), 'click', 650, 0.2, 0.035);
       }
@@ -594,7 +612,7 @@
         for (const voice of voices) {
           const [, frequency, decay, tone, level] = betaDrumVoices[voice];
           const hit = window.playDrumSound({
-            audioContext, destinationNode: playbackGain, when: at(offset), voice, frequency, decay, tone, level, velocity: 0.56
+            audioContext, destinationNode: destination, when: at(offset), voice, frequency, decay, tone, level, velocity: 0.56
           });
           hit.sources.forEach(source => trackSource(source));
         }
@@ -604,7 +622,15 @@
 
     if (slug === 'audio_player') {
       for (const [offset, midi, duration] of betaPlayerMelody) {
-        if (start + offset >= elapsed) transient(at(offset), 'piano', frequency(midi), 0.32, duration);
+        if (start + offset >= elapsed) transient(at(offset), 'piano', frequency(midi), 0.28, duration);
+      }
+      for (const [offset, notes, duration] of betaPlayerHarmony) {
+        notes.forEach((midi, index) => {
+          const strike = offset + index * 18;
+          if (start + strike >= elapsed) {
+            transient(at(strike), 'piano', frequency(midi), index === 0 ? 0.19 : 0.115, duration);
+          }
+        });
       }
       return;
     }
@@ -615,7 +641,7 @@
     switch (slug) {
       case 'icons':
         cue(180, 'click', 950, 0.16, 0.03);
-        cue(1080, 'click', 650, 0.18, 0.04);
+        cue(betaPhraseLead + betaIconPairMs, 'click', 650, 0.18, 0.04);
         return;
       case 'reference':
         cue(660, 'click', 950, 0.16, 0.03);
@@ -624,9 +650,9 @@
       case 'speech': {
         if (!window.PekoDemoHello) return;
         const buffer = demoHello();
-        for (const offset of [180, 2030]) {
-          const from = Math.max(0, (elapsed - start - offset) / 1000);
-          if (from < buffer.duration) playBetaBuffer(buffer, at(offset) + from, from, buffer.duration - from, 0.7);
+        const from = Math.max(0, (elapsed - start - betaSpeechLeadMs) / 1000);
+        if (from < buffer.duration) {
+          playBetaBuffer(buffer, at(betaSpeechLeadMs) + from, from, buffer.duration - from, 0.7);
         }
         return;
       }
@@ -662,7 +688,7 @@
         const offset = (begin - time) / 1000;
         if (offset >= 1.6) return;
         const buffer = createStringSample(audioContext, midi, a4, 1.6, 'acoustic');
-        playBetaBuffer(buffer, audioNow + (begin - elapsed) / 1000, offset, buffer.duration - offset, 0.82);
+        playBetaBuffer(buffer, audioNow + (begin - elapsed) / 1000, offset, buffer.duration - offset, 0.82, destination);
       });
       return;
     }
@@ -673,7 +699,7 @@
       const when = at(offset);
       switch (slug) {
         case 'audio_calculator':
-          transient(when, 'sine', 880, 0.24, 0.026);
+          transient(when, 'sine', 3200, 0.17, 0.009);
           break;
         case 'circle_of_fifths':
           for (const interval of [0, 4, 7]) {
@@ -691,7 +717,7 @@
   }
 
   const betaParts = new WeakMap();
-  const fifthsNotes = ['C', 'G', 'D', 'A', 'E', 'B', 'F♯', 'D♭', 'A♭', 'E♭', 'B♭', 'F'];
+  const fifthsNotes = ['C', 'G', 'D', 'A', 'E', 'B', 'F?', 'D?', 'A?', 'E?', 'B?', 'F'];
 
   function polarPoint(radius, angle) {
     const rad = angle * Math.PI / 180;
@@ -739,7 +765,7 @@
         break;
       }
       case 'bpm_circle': {
-        const phase = Math.min(0.99999, time / 4000);
+        const phase = (time % betaCircleBarMs) / betaCircleBarMs;
         find('sector').forEach(node => {
           const active = Math.floor(phase * Number(node.dataset.betaSector));
           attr(node, 'fill', Number(node.dataset.betaSegment) === active ? 'none' : '#fff');
@@ -795,11 +821,11 @@
         break;
       }
       case 'icons': {
-        const travel = [[288, 0], [0, 288], [0, -288], [-288, 0]];
-        const progress = Math.max(0, Math.min(1, (time - betaPhraseLead) / 900));
         find('shape').forEach((shape, i) => {
-          const [x, y] = travel[i];
-          attr(shape, 'transform', `translate(${x * progress} ${y * progress})`);
+          const row = Math.floor(i / 2);
+          const progress = Math.max(0, Math.min(1, (time - betaPhraseLead - row * betaIconPairMs) / betaIconPairMs));
+          const offset = (row === 0 ? 1 : -1) * 44 * (1 - Math.abs(2 * progress - 1));
+          attr(shape, 'transform', `translate(0 ${offset})`);
         });
         break;
       }
@@ -833,7 +859,7 @@
         break;
       }
       case 'speech': {
-        const distance = Math.min(790, (time % 1850) * 0.5);
+        const distance = Math.max(0, (time - betaSpeechLeadMs) * 0.4);
         set('speech', 'x', 458 - distance);
         break;
       }
@@ -879,12 +905,19 @@
     logoBlinkTimes.forEach(time => scheduleBlinkClick(time, elapsed, audioNow));
     let start = 0;
     let pointReverbInput = null;
+    let betaTailInput = null;
     for (const slide of slides) {
       const end = start + Number(slide.dataset.duration);
       if (end > elapsed || (slide.contains(platter) && end + audioTailDuration > elapsed)) {
         const betaTool = slide.dataset.demoBetaTool;
         if (betaScenes[betaTool]) {
-          scheduleBetaScene(betaTool, betaScenes[betaTool], start, elapsed, audioNow);
+          // Keep one shared, short reverb tail alive across Beta slide boundaries.
+          // Bit beeps and TV static bypass it so their stop stays sharp.
+          if (betaTailScenes.has(betaTool) && !betaTailInput) {
+            betaTailInput = createReverbInput(audioTailDuration / 1000, 0.19);
+          }
+          scheduleBetaScene(betaTool, betaScenes[betaTool], start, elapsed, audioNow,
+            betaTailScenes.has(betaTool) ? betaTailInput : playbackGain);
         } else if (slide.contains(closingUrl)) {
           for (let index = 0; index < closingUrlLabel.length; index += 1) {
             const time = start + (index + 1) * typingInterval;
@@ -1022,7 +1055,7 @@
         if (pointIcon) {
           const entrance = 1 - (1 - Math.min(1, sceneTime / pointTransitionDuration)) ** 3;
           const exit = Math.max(0, (sceneTime - (end - start) + pointTransitionDuration) / pointTransitionDuration) ** 3;
-          pointIcon.style.transform = closingUrlHref === '/beta' || pointIcon.dataset.demoPointIcon === 'fade'
+          pointIcon.style.transform = pointIcon.dataset.demoPointIcon === 'fade'
             ? 'none'
             : `rotate(${90 * (entrance + exit - 1)}deg)`;
           pointIcon.style.opacity = String(entrance - exit);

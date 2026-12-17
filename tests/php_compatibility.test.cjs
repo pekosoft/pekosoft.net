@@ -394,7 +394,6 @@ test('Beta embeds its own promo with the Beta tools, icon and ending link', () =
   const pianoScene = promo.body.match(/data-demo-beta-tool="piano"[\s\S]*?<\/section>/)?.[0] ?? '';
   assert.equal([...pianoScene.matchAll(/<path data-beta-piano-key[^>]*fill="#fff"[^>]*stroke="none"[^>]*stroke-width="14"/g)].length, 3);
   assert.doesNotMatch(pianoScene, /data-beta-press|<use/);
-  assert.match(promo.body, /data-beta-speech[^>]*>HELLO<\/text>/);
   assert.match(promo.body, /data-duration="4000" data-demo-beta-tool="audio_player"/);
   assert.match(promo.body, /<script src="\/js\/guitar_sound\.js\?v=\d+"><\/script>/);
   const playerScene = promo.body.match(/data-demo-beta-tool="audio_player"[\s\S]*?<\/section>/)?.[0] ?? '';
@@ -421,6 +420,7 @@ test('Beta embeds its own promo with the Beta tools, icon and ending link', () =
   assert.doesNotMatch(visualizerScene, /<circle|data-beta-(?:star|wave)/);
   assert.equal([...promo.body.matchAll(/data-beta-reference-cell[^>]*fill="#fff"/g)].length, 6);
   assert.match(promo.body, /\/js\/demo_hello\.js\?v=\d+/);
+  assert.match(promo.body, /<text data-beta-speech[^>]*>HELLO WORLD<\/text>/);
   const videoPlayerScene = promo.body.match(/data-demo-beta-tool="video_player"[\s\S]*?<\/section>/)?.[0] ?? '';
   assert.match(videoPlayerScene, /data-beta-play d="M208 350V455L304 402\.5Z"/);
   assert.match(videoPlayerScene, /data-beta-pause d="M208 354[^"]*H304V450/);

@@ -99,7 +99,7 @@
       <rect x="54" y="160" width="404" height="152"/>
     </clipPath></defs>
     <g clip-path="url(#demo-beta-speech-window)">
-      <text data-beta-speech x="458" y="286" font-size="104" font-weight="bold" fill="#000">HELLO</text>
+      <text data-beta-speech x="458" y="286" font-size="104" font-weight="bold" fill="#000">HELLO WORLD</text>
     </g>
     <?php break;
   case 'system': ?>

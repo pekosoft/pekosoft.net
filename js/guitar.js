@@ -290,7 +290,9 @@
       grid.querySelector('[data-guitar-string-name="' + i + '"]').textContent = name;
       grid.querySelectorAll('[data-string="' + i + '"]').forEach(button => {
         const n = Number(button.dataset.fret);
-        button.setAttribute('aria-label', n < 0 ? 'Mute ' + name : name + (n === 0 ? ' open' : ' fret ' + n));
+        const label = n < 0 ? 'Mute ' + name : name + (n === 0 ? ' open' : ' fret ' + n);
+        button.title = label;
+        button.setAttribute('aria-label', label);
       });
     });
   }

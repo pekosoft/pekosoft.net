@@ -71,11 +71,11 @@
         <div class="pair"><label for="guitar-root" title="Chord root">Root:</label><select id="guitar-root"></select></div>
         <div class="pair"><label for="guitar-type" title="Chord type">Type:</label><select id="guitar-type"></select></div>
         <div class="pair"><label for="guitar-capo" title="Capo fret">Capo:</label><select id="guitar-capo"><?php for ($capo = 0; $capo <= 12; $capo++): ?><option value="<?php echo $capo; ?>"><?php echo $capo; ?></option><?php endfor; ?></select></div>
-        <div class="pair"><label for="guitar-tuning" title="Choose string tuning">Tuning:</label><select id="guitar-tuning">
+        <div class="pair"><label for="guitar-tuning" title="String tuning">Tuning:</label><select id="guitar-tuning">
           <option value="standard">Standard</option><option value="drop-d">Drop D</option><option value="dadgad">DADGAD</option>
           <option value="open-d">Open D</option><option value="open-g">Open G</option><option value="half-down">Half step down</option>
         </select></div>
-        <div class="pair"><label for="guitar-direction" title="Choose strum direction">Strum:</label><select id="guitar-direction"><option value="down">Down</option><option value="up">Up</option></select></div>
+        <div class="pair"><label for="guitar-direction" title="Strum direction">Strum:</label><select id="guitar-direction"><option value="down">Down</option><option value="up">Up</option></select></div>
         <div class="pair"><label for="guitar-strum-speed" title="Time between strings">Speed:</label><select id="guitar-strum-speed"><?php foreach ([0, 4, 8, 12, 16, 24, 36, 48, 60, 80, 100, 120, 160, 200, 240, 280, 320, 360, 400] as $ms): ?><option value="<?php echo $ms; ?>"<?php echo $ms === 24 ? ' selected' : ''; ?>><?php echo $ms; ?> ms</option><?php endforeach; ?></select></div>
         <div class="pair"><label for="guitar-sustain" title="How long notes ring">Sustain:</label><select id="guitar-sustain"><?php foreach ([0.2, 0.4, 0.8, 1.2, 1.6, 2, 3, 4, 6, 8] as $seconds): ?><option value="<?php echo $seconds; ?>"<?php echo $seconds === 1.6 ? ' selected' : ''; ?>><?php echo $seconds; ?> s</option><?php endforeach; ?></select></div>
         <div class="pair"><label for="guitar-string-sound" title="String sound">Strings:</label><select id="guitar-string-sound"><option value="acoustic">Acoustic</option><option value="classical">Classical</option><option value="electric">Electric</option><option value="fuzz">Fuzz guitar</option></select></div>
@@ -131,19 +131,19 @@
 
   <div id="playlist-container" class="container">
     <div class="module-body standard border">
-      <div class="playlist-table scrollable table-uses-module-frame">
-        <table class="recording-playlist-data guitar-chord-playlist" aria-label="Saved chords">
+      <div class="playlist-table scrollable table-uses-module-frame" tabindex="0" role="region" aria-label="Guitar playlist">
+        <table id="guitar-chord-playlist" class="recording-playlist-data guitar-chord-playlist" aria-label="Saved chords">
           <thead><tr>
-            <th scope="col" class="recording-col-index" title="Chord number">#</th>
-            <th scope="col" class="recording-col-play" title="Play saved chord" aria-label="Play"><svg class="icons" aria-hidden="true"><use href="/icons.svg#play" /></svg></th>
-            <th scope="col" class="recording-col-name">Chord</th>
-            <th scope="col" title="Fret numbers from lowest to highest string">Frets</th>
-            <th scope="col" class="guitar-col-capo">Capo</th>
-            <th scope="col">Tuning</th>
-            <th scope="col" class="recording-col-added">Date added</th>
-            <th scope="col" class="guitar-col-action" title="Download WAV" aria-label="Download"><svg class="icons" aria-hidden="true"><use href="/icons.svg#download" /></svg></th>
-            <th scope="col" class="guitar-col-action" title="Open in Audio Player" aria-label="Open in Audio Player"><svg class="icons" aria-hidden="true"><use href="/icons.svg#player" /></svg></th>
-            <th scope="col" class="recording-col-remove" title="Remove saved chord" aria-label="Remove"><svg class="icons" aria-hidden="true"><use href="/icons.svg#delete" /></svg></th>
+            <th scope="col" class="recording-col-index" title="Chord number" data-column-base-width="48">#</th>
+            <th scope="col" class="recording-col-play" title="Play saved chord" data-compact-column><span class="compact-column-label">Play</span></th>
+            <th scope="col" class="recording-col-name" title="Saved chord name" data-column-fill>Chord</th>
+            <th scope="col" title="Frets from lowest to highest string" data-column-base-width="152">Frets</th>
+            <th scope="col" class="guitar-col-capo" title="Capo fret" data-column-base-width="84">Capo</th>
+            <th scope="col" title="String tuning" data-column-base-width="172">Tuning</th>
+            <th scope="col" class="recording-col-added" title="Date the chord was added" data-column-base-width="160">Date added</th>
+            <th scope="col" class="guitar-col-action" title="Download saved chord as WAV" data-compact-column><span class="compact-column-label">Download</span></th>
+            <th scope="col" class="guitar-col-action" title="Open saved chord in Audio Player" data-compact-column><span class="compact-column-label">Open in Audio Player</span></th>
+            <th scope="col" class="recording-col-remove" title="Remove saved chord" data-compact-column><span class="compact-column-label">Remove</span></th>
           </tr></thead>
           <tbody id="guitar-saved-chords"></tbody>
         </table>

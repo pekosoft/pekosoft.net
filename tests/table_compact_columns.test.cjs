@@ -45,6 +45,7 @@ test('compact headings retain names and cover row buttons, symbols and selection
   const templates = [
     ['tools/audio_player.php', ['Play', 'Delete', 'Play', 'Remove']],
     ['elements/recording_playlist.php', ['Play', 'Remove']],
+    ['tools/guitar.php', ['Play', 'Download', 'Open in Audio Player', 'Remove']],
     ['tools/bpm_calculator.php', ['Select', 'Play', 'Note', 'Rest', 'Close']]
   ];
   for (const [file, labels] of templates) {
@@ -53,6 +54,17 @@ test('compact headings retain names and cover row buttons, symbols and selection
     assert.deepEqual(marked, labels, file);
   }
   assert.match(read('js/reference.js'), /columnLabel === 'Play' \|\| \(state\.activeMode === 'cables' && index === 0\)[\s\S]*?th\.dataset\.compactColumn[\s\S]*?label\.textContent = columnLabel/);
+});
+
+test('Guitar Playlist headers have tooltips and no header icons', () => {
+  const markup = read('tools/guitar.php');
+  const headers = markup.match(/<table id="guitar-chord-playlist"[\s\S]*?<thead><tr>([\s\S]*?)<\/tr><\/thead>/)[1];
+  const cells = [...headers.matchAll(/<th\b([^>]*)>([\s\S]*?)<\/th>/g)];
+  assert.equal(cells.length, 10);
+  for (const [, attributes, content] of cells) {
+    assert.match(attributes, /\btitle="[^"]+"/);
+    assert.doesNotMatch(content, /<svg\b/);
+  }
 });
 
 test('indexed Play tables start with their row number and Play', () => {

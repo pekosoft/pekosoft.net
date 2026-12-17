@@ -36,9 +36,8 @@ button.synth-preset:not(.square):not(.pad):not(.toc-button) { background: transp
   overflow: auto;
   overscroll-behavior: contain;
 }
-.synth-source-controls { flex: none; }
-.synth-source-controls summary { cursor: pointer; padding: .35em; }
 .synth-source-controls #synth-source-knobs {
+  flex: none;
   flex-wrap: wrap;
   justify-content: center;
   padding: 4px;

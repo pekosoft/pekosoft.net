@@ -5,7 +5,7 @@
   $release = "synthesizer";
   $releaseName = "Synthesizer";
   $releasePage = "";
-  $availableModules = ["controls", "timeline", "panel", "meters", "playlist"];
+  $availableModules = ["tool", "controls", "timeline", "panel", "meters", "playlist"];
   require $_SERVER['DOCUMENT_ROOT'] . '/elements/head.php';
   $presets = [
     'Beats' => [
@@ -42,6 +42,16 @@
 </head>
 <body>
   <?php require $_SERVER['DOCUMENT_ROOT'] . '/elements/toc.php'; ?>
+  <div id="tool-container" class="container">
+    <div class="module-body controls border synth-source-controls">
+      <div class="controls-values wrapper">
+        <div class="pair"><label for="synth-source-group" title="Sound component">Component:</label><select id="synth-source-group" title="Sound component"></select></div>
+      </div>
+      <div id="synth-source-fields" class="controls-values wrapper"></div>
+      <div id="synth-source-knobs" class="controls-knobs wrapper"></div>
+    </div>
+  </div>
+
   <div id="controls-container" class="container">
     <div class="module-body controls border">
       <div class="controls-buttons wrapper">
@@ -89,14 +99,6 @@
           </div>
         <?php endforeach; ?>
       </div>
-      <details class="synth-source-controls">
-        <summary>Synthesis</summary>
-        <div class="controls-values wrapper">
-          <div class="pair"><label for="synth-source-group" title="Sound component">Component:</label><select id="synth-source-group" title="Sound component"></select></div>
-        </div>
-        <div id="synth-source-fields" class="controls-values wrapper"></div>
-        <div id="synth-source-knobs" class="controls-knobs wrapper"></div>
-      </details>
     </div>
   </div>
 

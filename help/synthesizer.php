@@ -3,12 +3,16 @@
   <div class="justify"><h1>General</h1>Pekosoft Synthesizer lets you explore and shape beats, tones, drums, guitar and piano sounds. Changes here do not affect other tools.</div>
 </div>
 <div class="feature-row module">
+  <svg class="standard-image-help"><use href="/icons.svg#tool"></use></svg>
+  <div class="justify"><h1>Instrument <span class="object">module</span></h1>Choose a component to edit its oscillators, automation, filters or harmonics. The fields and knobs depend on the selected sound.</div>
+</div>
+<div class="feature-row module">
   <svg class="standard-image-help"><use href="/icons.svg#view_list"></use></svg>
   <div class="justify"><h1>Playlist <span class="object">module</span></h1>Choose a sound to see its waveform and settings. Play previews that row. Previous and Next in the Playlist footer and Controls step through the same sounds. Edits are saved in this browser, separately for each sound.</div>
 </div>
 <div class="feature-row module">
   <svg class="standard-image-help"><use href="/icons.svg#controls"></use></svg>
-  <div class="justify"><h1>Controls <span class="object">module</span></h1>Play the sound or adjust Pitch, Length, Attack, Release, Brightness and Volume. Open Synthesis to edit the selected sound's components, such as its oscillators, automation, filters or harmonics. Reset restores the selected sound's starting values. Loop repeats the preview. Sound and the playback Volume slider affect listening without changing the saved sound or waveform.</div>
+  <div class="justify"><h1>Controls <span class="object">module</span></h1>Play the sound or adjust Pitch, Length, Attack, Release, Brightness and Volume. Reset restores the selected sound's starting values. Loop repeats the preview. Sound and the playback Volume slider affect listening without changing the saved sound or waveform.</div>
 </div>
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#play"></use></svg>

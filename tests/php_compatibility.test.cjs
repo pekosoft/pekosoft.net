@@ -832,17 +832,18 @@ test('Speech registers supported modules and omits unavailable audio controls', 
   assert.match(renderPhp('beta.php').body, /For turning text into speech\./);
 });
 
-test('Synthesizer provides the five modules and its independent sound library', () => {
+test('Synthesizer provides the six modules and its independent sound library', () => {
   const page = renderPhp('tools/synthesizer.php');
   assert.equal(page.status, 200);
   assert.equal(page.diagnostics, '');
-  for (const module of ['controls', 'timeline', 'meters', 'panel', 'playlist']) {
+  for (const module of ['tool', 'controls', 'timeline', 'meters', 'panel', 'playlist']) {
     assert.match(page.body, new RegExp('id="' + module + '-container"'));
   }
   assert.equal([...page.body.matchAll(/data-synth-preset=/g)].length, 28);
   assert.equal([...page.body.matchAll(/data-synth-knob=/g)].length, 6);
   assert.match(page.body, /id="synth-waveform"/);
-  assert.match(page.body, /id="synth-source-group"/);
+  assert.match(page.body, /id="tool-container"[\s\S]*?id="synth-source-group"[\s\S]*?id="controls-container"/);
+  assert.doesNotMatch(page.body, /<summary>Synthesis<\/summary>/);
   assert.match(page.body, /js\/synthesizer_graph\.js\?v=/);
   assert.match(page.body, /data-synth-preset="guitar:acoustic"/);
   assert.match(page.body, /data-synth-preset="piano:piano"/);

@@ -700,7 +700,7 @@
     onStatus: message => { window.PekoStatus?.show(message); }
   });
 
-  const { defaultChordFrets, createStringSample } = window.PekoGuitarSound;
+  const { defaultChordFrets, createStringSample, getPerformanceStringDuration } = window.PekoGuitarSound;
 
   function renderGuitarString(context, midi, a4, duration, soundType) {
     return createStringSample(context, midi, a4, duration, soundType, null, { smoothRelease: true });
@@ -955,7 +955,7 @@
 
   async function renderStrumWav(notes, { a4, duration, soundType, spacing, level }) {
     const sampleRate = 44100;
-    const context = new OfflineContext(1, Math.ceil(duration * sampleRate) +
+    const context = new OfflineContext(1, Math.ceil(getPerformanceStringDuration(duration) * sampleRate) +
       Math.round((notes.length - 1) * spacing * sampleRate), sampleRate);
     const gain = context.createGain();
     gain.gain.value = level;

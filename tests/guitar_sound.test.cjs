@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 const window = {};
 vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/guitar_sound.js'), 'utf8'), { window });
-const { createStringSample } = window.PekoGuitarSound;
+const { createStringSample, getPerformanceStringDuration } = window.PekoGuitarSound;
 
 function sample(type, duration, midi, sampleRate, smoothRelease) {
   const context = {
@@ -25,7 +25,7 @@ function rms(data, from, to) {
   return Math.sqrt(sum / (to - from));
 }
 
-test('Guitar release keeps the attack and length, then tapers to silence', () => {
+test('Guitar preserves the attack and rings past the sustain before fading to silence', () => {
   for (const type of ['acoustic', 'classical', 'electric', 'fuzz']) {
     for (const duration of [.2, 1.6, 8]) {
       for (const midi of [40, 64]) {
@@ -33,7 +33,9 @@ test('Guitar release keeps the attack and length, then tapers to silence', () =>
           const before = sample(type, duration, midi, rate, false);
           const after = sample(type, duration, midi, rate, true);
           const window = Math.floor(rate * .01);
-          assert.equal(after.length, before.length);
+          assert.equal(after.length, Math.ceil(getPerformanceStringDuration(duration) * rate));
+          assert.ok(after.length > before.length);
+          assert.ok(rms(after, before.length, before.length + window) > 0, 'string still rings past sustain');
           assert.deepEqual(after.slice(0, window), before.slice(0, window));
           assert.equal(Math.abs(after.at(-1)), 0);
           assert.ok(rms(after, after.length - window, after.length) <
@@ -48,4 +50,5 @@ test('Guitar uses the same release for live notes and offline exports', () => {
   const tool = fs.readFileSync(path.join(__dirname, '../js/guitar.js'), 'utf8');
   assert.match(tool, /samples\.set\(midi, renderGuitarString\(audio,/);
   assert.match(tool, /source\.buffer = renderGuitarString\(context,/);
+  assert.match(tool, /Math\.ceil\(getPerformanceStringDuration\(duration\) \* sampleRate\)/);
 });

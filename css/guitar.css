@@ -248,3 +248,8 @@
 .guitar-chord-playlist.recording-playlist-data tbody tr {
   cursor: default;
 }
+
+.guitar-chord-playlist.table-grid > tbody > tr > td:not(:has(> button)) {
+  justify-content: center;
+  text-align: center;
+}

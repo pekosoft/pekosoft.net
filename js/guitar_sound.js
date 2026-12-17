@@ -2,6 +2,10 @@
 (() => {
   const defaultChordFrets = Object.freeze([0, 1, 0, 2, 3, -1]);
 
+  function getPerformanceStringDuration(sustain) {
+    return sustain + Math.min(.6, sustain * .4);
+  }
+
   function createStringSample(context, midi, a4, duration, soundType, inspect = null, { smoothRelease = false } = {}) {
     const frequency = a4 * 2 ** ((midi - 69) / 12);
     const originalProfile = {
@@ -22,9 +26,10 @@
       attack: control(shape, 'attack', 'Pluck attack', originalProfile.attack * 1000, .1, 120, .1, 'ms') / 1000
     } : originalProfile;
     const endFade = control(shape, 'fade', 'End fade', 30, .1, 300, .1, 'ms') / 1000;
-    const sample = context.createBuffer(1, Math.ceil(context.sampleRate * duration), context.sampleRate);
+    const sampleDuration = smoothRelease ? getPerformanceStringDuration(duration) : duration;
+    const sample = context.createBuffer(1, Math.ceil(context.sampleRate * sampleDuration), context.sampleRate);
     const data = sample.getChannelData(0);
-    const releaseSeconds = Math.min(.32, duration * .28);
+    const releaseSeconds = Math.min(.85, duration * .55);
     const releaseFloor = Math.exp(-7);
     const lastSampleTime = (data.length - 1) / context.sampleRate;
     const harmonics = Math.min(profile.harmonics, Math.floor(context.sampleRate / (2 * frequency)));
@@ -87,5 +92,5 @@
     return sample;
   }
 
-  window.PekoGuitarSound = { defaultChordFrets, createStringSample };
+  window.PekoGuitarSound = { defaultChordFrets, createStringSample, getPerformanceStringDuration };
 })();

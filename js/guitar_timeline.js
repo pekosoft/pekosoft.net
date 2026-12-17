@@ -145,7 +145,7 @@
         labels.push({ position: pitchY(midi), label: noteName(midi) });
       }
       rulers.render({
-        width, height, color, bright, cornerTitle: 'Note',
+        width, height, color, bright,
         drawVertical: (svg, options) => utils.drawVerticalRuler(svg, { ...options, color, ticks: pitchTicks, labels }),
         drawHorizontal: (svg, options) => utils.drawHorizontalRuler(svg, { ...options, color, ticks: timeTicks })
       });

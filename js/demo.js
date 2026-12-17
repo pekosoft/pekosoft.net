@@ -419,9 +419,10 @@
     ['kick', 'hat'], ['hat'], ['snare', 'hat'], ['hat'],
     ['kick', 'hat'], ['hat'], ['snare', 'hat'], ['hat']
   ];
+  const betaDrumEndingMs = 3875;
   const betaDrumHits = [
     ...betaDrumPattern.map((voices, step) => [step * betaDrumStepMs, voices]),
-    [3875, ['kick']]
+    [betaDrumEndingMs, ['kick']]
   ];
   const betaPianoKeys = [0, 1, 2, 1, 0];
   const betaPianoMidi = [60, 64, 67];
@@ -691,10 +692,20 @@
         if (start + offset < elapsed) return;
         for (const voice of voices) {
           const [, frequency, decay, tone, level] = betaDrumVoices[voice];
+          const when = at(offset);
+          const ending = offset === betaDrumEndingMs;
+          // Keep the last kick's decay across the cut, without another hard attack.
+          const attack = ending ? audioContext.createGain() : null;
+          if (attack) {
+            attack.gain.setValueAtTime(0, when);
+            attack.gain.linearRampToValueAtTime(1, when + 0.02);
+            attack.connect(destination);
+          }
           const hit = window.playDrumSound({
-            audioContext, destinationNode: destination, when: at(offset), voice, frequency, decay, tone, level, velocity: 0.56
+            audioContext, destinationNode: attack ?? destination, when, voice, frequency, decay, tone, level,
+            velocity: ending ? 0.28 : 0.56
           });
-          hit.sources.forEach(source => trackSource(source));
+          hit.sources.forEach((source, index) => trackSource(source, attack && index === 0 ? [attack] : []));
         }
       });
       return;
@@ -943,30 +954,17 @@
         break;
       }
       case 'reference': {
-        const durationMs = betaPageTurnSec * 1000;
-        const finished = betaPageTurnMs.filter(offset => time >= offset + durationMs).length;
-        const turning = betaPageTurnMs.find(offset => time >= offset && time < offset + durationMs);
-        const progress = turning === undefined ? 0 : (time - turning) / durationMs;
-        const spread = finished + (progress >= 0.5 ? 1 : 0);
-        const linePatterns = [[154, 173, 122], [174, 116, 153], [129, 155, 172]];
-        const lines = (x, index) => linePatterns[index % linePatterns.length]
-          .map((length, i) => `M${x} ${166 + i * 55}h${length}`).join(' ');
-        set('reference-left', 'd', lines(49, spread));
-        set('reference-right', 'd', lines(295, spread + 1));
-        show(find('reference-turn')[0], turning !== undefined);
-        if (turning !== undefined) {
-          // A leaf rotates around the spine, foreshortening edge-on and bowing as it turns.
-          const width = 225 * Math.cos(Math.PI * progress);
-          const curl = Math.sin(Math.PI * progress);
-          const edge = 256 + width;
-          const lift = 57 * curl;
-          set('reference-leaf', 'd', `M256 120Q${256 + width * 0.47} ${79 - lift} ${edge} ${92 - lift}
-            L${edge} ${375 - lift}Q${256 + width * 0.48} ${370 - lift} 256 404Z`);
-          const ink = Math.abs(width) < 30 ? '' : [182, 239, 296].map((y, i) =>
-            `M${256 + width * 0.16} ${y - lift * 0.20}Q${256 + width * 0.45} ${y - 18 - lift * 0.7}
-              ${256 + width * (i === 2 ? 0.74 : 0.84)} ${y - 16 - lift * 0.86}`).join(' ');
-          set('reference-ink', 'd', ink);
-        }
+        // The Reference tool switches the same entries between Table and Grid.
+        const toGrid = (time - betaPageTurnMs[0]) / 680;
+        const toList = (betaPageTurnMs[1] + 680 - time) / 680;
+        const t = Math.max(0, Math.min(1, toGrid, toList));
+        const progress = t * t * (3 - 2 * t);
+        const mix = (from, to) => from + (to - from) * progress;
+        find('reference-cell').forEach((node, i) => {
+          point(node, mix(211, 211 + i % 2 * 102), mix(66 + i * 44, 66 + Math.floor(i / 2) * 86), 'x', 'y');
+          attr(node, 'width', mix(188, 86));
+          attr(node, 'height', mix(22, 64));
+        });
         break;
       }
       case 'speech': {

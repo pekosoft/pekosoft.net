@@ -383,7 +383,8 @@ test('Beta embeds its own promo with the Beta tools, icon and ending link', () =
   assert.equal(promo.diagnostics, '');
   const scenes = [...promo.body.matchAll(/data-demo-beta-tool="([^"]+)"/g)].map(match => match[1]);
   assert.deepEqual(scenes, cards);
-  assert.match(promo.body, /data-demo-beta-tool="synthesizer"[\s\S]*?<path data-beta-synth-wave/);
+  const synthScene = promo.body.match(/data-demo-beta-tool="synthesizer"[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.match(synthScene, /<path data-beta-synth-wave[^>]*stroke-linecap="butt" stroke-linejoin="miter"/);
   assert.equal([...promo.body.matchAll(/data-beta-shape/g)].length, 4);
   const systemScene = promo.body.match(/data-demo-beta-tool="system"[\s\S]*?<\/section>/)?.[0] ?? '';
   assert.equal([...systemScene.matchAll(/data-beta-system/g)].length, 2);
@@ -424,8 +425,10 @@ test('Beta embeds its own promo with the Beta tools, icon and ending link', () =
   const visualizerScene = promo.body.match(/data-demo-beta-tool="visualizer"[\s\S]*?<\/section>/)?.[0] ?? '';
   assert.match(visualizerScene, /<use data-beta-visualizer href="\/icons\.svg\?v=\d+#visualizer"/);
   assert.doesNotMatch(visualizerScene, /<circle|data-beta-(?:star|wave)/);
-  assert.match(promo.body, /<g data-beta-reference-turn[^>]*>\s*<path data-beta-reference-leaf/);
-  assert.doesNotMatch(promo.body, /data-beta-reference-cell/);
+  const referenceScene = promo.body.match(/data-demo-beta-tool="reference"[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.match(referenceScene, /<use href="\/icons\.svg\?v=\d+#reference"/);
+  assert.equal([...referenceScene.matchAll(/data-beta-reference-cell/g)].length, 6);
+  assert.doesNotMatch(referenceScene, /data-beta-reference-leaf/);
   assert.match(promo.body, /\/js\/demo_hello\.js\?v=\d+/);
   assert.match(promo.body, /<text data-beta-speech[^>]*>HELLO WORLD<\/text>/);
   const videoPlayerScene = promo.body.match(/data-demo-beta-tool="video_player"[\s\S]*?<\/section>/)?.[0] ?? '';

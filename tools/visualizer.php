@@ -81,6 +81,12 @@
             </svg>
             <span class="button-text">Blink</span>
           </button>
+          <button id="toggle-play-button" class="square" title="Toggle play">
+            <svg class="icons">
+              <use href="/icons.svg#play" />
+            </svg>
+            <span class="button-text">Play</span>
+          </button>
           <button id="tool-single-next-button" class="square module-tab-skip-button" title="Next meter in One mode" aria-label="Next meter">
             <svg class="icons">
               <use href="/icons.svg#skip_right" />
@@ -176,13 +182,6 @@
           <use href="/icons.svg#selected" />
         </svg>
         <span class="button-text">One</span>
-      </button>
-
-      <button id="toggle-play-button" class="square" title="Toggle play">
-        <svg class="icons">
-          <use href="/icons.svg#play" />
-        </svg>
-        <span class="button-text">Play</span>
       </button>
 
       <button id="toggle-cross-button" class="square" title="Toggle crosshair">

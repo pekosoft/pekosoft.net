@@ -94,6 +94,7 @@ test('All meter artwork stays square within rectangular grid cells', () => {
   assert.doesNotMatch(css, /body\.visualizer-mask-on \.ticker-container \{/);
   assert.match(css, /\.meter \{\s*position: relative;\s*overflow: hidden;/);
   assert.doesNotMatch(css, /overflow: visible/);
+  assert.match(css, /\.visualizer-meters \{[^}]*align-content: center;/);
 });
 
 test('One works when every All meter is disabled and Next cycles every meter', () => {
@@ -117,10 +118,33 @@ test('Visualizer markup contains one module, meter tabs and footer controls', ()
   assert.equal((php.match(/id="tool-single-next-button"/g) || []).length, 1);
   const footer = php.slice(php.indexOf('<div class="module-footer'));
   assert.doesNotMatch(php, /id="bpm"|visualizer-bpm-inline/);
-  for (const id of ['toggle-play-button', 'toggle-cross-button', 'toggle-mask-button', 'toggle-title-button', 'reset-button']) {
+  assert.equal((php.match(/id="toggle-play-button"/g) || []).length, 1);
+  assert.match(php, /id="toggle-play-button"[\s\S]*?<\/button>\s*<button id="tool-single-next-button"/);
+  assert.doesNotMatch(footer, /id="toggle-play-button"/);
+  for (const id of ['toggle-cross-button', 'toggle-mask-button', 'toggle-title-button', 'reset-button']) {
     assert.ok(footer.includes(`id="${id}"`), id);
   }
   assert.match(footer, /#selected/);
+});
+
+test('Play toggles animations in both view modes without advancing the selected meter', () => {
+  const { context, nodes, click, storage } = renderer();
+  vm.runInContext(`
+    let started = 0, stopped = 0, updated = 0;
+    function startAnimation() { started++; }
+    function stopAnimation() { stopped++; }
+    function updateAnimation() { updated++; }
+  `, context);
+  vm.runInContext(source.slice(source.indexOf("togglePlayButton.addEventListener('click'"), source.indexOf('if (toggleMaskButton) {', source.indexOf("togglePlayButton.addEventListener('click'"))), context);
+  click('tool-mode-single-button');
+  click('toggle-clock-button');
+  click('toggle-play-button');
+  assert.equal(nodes.get('toggle-play-button').classList.contains('button-on'), true);
+  assert.equal(storage.get('visualizer.single_meter'), 'clock');
+  click('tool-mode-all-button');
+  click('toggle-play-button');
+  assert.equal(nodes.get('toggle-play-button').classList.contains('button-on'), false);
+  assert.equal(vm.runInContext('started + stopped + updated', context), 4);
 });
 
 test('Visualizer uses global BPM only, including defaults and Reset', () => {

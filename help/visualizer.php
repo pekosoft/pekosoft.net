@@ -14,7 +14,7 @@
   </svg>
   <div class="justify">
     <h1>Instrument <span class="object">module</span></h1>
-    Shows the active visualizers as meters in one module. Each meter responds to the same BPM. Meter buttons select one visualizer when One is active and toggle individual visualizers when All is active. The module header identifies the selected visualizer or All. The Instrument footer contains playback, display options, All, One and Reset.
+    Shows the active visualizers as meters in one module. Each meter responds to the same BPM. Meter buttons select one visualizer when One is active and toggle individual visualizers when All is active. The module header identifies the selected visualizer or All. Play is available alongside the meter buttons. The Instrument footer contains display options, All, One and Reset.
   </div>
 </div>
 

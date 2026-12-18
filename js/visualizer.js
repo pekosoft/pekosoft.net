@@ -33,6 +33,7 @@ const toolContainer = document.getElementById('tool-container');
 const toolBody = toolContainer ? toolContainer.querySelector('.visualizer-meters') : null;
 const toolModeAllButton = document.getElementById('tool-mode-all-button');
 const toolModeSingleButton = document.getElementById('tool-mode-single-button');
+const toolSinglePlayButton = document.getElementById('tool-single-play-button');
 const toolSingleNextButton = document.getElementById('tool-single-next-button');
 
 const buttons = {
@@ -74,6 +75,7 @@ let crossEnabled = true;
 let titleEnabled = true;
 let toolViewMode = 'single';
 let singleMeterName = 'clock';
+let meterCycleTimer = null;
 
 // Keep ticker hidden until playback starts.
 tickerText.style.visibility = 'hidden';
@@ -363,7 +365,7 @@ function updateToolModeButtons() {
   }
 
   const skipDisabled = toolViewMode !== 'single';
-  [toolSingleNextButton].forEach((button) => {
+  [toolSinglePlayButton, toolSingleNextButton].forEach((button) => {
     if (!button) return;
     button.classList.toggle('grey', skipDisabled);
     button.disabled = skipDisabled;
@@ -430,6 +432,7 @@ function renderToolMeters() {
 
 function setToolViewMode(mode, save = true) {
   toolViewMode = mode === 'single' ? 'single' : 'all';
+  if (toolViewMode === 'all') applyMeterPlay(false);
   if (save) {
     saveToolMode(toolViewMode);
   }
@@ -446,6 +449,16 @@ function stepSingleMeter(direction) {
   singleMeterName = names[nextIndex];
   saveSingleMeterName(singleMeterName);
   renderToolMeters();
+}
+
+function applyMeterPlay(enabled) {
+  enabled = !!enabled && toolViewMode === 'single';
+  if (meterCycleTimer !== null) clearInterval(meterCycleTimer);
+  if (enabled) stepSingleMeter(1);
+  meterCycleTimer = enabled ? setInterval(() => stepSingleMeter(1), 10000) : null;
+  toolSinglePlayButton.classList.toggle('button-on', enabled);
+  toolSinglePlayButton.setAttribute('aria-pressed', String(enabled));
+  toolSinglePlayButton.title = enabled ? 'Stop cycling meters' : 'Start cycling meters';
 }
 
 const defaultState = {
@@ -475,6 +488,7 @@ Object.keys(defaultState).forEach(name => {
   if (!buttons[name] || !meters[name]) return;
   buttons[name].addEventListener('click', () => {
     if (toolViewMode === 'single') {
+      applyMeterPlay(false);
       singleMeterName = name;
       saveSingleMeterName(name);
       renderToolMeters();
@@ -501,11 +515,17 @@ if (toolModeSingleButton) {
   });
 }
 
+toolSinglePlayButton.addEventListener('click', () => {
+  applyMeterPlay(meterCycleTimer === null);
+});
+
 if (toolSingleNextButton) {
   toolSingleNextButton.addEventListener('click', () => {
     stepSingleMeter(1);
   });
 }
+
+window.addEventListener('pagehide', () => applyMeterPlay(false));
 
 window.addEventListener('pekosoft:global-defaults-change', (event) => {
   const defaults = event.detail;
@@ -520,6 +540,7 @@ window.addEventListener('pekosoft:global-defaults-change', (event) => {
 togglePlayButton.addEventListener('click', () => {
   isPaused = !isPaused;
   togglePlayButton.classList.toggle('button-on', !isPaused);
+  togglePlayButton.setAttribute('aria-pressed', String(!isPaused));
   if (!isPaused) {
     tickerText.style.visibility = 'visible';
     startAnimation();
@@ -552,10 +573,12 @@ if (toggleCrossButton) {
 
 const resetButton = document.getElementById('reset-button');
 resetButton.addEventListener('click', () => {
+  applyMeterPlay(false);
   isPaused = true;
   totalBeats = 0;
   currentBpm = loadBpm();
   togglePlayButton.classList.toggle('button-on', false);
+  togglePlayButton.setAttribute('aria-pressed', 'false');
   stopAnimation();
   Object.keys(defaultState).forEach(name => {
     applyToggle(name, defaultState[name], true);

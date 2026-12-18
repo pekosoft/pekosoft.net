@@ -14,7 +14,7 @@
   </svg>
   <div class="justify">
     <h1>Instrument <span class="object">module</span></h1>
-    Shows the active visualizers as meters in one module. Each meter responds to the same BPM. Meter buttons select one visualizer when One is active and toggle individual visualizers when All is active. The module header identifies the selected visualizer or All. Play is available alongside the meter buttons. The Instrument footer contains display options, All, One and Reset.
+    Shows the active visualizers as meters in one module. Each meter responds to the same BPM. Meter buttons select one visualizer when One is active and toggle individual visualizers when All is active. The module header identifies the selected visualizer or All. Play cycles through meters in One mode. The BPM button controls animation independently. The Instrument footer contains BPM, display options, All, One and Reset.
   </div>
 </div>
 
@@ -144,7 +144,17 @@
   </svg>
   <div class="justify">
     <h1>Play <span class="object">button</span></h1>
-    Toggles play. <span class="default">Default: off.</span>
+    Selects the next visualizer immediately and then every 10 seconds, repeating in tab order. Selecting a meter or switching to All stops cycling. Next does not stop cycling. Reset and page reload stop cycling. Unavailable in All mode. Does not start or stop BPM animation. <span class="default">Default: off.</span>
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help">
+    <use href="/icons.svg#bpm"></use>
+  </svg>
+  <div class="justify">
+    <h1>BPM <span class="object">button</span></h1>
+    Starts or pauses BPM animation in One and All modes without changing meter cycling. <span class="default">Default: off.</span>
   </div>
 </div>
 

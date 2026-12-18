@@ -36,8 +36,18 @@ function renderer(saved = {}) {
   }
   const storage = new Map(Object.entries(saved));
   const document = { getElementById: node, querySelector: node };
+  const timers = new Map();
+  let nextTimer = 1;
+  const windowEvents = {};
   const context = vm.createContext({
     document, Date,
+    window: { addEventListener: (name, callback) => { windowEvents[name] = callback; } },
+    setInterval: (callback, delay) => {
+      const id = nextTimer++;
+      timers.set(id, { callback, delay });
+      return id;
+    },
+    clearInterval: id => timers.delete(id),
     localStorage: {
       getItem: key => storage.get(key) ?? null,
       setItem: (key, value) => storage.set(key, value)
@@ -45,7 +55,7 @@ function renderer(saved = {}) {
   });
   vm.runInContext(source.slice(0, source.indexOf('// Keep ticker hidden')), context);
   vm.runInContext(source.slice(source.indexOf('function loadToggleState()'), source.indexOf("window.addEventListener('pekosoft:global-defaults-change'")), context);
-  return { context, nodes, storage, click: key => node(key).events.click() };
+  return { context, nodes, storage, timers, windowEvents, click: key => node(key).events.click() };
 }
 
 test('One selects any meter independently of All toggles and cannot deselect it', () => {
@@ -118,16 +128,16 @@ test('Visualizer markup contains one module, meter tabs and footer controls', ()
   assert.equal((php.match(/id="tool-single-next-button"/g) || []).length, 1);
   const footer = php.slice(php.indexOf('<div class="module-footer'));
   assert.doesNotMatch(php, /id="bpm"|visualizer-bpm-inline/);
-  assert.equal((php.match(/id="toggle-play-button"/g) || []).length, 1);
-  assert.match(php, /id="toggle-play-button"[\s\S]*?<\/button>\s*<button id="tool-single-next-button"/);
-  assert.doesNotMatch(footer, /id="toggle-play-button"/);
-  for (const id of ['toggle-cross-button', 'toggle-mask-button', 'toggle-title-button', 'reset-button']) {
+  assert.equal((php.match(/id="tool-single-play-button"/g) || []).length, 1);
+  assert.match(php, /id="tool-single-play-button"[\s\S]*?<\/button>\s*<button id="tool-single-next-button"/);
+  assert.doesNotMatch(footer, /id="tool-single-play-button"/);
+  for (const id of ['toggle-play-button', 'toggle-cross-button', 'toggle-mask-button', 'toggle-title-button', 'reset-button']) {
     assert.ok(footer.includes(`id="${id}"`), id);
   }
   assert.match(footer, /#selected/);
 });
 
-test('Play toggles animations in both view modes without advancing the selected meter', () => {
+test('BPM toggles animations in both view modes without advancing the selected meter', () => {
   const { context, nodes, click, storage } = renderer();
   vm.runInContext(`
     let started = 0, stopped = 0, updated = 0;
@@ -145,6 +155,46 @@ test('Play toggles animations in both view modes without advancing the selected 
   click('toggle-play-button');
   assert.equal(nodes.get('toggle-play-button').classList.contains('button-on'), false);
   assert.equal(vm.runInContext('started + stopped + updated', context), 4);
+});
+
+test('Play cycles meters immediately and every 10 seconds independently of BPM animation', () => {
+  const { context, nodes, click, storage, timers, windowEvents } = renderer();
+  const play = nodes.get('tool-single-play-button');
+  click('toggle-clock-button');
+  click('tool-single-play-button');
+  assert.equal(storage.get('visualizer.single_meter'), 'cake');
+  assert.equal(play.attributes['aria-pressed'], 'true');
+  assert.equal(timers.size, 1);
+  const timer = [...timers.values()][0];
+  assert.equal(timer.delay, 10000);
+  for (const name of names.slice(2).concat('clock')) {
+    timer.callback();
+    assert.equal(storage.get('visualizer.single_meter'), name);
+  }
+  assert.equal(vm.runInContext('isPaused', context), true);
+  click('tool-single-next-button');
+  assert.equal(storage.get('visualizer.single_meter'), 'cake');
+  assert.equal(timers.size, 1);
+  click('tool-single-play-button');
+  assert.equal(timers.size, 0);
+  assert.equal(play.attributes['aria-pressed'], 'false');
+  click('tool-single-play-button');
+  click('toggle-clock-button');
+  assert.equal(timers.size, 0);
+  click('tool-single-play-button');
+  click('tool-mode-all-button');
+  assert.equal(timers.size, 0);
+  assert.equal(play.disabled, true);
+  click('tool-single-play-button');
+  assert.equal(timers.size, 0);
+  click('tool-mode-single-button');
+  assert.equal(play.disabled, false);
+  click('tool-single-play-button');
+  windowEvents.pagehide();
+  assert.equal(timers.size, 0);
+  assert.match(source, /resetButton\.addEventListener[\s\S]*applyMeterPlay\(false\)/);
+  const shortcuts = JSON.parse(fs.readFileSync(path.join(root, 'data', 'tool_shortcuts.json'), 'utf8'));
+  assert.equal(shortcuts.visualizer.bindings.find(([key]) => key === 'P')[1], '#tool-single-play-button');
 });
 
 test('Visualizer uses global BPM only, including defaults and Reset', () => {

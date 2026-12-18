@@ -266,7 +266,7 @@
   },
   "visualizer": {
     "bindings": [
-      ["P", "#toggle-play-button", "Play or pause the visualization", ["Instrument|Play"]],
+      ["P", "#tool-single-play-button", "Start or stop cycling meters", ["Instrument|Play"]],
       ["N", "#tool-single-next-button", "Next meter in One mode", ["Instrument|Next"]]
     ]
   }

@@ -81,7 +81,7 @@
             </svg>
             <span class="button-text">Blink</span>
           </button>
-          <button id="toggle-play-button" class="square" title="Toggle play">
+          <button id="tool-single-play-button" class="square" title="Start cycling meters" aria-pressed="false">
             <svg class="icons">
               <use href="/icons.svg#play" />
             </svg>
@@ -182,6 +182,13 @@
           <use href="/icons.svg#selected" />
         </svg>
         <span class="button-text">One</span>
+      </button>
+
+      <button id="toggle-play-button" class="square" title="Toggle BPM animation" aria-pressed="false">
+        <svg class="icons">
+          <use href="/icons.svg#bpm" />
+        </svg>
+        <span class="button-text">BPM</span>
       </button>
 
       <button id="toggle-cross-button" class="square" title="Toggle crosshair">

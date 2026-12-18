@@ -14,7 +14,7 @@
   </svg>
   <div class="justify">
     <h1>Instrument <span class="object">module</span></h1>
-    Grid mode shows sequencer hits or the selected Playlist recording. While recording, the playhead follows the recording position from the first step, and captured hits appear as they are played with their exact timing. Recording starts after Count-in, or immediately when Count-in is Off; waiting before the first hit leaves that time empty. During loop recording, overwritten hits disappear as the recording cursor passes them. Each row controls one drum voice, with eight steps per bank. Longer recordings use additional banks; scroll Instrument to reach them. Click or tap an empty position to add a hit. Click or tap an existing hit to remove it. Use each voice’s Volume control to adjust its level. Drag a hit to change its timing or move it to another voice row. Arrow keys move a focused hit; Delete removes it. Adding, painting, changing, moving, removing and clearing hits keeps playback running without restarting its timing. Changes can be undone and redone during playback. Hit editing is unavailable during Count-in and recording. Pad mode fills Instrument with drum pads for freeform playing. Kick, Snare, Hi-hat and Perc are shown by default.
+    Grid mode shows sequencer hits or the selected Playlist recording. While recording, the playhead follows the recording position from the first step, and captured hits appear as they are played with their exact timing. Recording starts after Count-in, or immediately when Count-in is Off; waiting before the first hit leaves that time empty. During loop recording, overwritten hits disappear as the recording cursor passes them. Each row controls one drum voice, with eight steps per bank. Longer recordings use additional banks; scroll Instrument to reach them. Click or tap an empty position to add a hit. Click or tap an existing hit to remove it. Use each voice’s Volume control to adjust its level. Drag a hit to change its timing or move it to another voice row. Arrow keys move a focused hit; Delete removes it. Adding, painting, changing, moving, removing and clearing hits keeps playback running without restarting its timing. Changes can be undone and redone during playback. Hit editing is unavailable during Count-in and recording. Pad mode fills Instrument with drum pads for freeform playing. Kit mode arranges those same playable sounds as seen from the drummer’s seat. Kick, Snare, Hi-hat and Perc are shown by default.
   </div>
 </div>
 
@@ -37,8 +37,18 @@
     In Instrument → More, use Basic for Kick, Snare, Hi-hat and Perc, All for all thirteen pads, Cymbals for both hi-hats, Crash, Ride, Splash and Ride Crown, or Drums for Kick, Snare, Clap, Low tom and Snare Rim. The presets change which pads are visible, not the pattern or sounds. The last preset you chose stays highlighted when you change individual pads. Use Pads to show or hide any pad individually. Keep at least one pad visible. With Instrument focused, use <kbd>A</kbd> for Clap, <kbd>S</kbd> for Low tom, <kbd>G</kbd> for Open hi-hat, <kbd>L</kbd> for Crash and <kbd>Ø</kbd> for Ride (<kbd>;</kbd> on keyboards without Ø). Use <kbd>E</kbd> for Sticks, <kbd>U</kbd> for Splash, <kbd>I</kbd> for Ride Crown and <kbd>O</kbd> for Snare Rim. Ride Crown is the ride bell; Snare Rim is a rimshot. An unpaired pad fills the bottom row. Hiding a pad does not mute its existing hits; show it again to edit or mute them. <span class="default">Default: Kick, Snare, Hi-hat and Perc visible.</span>
 
     <h1>Mode <span class="object">button</span></h1>
-    Switches between Grid sequencing and Pad performance. Press a pad to play its voice, or use its assigned keyboard key. Record captures pad hits with their timing and voice settings. Switching modes preserves the pattern, voice settings and playback state. <span class="default">Default: Pad.</span>
+    Cycles through Pad, Grid and Kit. Kit uses the same Pad selection, sounds and keyboard shortcuts. Moving between views does not change panning. Press a pad to play its voice, or use its assigned keyboard key. Record captures pad hits with their timing and voice settings. Switching modes preserves the pattern, voice settings and playback state. <span class="default">Default: Pad.</span>
   </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#arrows"></use></svg>
+  <div class="justify"><h1>Arrange kit <span class="object">button</span></h1>In Kit, turns on editing so you can drag a drum or cymbal instead of playing it. Use the arrow keys on a focused piece to move it. The layout is saved in this browser. Turn Arrange off to play again.</div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#reset"></use></svg>
+  <div class="justify"><h1>Reset kit layout <span class="object">button</span></h1>While arranging, restores the original positions without changing sounds, panning or patterns.</div>
 </div>
 
 <div class="feature-row border">
@@ -47,7 +57,7 @@
   </svg>
   <div class="justify">
     <h1>Blink <span class="object">button</span></h1>
-    Toggles brief feedback on drum voice buttons when played manually, by the sequencer or during recording playback. Works in Grid and Pad modes, including the selected voice. Repeated hits keep feedback active until the last hit's feedback ends. <span class="default">Default: off.</span>
+    Toggles brief feedback on drum voice buttons when played manually, by the sequencer or during recording playback. Works in Grid, Pad and Kit modes, including the selected voice. Repeated hits keep feedback active until the last hit's feedback ends. <span class="default">Default: off.</span>
   </div>
 </div>
 
@@ -57,7 +67,7 @@
   </svg>
   <div class="justify">
     <h1>Voice <span class="object">buttons</span></h1>
-    Play and select kick, snare, hi-hat or percussion. Percussion produces a short maraca-like rattle. Use <kbd>D</kbd> or <kbd>1</kbd> for kick, <kbd>F</kbd> or <kbd>2</kbd> for snare, <kbd>J</kbd> or <kbd>3</kbd> for hi-hat, and <kbd>K</kbd> or <kbd>4</kbd> for percussion. These keys work in Grid and Pad modes unless Shortcuts is turned off in Settings. They work while a button has focus, but not while editing a field. Each key press plays one hit; holding a key does not repeat. Record captures keyboard hits in the same way as pad presses.
+    Play and select kick, snare, hi-hat or percussion. Percussion produces a short maraca-like rattle. Use <kbd>D</kbd> or <kbd>1</kbd> for kick, <kbd>F</kbd> or <kbd>2</kbd> for snare, <kbd>J</kbd> or <kbd>3</kbd> for hi-hat, and <kbd>K</kbd> or <kbd>4</kbd> for percussion. These keys work in Grid, Pad and Kit modes unless Shortcuts is turned off in Settings. They work while a button has focus, but not while editing a field. Each key press plays one hit; holding a key does not repeat. Record captures keyboard hits in the same way as pad presses.
   </div>
 </div>
 

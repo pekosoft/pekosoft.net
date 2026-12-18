@@ -23,9 +23,17 @@
       <div id="sequencer-grid" class="sequencer-grid pad-mode" role="group" aria-label="Four drum pads"></div>
     </div>
     <div class="module-footer wrapper colored">
-      <button id="mode-button" class="square button-on" title="Switch to grid" aria-label="Mode" aria-pressed="true" aria-controls="sequencer-grid">
+      <button id="mode-button" class="square button-on" title="Pad mode. Switch to Grid." aria-label="Pad mode. Switch to Grid." data-help-entry="Mode" aria-controls="sequencer-grid">
         <svg class="icons" role="img"><use href="/icons.svg#drum_machine" /></svg>
         <span class="button-text">Mode</span>
+      </button>
+      <button id="kit-arrange-button" class="square" type="button" title="Arrange kit pieces" aria-label="Arrange kit" aria-pressed="false" data-help-entry="Arrange kit" hidden>
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#arrows" /></svg>
+        <span class="button-text">Arrange</span>
+      </button>
+      <button id="kit-reset-button" class="square" type="button" title="Restore the default kit layout" aria-label="Reset kit layout" data-help-entry="Reset kit layout" hidden>
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#reset" /></svg>
+        <span class="button-text">Reset kit</span>
       </button>
       <button id="blink-button" class="square" title="Toggle blink" aria-pressed="false">
         <svg class="icons" role="img"><use href="/icons.svg#blink" /></svg>

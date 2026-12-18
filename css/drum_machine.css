@@ -431,3 +431,71 @@ td.history-col-label {
 }
 
 /* END OF FILE */
+
+/* Kit uses the same voice triggers as Pad, arranged from the drummer's seat. */
+.sequencer-grid.kit-mode {
+  min-block-size: 256px;
+  block-size: 100%;
+  background: var(--black);
+}
+
+.kit-mode .sequence-bank[data-bank="0"] {
+  display: block;
+  inline-size: min(100%, 884px);
+  block-size: 100%;
+  min-block-size: 0;
+  margin-inline: auto;
+  background: var(--black);
+  container-type: size;
+}
+
+.kit-mode .sequence-bank[data-bank="0"] > .voice-trigger {
+  position: absolute;
+  --kit-diameter: max(34px, min(calc(var(--kit-size) * 1cqi), calc(var(--kit-size) * 1.42cqb)));
+  --kit-radius: calc(var(--kit-diameter) / 2);
+  left: clamp(var(--kit-radius), var(--kit-user-x, var(--kit-x)), calc(100% - var(--kit-radius)));
+  top: clamp(var(--kit-radius), var(--kit-user-y, var(--kit-y)), calc(100% - var(--kit-radius)));
+  transform: translate(-50%, -50%);
+  inline-size: var(--kit-diameter);
+  block-size: auto;
+  aspect-ratio: 1;
+  border: 4px solid var(--grey2);
+  border-radius: 50%;
+  background: var(--grey1);
+  color: var(--white);
+}
+
+.kit-mode .sequence-bank[data-bank="0"] > .voice-trigger:is(:hover, .selected-voice) {
+  border-color: var(--white);
+}
+
+.kit-mode .sequence-bank[data-bank="0"] > .voice-trigger.voice-hit {
+  border-color: var(--color1);
+  background: var(--color1);
+  color: var(--black);
+}
+
+.kit-mode .voice-trigger .voice-icon { width: 58%; height: 58%; }
+.kit-mode .voice-shortcut { display: none; }
+
+.kit-mode [data-voice="kick"]       { --kit-x: 51%; --kit-y: 39%; --kit-size: 23; }
+.kit-mode [data-voice="snare"]      { --kit-x: 39%; --kit-y: 66%; --kit-size: 18; }
+.kit-mode [data-voice="hat"]        { --kit-x: 22%; --kit-y: 46%; --kit-size: 15; }
+.kit-mode [data-voice="perc"]       { --kit-x: 86%; --kit-y: 70%; --kit-size: 12; }
+.kit-mode [data-voice="clap"]       { --kit-x: 24%; --kit-y: 86%; --kit-size: 12; }
+.kit-mode [data-voice="tom"]        { --kit-x: 72%; --kit-y: 57%; --kit-size: 17; }
+.kit-mode [data-voice="open_hat"]   { --kit-x: 9%;  --kit-y: 35%; --kit-size: 12; }
+.kit-mode [data-voice="crash"]      { --kit-x: 16%; --kit-y: 15%; --kit-size: 16; }
+.kit-mode [data-voice="ride"]       { --kit-x: 75%; --kit-y: 20%; --kit-size: 20; }
+.kit-mode [data-voice="sticks"]     { --kit-x: 11%; --kit-y: 68%; --kit-size: 12; }
+.kit-mode [data-voice="splash"]     { --kit-x: 41%; --kit-y: 12%; --kit-size: 12; }
+.kit-mode [data-voice="ride_crown"] { --kit-x: 89%; --kit-y: 38%; --kit-size: 12; }
+.kit-mode [data-voice="snare_rim"]  { --kit-x: 58%; --kit-y: 81%; --kit-size: 13; }
+
+.kit-mode .sequence-bank[data-bank="0"] > :is([data-voice="hat"], [data-voice="open_hat"], [data-voice="crash"], [data-voice="ride"], [data-voice="splash"], [data-voice="ride_crown"]) {
+  border-style: double;
+}
+
+.kit-arranging .voice-trigger { cursor: grab; }
+.kit-arranging .voice-trigger:active { cursor: grabbing; }
+#tool-container :is(#kit-arrange-button, #kit-reset-button)[hidden] { display: none; }

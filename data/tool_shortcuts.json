@@ -95,7 +95,7 @@
       ["X", "#stop-button", "Stop playback", ["Controls|Stop"]],
       ["R", "#record-button", "Start or stop recording", ["Controls|Record"]],
       ["L", "#loop-button", "Toggle Loop", ["Controls|Loop"]],
-      ["V", "#mode-button", "Switch between Grid and Pad", ["Instrument|Mode"]],
+      ["V", "#mode-button", "Switch between Pad, Grid and Kit", ["Instrument|Mode"]],
       ["T", "#tap-button", "Tap tempo", ["Controls|Tap"]],
       ["A", "#add-to-playlist-button", "Add to Playlist", ["Controls|Add to Playlist"]],
       ["S", "#save-wav-button", "Save WAV", ["Controls|Save"]],

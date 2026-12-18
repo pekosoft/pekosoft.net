@@ -1559,9 +1559,9 @@ test('Pad is the default for fresh, legacy and invalid saved modes', () => {
   }
 });
 
-test('Both modes survive save, reload, export and import while defaults restore Pad', () => {
+test('All three modes survive save, reload, export and import while defaults restore Pad', () => {
   const { machine, storage, api } = createMachine();
-  for (const mode of ['grid', 'pad']) {
+  for (const mode of ['grid', 'kit', 'pad']) {
     machine.state.mode = mode;
     machine.saveState();
     assert.equal(JSON.parse(storage.get('drum_machine.state')).mode, mode);
@@ -1585,7 +1585,7 @@ test('Mode toggles without changing patterns, voices or transport', () => {
   const pattern = JSON.stringify(machine.state.pattern);
   const voices = JSON.stringify(machine.state.voices);
   machine.bindEvents();
-  for (const mode of ['grid', 'pad']) {
+  for (const mode of ['grid', 'kit', 'pad']) {
     handlers['mode:click']();
     assert.equal(machine.state.mode, mode);
     assert.equal(JSON.parse(storage.get('drum_machine.state')).mode, mode);
@@ -1647,12 +1647,12 @@ test('Grid voice clicks and keyboard step editing keep their existing behavior',
   assert.equal(committed, true);
 });
 
-test('Letter and number shortcuts select and play each drum in both modes', () => {
+test('Letter and number shortcuts select and play each drum in all three modes', () => {
   const { machine } = createMachine();
   const hits = [];
   machine.selectVoice = voice => { machine.state.selectedVoice = voice; };
   machine.auditionVoice = voice => hits.push(voice);
-  for (const mode of ['grid', 'pad']) {
+  for (const mode of ['grid', 'kit', 'pad']) {
     machine.state.mode = mode;
     for (const [key, voice] of [
       ['d', 'kick'], ['f', 'snare'], ['j', 'hat'], ['k', 'perc'],
@@ -1670,7 +1670,7 @@ test('Letter and number shortcuts select and play each drum in both modes', () =
       assert.equal(prevented, true);
     }
   }
-  assert.equal(hits.length, 24);
+  assert.equal(hits.length, 36);
 });
 
 test('Drum shortcuts ignore editing, modifiers, repeats and handled events', () => {
@@ -1805,7 +1805,8 @@ test('Mode updates pattern control availability without changing the pattern or 
   machine.elements = {
     grid: { classList: { toggle() {} }, setAttribute() {} },
     mode: {
-      title: 'Switch to pad',
+      title: 'Grid mode. Switch to Kit.',
+      dataset: {},
       querySelector: () => icon,
       classList: { toggle: (...args) => mutations.push(args) },
       setAttribute: (...args) => mutations.push(args)
@@ -1820,13 +1821,13 @@ test('Mode updates pattern control availability without changing the pattern or 
   machine.renderGridHits = () => {};
   machine.updatePanel = () => {};
   const pattern = JSON.stringify(machine.state.pattern);
-  for (const mode of ['grid', 'pad', 'grid', 'pad']) {
+  for (const mode of ['grid', 'kit', 'pad', 'grid']) {
     machine.state.mode = mode;
     machine.updateGrid();
-    assert.equal(machine.elements.random.disabled, mode === 'pad');
-    assert.equal(machine.elements.clear.disabled, mode === 'pad');
-    assert.equal(iconHref, mode === 'pad' ? '/icons.svg#drum_machine' : '/icons.svg#view_grid');
-    assert.equal(machine.elements.mode.title, mode === 'pad' ? 'Switch to grid' : 'Switch to pad');
+    assert.equal(machine.elements.random.disabled, mode !== 'grid');
+    assert.equal(machine.elements.clear.disabled, mode !== 'grid');
+    assert.equal(iconHref, {pad: '/icons.svg#drum_machine', grid: '/icons.svg#view_grid', kit: '/icons.svg#snare'}[mode]);
+    assert.equal(machine.elements.mode.title, {pad: 'Pad mode. Switch to Grid.', grid: 'Grid mode. Switch to Kit.', kit: 'Kit mode. Switch to Pad.'}[mode]);
     const count = mutations.length;
     for (const voice of ['kick', 'snare', 'hat', 'perc']) machine.selectVoice(voice);
     assert.equal(mutations.length, count);

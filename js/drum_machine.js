@@ -24,6 +24,8 @@
   const PAN_LAYOUT_VERSION = 1;
   const PLAYLIST_STORAGE_KEY = "drum_machine.playlist";
   const STEP_COUNT = 16;
+  const INSTRUMENT_MODES = ["pad", "grid", "kit"];
+  const KIT_LAYOUT_KEY = "drum_machine.kit_layout";
   const SCHEDULE_AHEAD_SEC = 0.1;
   const SCHEDULER_DELAY_MS = 25;
   const TIMELINE_WINDOW_MS = 8000;
@@ -293,6 +295,18 @@
       ? remainder / first : 1 + (remainder - first) / (straight * (1 - swing / 100)));
   }
 
+  function loadKitLayout() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(KIT_LAYOUT_KEY) || "{}");
+      return Object.fromEntries(VOICES.flatMap(({ id }) => {
+        const position = saved?.[id];
+        return Number.isFinite(position?.x) && Number.isFinite(position?.y)
+          ? [[id, { x: Math.max(0, Math.min(100, position.x)), y: Math.max(0, Math.min(100, position.y)) }]]
+          : [];
+      }));
+    } catch (_) { return {}; }
+  }
+
   function createDefaultState() {
     const globalBpm = Number.parseFloat(localStorage.getItem("global.default_bpm"));
     return {
@@ -338,7 +352,7 @@
     });
 
     return {
-      mode: ["grid", "pad"].includes(raw.mode) ? raw.mode : defaults.mode,
+      mode: INSTRUMENT_MODES.includes(raw.mode) ? raw.mode : defaults.mode,
       optionalVoices,
       hiddenCoreVoices,
       padPreset: PAD_PRESETS.some(({ id }) => id === raw.padPreset) ? raw.padPreset : defaults.padPreset,
@@ -506,6 +520,9 @@
   class DrumMachine {
     constructor() {
       this.state = loadState();
+      this.kitLayout = loadKitLayout();
+      this.kitArranging = false;
+      this.kitDrag = null;
       this.timelineBright = localStorage.getItem("drum_machine.timeline_bright") === null
         ? (window.PekoBrightGuides?.getGlobal() || false)
         : localStorage.getItem("drum_machine.timeline_bright") === "true";
@@ -553,6 +570,8 @@
       this.elements = {
         grid: document.getElementById("sequencer-grid"),
         mode: document.getElementById("mode-button"),
+        kitArrange: document.getElementById("kit-arrange-button"),
+        kitReset: document.getElementById("kit-reset-button"),
         blink: document.getElementById("blink-button"),
         snap: document.getElementById("snap-button"),
         play: document.getElementById("play-button"),
@@ -1336,7 +1355,7 @@
       const existing = new Map([...this.elements.grid.querySelectorAll(".grid-hit")]
         .map((button) => [button.dataset.hit, button]));
       const shown = new Set(visibleVoices(this.state.optionalVoices, this.state.hiddenCoreVoices).map(({ id }) => id));
-      const hits = this.state.mode === "pad" ? [] : this.getGridHits().filter(({ voice }) => shown.has(voice));
+      const hits = this.state.mode === "grid" ? this.getGridHits().filter(({ voice }) => shown.has(voice)) : [];
       const keys = new Set(hits.map((hit) => hit.key));
       existing.forEach((button, key) => {
         if (!keys.has(key)) button.remove();
@@ -1580,6 +1599,7 @@
           trigger.title = `Play ${label.toLowerCase()} (${keys.join(" / ")})`;
           trigger.setAttribute("aria-label", trigger.title);
           trigger.setAttribute("aria-keyshortcuts", [...keys, ...(alternateKey ? [alternateKey] : [])].join(" ").toLowerCase());
+          if (bankIndex === 0 && this.kitLayout?.[id]) this.paintKitPosition(trigger, this.kitLayout[id]);
           bank.appendChild(trigger);
 
           const mute = document.createElement("button");
@@ -1607,11 +1627,103 @@
       }
     }
 
+    paintKitPosition(button, position) {
+      for (const axis of ["x", "y"]) {
+        const variable = "--kit-user-" + axis;
+        if (position) button.style.setProperty(variable, position[axis] + "%");
+        else button.style.removeProperty(variable);
+      }
+    }
+
+    saveKitLayout() {
+      try {
+        localStorage.setItem(KIT_LAYOUT_KEY, JSON.stringify(this.kitLayout));
+      } catch (error) {
+        this.reportStorageError("Kit layout", error);
+      }
+    }
+
+    setKitArranging(enabled) {
+      if (!enabled && this.kitDrag) this.finishKitDrag(this.kitDrag.pointerId, false);
+      this.kitArranging = enabled;
+      this.updateKitControls();
+    }
+
+    updateKitControls() {
+      const kit = this.state.mode === "kit";
+      const arranging = kit && this.kitArranging;
+      this.elements.grid.classList.toggle("kit-arranging", Boolean(arranging));
+      const { kitArrange, kitReset } = this.elements;
+      if (kitArrange) {
+        kitArrange.hidden = !kit;
+        kitArrange.setAttribute("aria-pressed", String(Boolean(arranging)));
+        kitArrange.classList.toggle("button-on", Boolean(arranging));
+      }
+      if (kitReset) kitReset.hidden = !arranging;
+    }
+
+    kitPoint(button, x, y) {
+      const bank = button.closest(".sequence-bank").getBoundingClientRect();
+      const size = button.getBoundingClientRect();
+      const clampAxis = (value, origin, total, half) =>
+        Math.round(1000 * Math.min(1 - half / total, Math.max(half / total, (value - origin) / total))) / 10;
+      return {
+        x: clampAxis(x, bank.left, bank.width, size.width / 2),
+        y: clampAxis(y, bank.top, bank.height, size.height / 2)
+      };
+    }
+
+    startKitDrag(button, event) {
+      if (this.kitDrag) return;
+      event.preventDefault();
+      button.focus({ preventScroll: true });
+      const rect = button.getBoundingClientRect();
+      this.kitDrag = { button, pointerId: event.pointerId, x: rect.left + rect.width / 2 - event.clientX,
+        y: rect.top + rect.height / 2 - event.clientY, position: null };
+      this.elements.grid.setPointerCapture?.(event.pointerId);
+    }
+
+    moveKitDrag(event) {
+      const drag = this.kitDrag;
+      if (!drag || drag.pointerId !== event.pointerId) return;
+      drag.position = this.kitPoint(drag.button, event.clientX + drag.x, event.clientY + drag.y);
+      this.paintKitPosition(drag.button, drag.position);
+    }
+
+    finishKitDrag(pointerId, commit) {
+      const drag = this.kitDrag;
+      if (!drag || drag.pointerId !== pointerId) return;
+      this.kitDrag = null;
+      if (commit && drag.position) {
+        this.kitLayout[drag.button.dataset.voice] = drag.position;
+        this.saveKitLayout();
+      } else this.paintKitPosition(drag.button, this.kitLayout[drag.button.dataset.voice]);
+      if (this.elements.grid.hasPointerCapture?.(pointerId)) this.elements.grid.releasePointerCapture(pointerId);
+    }
+
     bindEvents() {
-      this.elements.mode.addEventListener("click", () => {
-        this.state.mode = this.state.mode === "grid" ? "pad" : "grid";
+      this.elements.mode.addEventListener("click", (event = {}) => {
+        if (event.ctrlKey || event.metaKey) return;
+        if (this.kitArranging) this.setKitArranging(false);
+        this.state.mode = INSTRUMENT_MODES[(INSTRUMENT_MODES.indexOf(this.state.mode) + 1) % INSTRUMENT_MODES.length];
         this.saveAndRender();
       });
+      this.elements.kitArrange?.addEventListener("click", event => {
+        if (event.ctrlKey || event.metaKey || this.state.mode !== "kit") return;
+        this.setKitArranging(!this.kitArranging);
+      });
+      this.elements.kitReset?.addEventListener("click", event => {
+        if (event.ctrlKey || event.metaKey || !this.kitArranging) return;
+        if (this.kitDrag) this.finishKitDrag(this.kitDrag.pointerId, false);
+        this.kitLayout = {};
+        this.elements.grid.querySelectorAll('.sequence-bank[data-bank="0"] > .voice-trigger')
+          .forEach(button => this.paintKitPosition(button, null));
+        this.saveKitLayout();
+      });
+      this.elements.grid.addEventListener("pointermove", event => this.moveKitDrag(event));
+      this.elements.grid.addEventListener("pointerup", event => this.finishKitDrag(event.pointerId, true));
+      this.elements.grid.addEventListener("pointercancel", event => this.finishKitDrag(event.pointerId, false));
+      this.elements.grid.addEventListener("lostpointercapture", event => this.finishKitDrag(event.pointerId, false));
       this.elements.blink.addEventListener("click", () => {
         this.state.blink = !this.state.blink;
         this.saveState();
@@ -1803,7 +1915,11 @@
 
     handleGridPointerDown(event) {
       const trigger = event.target.closest(".voice-trigger");
-      if (this.state.mode === "pad" && trigger && event.button === 0) {
+      if (this.state.mode === "kit" && this.kitArranging) {
+        if (trigger && event.button === 0 && !event.ctrlKey && !event.metaKey) this.startKitDrag(trigger, event);
+        return;
+      }
+      if (this.state.mode !== "grid" && trigger && event.button === 0) {
         event.preventDefault();
         this.selectVoice(trigger.dataset.voice);
         this.auditionVoice(trigger.dataset.voice);
@@ -1901,7 +2017,8 @@
     handleGridClick(event) {
       const trigger = event.target.closest(".voice-trigger");
       if (trigger) {
-        if (this.state.mode === "pad" && event.detail !== 0) return;
+        if (this.state.mode === "kit" && this.kitArranging) return;
+        if (this.state.mode !== "grid" && (event.detail !== 0 || event.pointerType)) return;
         this.selectVoice(trigger.dataset.voice);
         this.auditionVoice(trigger.dataset.voice);
         return;
@@ -1918,6 +2035,21 @@
     }
 
     handleGridKeyDown(event) {
+      if (this.state.mode === "kit" && this.kitArranging) {
+        const button = event.target.closest(".voice-trigger");
+        const direction = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
+        if (button && direction && !event.ctrlKey && !event.metaKey && !event.altKey) {
+          event.preventDefault();
+          const rect = button.getBoundingClientRect();
+          const step = event.shiftKey ? 20 : 8;
+          const position = this.kitPoint(button, rect.left + rect.width / 2 + step * direction[0],
+            rect.top + rect.height / 2 + step * direction[1]);
+          this.kitLayout[button.dataset.voice] = position;
+          this.paintKitPosition(button, position);
+          this.saveKitLayout();
+        }
+        return;
+      }
       const hitButton = event.target.closest(".grid-hit");
       if (hitButton && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Delete", "Backspace", "Enter", " "].includes(event.key)) {
         event.preventDefault();
@@ -3059,6 +3191,7 @@
     }
 
     reset() {
+      if (this.kitArranging) this.setKitArranging(false);
       this.stopAll(true);
       localStorage.removeItem(STORAGE_KEY);
       localStorage.removeItem(TIMELINE_RULERS_KEY);
@@ -3300,14 +3433,21 @@
     }
 
     updateGrid() {
-      const isPadMode = this.state.mode === "pad";
-      const modeLabel = isPadMode ? "Switch to grid" : "Switch to pad";
-      this.elements.grid.classList.toggle("pad-mode", isPadMode);
+      const mode = this.state.mode;
+      const isKitMode = mode === "kit";
+      const isPerformance = mode !== "grid";
+      const labels = { pad: "Pad", grid: "Grid", kit: "Kit" };
+      const nextMode = INSTRUMENT_MODES[(INSTRUMENT_MODES.indexOf(mode) + 1) % INSTRUMENT_MODES.length];
+      const modeLabel = `${labels[mode]} mode. Switch to ${labels[nextMode]}.`;
+      this.elements.grid.classList.toggle("pad-mode", isPerformance);
+      this.elements.grid.classList.toggle("kit-mode", isKitMode);
+      if (!isKitMode && this.kitArranging) this.setKitArranging(false);
+      else this.updateKitControls();
       this.elements.grid.classList.toggle("hit-grid", true);
       const recording = this.getGridRecording();
       const voices = visibleVoices(this.state.optionalVoices, this.state.hiddenCoreVoices);
       const visibleIds = new Set(voices.map(({ id }) => id));
-      this.elements.grid.setAttribute("aria-label", isPadMode ? `${voices.length} drum pads` : recording ? `${recording.name} hit editor` : "16-step drum sequencer");
+      this.elements.grid.setAttribute("aria-label", isKitMode ? `Drummer’s view, ${voices.length} kit pieces` : isPerformance ? `${voices.length} drum pads` : recording ? `${recording.name} hit editor` : "16-step drum sequencer");
       this.padPresetButtons?.forEach((button, id) => {
         const selected = this.state.padPreset === id;
         button.classList.toggle("button-on", selected);
@@ -3322,15 +3462,16 @@
       for (const option of this.elements.voiceSelect?.options || []) {
         option.hidden = option.disabled = !visibleIds.has(option.value);
       }
-      this.elements.random.disabled = isPadMode || this.isRecording || this.isCountingIn;
-      this.elements.clear.disabled = isPadMode || this.isRecording || this.isCountingIn;
+      this.elements.random.disabled = isPerformance || this.isRecording || this.isCountingIn;
+      this.elements.clear.disabled = isPerformance || this.isRecording || this.isCountingIn;
       const modeIcon = this.elements.mode.querySelector("use");
-      const modeIconHref = iconHref(isPadMode ? "drum_machine" : "view_grid");
-      if (modeIcon.getAttribute("href") !== modeIconHref) {
-        this.elements.mode.classList.toggle("button-on", isPadMode);
-        this.elements.mode.setAttribute("aria-pressed", String(isPadMode));
+      const modeIconHref = iconHref({ pad: "drum_machine", grid: "view_grid", kit: "snare" }[mode]);
+      if (modeIcon.getAttribute("href") !== modeIconHref) modeIcon.setAttribute("href", modeIconHref);
+      if (this.elements.mode.dataset.instrumentMode !== mode) {
+        this.elements.mode.classList.toggle("button-on", isPerformance);
+        this.elements.mode.dataset.instrumentMode = mode;
         this.elements.mode.title = modeLabel;
-        modeIcon.setAttribute("href", modeIconHref);
+        this.elements.mode.setAttribute("aria-label", modeLabel);
       }
 
       document.querySelectorAll(".step-button").forEach((button) => {

@@ -266,6 +266,7 @@ let snapNoteValue = normalizeSnapNoteValue(localStorage.getItem(STORAGE.snapNote
 let loopEnabled = localStorage.getItem(STORAGE.loop) === 'true';
 let playbackMode = playlistPlayback?.normalizeMode(localStorage.getItem(STORAGE.playbackMode), loopEnabled);
 if (playlistPlayback) loopEnabled = playbackMode === 'loop-one';
+let transitionPhase = 'tail';
 let bpmValue = (() => {
     const parsed = parseFloat(localStorage.getItem(STORAGE.bpm));
     return Number.isFinite(parsed) ? Math.max(1, Math.min(400, parsed)) : 120;
@@ -1453,7 +1454,6 @@ let mainAudioContext = new (window.AudioContext || window.webkitAudioContext)();
 let mainAnalyser = mainAudioContext.createAnalyser();
 mainAnalyser.fftSize = 2048;
 const playbackGain = mainAudioContext.createGain();
-const playlistTransitionGain = playlistPlayback ? mainAudioContext.createGain() : null;
 const inputGain = mainAudioContext.createGain();
 const postAnalyser = mainAudioContext.createAnalyser();
 const postAnalyserLeft = mainAudioContext.createAnalyser();
@@ -2188,7 +2188,7 @@ async function startPlaybackWithResponse() {
         await mainAudioContext.resume();
     }
 
-    const responseMode = getSelectedResponseMode();
+    const responseMode = playbackMode === 'transitions' ? 'instant' : getSelectedResponseMode();
     const targetVolume = getTargetVolumeLevel();
     const targetRate = getTargetPlaybackRate();
     const curveMode = getSelectedFadeCurve();
@@ -2220,7 +2220,7 @@ async function startPlaybackWithResponse() {
 async function pausePlaybackWithResponse() {
     const targetVolume = getTargetVolumeLevel();
     const targetRate = getTargetPlaybackRate();
-    const responseMode = getSelectedResponseMode();
+    const responseMode = playbackMode === 'transitions' ? 'instant' : getSelectedResponseMode();
     const curveMode = getSelectedFadeCurve();
 
     if (!hasLoadedAudioSource() || audioPlayer.paused || responseMode === 'instant') {
@@ -2257,7 +2257,7 @@ async function stopPlaybackWithResponse() {
 
     const targetVolume = getTargetVolumeLevel();
     const targetRate = getTargetPlaybackRate();
-    const responseMode = getSelectedResponseMode();
+    const responseMode = playbackMode === 'transitions' ? 'instant' : getSelectedResponseMode();
     const curveMode = getSelectedFadeCurve();
 
     const finalizeStop = () => {
@@ -2823,7 +2823,7 @@ function advancePlaylistPlayback() {
         audioPlayer.currentTime = 0;
         playButton.click();
     } else {
-        playPlaylistItem(next);
+        playPlaylistItem(next, { transitionHead: playbackMode === 'transitions' });
     }
     return true;
 }
@@ -2833,15 +2833,23 @@ function hasReachedPreviewLimit() {
         && audioPlayer.currentTime >= playlistPlayback.previewSeconds;
 }
 
-function syncPlaylistTransition() {
-    const now = mainAudioContext.currentTime;
-    const param = playlistTransitionGain.gain;
-    const envelope = playbackMode === 'transitions' && currentPlaylistItem && !audioPlayer.paused && !audioPlayer.ended
-        ? playlistPlayback.transitionEnvelope(mediaElement.duration, mediaElement.currentTime, mediaElement.playbackRate)
-        : { gain: 1, ramps: [] };
-    param.cancelScheduledValues(now);
-    param.setValueAtTime(envelope.gain, now);
-    for (const ramp of envelope.ramps) param.linearRampToValueAtTime(ramp.gain, now + ramp.delay);
+function applyTransitionCue() {
+    if (playbackMode !== 'transitions' || !currentPlaylistItem
+        || audioPlayer.paused || audioPlayer.ended || audioPlayer.seeking) return;
+    const position = audioPlayer.currentTime;
+    const hasNext = transitionPhase === 'head' && position >= playlistPlayback.transitionSeconds
+        && playlistPlayback.nextIndex(playbackMode, playlist, currentPlaylistItem) >= 0;
+    const cue = playlistPlayback.transitionCue(audioPlayer.duration, position, transitionPhase, hasNext);
+    if (!cue) return;
+    if (cue.stop) {
+        audioPlayer.pause();
+        playButton.classList.remove('button-on');
+        syncVisualFreeze();
+        transitionPhase = 'tail';
+        return;
+    }
+    if (cue.phase) transitionPhase = cue.phase;
+    if (Number.isFinite(cue.seek)) audioPlayer.currentTime = cue.seek;
 }
 
 function playPreviousPlaylistItem() {
@@ -2873,6 +2881,7 @@ stopButton.addEventListener('click', async () => {
         recordButton.click();
         return;
     }
+    transitionPhase = 'tail';
     await stopPlaybackWithResponse();
 });
 
@@ -2884,6 +2893,7 @@ audioPlayer.addEventListener('timeupdate', () => {
         playButton.classList.remove('button-on');
         syncVisualFreeze();
     }
+    applyTransitionCue();
     progressSlider.max = audioPlayer.duration || 0;
     progressSlider.value = audioPlayer.currentTime || 0;
     setDurationDisplay(audioPlayer.duration || 0);
@@ -2902,6 +2912,7 @@ audioPlayer.addEventListener('timeupdate', () => {
 });
 
 audioPlayer.addEventListener('loadedmetadata', () => {
+    applyTransitionCue();
     setDurationDisplay(audioPlayer.duration || 0);
     updateActionButtonStates();
     window.refreshMarkerModule?.();
@@ -2953,11 +2964,13 @@ bindKeyboardAction(volumeDecreaseButton, () => adjustVolume(-5));
 bindKeyboardAction(volumeIncreaseButton, () => adjustVolume(5));
 
 function setPlaylistPlaybackMode(value) {
-    playbackMode = playlistPlayback.normalizeMode(value);
+    const nextMode = playlistPlayback.normalizeMode(value);
+    if (nextMode !== playbackMode) transitionPhase = 'tail';
+    playbackMode = nextMode;
     localStorage.setItem(STORAGE.playbackMode, playbackMode);
     playbackModeSelect.value = playbackMode;
     setPlayerLoop(playbackMode === 'loop-one');
-    syncPlaylistTransition();
+    applyTransitionCue();
 }
 
 function setPlayerLoop(enabled) {
@@ -2971,11 +2984,7 @@ toggleLoop.addEventListener('click', () => {
     else setPlayerLoop(!loopEnabled);
 });
 playbackModeSelect?.addEventListener('change', () => setPlaylistPlaybackMode(playbackModeSelect.value));
-if (playlistTransitionGain) {
-    for (const event of ['playing', 'pause', 'seeking', 'seeked', 'ratechange', 'durationchange', 'emptied']) {
-        mediaElement.addEventListener(event, syncPlaylistTransition);
-    }
-}
+if (playlistPlayback) audioPlayer.addEventListener('play', applyTransitionCue);
 
 // Toggle sound (master output only; meters keep running)
 toggleSound.addEventListener('click', () => {
@@ -3569,8 +3578,7 @@ function connectAudioElement(element) {
         if (selectionLoopTransport) {
             // Media playback and sample-accurate loops share Volume, EQ, and meters.
             audioPlayerSource = mainAudioContext.createGain();
-            mediaSource.connect(playlistTransitionGain);
-            playlistTransitionGain.connect(audioPlayerSource);
+            mediaSource.connect(audioPlayerSource);
         } else if (videoSession) {
             const editGain = mainAudioContext.createGain();
             mediaSource.connect(editGain);
@@ -5461,7 +5469,7 @@ async function exportEditedVideo() {
     }
 }
 
-function playPlaylistItem(index, { autoplay = true, resume = null } = {}) {
+function playPlaylistItem(index, { autoplay = true, resume = null, transitionHead = false } = {}) {
     const item = resume?.item || playlist[index];
     if (!item?.file && !item?.preset && !resume?.file) {
         renderPlaylist();
@@ -5470,6 +5478,7 @@ function playPlaylistItem(index, { autoplay = true, resume = null } = {}) {
 
     currentPlaylistIndex = index;
     currentPlaylistItem = item;
+    transitionPhase = transitionHead ? 'head' : 'tail';
     renderPlaylist();
 
     if (isVideoPlayer) { void playVideoItem(item); return; }

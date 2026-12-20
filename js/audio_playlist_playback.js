@@ -2,6 +2,7 @@
 (() => {
     const modes = ['once', 'loop-one', 'loop-all', 'random', 'transitions', 'preview'];
     const previewSeconds = 10;
+    const transitionSeconds = 5;
 
     function normalizeMode(value, legacyLoop = false) {
         return modes.includes(value) ? value : legacyLoop ? 'loop-one' : 'once';
@@ -22,20 +23,14 @@
         return playable.find(index => index > current) ?? (mode === 'loop-all' ? playable[0] ?? -1 : -1);
     }
 
-    function transitionEnvelope(duration, position, rate) {
-        if (!Number.isFinite(duration) || duration <= 0 || !Number.isFinite(rate) || rate <= 0) {
-            return { gain: 1, ramps: [] };
-        }
-        const fade = Math.min(rate, duration / 2); // A one-second fade at any playback speed.
-        const tail = duration - fade;
-        const time = Math.min(duration, Math.max(0, position || 0));
-        const ramps = [];
-        const gain = Math.min(1, time / fade, (duration - time) / fade);
-        if (time < fade) ramps.push({ delay: (fade - time) / rate, gain: 1 });
-        if (time < tail && tail > fade) ramps.push({ delay: (tail - time) / rate, gain: 1 });
-        if (time < duration) ramps.push({ delay: (duration - time) / rate, gain: 0 });
-        return { gain, ramps };
+    function transitionCue(duration, position, phase, hasNext) {
+        if (!Number.isFinite(duration) || duration <= 0) return null;
+        const tailStart = Math.max(0, duration - transitionSeconds);
+        if (phase === 'tail') return position < tailStart ? { seek: tailStart } : null;
+        if (position < transitionSeconds) return null;
+        if (!hasNext) return { stop: true };
+        return { phase: 'tail', seek: position < tailStart ? tailStart : null };
     }
 
-    window.AudioPlaylistPlayback = { normalizeMode, nextIndex, previewSeconds, transitionEnvelope };
+    window.AudioPlaylistPlayback = { normalizeMode, nextIndex, previewSeconds, transitionSeconds, transitionCue };
 })();

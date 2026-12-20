@@ -46,12 +46,15 @@ test('Random never picks the current or an unavailable track or changes order', 
     assert.deepEqual(items, [first, missing, last, fourth]);
 });
 
-test('transitions fade at the ends, handle seeking and speed, and shorten for small clips', () => {
-    const envelope = (duration, position, rate) => JSON.parse(JSON.stringify(playback.transitionEnvelope(duration, position, rate)));
-    assert.deepEqual(envelope(5, 0.5, 1), { gain: 0.5, ramps: [
-        { delay: 0.5, gain: 1 }, { delay: 3.5, gain: 1 }, { delay: 4.5, gain: 0 }
-    ] });
-    assert.deepEqual(envelope(5, 4.5, 1), { gain: 0.5, ramps: [{ delay: 0.5, gain: 0 }] });
-    assert.deepEqual(envelope(2, 0, 2), { gain: 0, ramps: [{ delay: 0.5, gain: 1 }, { delay: 1, gain: 0 }] });
-    assert.deepEqual(envelope(NaN, 0, 1), { gain: 1, ramps: [] });
+test('Transitions cues the tail and skips the middle after each incoming opening', () => {
+    const cue = (...args) => JSON.parse(JSON.stringify(playback.transitionCue(...args)));
+    assert.equal(playback.transitionSeconds, 5);
+    assert.deepEqual(cue(14, 0, 'tail', true), { seek: 9 });
+    assert.equal(cue(14, 9, 'tail', true), null);
+    assert.equal(cue(14, 4.9, 'head', true), null);
+    assert.deepEqual(cue(14, 5.1, 'head', true), { phase: 'tail', seek: 9 });
+    assert.deepEqual(cue(14, 5.1, 'head', false), { stop: true });
+    assert.deepEqual(cue(8, 5.1, 'head', true), { phase: 'tail', seek: null });
+    assert.equal(cue(4, 0, 'tail', true), null);
+    assert.equal(cue(NaN, 0, 'tail', true), null);
 });

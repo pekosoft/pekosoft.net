@@ -211,7 +211,8 @@
         <div class="pair">
           <label for="playback-mode-select" title="Playlist playback mode">Playback:</label>
           <select id="playback-mode-select" data-help-entry="Playback">
-            <option value="once">Play Once</option>
+            <option value="once">Play One</option>
+            <option value="play-all">Play All</option>
             <option value="loop-one">Loop One</option>
             <option value="loop-all">Loop All</option>
             <option value="random">Random</option>

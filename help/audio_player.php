@@ -145,7 +145,7 @@
   </svg>
   <div class="justify">
     <h1>Loop <span class="object">button</span></h1>
-    Switches between Loop One and Play Once. Loop One repeats the selection, or the full track when nothing is selected. At normal speed, selection loops repeat at the exact audio boundary. At other speeds, playback preserves pitch and may not loop seamlessly. <span class="default">Default: off.</span>
+    Switches between Loop One and Play One. Loop One repeats the selection, or the full track when nothing is selected. At normal speed, selection loops repeat at the exact audio boundary. At other speeds, playback preserves pitch and may not loop seamlessly. <span class="default">Default: off.</span>
   </div>
 </div>
 
@@ -241,14 +241,15 @@
     <h1>Playback <span class="object">menu</span></h1>
     Changes how Audio Player moves through the displayed playlist. Changing the mode does not start paused playback.
     <ul>
-      <li><strong>Play Once:</strong> Play the current track and stop.</li>
+      <li><strong>Play One:</strong> Play the current track and stop.</li>
+      <li><strong>Play All:</strong> Play from the current track in playlist order and stop after the last playable track.</li>
       <li><strong>Loop One:</strong> Repeat the Timeline selection, or the current track if nothing is selected.</li>
       <li><strong>Loop All:</strong> Play in playlist order and return to the first playable track at the end.</li>
       <li><strong>Random:</strong> Pick a different playable track at each track end or when you press Next, without changing playlist order.</li>
       <li><strong>Transitions:</strong> Listen to the last 5 seconds of a track followed by the first 5 seconds of the next, without fades or overlap. Skip the middle of each track to audition the next join, and stop after the last track’s opening.</li>
       <li><strong>Preview:</strong> Play up to the first 10 seconds of each track in order. Stop at the end of the playlist.</li>
     </ul>
-    Automatic advance skips unavailable files and stops if the current track is not in the displayed playlist. The mode is saved in this browser. <span class="default">Default: Play Once.</span>
+    Automatic advance skips unavailable files and stops if the current track is not in the displayed playlist. The mode is saved in this browser. <span class="default">Default: Play One.</span>
   </div>
 </div>
 

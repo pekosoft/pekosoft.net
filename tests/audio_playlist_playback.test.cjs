@@ -15,6 +15,7 @@ test('mode defaults preserve legacy Loop and prefer explicit saved choices', () 
     assert.equal(playback.normalizeMode(null), 'once');
     assert.equal(playback.normalizeMode(null, true), 'loop-one');
     assert.equal(playback.normalizeMode('transitions', true), 'transitions');
+    assert.equal(playback.normalizeMode('play-all', true), 'play-all');
     assert.equal(playback.normalizeMode('invalid'), 'once');
 });
 
@@ -26,12 +27,12 @@ test('Loop All skips unavailable tracks, wraps, and repeats a one-track list', (
 });
 
 test('ordered modes stop at list end, and no mode advances a hidden track', () => {
-    for (const mode of ['preview', 'transitions']) {
+    for (const mode of ['play-all', 'preview', 'transitions']) {
         assert.equal(playback.nextIndex(mode, list, first), 2);
         assert.equal(playback.nextIndex(mode, list, last), -1);
     }
     for (const mode of ['once', 'loop-one']) assert.equal(playback.nextIndex(mode, list, first), -1);
-    for (const mode of ['loop-all', 'random', 'transitions', 'preview']) {
+    for (const mode of ['play-all', 'loop-all', 'random', 'transitions', 'preview']) {
         assert.equal(playback.nextIndex(mode, list, { file: {} }), -1);
     }
     assert.equal(playback.previewSeconds, 10);

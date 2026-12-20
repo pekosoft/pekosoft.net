@@ -1,6 +1,6 @@
 // Pekosoft Audio Player playlist playback policies.
 (() => {
-    const modes = ['once', 'loop-one', 'loop-all', 'random', 'transitions', 'preview'];
+    const modes = ['once', 'play-all', 'loop-one', 'loop-all', 'random', 'transitions', 'preview'];
     const previewSeconds = 10;
     const transitionSeconds = 5;
 
@@ -10,7 +10,7 @@
 
     function nextIndex(mode, items, currentItem, random = Math.random) {
         const current = items.indexOf(currentItem);
-        if (current < 0 || !['loop-all', 'random', 'transitions', 'preview'].includes(mode)) return -1;
+        if (current < 0 || !['play-all', 'loop-all', 'random', 'transitions', 'preview'].includes(mode)) return -1;
 
         const playable = items.reduce((indices, item, index) => {
             if (item?.file || item?.preset) indices.push(index);

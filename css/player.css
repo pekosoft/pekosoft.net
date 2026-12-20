@@ -445,6 +445,12 @@ td.col-name {
   white-space: nowrap;
 }
 
+.col-bpm {
+  width: 72px;
+  text-align: center;
+  white-space: nowrap;
+}
+
 .col-channels {
   width: 40px;
   text-align: center;

@@ -591,6 +591,9 @@
               <th class="col-name" title="Track name" data-column-icon="text">Name</th>
               <th class="col-waveform" title="Waveform preview" data-column-icon="waves">Waveform</th>
               <th class="col-duration" title="Track duration" data-column-icon="timer">Duration</th>
+              <?php if (!$isVideoPlayer): ?>
+              <th class="col-bpm" title="Track tempo in beats per minute" data-column-icon="bpm_calculator">BPM</th>
+              <?php endif; ?>
               <th class="col-channels" title="Audio channels" data-column-icon="two" data-column-name="Channels">Ch</th>
               <th class="col-size" title="File size" data-column-icon="weight">Size</th>
               <th class="col-type" title="File type" data-column-icon="notepad">Type</th>
@@ -603,7 +606,7 @@
           </tbody>
           <tfoot>
             <tr class="playlist-summary-row">
-              <td colspan="11">
+              <td colspan="<?= $isVideoPlayer ? 11 : 12 ?>">
                 <span class="playlist-summary-item">Tracks: <span id="playlist-total-tracks">0</span></span>
                 <span class="playlist-summary-item">Total duration: <span id="playlist-total-duration">00:00:000</span></span>
                 <span class="playlist-summary-item">Total bytes: <span id="playlist-total-bytes">0</span></span>
@@ -720,6 +723,7 @@
   <?php endif; ?>
   <?php if (!$isVideoPlayer): ?>
   <script src="/js/audio_playlist_playback.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/audio_playlist_playback.js'); ?>"></script>
+  <script src="/js/audio_playlist_tempo.js?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/audio_playlist_tempo.js') ?>"></script>
   <script src="/js/audio_selection_loop.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/audio_selection_loop.js'); ?>"></script>
   <?php endif; ?>
   <script src="/js/player.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/player.js'); ?>"></script>

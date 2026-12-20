@@ -628,6 +628,8 @@
     <h1>Playlist <span class="object">module</span></h1>
     Manages queued tracks and per-row actions. Playlist: Presets is the default view. Playlist: Custom holds your own tracks. Switching views does not interrupt playback. Previous and Next track follow the displayed playlist. Drag a column header edge to resize that column. On touchscreens, drag the right side of the header. Double-click or double-tap the edge to restore its default width.
     Modified and Added show the date and local time down to seconds.
+    The optional BPM column shows the tempo for each track. A BPM you type or tap in Controls takes priority over a tempo embedded in the file. A tilde marks a local estimate. If there is no tempo value or reliable estimate, the cell is blank. Hover over the BPM to see its source. Clear the BPM field to remove your override. The column never uses the player’s background BPM as a track value.
+    <br><br>
     Drop one or more audio files from Windows Explorer or another file manager onto Playlist to append them to Custom and play the first added track, just like Open files. Existing tracks are kept. Unsupported files are reported and skipped. Files stay local and are not uploaded.
   </div>
 </div>

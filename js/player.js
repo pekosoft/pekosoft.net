@@ -35,6 +35,7 @@ const openInAudioPlayerButton = document.getElementById('open-in-audio-player-bu
 const toggleLoop = document.getElementById('toggle-loop-button');
 const playbackModeSelect = document.getElementById('playback-mode-select');
 const playlistPlayback = isVideoPlayer ? null : window.AudioPlaylistPlayback;
+const playlistTempo = isVideoPlayer ? null : window.AudioPlaylistTempo;
 const toggleSound = document.getElementById('toggle-sound-button');
 const resetButton = document.getElementById('reset-button');
 const toggleInput = document.getElementById('toggle-input-button');
@@ -3073,26 +3074,49 @@ if (waveformColorButton) {
     });
 }
 
+function setTrackBpm(value, source = 'typed') {
+    const item = currentPlaylistItem;
+    if (!playlistTempo || !item || item.preset) {
+        setBpmValue(value);
+        return;
+    }
+    const manualBpm = playlistTempo.normalize(value);
+    if (manualBpm === null && String(value).trim()) {
+        setBpmValue(bpmValue, false);
+        return;
+    }
+    setBpmValue(manualBpm ?? item.taggedBpm ?? 120);
+    if (item.manualBpm === manualBpm && item.manualBpmSource === source) return;
+    item.manualBpm = manualBpm;
+    item.manualBpmSource = source;
+    savePlaylistMetadata(item, ['manualBpm', 'manualBpmSource']);
+    renderPlaylist();
+}
+
 const playerTapButton = document.getElementById('tap-button');
 if (playerTapButton) {
     const tapSession = window.PekoTapTempo.createSession();
-    let flashTimer;
+    let flashTimer, lastTrack;
     playerTapButton.addEventListener('click', () => {
+        if (lastTrack !== currentPlaylistItem) {
+            tapSession.reset();
+            lastTrack = currentPlaylistItem;
+        }
         const bpm = tapSession.tap();
         flashTimer = window.PekoTapTempo.flash(playerTapButton, flashTimer);
-        if (bpm > 0) setBpmValue(bpm);
+        if (bpm > 0) setTrackBpm(bpm, 'tap');
     });
 }
 
 if (bpmInput) {
     bpmInput.addEventListener('change', () => {
-        setBpmValue(bpmInput.value);
+        setTrackBpm(bpmInput.value);
     });
 
     bpmInput.addEventListener('keydown', (event) => {
         if (event.key === 'Enter') {
             event.preventDefault();
-            setBpmValue(bpmInput.value);
+            setTrackBpm(bpmInput.value);
         }
     });
 }
@@ -4951,7 +4975,7 @@ function updatePlaylistItemWaveform(item) {
             item.waveformLoadingProgress = 90;
             renderWaveformProgress();
             Object.assign(item, createPlaylistWaveformPreview(decoded));
-            const fields = ['waveformPeaks', 'waveformBandMix'];
+            const fields = ['waveformPeaks', 'waveformBandMix', ...readTrackTempo(item, sourceBuffer, decoded)];
             if (!Number.isFinite(item.duration) || item.duration <= 0) {
                 item.duration = decoded.duration;
                 fields.push('duration');
@@ -5131,6 +5155,26 @@ function addToPlaylist(files, { renderedAudio = null } = {}) {
     saveAddedPlaylistFiles(added);
 }
 
+function readTrackTempo(item, source, buffer, wavBpm) {
+    if (!playlistTempo || item.preset) return [];
+    const fields = [];
+    if (item.taggedBpm == null) {
+        const tagged = playlistTempo.tag(source, wavBpm === undefined ? window.AudioMarkers.parseAudioMarkers(source).bpm : wavBpm);
+        if (tagged !== null) {
+            item.taggedBpm = tagged;
+            fields.push('taggedBpm');
+        }
+    }
+    if (item.manualBpm == null && item.taggedBpm == null && item.estimatedBpm == null) {
+        const estimated = playlistTempo.estimate(buffer);
+        if (estimated !== null) {
+            item.estimatedBpm = estimated;
+            fields.push('estimatedBpm');
+        }
+    }
+    return fields;
+}
+
 function renderPlaylist() {
     playlistItems.innerHTML = '';
 
@@ -5191,6 +5235,14 @@ function renderPlaylist() {
         durationCell.className = 'col-duration';
         durationCell.textContent = item.duration ? formatDuration(item.duration) : '--:--:---';
 
+        const tempoCell = playlistTempo ? document.createElement('td') : null;
+        if (tempoCell) {
+            const tempo = playlistTempo.display(item);
+            tempoCell.className = 'col-bpm';
+            tempoCell.textContent = tempo.text;
+            tempoCell.title = tempo.title;
+        }
+
         const sizeCell = document.createElement('td');
 
         const channelsCell = document.createElement('td');
@@ -5248,6 +5300,7 @@ function renderPlaylist() {
         row.appendChild(nameCell);
         row.appendChild(waveformCell);
         row.appendChild(durationCell);
+        if (tempoCell) row.appendChild(tempoCell);
         row.appendChild(channelsCell);
         row.appendChild(sizeCell);
         row.appendChild(typeCell);
@@ -5484,6 +5537,8 @@ function playPlaylistItem(index, { autoplay = true, resume = null, transitionHea
     if (isVideoPlayer) { void playVideoItem(item); return; }
 
     beginPlayerWorkspace(item, resume?.state);
+    const storedBpm = item.manualBpm ?? item.taggedBpm;
+    if (storedBpm != null) setBpmValue(storedBpm);
     if (item.preset && !resume?.file) {
         playGeneratedTone(item, { autoplay, resumeState: resume?.state });
         return;
@@ -5551,9 +5606,10 @@ function playPlaylistItem(index, { autoplay = true, resume = null, transitionHea
                 item.duration = buffer.duration;
                 item.channels = buffer.numberOfChannels;
                 Object.assign(item, createPlaylistWaveformPreview(buffer));
-                savePlaylistMetadata(item, ['duration', 'channels', 'waveformPeaks', 'waveformBandMix']);
+                savePlaylistMetadata(item, ['duration', 'channels', 'waveformPeaks', 'waveformBandMix',
+                    ...readTrackTempo(item, arrayBuffer, buffer, parsedMarkers.bpm ?? null)]);
             }
-            if (!resume && Number.isFinite(parsedMarkers.bpm)) setBpmValue(parsedMarkers.bpm);
+            if (item.manualBpm != null || item.taggedBpm != null) setBpmValue(item.manualBpm ?? item.taggedBpm);
             drawStaticWaveform(buffer, resume?.state?.markers || item.markers || parsedMarkers.markers);
             displayFileInfo(sourceFile, buffer);
             if (resume) restorePlayerWorkspaceView(item, resume.state);
@@ -5676,6 +5732,7 @@ function normalizePlaylistMetadata(item, index = 0) {
         addedAt: Number.isFinite(item.addedAt) ? item.addedAt : 0,
         duration: Number.isFinite(item.duration) ? item.duration : null,
         channels: Number.isFinite(item.channels) ? item.channels : null,
+        ...(playlistTempo ? playlistTempo.fields(item) : {}),
         waveformPeaks: Array.isArray(item.waveformPeaks) ? item.waveformPeaks : null,
         waveformBandMix: Array.isArray(item.waveformBandMix) ? item.waveformBandMix : null,
         ...(item.mediaState === 'pending' || item.mediaState === 'stored' ? { mediaState: item.mediaState } : {})
@@ -5849,6 +5906,7 @@ function exportPlaylistAsJSON() {
         addedAt: item.addedAt,
         duration: item.duration,
         channels: item.channels,
+        ...(playlistTempo ? playlistTempo.fields(item) : {}),
         waveformPeaks: Array.isArray(item.waveformPeaks) ? item.waveformPeaks : null,
         waveformBandMix: Array.isArray(item.waveformBandMix) ? item.waveformBandMix : null
     }));

@@ -22,7 +22,7 @@ test("Tap averages the latest six hits and starts fresh after two seconds", () =
   assert.equal(tap.tap(7000), 0);
 });
 
-test("Audio Player Tap and T update its existing BPM setter", () => {
+test("Audio Player Tap and T save tapped BPM and reset timing between tracks", () => {
   const php = read("tools/audio_player.php");
   assert.match(php, /if \(!\$isVideoPlayer\): \?>\s*<button id="tap-button"/);
   const bindings = JSON.parse(read("data/tool_shortcuts.json"));
@@ -37,14 +37,23 @@ test("Audio Player Tap and T update its existing BPM setter", () => {
   const browser = { clearTimeout() {}, setTimeout() {} };
   vm.runInNewContext(read("js/tap_tempo.js"), { window: browser, performance: { now: () => clock } });
   const button = { addEventListener: (_, fn) => { click = fn; }, classList: { add() {} } };
-  vm.runInNewContext(source.slice(start, end), {
+  const context = {
     window: browser,
     document: { getElementById: id => id === "tap-button" ? button : null },
-    setBpmValue: bpm => calls.push(Math.round(bpm))
-  });
+    currentPlaylistItem: { id: "first" },
+    setTrackBpm: (bpm, source) => calls.push([Math.round(bpm), source])
+  };
+  vm.runInNewContext(source.slice(start, end), context);
   click();
   assert.deepEqual(calls, []);
   clock += 60000 / 70;
   click();
-  assert.deepEqual(calls, [70]);
+  assert.deepEqual(calls, [[70, "tap"]]);
+  context.currentPlaylistItem = { id: "second" };
+  clock += 500;
+  click();
+  assert.deepEqual(calls, [[70, "tap"]]);
+  clock += 500;
+  click();
+  assert.deepEqual(calls, [[70, "tap"], [120, "tap"]]);
 });

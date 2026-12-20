@@ -169,7 +169,8 @@ function setupPlayClick() {
         playButton: button, audioPlayer: audio,
         startPlaybackWithResponse: () => start,
         pausePlaybackWithResponse: async () => {},
-        syncVisualFreeze() {}, updateActionButtonStates() {}
+        syncVisualFreeze() {}, updateActionButtonStates() {},
+        hasReachedPreviewLimit: () => false
     });
     vm.runInContext(playClickSource, context);
     return { button, audio, resolveStart, rejectStart };

@@ -33,6 +33,8 @@ const downloadButton = document.getElementById('download-button');
 const addPlaylistSnapshotButton = document.getElementById('add-playlist-snapshot-button');
 const openInAudioPlayerButton = document.getElementById('open-in-audio-player-button');
 const toggleLoop = document.getElementById('toggle-loop-button');
+const playbackModeSelect = document.getElementById('playback-mode-select');
+const playlistPlayback = isVideoPlayer ? null : window.AudioPlaylistPlayback;
 const toggleSound = document.getElementById('toggle-sound-button');
 const resetButton = document.getElementById('reset-button');
 const toggleInput = document.getElementById('toggle-input-button');
@@ -167,6 +169,7 @@ const STORAGE = {
     input: 'player.input',
     volume: 'player.volume',
     loop: 'player.loop',
+    playbackMode: 'player.playback_mode',
     instrumentBright: 'player.instrument_bright',
     instrumentDecimals: 'player.instrument_decimals',
     toolMeter: 'player.tool_meter',
@@ -261,6 +264,8 @@ if (savedSnapToBeat === null) {
 }
 let snapNoteValue = normalizeSnapNoteValue(localStorage.getItem(STORAGE.snapNote));
 let loopEnabled = localStorage.getItem(STORAGE.loop) === 'true';
+let playbackMode = playlistPlayback?.normalizeMode(localStorage.getItem(STORAGE.playbackMode), loopEnabled);
+if (playlistPlayback) loopEnabled = playbackMode === 'loop-one';
 let bpmValue = (() => {
     const parsed = parseFloat(localStorage.getItem(STORAGE.bpm));
     return Number.isFinite(parsed) ? Math.max(1, Math.min(400, parsed)) : 120;
@@ -713,6 +718,7 @@ function updateLoopPlaybackMode() {
     selectionLoopTransport?.setSelection(loopEnabled ? loadedAudioBuffer : null, loopSelection);
     if (toggleLoop) {
         toggleLoop.classList.toggle('button-on', loopEnabled);
+        toggleLoop.setAttribute('aria-pressed', String(loopEnabled));
     }
 }
 
@@ -1447,6 +1453,7 @@ let mainAudioContext = new (window.AudioContext || window.webkitAudioContext)();
 let mainAnalyser = mainAudioContext.createAnalyser();
 mainAnalyser.fftSize = 2048;
 const playbackGain = mainAudioContext.createGain();
+const playlistTransitionGain = playlistPlayback ? mainAudioContext.createGain() : null;
 const inputGain = mainAudioContext.createGain();
 const postAnalyser = mainAudioContext.createAnalyser();
 const postAnalyserLeft = mainAudioContext.createAnalyser();
@@ -2700,7 +2707,7 @@ window.addEventListener('load', () => {
 
     setPlayerVolumePercent(getStoredVolumePercent(), false);
 
-    loopEnabled = localStorage.getItem(STORAGE.loop) === 'true';
+    if (playbackModeSelect) playbackModeSelect.value = playbackMode;
     updateLoopPlaybackMode();
 
     localStorage.removeItem(isVideoPlayer ? 'video_player.sound' : 'player.sound');
@@ -2773,7 +2780,7 @@ ejectButton.addEventListener('click', () => audioFileInput.click());
 playButton.addEventListener('click', async () => {
     if (audioPlayer.paused || audioPlayer.ended) {
         const duration = audioPlayer.duration || 0;
-        if (duration > 0 && (audioPlayer.ended || audioPlayer.currentTime >= duration)) {
+        if (duration > 0 && (audioPlayer.ended || audioPlayer.currentTime >= duration || hasReachedPreviewLimit())) {
             audioPlayer.currentTime = 0;
         }
         playButton.classList.add('button-on');
@@ -2807,6 +2814,36 @@ function getAdjacentPlayableIndex(direction) {
     return -1;
 }
 
+function advancePlaylistPlayback() {
+    if (!playlistPlayback) return false;
+    const next = playlistPlayback.nextIndex(playbackMode, playlist, currentPlaylistItem);
+    if (next < 0) return false;
+    if (playlist[next] === currentPlaylistItem) {
+        // A one-track playlist must keep the working waveform and edits in place.
+        audioPlayer.currentTime = 0;
+        playButton.click();
+    } else {
+        playPlaylistItem(next);
+    }
+    return true;
+}
+
+function hasReachedPreviewLimit() {
+    return playbackMode === 'preview' && Boolean(currentPlaylistItem)
+        && audioPlayer.currentTime >= playlistPlayback.previewSeconds;
+}
+
+function syncPlaylistTransition() {
+    const now = mainAudioContext.currentTime;
+    const param = playlistTransitionGain.gain;
+    const envelope = playbackMode === 'transitions' && currentPlaylistItem && !audioPlayer.paused && !audioPlayer.ended
+        ? playlistPlayback.transitionEnvelope(mediaElement.duration, mediaElement.currentTime, mediaElement.playbackRate)
+        : { gain: 1, ramps: [] };
+    param.cancelScheduledValues(now);
+    param.setValueAtTime(envelope.gain, now);
+    for (const ramp of envelope.ramps) param.linearRampToValueAtTime(ramp.gain, now + ramp.delay);
+}
+
 function playPreviousPlaylistItem() {
     const index = getAdjacentPlayableIndex(-1);
     if (index < 0) return;
@@ -2814,6 +2851,10 @@ function playPreviousPlaylistItem() {
 }
 
 function playNextPlaylistItem() {
+    if (playbackMode === 'random' && playlist.includes(currentPlaylistItem)) {
+        advancePlaylistPlayback();
+        return;
+    }
     const index = getAdjacentPlayableIndex(1);
     if (index < 0) return;
     playPlaylistItem(index);
@@ -2837,6 +2878,12 @@ stopButton.addEventListener('click', async () => {
 
 // Progress and seek
 audioPlayer.addEventListener('timeupdate', () => {
+    if (!audioPlayer.paused && !audioPlayer.ended && hasReachedPreviewLimit()) {
+        if (advancePlaylistPlayback()) return;
+        audioPlayer.pause();
+        playButton.classList.remove('button-on');
+        syncVisualFreeze();
+    }
     progressSlider.max = audioPlayer.duration || 0;
     progressSlider.value = audioPlayer.currentTime || 0;
     setDurationDisplay(audioPlayer.duration || 0);
@@ -2880,6 +2927,7 @@ audioPlayer.addEventListener('ended', async () => {
     playButton.classList.remove('button-on');
     syncVisualFreeze();
     updateActionButtonStates();
+    if (audioPlayer.ended) advancePlaylistPlayback();
 });
 
 progressSlider.addEventListener('input', () => {
@@ -2904,13 +2952,30 @@ bindKeyboardAction(seekForward, () => adjustSeek(0.5));
 bindKeyboardAction(volumeDecreaseButton, () => adjustVolume(-5));
 bindKeyboardAction(volumeIncreaseButton, () => adjustVolume(5));
 
+function setPlaylistPlaybackMode(value) {
+    playbackMode = playlistPlayback.normalizeMode(value);
+    localStorage.setItem(STORAGE.playbackMode, playbackMode);
+    playbackModeSelect.value = playbackMode;
+    setPlayerLoop(playbackMode === 'loop-one');
+    syncPlaylistTransition();
+}
+
 function setPlayerLoop(enabled) {
     loopEnabled = enabled;
     localStorage.setItem(STORAGE.loop, loopEnabled ? 'true' : 'false');
     updateLoopPlaybackMode();
 }
 
-toggleLoop.addEventListener('click', () => setPlayerLoop(!loopEnabled));
+toggleLoop.addEventListener('click', () => {
+    if (playlistPlayback) setPlaylistPlaybackMode(loopEnabled ? 'once' : 'loop-one');
+    else setPlayerLoop(!loopEnabled);
+});
+playbackModeSelect?.addEventListener('change', () => setPlaylistPlaybackMode(playbackModeSelect.value));
+if (playlistTransitionGain) {
+    for (const event of ['playing', 'pause', 'seeking', 'seeked', 'ratechange', 'durationchange', 'emptied']) {
+        mediaElement.addEventListener(event, syncPlaylistTransition);
+    }
+}
 
 // Toggle sound (master output only; meters keep running)
 toggleSound.addEventListener('click', () => {
@@ -3504,7 +3569,8 @@ function connectAudioElement(element) {
         if (selectionLoopTransport) {
             // Media playback and sample-accurate loops share Volume, EQ, and meters.
             audioPlayerSource = mainAudioContext.createGain();
-            mediaSource.connect(audioPlayerSource);
+            mediaSource.connect(playlistTransitionGain);
+            playlistTransitionGain.connect(audioPlayerSource);
         } else if (videoSession) {
             const editGain = mainAudioContext.createGain();
             mediaSource.connect(editGain);
@@ -5515,7 +5581,7 @@ async function togglePlaylistItemPlayback(index) {
         return;
     }
 
-    if (audioPlayer.ended || audioPlayer.currentTime >= (audioPlayer.duration || 0)) {
+    if (audioPlayer.ended || audioPlayer.currentTime >= (audioPlayer.duration || 0) || hasReachedPreviewLimit()) {
         audioPlayer.currentTime = 0;
     }
 
@@ -5967,7 +6033,7 @@ if (!isVideoPlayer) {
     });
 
     window.AudioHandoff?.receive((file, options) => {
-        if (options?.loop && !loopEnabled) setPlayerLoop(true);
+        if (options?.loop && !loopEnabled) setPlaylistPlaybackMode('loop-one');
         importPlaylistFiles([file], { autoplay: false });
     }, message => {
         const status = document.getElementById('audio-handoff-status');

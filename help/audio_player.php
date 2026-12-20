@@ -145,7 +145,7 @@
   </svg>
   <div class="justify">
     <h1>Loop <span class="object">button</span></h1>
-    Toggles loop mode. Repeats the selection, or the full track when nothing is selected. At normal speed, selection loops repeat at the exact audio boundary. At other speeds, playback preserves pitch and may not loop seamlessly. <span class="default">Default: off.</span>
+    Switches between Loop One and Play Once. Loop One repeats the selection, or the full track when nothing is selected. At normal speed, selection loops repeat at the exact audio boundary. At other speeds, playback preserves pitch and may not loop seamlessly. <span class="default">Default: off.</span>
   </div>
 </div>
 
@@ -230,6 +230,25 @@
   <div class="justify">
     <h1>Response <span class="object">menu</span></h1>
     Selects instant or fade response for play and stop.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help">
+    <use href="/icons.svg#menu"></use>
+  </svg>
+  <div class="justify">
+    <h1>Playback <span class="object">menu</span></h1>
+    Changes how Audio Player moves through the displayed playlist. Changing the mode does not start paused playback.
+    <ul>
+      <li><strong>Play Once:</strong> Play the current track and stop.</li>
+      <li><strong>Loop One:</strong> Repeat the Timeline selection, or the current track if nothing is selected.</li>
+      <li><strong>Loop All:</strong> Play in playlist order and return to the first playable track at the end.</li>
+      <li><strong>Random:</strong> Pick a different playable track at each track end or when you press Next, without changing playlist order.</li>
+      <li><strong>Transitions:</strong> Play in order with a short fade in and out on each track, without overlapping tracks. Stop at the end of the playlist.</li>
+      <li><strong>Preview:</strong> Play up to the first 10 seconds of each track in order. Stop at the end of the playlist.</li>
+    </ul>
+    Automatic advance skips unavailable files and stops if the current track is not in the displayed playlist. The mode is saved in this browser. <span class="default">Default: Play Once.</span>
   </div>
 </div>
 

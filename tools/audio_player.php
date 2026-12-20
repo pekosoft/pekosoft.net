@@ -207,6 +207,20 @@
           </select>
         </div>
 
+        <?php if (!$isVideoPlayer): ?>
+        <div class="pair">
+          <label for="playback-mode-select" title="Playlist playback mode">Playback:</label>
+          <select id="playback-mode-select" data-help-entry="Playback">
+            <option value="once">Play Once</option>
+            <option value="loop-one">Loop One</option>
+            <option value="loop-all">Loop All</option>
+            <option value="random">Random</option>
+            <option value="transitions">Transitions</option>
+            <option value="preview">Preview</option>
+          </select>
+        </div>
+        <?php endif; ?>
+
         <div class="pair">
           <label for="bpm-input" title="Tempo for BPM ruler">BPM:</label>
           <input type="number" id="bpm-input" min="1" max="400" step="1" value="120">
@@ -704,6 +718,7 @@
   <script src="/js/tap_tempo.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/tap_tempo.js'); ?>"></script>
   <?php endif; ?>
   <?php if (!$isVideoPlayer): ?>
+  <script src="/js/audio_playlist_playback.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/audio_playlist_playback.js'); ?>"></script>
   <script src="/js/audio_selection_loop.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/audio_selection_loop.js'); ?>"></script>
   <?php endif; ?>
   <script src="/js/player.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/player.js'); ?>"></script>

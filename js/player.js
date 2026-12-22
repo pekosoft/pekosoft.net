@@ -268,6 +268,120 @@ let loopEnabled = localStorage.getItem(STORAGE.loop) === 'true';
 let playbackMode = playlistPlayback?.normalizeMode(localStorage.getItem(STORAGE.playbackMode), loopEnabled);
 if (playlistPlayback) loopEnabled = playbackMode === 'loop-one';
 let transitionPhase = 'tail';
+let compositeSession = null;
+let compositeRequest = null;
+
+function isCompositeMode() {
+    return playbackMode === 'composite';
+}
+
+function compositeMembers() {
+    return playlist.filter(item => item.file || item.preset);
+}
+
+function sameCompositeMembers(items) {
+    const current = compositeMembers();
+    return current.length === items.length && items.every(item => current.includes(item));
+}
+
+function disposeComposite() {
+    compositeRequest = null;
+    if (!compositeSession) return;
+    compositeSession = null;
+    audioPlayer.pause();
+    revokeGeneratedAudioUrl();
+    audioPlayer.removeAttribute('src');
+    audioPlayer.load();
+    loadedAudioBuffer = null;
+    downloadButton.dataset.audioUrl = '';
+    clearStaticWaveform();
+    clearMetaInfo();
+    playButton.classList.remove('button-on');
+}
+
+async function toggleCompositePlayback() {
+    if (compositeRequest) {
+        disposeComposite();
+        playButton.classList.remove('button-on');
+        updateActionButtonStates();
+        return;
+    }
+    if (compositeSession && sameCompositeMembers(compositeSession.items)) {
+        if (!audioPlayer.paused && !audioPlayer.ended) await pausePlaybackWithResponse();
+        else {
+            if (audioPlayer.ended || audioPlayer.currentTime >= audioPlayer.duration) audioPlayer.currentTime = 0;
+            await startPlaybackWithResponse();
+        }
+        playButton.classList.toggle('button-on', !audioPlayer.paused && !audioPlayer.ended);
+        syncVisualFreeze();
+        renderPlaylist();
+        updateActionButtonStates();
+        return;
+    }
+    disposeComposite();
+    const items = compositeMembers();
+    if (playlist.some(item => item.mediaLoading)) {
+        window.PekoStatus?.show('Wait for the playlist files to finish loading.');
+        return;
+    }
+    if (!items.length) return;
+    audioPlayer.pause();
+    savePlayerWorkspace();
+    const request = { items };
+    compositeRequest = request;
+    const isCurrent = () => compositeRequest === request && isCompositeMode() && sameCompositeMembers(items);
+    playButton.classList.add('button-on');
+    window.PekoStatus?.show('Preparing Composite…');
+    try {
+        await mainAudioContext.resume();
+        const buffer = await playlistPlayback.mixComposite(mainAudioContext, items, async item => {
+            let decoded = item.preset
+                ? window.PekoTestTones.generateBuffer(mainAudioContext, item.preset)
+                : await mainAudioContext.decodeAudioData(await item.file.arrayBuffer());
+            if (decoded.numberOfChannels > 2) {
+                const context = new OfflineAudioContext(2, decoded.length, decoded.sampleRate);
+                const source = context.createBufferSource();
+                source.buffer = decoded;
+                source.connect(context.destination);
+                source.start();
+                decoded = await context.startRendering();
+            }
+            return decoded;
+        }, isCurrent);
+        if (!buffer || !isCurrent()) return;
+        const wav = playlistPlayback.compositeWav(buffer);
+        // Do not replace the saved working copy or any playlist source.
+        currentPlaylistItem = null;
+        currentPlaylistIndex = -1;
+        workspaceReady = false;
+        revokeGeneratedAudioUrl();
+        const url = URL.createObjectURL(wav);
+        generatedAudioObjectUrl = url;
+        compositeSession = { items };
+        audioPlayer.src = url;
+        downloadButton.dataset.audioUrl = url;
+        downloadButton.dataset.audioType = wav.type;
+        drawStaticWaveform(buffer);
+        displayFileInfo({ name: 'Composite', size: wav.size, type: wav.type }, buffer);
+        const tempi = items.map(item => item.manualBpm ?? item.taggedBpm);
+        if (tempi[0] != null && tempi.every(value => value === tempi[0])) setBpmValue(tempi[0]);
+        await startPlaybackWithResponse();
+        if (isCurrent()) window.PekoStatus?.show('Composite: ' + items.length + ' tracks');
+    } catch (error) {
+        if (isCurrent()) {
+            disposeComposite();
+            window.PekoStatus?.show('Composite could not play. Check the playlist files and try again.');
+            console.warn('Composite playback failed:', error);
+        }
+    } finally {
+        if (compositeRequest === request) compositeRequest = null;
+        if (compositeRequest) return;
+        playButton.classList.toggle('button-on', !audioPlayer.paused && !audioPlayer.ended);
+        syncVisualFreeze();
+        renderPlaylist();
+        updateActionButtonStates();
+    }
+}
 let bpmValue = (() => {
     const parsed = parseFloat(localStorage.getItem(STORAGE.bpm));
     return Number.isFinite(parsed) ? Math.max(1, Math.min(400, parsed)) : 120;
@@ -1374,10 +1488,10 @@ function updateActionButtonStates() {
     const hasTimelineDuration = hasEditableBuffer && Number.isFinite(loadedAudioBuffer.duration) && loadedAudioBuffer.duration > 0;
     const hasAudioClipboard = Boolean(audioClipboardBuffer && audioClipboardBuffer.length > 0);
 
-    setButtonGrey(playButton, !hasAudio || isRecording);
-    setButtonGrey(prevButton, !hasPlayablePlaylist || isRecording);
-    setButtonGrey(nextButton, !hasPlayablePlaylist || isRecording);
-    setButtonGrey(stopButton, !(isRecording || isPlaying || (audioPlayer.currentTime || 0) > 0));
+    setButtonGrey(playButton, (typeof isCompositeMode === 'function' && isCompositeMode() ? !hasPlayablePlaylist : !hasAudio) || isRecording);
+    setButtonGrey(prevButton, !hasPlayablePlaylist || isRecording || (typeof isCompositeMode === 'function' && isCompositeMode()));
+    setButtonGrey(nextButton, !hasPlayablePlaylist || isRecording || (typeof isCompositeMode === 'function' && isCompositeMode()));
+    setButtonGrey(stopButton, !(isRecording || isPlaying || (audioPlayer.currentTime || 0) > 0 || (typeof compositeRequest !== 'undefined' && compositeRequest)));
     setButtonGrey(downloadButton, !hasDownloadableRecording);
     if (openInAudioPlayerButton) {
         openInAudioPlayerButton.disabled = !canOpenVideoAudio();
@@ -2779,6 +2893,7 @@ if (!isVideoPlayer) audioInput?.addEventListener('change', () => {
 ejectButton.addEventListener('click', () => audioFileInput.click());
 
 playButton.addEventListener('click', async () => {
+    if (typeof isCompositeMode === 'function' && isCompositeMode()) { await toggleCompositePlayback(); return; }
     if (audioPlayer.paused || audioPlayer.ended) {
         const duration = audioPlayer.duration || 0;
         if (duration > 0 && (audioPlayer.ended || audioPlayer.currentTime >= duration || hasReachedPreviewLimit())) {
@@ -2854,12 +2969,14 @@ function applyTransitionCue() {
 }
 
 function playPreviousPlaylistItem() {
+    if (isCompositeMode()) return;
     const index = getAdjacentPlayableIndex(-1);
     if (index < 0) return;
     playPlaylistItem(index);
 }
 
 function playNextPlaylistItem() {
+    if (isCompositeMode()) return;
     if (playbackMode === 'random' && playlist.includes(currentPlaylistItem)) {
         advancePlaylistPlayback();
         return;
@@ -2883,6 +3000,7 @@ stopButton.addEventListener('click', async () => {
         return;
     }
     transitionPhase = 'tail';
+    if (compositeRequest) disposeComposite();
     await stopPlaybackWithResponse();
 });
 
@@ -2966,12 +3084,29 @@ bindKeyboardAction(volumeIncreaseButton, () => adjustVolume(5));
 
 function setPlaylistPlaybackMode(value) {
     const nextMode = playlistPlayback.normalizeMode(value);
-    if (nextMode !== playbackMode) transitionPhase = 'tail';
+    if (nextMode !== playbackMode) {
+        transitionPhase = 'tail';
+        if (nextMode === 'composite' || isCompositeMode()) {
+            cancelResponseAnimation(true);
+            audioPlayer.pause();
+            disposeComposite();
+        }
+    }
+    const leavingComposite = isCompositeMode() && nextMode !== 'composite';
     playbackMode = nextMode;
     localStorage.setItem(STORAGE.playbackMode, playbackMode);
     playbackModeSelect.value = playbackMode;
     setPlayerLoop(playbackMode === 'loop-one');
     applyTransitionCue();
+    if (leavingComposite && !currentPlaylistItem) {
+        if (readPlayerWorkspace()) void restorePlayerWorkspace();
+        else {
+            const first = getAdjacentPlayableIndex(1);
+            if (first >= 0) playPlaylistItem(first, { autoplay: false });
+        }
+    }
+    updateActionButtonStates();
+    renderPlaylist();
 }
 
 function setPlayerLoop(enabled) {
@@ -3874,7 +4009,8 @@ function clearLoadedTimelineAudio() {
         videoExportFormat?.replaceChildren(new Option('No video loaded', ''));
         if (videoExportFormat) videoExportFormat.disabled = true;
     }
-    forgetPlayerWorkspace();
+    if (compositeRequest || compositeSession) disposeComposite();
+    else forgetPlayerWorkspace();
     currentPlaylistItem = null;
     currentPlaylistIndex = -1;
     loadedAudioBuffer = null;
@@ -5176,12 +5312,14 @@ function readTrackTempo(item, source, buffer, wavBpm) {
 }
 
 function renderPlaylist() {
+    if ((compositeRequest && !sameCompositeMembers(compositeRequest.items)) ||
+        (compositeSession && !sameCompositeMembers(compositeSession.items))) disposeComposite();
     playlistItems.innerHTML = '';
 
     playlist.forEach((item, index) => {
         const row = document.createElement('tr');
         const isDead = isDeadPlaylistItem(item);
-        row.className = index === currentPlaylistIndex && !isDead ? 'table-row-selected' : '';
+        row.className = (compositeSession ? compositeSession.items.includes(item) : index === currentPlaylistIndex) && !isDead ? 'table-row-selected' : '';
         row.classList.toggle('dead', isDead);
         row.dataset.index = index;
 
@@ -5270,7 +5408,7 @@ function renderPlaylist() {
         const playBtn = document.createElement('button');
         playBtn.className = 'action-btn square icon-only';
         playBtn.type = 'button';
-        const isActiveTrack = index === currentPlaylistIndex;
+        const isActiveTrack = compositeSession ? compositeSession.items.includes(item) : index === currentPlaylistIndex;
         const isPlayingTrack = isActiveTrack && !audioPlayer.paused && !audioPlayer.ended;
         playBtn.title = item.mediaLoading ? 'Loading file' : isDead ? 'File not loaded' : 'Toggle play';
         playBtn.setAttribute('aria-label', playBtn.title);
@@ -5523,6 +5661,8 @@ async function exportEditedVideo() {
 }
 
 function playPlaylistItem(index, { autoplay = true, resume = null, transitionHead = false } = {}) {
+    if (isCompositeMode() && autoplay) { void toggleCompositePlayback(); return; }
+    if (compositeRequest || compositeSession) disposeComposite();
     const item = resume?.item || playlist[index];
     if (!item?.file && !item?.preset && !resume?.file) {
         renderPlaylist();
@@ -5628,6 +5768,7 @@ function playPlaylistItem(index, { autoplay = true, resume = null, transitionHea
 
 async function togglePlaylistItemPlayback(index) {
     if (index < 0 || index >= playlist.length) return;
+    if (isCompositeMode()) { await toggleCompositePlayback(); return; }
 
     const isCurrent = index === currentPlaylistIndex;
     const canToggleCurrent = isCurrent && !isDeadPlaylistItem(playlist[index]) && hasLoadedAudioSource();

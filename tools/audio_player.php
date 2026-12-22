@@ -218,6 +218,7 @@
             <option value="random">Random</option>
             <option value="transitions">Transitions</option>
             <option value="preview">Preview</option>
+            <option value="composite">Composite</option>
           </select>
         </div>
         <?php endif; ?>

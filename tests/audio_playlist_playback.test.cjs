@@ -59,3 +59,26 @@ test('Transitions cues the tail and skips the middle after each incoming opening
     assert.equal(cue(4, 0, 'tail', true), null);
     assert.equal(cue(NaN, 0, 'tail', true), null);
 });
+
+test('Composite sums synchronized samples, centers mono, and keeps the longest tail', async () => {
+    const make = (length, channels = 2, rate = 48000) => {
+        const data = Array.from({ length: channels }, () => new Float32Array(length));
+        return { length, sampleRate: rate, numberOfChannels: channels,
+            getChannelData: channel => data[channel], copyToChannel: (input, channel) => data[channel].set(input) };
+    };
+    const context = { sampleRate: 48000, createBuffer: (channels, length, rate) => make(length, channels, rate) };
+    const mono = make(2, 1);
+    mono.getChannelData(0).set([0.25, -0.25]);
+    const stereo = make(3);
+    stereo.getChannelData(0).set([0.5, 0.25, 0.125]);
+    stereo.getChannelData(1).set([-0.25, 0.5, 0.5]);
+    const mix = await playback.mixComposite(context, [mono, stereo], async item => item);
+    assert.equal(playback.normalizeMode('composite'), 'composite');
+    assert.equal(playback.nextIndex('composite', list, first), -1);
+    assert.deepEqual(Array.from(mix.getChannelData(0)), [0.75, 0, 0.125]);
+    assert.deepEqual(Array.from(mix.getChannelData(1)), [0, 0.25, 0.5]);
+    const loud = await playback.mixComposite(context, [stereo, stereo, stereo], async item => item);
+    assert.equal(loud.getChannelData(0)[0], 1);
+    assert.equal(loud.getChannelData(1)[2], 1);
+    assert.equal(await playback.mixComposite(context, [mono], async item => item, () => false), null);
+});

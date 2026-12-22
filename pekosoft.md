@@ -1133,6 +1133,8 @@ Decimals in Instrument defaults to on and is saved locally. When off, the timer 
 
 Keep Audio Player imported files, finished recordings and explicit Add snapshots in origin-local IndexedDB by playlist entry ID. Keep metadata and ordering in the shared playlist journal. Never upload the audio or retain uncommitted waveform edits automatically. Warn if storage fails, and keep the file usable for the current tab. Removing or clearing playlist entries releases their browser copies. Older metadata-only rows cannot restore files. Video Player remains session-only.
 
+Composite playback uses the displayed playlist's available source files aligned at sample zero. The temporary stereo mix stops at the longest source, shares one transport and preserves relative levels. It must not overwrite the original playlist files or the saved single-track working copy. Changing playlist membership invalidates the mix.
+
 ## Opening audio in Audio Player
 
 Use the shared audio handoff to open local audio from another tool without a download or upload. Piano and Drum Machine reuse their WAV renderers; Video Player sends its edited audio and markers when the audio track can be decoded. Audio Player opens the copy in the same tab, paused. Use a one-time fragment token and a short-lived, origin-local IndexedDB entry. Delete the entry when consumed or when the source cancels navigation. Native Speech voices do not expose audio for this action. Confirm before leaving a camera recording or an edited video. Use same-tab navigation for internal Pekosoft pages; external references can open separately.

@@ -246,6 +246,7 @@
       <li><strong>Loop One:</strong> Repeat the Timeline selection, or the current track if nothing is selected.</li>
       <li><strong>Loop All:</strong> Play in playlist order and return to the first playable track at the end.</li>
       <li><strong>Random:</strong> Pick a different playable track at each track end or when you press Next, without changing playlist order.</li>
+      <li><strong>Composite:</strong> Play all available tracks in the displayed playlist together from the start. Pause, seek and stop affect the entire mix. Playback ends when the longest track ends. The mix preserves relative levels and reduces the combined level only when needed to avoid clipping.</li>
       <li><strong>Transitions:</strong> Listen to the last 5 seconds of a track followed by the first 5 seconds of the next, without fades or overlap. Skip the middle of each track to audition the next join, and stop after the last track’s opening.</li>
       <li><strong>Preview:</strong> Play up to the first 10 seconds of each track in order. Stop at the end of the playlist.</li>
     </ul>

@@ -10,7 +10,7 @@
   --grey2: #444;
   --white: #fff;
   --black: #000;
-  --font-size: 22px;
+  --font-size: 20px;
   --maxwidth: 4096px;
   --size1: 28px;
   --size2: 32px;
@@ -23,6 +23,12 @@
   --visual-viewport-bottom-gap: 0px;
   --panel-background: var(--black);
   --field-background: transparent;
+}
+
+/* Keep Pekosoft headings fixed while using the shared heading rules. */
+html:root {
+  --page-heading-size: 26px;
+  --small-heading-size: 22px;
 }
 
 :root.maxwidth-off {
@@ -1827,6 +1833,7 @@ a > .assets {
 }
 
 .top-heading-title .release-title {
+  font-size: var(--section-heading-size);
   margin: 0;
   line-height: var(--size2);
   overflow: hidden;

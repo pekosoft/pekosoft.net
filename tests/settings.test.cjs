@@ -375,3 +375,16 @@ test('all numeric Settings fields follow the phone keyboard guard', () => {
   assert.match(toc, /class="setting-row settings-native-menu"[^>]*>\s*<label for="default-beat"/);
   assert.match(source, /setting-row:not\(\.background-image-row, \.settings-native-menu\) :is\(label, input, select\)/);
 });
+
+test('Font settings reduce body text without changing fixed headings', () => {
+  const values = new Map();
+  const context = vm.createContext({
+    window: {},
+    document: { documentElement: { style: { setProperty: (key, value) => values.set(key, value) } } }
+  });
+  vm.runInContext(source.slice(source.indexOf('window.applyFontSize = function')), context);
+  for (const [size, expected] of [['small', '16px'], ['medium', '20px'], ['large', '24px'], ['invalid', '20px']]) {
+    context.window.applyFontSize(size);
+    assert.deepEqual([...values], [['--font-size', expected]]);
+  }
+});

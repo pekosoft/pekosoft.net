@@ -20,7 +20,7 @@
 }
 
 .beta-link-title {
-  font-size: 28px;
+  font-size: var(--section-heading-size);
   font-weight: bold;
   line-height: 1;
 }

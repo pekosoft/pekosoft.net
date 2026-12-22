@@ -296,7 +296,9 @@ calls to action centered.
 Existing page and section heading bars use the shared `site_ui.css` rules.
 Single-line bars are 48px high with 8px vertical and 10px horizontal padding.
 Use fixed bold Arial headings: 28px for page titles, sections and module
-titles, and 24px for smaller headings. Settings Font does not resize headings.
+titles, and 24px for smaller headings on the shared sites. Pekosoft uses fixed
+26px page, section and module titles and 22px smaller headings. Its top title
+and Help entry headings use the same size. Settings Font does not resize headings.
 Keep heading bars centered and let long titles wrap where the layout permits.
 Do not add page or module headers to Pekosoft.
 Use the site’s blue accent (`--color1`) for focus outlines, including cover links.
@@ -362,7 +364,7 @@ The main shared `:root` variables currently defined in `css/index.css` are:
   --grey2: #444;
   --white: #fff;
   --black: #000;
-  --font-size: 22px;
+  --font-size: 20px;
   --maxwidth: 4096px;
   --size1: 28px;
   --size2: 32px;
@@ -371,9 +373,8 @@ The main shared `:root` variables currently defined in `css/index.css` are:
 ```
 
 These variables define the main Pekosoft palette, typography scale, and layout sizing.
-Settings Font uses Small (18px), Medium (22px, the default), and Large (26px).
-The homepage intro inherits this setting; Medium matches the 22px text on
-other sites. The sidebar menu labels and slider captions use a fixed 22px.
+Settings Font uses Small (16px), Medium (20px, the default), and Large (24px).
+The homepage intro inherits this setting. The sidebar menu labels and slider captions use a fixed 22px.
 Settings Max width uses the horizontal Reverse icon and is off by default,
 keeping the site frame capped at 4096px. Turning it on uses the full viewport
 width for the page, panels and fixed bars. The saved `global.maxwidth` value

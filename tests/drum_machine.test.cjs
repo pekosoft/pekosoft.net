@@ -3466,3 +3466,60 @@ test('Optional pad keys stay on the home row without stealing Controls shortcuts
   machine.handleExtraVoiceKeyDown(make('a', true));
   assert.deepEqual(played, ['clap', 'tom', 'open_hat', 'crash', 'ride', 'ride', 'sticks', 'splash', 'ride_crown', 'snare_rim']);
 });
+
+test('Select all moves the visible pattern as a group, wraps, preserves hidden and inactive hits, and records one undo', () => {
+  const { machine, edits, storage } = createEditor();
+  machine.state.length = 8;
+  for (const row of Object.values(machine.state.pattern)) row.fill(0);
+  machine.state.pattern.kick[0] = 2;
+  machine.state.pattern.snare[7] = 1;
+  machine.state.pattern.kick[10] = 1;
+  machine.state.pattern.clap[3] = 2;
+  machine.state.freeHits = [{ voice: 'hat', step: 2.35, velocity: 2 }];
+  const before = machine.patternSnapshot();
+  machine.selectedHitSource = machine.currentHitSource();
+  machine.moveSelectedHits(-1);
+  assert.equal(machine.state.pattern.kick[7], 2);
+  assert.equal(machine.state.pattern.snare[6], 1);
+  assert.equal(machine.state.pattern.kick[10], 1);
+  assert.equal(machine.state.pattern.clap[3], 2);
+  assert.equal(machine.state.freeHits[0].step, 1.35);
+  assert.equal(edits.length, 1);
+  assert.equal(JSON.parse(storage.get('drum_machine.state')).pattern.kick[7], 2);
+  machine.moveSelectedHits(1);
+  assert.equal(machine.state.pattern.kick[0], 2);
+  assert.equal(machine.state.pattern.snare[7], 1);
+  machine.state.snap = false;
+  machine.moveSelectedHits(-1);
+  assert.ok(machine.state.freeHits.some(hit => hit.voice === 'kick' && hit.step === 7.9 && hit.velocity === 2));
+  assert.ok(machine.state.freeHits.some(hit => hit.voice === 'hat' && hit.step === 2.25));
+  machine.restoreGridSnapshot(before);
+  assert.equal(machine.state.pattern.kick[0], 2);
+  assert.equal(machine.state.freeHits[0].step, 2.35);
+});
+
+test('Group movement preserves recording timing offsets and per-hit settings without editing hidden events', () => {
+  const { machine, api, edits } = createEditor();
+  const r = api.normalizeRecording({id:'group',name:'Group',fixedDuration:true,
+    durationMs:api.timeAtStep(8,120,25)*1000,bpm:120,swing:25,events:[
+      {voice:'kick',timestampMs:api.timeAtStep(.25,120,25)*1000,durationMs:100,velocity:2,settings:{...machine.state.voices.kick,frequency:77}},
+      {voice:'snare',timestampMs:api.timeAtStep(7.5,120,25)*1000,durationMs:100,velocity:1,settings:machine.state.voices.snare},
+      {voice:'clap',timestampMs:api.timeAtStep(2,120,25)*1000,durationMs:100,velocity:1,settings:machine.state.voices.clap}
+    ]});
+  machine.recordings=[r]; machine.selectedRecordingIndex=0; machine.gridSource='recording';
+  machine.selectedHitSource = machine.currentHitSource();
+  const before = r.durationMs;
+  machine.moveSelectedHits(1);
+  const kick=r.events.find(hit=>hit.voice==='kick');
+  const snare=r.events.find(hit=>hit.voice==='snare');
+  const clap=r.events.find(hit=>hit.voice==='clap');
+  assert.ok(Math.abs(api.stepAtTime(kick.timestampMs/1000,120,25)-1.25)<1e-8);
+  assert.ok(Math.abs(api.stepAtTime(snare.timestampMs/1000,120,25)-.5)<1e-8);
+  assert.ok(Math.abs(api.stepAtTime(clap.timestampMs/1000,120,25)-2)<1e-8);
+  assert.equal(kick.settings.frequency,77);
+  assert.equal(r.durationMs,before);
+  assert.equal(edits.length,1);
+  machine.isRecording=true;
+  machine.moveSelectedHits(1);
+  assert.equal(edits.length,1);
+});

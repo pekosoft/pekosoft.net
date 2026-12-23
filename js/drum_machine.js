@@ -532,6 +532,7 @@
       this.gridSource = savedPlaylist.gridSource;
       this.getPlaylistStore().remember(this.recordings);
       this.hitGesture = null;
+      this.selectedHitSource = null;
       this.isPlaying = false;
       this.isRecording = false;
       this.isCountingIn = false;
@@ -596,6 +597,9 @@
         historyView: document.getElementById("history-view-button"),
         historyUndo: document.getElementById("history-undo-button"),
         historyRedo: document.getElementById("history-redo-button"),
+        selectAllHits: document.getElementById("select-all-hits-button"),
+        moveLeft: document.getElementById("move-left-button"),
+        moveRight: document.getElementById("move-right-button"),
         random: document.getElementById("random-button"),
         clear: document.getElementById("clear-button"),
         bpmInput: document.getElementById("bpm-input"),
@@ -1319,6 +1323,60 @@
       })) : this.getPatternHits().filter((hit) => hit.step < this.state.length);
     }
 
+    currentHitSource() {
+      return this.getGridRecording() || this.state.pattern;
+    }
+
+    selectedGridHits() {
+      if (this.state.mode !== "grid" || this.isRecording || this.isCountingIn ||
+          this.selectedHitSource !== this.currentHitSource()) return [];
+      const visible = new Set(visibleVoices(this.state.optionalVoices, this.state.hiddenCoreVoices).map(({ id }) => id));
+      return this.getGridHits().filter(hit => visible.has(hit.voice));
+    }
+
+    toggleAllHits() {
+      if (this.state.mode !== "grid" || this.isRecording || this.isCountingIn) return;
+      this.selectedHitSource = this.selectedHitSource === this.currentHitSource() ? null : this.currentHitSource();
+      this.updateGrid();
+    }
+
+    moveSelectedHits(direction) {
+      const hits = this.selectedGridHits();
+      if (!hits.length) return;
+      const before = this.patternSnapshot();
+      const recording = this.getGridRecording();
+      const length = recording
+        ? stepAtTime(recording.durationMs / 1000, recording.bpm, recording.swing)
+        : this.state.length;
+      if (!(length > 0)) return;
+      const delta = direction * (this.state.snap ? 1 : 0.1);
+      const shift = step => {
+        const wrapped = ((step + delta) % length + length) % length;
+        const rounded = Math.round(wrapped * 1e9) / 1e9;
+        return rounded >= length ? 0 : rounded;
+      };
+      if (recording) {
+        const indices = new Set(hits.map(hit => Number(hit.key.split(":")[1])));
+        recording.events = recording.events.map((event, index) => indices.has(index)
+          ? { ...event, timestampMs: timeAtStep(shift(stepAtTime(event.timestampMs / 1000, recording.bpm, recording.swing)), recording.bpm, recording.swing) * 1000 }
+          : event).sort((left, right) => left.timestampMs - right.timestampMs);
+      } else {
+        const freeIndices = new Set();
+        for (const hit of hits) {
+          if (hit.key.startsWith("step:")) this.state.pattern[hit.voice][hit.step] = 0;
+          else freeIndices.add(Number(hit.key.split(":")[1]));
+        }
+        this.state.freeHits = this.state.freeHits.filter((hit, index) => !freeIndices.has(index));
+        for (const hit of hits) {
+          const step = shift(hit.step);
+          if (Number.isInteger(step) && !this.state.pattern[hit.voice][step]) this.state.pattern[hit.voice][step] = hit.velocity;
+          else this.state.freeHits.push({ voice: hit.voice, step, velocity: hit.velocity });
+        }
+      }
+      this.commitPatternChange(before, true, direction < 0 ? "Moved hits left" : "Moved hits right",
+        direction < 0 ? "arrow_left" : "arrow_right");
+    }
+
     refreshGrid() {
       const focused = document.activeElement;
       const selector = focused?.matches(".grid-hit") ? `.grid-hit[data-hit="${focused.dataset.hit}"]`
@@ -1357,6 +1415,7 @@
       const shown = new Set(visibleVoices(this.state.optionalVoices, this.state.hiddenCoreVoices).map(({ id }) => id));
       const hits = this.state.mode === "grid" ? this.getGridHits().filter(({ voice }) => shown.has(voice)) : [];
       const keys = new Set(hits.map((hit) => hit.key));
+      const selected = new Set(this.selectedGridHits().map(hit => hit.key));
       existing.forEach((button, key) => {
         if (!keys.has(key)) button.remove();
       });
@@ -1375,6 +1434,7 @@
         button.dataset.step = String(Math.floor(hit.step));
         button.classList.toggle("current-step", Math.floor(hit.step) === this.currentStep);
         button.classList.toggle("muted-hit", this.state.mutes[hit.voice]);
+        button.classList.toggle("selected-hit", selected.has(hit.key));
         const recording = this.isRecording ? this.recordingSettings : this.getGridRecording();
         const time = timeAtStep(hit.step, recording?.bpm || this.state.bpm, recording?.swing ?? this.state.swing);
         const label = `${hit.voice}, ${(time * 1000).toFixed(3)} ms`;
@@ -1705,6 +1765,7 @@
       this.elements.mode.addEventListener("click", (event = {}) => {
         if (event.ctrlKey || event.metaKey) return;
         if (this.kitArranging) this.setKitArranging(false);
+        this.selectedHitSource = null;
         this.state.mode = INSTRUMENT_MODES[(INSTRUMENT_MODES.indexOf(this.state.mode) + 1) % INSTRUMENT_MODES.length];
         this.saveAndRender();
       });
@@ -1800,6 +1861,15 @@
       this.elements.playlistSave.addEventListener("click", () => this.exportRecordingPlaylist());
       this.elements.playlistFileInput.addEventListener("change", () => this.importRecordingPlaylist());
 
+      this.elements.selectAllHits?.addEventListener("click", event => {
+        if (!event.ctrlKey && !event.metaKey) this.toggleAllHits();
+      });
+      this.elements.moveLeft?.addEventListener("click", event => {
+        if (!event.ctrlKey && !event.metaKey) this.moveSelectedHits(-1);
+      });
+      this.elements.moveRight?.addEventListener("click", event => {
+        if (!event.ctrlKey && !event.metaKey) this.moveSelectedHits(1);
+      });
       this.elements.random.addEventListener("click", () => this.randomizePattern());
       this.elements.clear.addEventListener("click", () => this.clearPattern());
 
@@ -2053,6 +2123,10 @@
       const hitButton = event.target.closest(".grid-hit");
       if (hitButton && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Delete", "Backspace", "Enter", " "].includes(event.key)) {
         event.preventDefault();
+        if ((event.key === "ArrowLeft" || event.key === "ArrowRight") && this.selectedGridHits().length) {
+          this.moveSelectedHits(event.key === "ArrowLeft" ? -1 : 1);
+          return;
+        }
         const hit = this.getGridHits().find((item) => item.key === hitButton.dataset.hit);
         if (!hit) return;
         let { voice, step, velocity } = hit;
@@ -3464,6 +3538,17 @@
       }
       this.elements.random.disabled = isPerformance || this.isRecording || this.isCountingIn;
       this.elements.clear.disabled = isPerformance || this.isRecording || this.isCountingIn;
+      if (this.elements.selectAllHits) {
+        const unavailable = isPerformance || this.isRecording || this.isCountingIn;
+        const visibleHits = !unavailable && this.getGridHits().some(hit => visibleIds.has(hit.voice));
+        if (!visibleHits || this.selectedHitSource !== this.currentHitSource()) this.selectedHitSource = null;
+        const selected = Boolean(this.selectedHitSource);
+        this.elements.selectAllHits.disabled = !visibleHits;
+        this.elements.selectAllHits.classList.toggle("button-on", selected);
+        this.elements.selectAllHits.setAttribute("aria-pressed", String(selected));
+        this.elements.selectAllHits.title = selected ? "Deselect all hits" : "Select all visible hits";
+        this.elements.moveLeft.disabled = this.elements.moveRight.disabled = !selected;
+      }
       const modeIcon = this.elements.mode.querySelector("use");
       const modeIconHref = iconHref({ pad: "drum_machine", grid: "view_grid", kit: "snare" }[mode]);
       if (modeIcon.getAttribute("href") !== modeIconHref) modeIcon.setAttribute("href", modeIconHref);

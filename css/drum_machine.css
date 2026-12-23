@@ -232,6 +232,11 @@
   background: var(--grey2);
 }
 
+.grid-hit.selected-hit {
+  outline: 4px solid var(--white);
+  outline-offset: -4px;
+}
+
 .grid-hit:focus-visible {
   outline: 1px solid var(--white);
 }

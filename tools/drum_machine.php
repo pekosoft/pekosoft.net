@@ -43,6 +43,18 @@
         <svg class="icons" role="img"><use href="/icons.svg#snap" /></svg>
         <span class="button-text">Snap</span>
       </button>
+      <button id="select-all-hits-button" class="square" type="button" title="Select all visible hits" aria-pressed="false" data-help-entry="Select all">
+        <svg class="icons" role="img"><use href="/icons.svg#select_all" /></svg>
+        <span class="button-text">All</span>
+      </button>
+      <button id="move-left-button" class="square" type="button" title="Move selected hits left" data-help-entry="Move left" disabled>
+        <svg class="icons" role="img"><use href="/icons.svg#arrow_left" /></svg>
+        <span class="button-text">Left</span>
+      </button>
+      <button id="move-right-button" class="square" type="button" title="Move selected hits right" data-help-entry="Move right" disabled>
+        <svg class="icons" role="img"><use href="/icons.svg#arrow_right" /></svg>
+        <span class="button-text">Right</span>
+      </button>
       <button id="random-button" class="square" title="Randomize pattern" aria-label="Randomize pattern">
         <svg class="icons" role="img"><use href="/icons.svg#random" /></svg>
         <span class="button-text">Random</span>

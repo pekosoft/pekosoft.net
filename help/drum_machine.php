@@ -82,6 +82,21 @@
 </div>
 
 <div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#select_all"></use></svg>
+  <div class="justify"><h1>Select all <span class="object">button</span></h1>Selects every visible hit in Grid. Press again to deselect. Hidden voices and hits beyond the current pattern length are left unchanged.</div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#arrow_left"></use></svg>
+  <div class="justify"><h1>Move left <span class="object">button</span></h1>Moves the selected hits earlier by one step, or one tenth of a step when Snap is off. Hits at the beginning wrap to the end of the cycle. The change can be undone.</div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#arrow_right"></use></svg>
+  <div class="justify"><h1>Move right <span class="object">button</span></h1>Moves the selected hits later by one step, or one tenth of a step when Snap is off. Hits at the end wrap to the beginning of the cycle. The change can be undone.</div>
+</div>
+
+<div class="feature-row border">
   <svg class="standard-image-help">
     <use href="/icons.svg#random"></use>
   </svg>

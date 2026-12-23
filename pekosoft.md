@@ -1135,6 +1135,8 @@ Decimals in Instrument defaults to on and is saved locally. When off, the timer 
 
 Keep Audio Player imported files, finished recordings and explicit Add snapshots in origin-local IndexedDB by playlist entry ID. Keep metadata and ordering in the shared playlist journal. Never upload the audio or retain uncommitted waveform edits automatically. Warn if storage fails, and keep the file usable for the current tab. Removing or clearing playlist entries releases their browser copies. Older metadata-only rows cannot restore files. Video Player remains session-only.
 
+Audio Player Playback offers One, All, Random, Transitions, Preview and Composite. Loop is a separate saved toggle that repeats the selected mode without changing it or starting playback. Only One uses a Timeline selection as its loop boundary. Random visits each playable entry once per pass, and other playlist modes wrap only with Loop enabled. Migrate previous Loop One and Loop All settings without losing repetition. Transitions audition the end and start of adjoining tracks without fades.
+
 Composite playback uses the displayed playlist's available source files aligned at sample zero. The temporary stereo mix stops at the longest source, shares one transport and preserves relative levels. It must not overwrite the original playlist files or the saved single-track working copy. Changing playlist membership invalidates the mix.
 
 ## Opening audio in Audio Player

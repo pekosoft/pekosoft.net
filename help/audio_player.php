@@ -145,7 +145,7 @@
   </svg>
   <div class="justify">
     <h1>Loop <span class="object">button</span></h1>
-    Switches between Loop One and Play One. Loop One repeats the selection, or the full track when nothing is selected. At normal speed, selection loops repeat at the exact audio boundary. At other speeds, playback preserves pitch and may not loop seamlessly. <span class="default">Default: off.</span>
+    Repeats the selected Playback mode without changing it or starting paused playback. In One, Loop repeats the selection or the full track when nothing is selected. At normal speed, selection loops repeat at the exact audio boundary. At other speeds, playback preserves pitch and may not loop seamlessly. <span class="default">Default: off.</span>
   </div>
 </div>
 
@@ -241,16 +241,14 @@
     <h1>Playback <span class="object">menu</span></h1>
     Changes how Audio Player moves through the displayed playlist. Changing the mode does not start paused playback.
     <ul>
-      <li><strong>Play One:</strong> Play the current track and stop.</li>
-      <li><strong>Play All:</strong> Play from the current track in playlist order and stop after the last playable track.</li>
-      <li><strong>Loop One:</strong> Repeat the Timeline selection, or the current track if nothing is selected.</li>
-      <li><strong>Loop All:</strong> Play in playlist order and return to the first playable track at the end.</li>
-      <li><strong>Random:</strong> Pick a different playable track at each track end or when you press Next, without changing playlist order.</li>
-      <li><strong>Composite:</strong> Play all available tracks in the displayed playlist together from the start. Pause, seek and stop affect the entire mix. Playback ends when the longest track ends. The mix preserves relative levels and reduces the combined level only when needed to avoid clipping.</li>
-      <li><strong>Transitions:</strong> Listen to the last 5 seconds of a track followed by the first 5 seconds of the next, without fades or overlap. Skip the middle of each track to audition the next join, and stop after the last track’s opening.</li>
-      <li><strong>Preview:</strong> Play up to the first 10 seconds of each track in order. Stop at the end of the playlist.</li>
+      <li><strong>One:</strong> Play the current track. With Loop, repeat the selection or the full track.</li>
+      <li><strong>All:</strong> Play from the current track in playlist order.</li>
+      <li><strong>Random:</strong> Play each available track once in random order without changing playlist order. With Loop, start another random pass.</li>
+      <li><strong>Transitions:</strong> Listen to the last 5 seconds of a track followed by the first 5 seconds of the next, without fades or overlap. Skip the middle of each track to audition the next join. With Loop, include the join from the last track to the first.</li>
+      <li><strong>Preview:</strong> Play up to the first 10 seconds of each track in order.</li>
+      <li><strong>Composite:</strong> Play all available tracks in the displayed playlist together from the start. Pause, seek and stop affect the entire mix. Playback reaches its end when the longest track ends. The mix preserves relative levels and reduces the combined level only when needed to avoid clipping.</li>
     </ul>
-    Automatic advance skips unavailable files and stops if the current track is not in the displayed playlist. The mode is saved in this browser. <span class="default">Default: Play One.</span>
+    Loop repeats the selected mode. With Loop off, playback stops at the end of the pass. Automatic advance skips unavailable files and stops if the current track is not in the displayed playlist. The mode and Loop are saved independently in this browser. <span class="default">Default: One.</span>
   </div>
 </div>
 

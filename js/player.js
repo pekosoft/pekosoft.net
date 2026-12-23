@@ -265,8 +265,14 @@ if (savedSnapToBeat === null) {
 }
 let snapNoteValue = normalizeSnapNoteValue(localStorage.getItem(STORAGE.snapNote));
 let loopEnabled = localStorage.getItem(STORAGE.loop) === 'true';
-let playbackMode = playlistPlayback?.normalizeMode(localStorage.getItem(STORAGE.playbackMode), loopEnabled);
-if (playlistPlayback) loopEnabled = playbackMode === 'loop-one';
+const savedPlaybackMode = localStorage.getItem(STORAGE.playbackMode);
+let playbackMode = playlistPlayback?.normalizeMode(savedPlaybackMode);
+if (playlistPlayback) {
+    loopEnabled = playlistPlayback.normalizeLoop(savedPlaybackMode, loopEnabled);
+    localStorage.setItem(STORAGE.playbackMode, playbackMode);
+    localStorage.setItem(STORAGE.loop, String(loopEnabled));
+}
+const randomVisited = new Set();
 let transitionPhase = 'tail';
 let compositeSession = null;
 let compositeRequest = null;
@@ -828,10 +834,14 @@ function getSelectionLoopBounds() {
     return { start, end };
 }
 
+function isSelectionLoopEnabled() {
+    return loopEnabled && (!playlistPlayback || playbackMode === 'one');
+}
+
 function updateLoopPlaybackMode() {
-    const loopSelection = getSelectionLoopBounds();
-    audioPlayer.loop = loopEnabled && !loopSelection;
-    selectionLoopTransport?.setSelection(loopEnabled ? loadedAudioBuffer : null, loopSelection);
+    const loopSelection = isSelectionLoopEnabled() ? getSelectionLoopBounds() : null;
+    audioPlayer.loop = loopEnabled && (!playlistPlayback || playbackMode === 'one' || isCompositeMode()) && !loopSelection;
+    selectionLoopTransport?.setSelection(loopSelection ? loadedAudioBuffer : null, loopSelection);
     if (toggleLoop) {
         toggleLoop.classList.toggle('button-on', loopEnabled);
         toggleLoop.setAttribute('aria-pressed', String(loopEnabled));
@@ -839,7 +849,7 @@ function updateLoopPlaybackMode() {
 }
 
 function applySelectionLoopIfNeeded() {
-    if (!loopEnabled || selectionLoopTransport?.active) {
+    if (!isSelectionLoopEnabled() || selectionLoopTransport?.active) {
         return false;
     }
 
@@ -2932,14 +2942,24 @@ function getAdjacentPlayableIndex(direction) {
 
 function advancePlaylistPlayback() {
     if (!playlistPlayback) return false;
-    const next = playlistPlayback.nextIndex(playbackMode, playlist, currentPlaylistItem);
-    if (next < 0) return false;
+    if (playbackMode === 'random' && currentPlaylistItem) randomVisited.add(currentPlaylistItem);
+    const next = playlistPlayback.nextIndex(playbackMode, playlist, currentPlaylistItem, loopEnabled, randomVisited);
+    if (next < 0) {
+        randomVisited.clear();
+        return false;
+    }
+    if (playbackMode === 'random' && randomVisited.has(playlist[next])) randomVisited.clear();
     if (playlist[next] === currentPlaylistItem) {
         // A one-track playlist must keep the working waveform and edits in place.
+        transitionPhase = playbackMode === 'transitions' ? 'head' : 'tail';
         audioPlayer.currentTime = 0;
-        playButton.click();
+        // Preview may reach its limit while still playing. Do not toggle Play.
+        if (audioPlayer.paused || audioPlayer.ended) {
+            audioPlayer.play().catch(error => console.warn('Playlist loop resume failed:', error));
+        }
+        playButton.classList.add('button-on');
     } else {
-        playPlaylistItem(next, { transitionHead: playbackMode === 'transitions' });
+        playPlaylistItem(next, { transitionHead: playbackMode === 'transitions', automatic: true });
     }
     return true;
 }
@@ -2954,7 +2974,7 @@ function applyTransitionCue() {
         || audioPlayer.paused || audioPlayer.ended || audioPlayer.seeking) return;
     const position = audioPlayer.currentTime;
     const hasNext = transitionPhase === 'head' && position >= playlistPlayback.transitionSeconds
-        && playlistPlayback.nextIndex(playbackMode, playlist, currentPlaylistItem) >= 0;
+        && playlistPlayback.nextIndex(playbackMode, playlist, currentPlaylistItem, loopEnabled) >= 0;
     const cue = playlistPlayback.transitionCue(audioPlayer.duration, position, transitionPhase, hasNext);
     if (!cue) return;
     if (cue.stop) {
@@ -3000,6 +3020,7 @@ stopButton.addEventListener('click', async () => {
         return;
     }
     transitionPhase = 'tail';
+    randomVisited.clear();
     if (compositeRequest) disposeComposite();
     await stopPlaybackWithResponse();
 });
@@ -3038,7 +3059,7 @@ audioPlayer.addEventListener('loadedmetadata', () => {
 });
 
 audioPlayer.addEventListener('ended', async () => {
-    if (loopEnabled) {
+    if (isSelectionLoopEnabled()) {
         const loopSelection = getSelectionLoopBounds();
         if (loopSelection) {
             audioPlayer.currentTime = loopSelection.start;
@@ -3086,6 +3107,7 @@ function setPlaylistPlaybackMode(value) {
     const nextMode = playlistPlayback.normalizeMode(value);
     if (nextMode !== playbackMode) {
         transitionPhase = 'tail';
+        randomVisited.clear();
         if (nextMode === 'composite' || isCompositeMode()) {
             cancelResponseAnimation(true);
             audioPlayer.pause();
@@ -3096,7 +3118,7 @@ function setPlaylistPlaybackMode(value) {
     playbackMode = nextMode;
     localStorage.setItem(STORAGE.playbackMode, playbackMode);
     playbackModeSelect.value = playbackMode;
-    setPlayerLoop(playbackMode === 'loop-one');
+    updateLoopPlaybackMode();
     applyTransitionCue();
     if (leavingComposite && !currentPlaylistItem) {
         if (readPlayerWorkspace()) void restorePlayerWorkspace();
@@ -3116,8 +3138,7 @@ function setPlayerLoop(enabled) {
 }
 
 toggleLoop.addEventListener('click', () => {
-    if (playlistPlayback) setPlaylistPlaybackMode(loopEnabled ? 'once' : 'loop-one');
-    else setPlayerLoop(!loopEnabled);
+    setPlayerLoop(!loopEnabled);
 });
 playbackModeSelect?.addEventListener('change', () => setPlaylistPlaybackMode(playbackModeSelect.value));
 if (playlistPlayback) audioPlayer.addEventListener('play', applyTransitionCue);
@@ -4957,6 +4978,7 @@ function getCustomPlaylist() {
 }
 
 function setPlaylistView(view, persist = true) {
+    if (playlistView !== view) randomVisited.clear();
     if (playlistView === 'custom') customPlaylist = playlist;
     else presetPlaylist = playlist;
     playlistView = view;
@@ -5660,7 +5682,7 @@ async function exportEditedVideo() {
     }
 }
 
-function playPlaylistItem(index, { autoplay = true, resume = null, transitionHead = false } = {}) {
+function playPlaylistItem(index, { autoplay = true, resume = null, transitionHead = false, automatic = false } = {}) {
     if (isCompositeMode() && autoplay) { void toggleCompositePlayback(); return; }
     if (compositeRequest || compositeSession) disposeComposite();
     const item = resume?.item || playlist[index];
@@ -5669,6 +5691,7 @@ function playPlaylistItem(index, { autoplay = true, resume = null, transitionHea
         return;
     }
 
+    if (!automatic) randomVisited.clear();
     currentPlaylistIndex = index;
     currentPlaylistItem = item;
     transitionPhase = transitionHead ? 'head' : 'tail';
@@ -6241,7 +6264,7 @@ if (!isVideoPlayer) {
     });
 
     window.AudioHandoff?.receive((file, options) => {
-        if (options?.loop && !loopEnabled) setPlaylistPlaybackMode('loop-one');
+        if (options?.loop && !loopEnabled) setPlayerLoop(true);
         importPlaylistFiles([file], { autoplay: false });
     }, message => {
         const status = document.getElementById('audio-handoff-status');

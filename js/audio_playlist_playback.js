@@ -1,26 +1,36 @@
 // Pekosoft Audio Player playlist playback policies.
 (() => {
-    const modes = ['once', 'play-all', 'loop-one', 'loop-all', 'random', 'transitions', 'preview', 'composite'];
+    const modes = ['one', 'all', 'random', 'transitions', 'preview', 'composite'];
     const previewSeconds = 10;
     const transitionSeconds = 5;
 
-    function normalizeMode(value, legacyLoop = false) {
-        return modes.includes(value) ? value : legacyLoop ? 'loop-one' : 'once';
+    function normalizeMode(value) {
+        if (value === 'play-all' || value === 'loop-all') return 'all';
+        return modes.includes(value) ? value : 'one';
     }
 
-    function nextIndex(mode, items, currentItem, random = Math.random) {
+    function normalizeLoop(value, savedLoop) {
+        if (value === 'loop-one' || value === 'loop-all') return true;
+        return savedLoop;
+    }
+
+    function nextIndex(mode, items, currentItem, loop = false, visited = new Set(), random = Math.random) {
         const current = items.indexOf(currentItem);
-        if (current < 0 || !['play-all', 'loop-all', 'random', 'transitions', 'preview'].includes(mode)) return -1;
+        if (current < 0 || !['all', 'random', 'transitions', 'preview'].includes(mode)) return -1;
 
         const playable = items.reduce((indices, item, index) => {
             if (item?.file || item?.preset) indices.push(index);
             return indices;
         }, []);
         if (mode === 'random') {
-            const candidates = playable.filter(index => index !== current);
+            let candidates = playable.filter(index => index !== current && !visited.has(items[index]));
+            if (!candidates.length && loop) {
+                candidates = playable.filter(index => index !== current);
+                if (!candidates.length && playable.includes(current)) candidates = [current];
+            }
             return candidates.length ? candidates[Math.floor(random() * candidates.length)] : -1;
         }
-        return playable.find(index => index > current) ?? (mode === 'loop-all' ? playable[0] ?? -1 : -1);
+        return playable.find(index => index > current) ?? (loop ? playable[0] ?? -1 : -1);
     }
 
     function transitionCue(duration, position, phase, hasNext) {
@@ -97,5 +107,5 @@
         return new Blob([data], { type: 'audio/wav' });
     }
 
-    window.AudioPlaylistPlayback = { mixComposite, compositeWav, normalizeMode, nextIndex, previewSeconds, transitionSeconds, transitionCue };
+    window.AudioPlaylistPlayback = { mixComposite, compositeWav, normalizeMode, normalizeLoop, nextIndex, previewSeconds, transitionSeconds, transitionCue };
 })();

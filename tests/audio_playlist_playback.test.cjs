@@ -11,39 +11,49 @@ const missing = {};
 const last = { preset: {} };
 const list = [first, missing, last];
 
-test('mode defaults preserve legacy Loop and prefer explicit saved choices', () => {
-    assert.equal(playback.normalizeMode(null), 'once');
-    assert.equal(playback.normalizeMode(null, true), 'loop-one');
-    assert.equal(playback.normalizeMode('transitions', true), 'transitions');
-    assert.equal(playback.normalizeMode('play-all', true), 'play-all');
-    assert.equal(playback.normalizeMode('invalid'), 'once');
+test('six modes migrate the previous combined mode without losing Loop', () => {
+    assert.equal(playback.normalizeMode(null), 'one');
+    assert.equal(playback.normalizeMode('once'), 'one');
+    assert.equal(playback.normalizeMode('loop-one'), 'one');
+    assert.equal(playback.normalizeMode('loop-all'), 'all');
+    assert.equal(playback.normalizeMode('play-all'), 'all');
+    assert.equal(playback.normalizeMode('invalid'), 'one');
+    for (const mode of ['one', 'all', 'random', 'transitions', 'preview', 'composite']) {
+        assert.equal(playback.normalizeMode(mode), mode);
+        assert.equal(playback.normalizeLoop(mode, true), true);
+        assert.equal(playback.normalizeLoop(mode, false), false);
+    }
+    assert.equal(playback.normalizeLoop('loop-all', false), true);
+    assert.equal(playback.normalizeLoop('loop-one', false), true);
 });
 
-test('Loop All skips unavailable tracks, wraps, and repeats a one-track list', () => {
-    assert.equal(playback.nextIndex('loop-all', list, first), 2);
-    assert.equal(playback.nextIndex('loop-all', list, last), 0);
-    assert.equal(playback.nextIndex('loop-all', [first], first), 0);
-    assert.equal(playback.nextIndex('loop-all', [missing], missing), -1);
-});
-
-test('ordered modes stop at list end, and no mode advances a hidden track', () => {
-    for (const mode of ['play-all', 'preview', 'transitions']) {
+test('ordered playlist modes skip unavailable tracks and wrap only with Loop', () => {
+    for (const mode of ['all', 'preview', 'transitions']) {
         assert.equal(playback.nextIndex(mode, list, first), 2);
         assert.equal(playback.nextIndex(mode, list, last), -1);
+        assert.equal(playback.nextIndex(mode, list, last, true), 0);
+        assert.equal(playback.nextIndex(mode, [first], first, true), 0);
+        assert.equal(playback.nextIndex(mode, [missing], missing, true), -1);
     }
-    for (const mode of ['once', 'loop-one']) assert.equal(playback.nextIndex(mode, list, first), -1);
-    for (const mode of ['play-all', 'loop-all', 'random', 'transitions', 'preview']) {
-        assert.equal(playback.nextIndex(mode, list, { file: {} }), -1);
+    for (const mode of ['one', 'composite']) assert.equal(playback.nextIndex(mode, list, first, true), -1);
+    for (const mode of ['all', 'random', 'transitions', 'preview']) {
+        assert.equal(playback.nextIndex(mode, list, { file: {} }, true), -1);
     }
     assert.equal(playback.previewSeconds, 10);
 });
 
-test('Random never picks the current or an unavailable track or changes order', () => {
+test('Random visits each playable track once and starts a new pass only with Loop', () => {
     const fourth = { file: {} };
     const items = Object.freeze([...list, fourth]);
-    assert.equal(playback.nextIndex('random', items, first, () => 0), 2);
-    assert.equal(playback.nextIndex('random', items, first, () => 0.99), 3);
+    const visited = new Set([first]);
+    assert.equal(playback.nextIndex('random', items, first, false, visited, () => 0), 2);
+    visited.add(last);
+    assert.equal(playback.nextIndex('random', items, last, false, visited, () => 0), 3);
+    visited.add(fourth);
+    assert.equal(playback.nextIndex('random', items, fourth, false, visited, () => 0), -1);
+    assert.equal(playback.nextIndex('random', items, fourth, true, visited, () => 0), 0);
     assert.equal(playback.nextIndex('random', [first, missing], first), -1);
+    assert.equal(playback.nextIndex('random', [first, missing], first, true), 0);
     assert.deepEqual(items, [first, missing, last, fourth]);
 });
 

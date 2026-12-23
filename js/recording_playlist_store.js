@@ -110,7 +110,7 @@
       this.baseline = this.snapshot(recordings);
     }
 
-    save(recordings) {
+    save(recordings, { preserveOrder = false } = {}) {
       const next = this.snapshot(recordings);
       const changes = [];
       for (const id of this.baseline.keys()) {
@@ -119,6 +119,12 @@
       for (const [id, value] of next) {
         const old = this.baseline.get(id);
         if (old !== value) changes.push({ id, old, value, copyId: RecordingPlaylistStore.newId() });
+      }
+      if (preserveOrder) {
+        const naturalOrder = [...this.baseline.keys()].filter(id => next.has(id))
+          .concat([...next.keys()].filter(id => !this.baseline.has(id)));
+        const desiredOrder = [...next.keys()];
+        if (naturalOrder.some((id, index) => id !== desiredOrder[index])) changes.push({ order: desiredOrder });
       }
       this.baseline = next;
       return this.stage(changes);

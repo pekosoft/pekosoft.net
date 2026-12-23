@@ -102,3 +102,16 @@ test('A stale reorder preserves entries not in the original ordering', () => {
   b.stage([{ order: ['b', 'a', 'd'] }]);
   assert.deepEqual(plain(create().read().recordings).map(item => item.id), ['b', 'c', 'd']);
 });
+
+test('Restoring a removed middle row preserves saved order and unrelated concurrent additions', () => {
+  const a={id:'a',name:'A'},b={id:'b',name:'B'},c={id:'c',name:'C'},d={id:'d',name:'D'};
+  const {create}=harness({'piano.playlist':JSON.stringify([a,b,c])});
+  const local=create();
+  local.save([a,c]);
+  const other=create();
+  other.save([a,c,d]);
+  local.save([a,b,c],{preserveOrder:true});
+  const restored=plain(create().read().recordings);
+  assert.deepEqual(restored.filter(row=>row.id!=="d"),[a,b,c]);
+  assert.ok(restored.some(row=>row.id==="d"));
+});

@@ -311,7 +311,7 @@
 
   <div id="history-container" class="container">
     <div class="module-body module-history-body border">
-      <div id="pattern-history-table" class="playlist-table scrollable table-uses-module-frame" role="region" aria-label="Pattern edit history">
+      <div id="pattern-history-table" class="playlist-table scrollable table-uses-module-frame" role="region" aria-label="Drum Machine edit history">
         <table class="recording-playlist-data history-playlist-data" data-column-menu="drum_machine.history" data-grid-heading="Change">
           <thead>
             <tr>
@@ -321,10 +321,10 @@
               <th class="history-col-time" title="Change time" data-column-icon="clock">Time</th>
             </tr>
           </thead>
-          <tbody id="pattern-history-table-body" role="listbox" aria-label="Pattern edit history"></tbody>
+          <tbody id="pattern-history-table-body" role="listbox" aria-label="Drum Machine edit history"></tbody>
         </table>
       </div>
-      <textarea id="pattern-history-code" class="module-history-code" aria-label="Pattern history code" readonly hidden></textarea>
+      <textarea id="pattern-history-code" class="module-history-code" aria-label="Drum Machine history code" readonly hidden></textarea>
     </div>
     <div class="module-footer wrapper colored">
       <button id="history-sort-button" class="square" title="SORT: Descending" aria-label="Sort history" aria-pressed="true">
@@ -335,11 +335,11 @@
         <svg class="icons" role="img"><use href="/icons.svg#view_table" /></svg>
         <span class="button-text">View</span>
       </button>
-      <button id="history-undo-button" class="square" title="Undo pattern change" aria-label="Undo pattern change">
+      <button id="history-undo-button" class="square" title="Undo change" aria-label="Undo">
         <svg class="icons" role="img"><use href="/icons.svg#undo" /></svg>
         <span class="button-text">Undo</span>
       </button>
-      <button id="history-redo-button" class="square" title="Redo pattern change" aria-label="Redo pattern change">
+      <button id="history-redo-button" class="square" title="Redo change" aria-label="Redo">
         <svg class="icons" role="img"><use href="/icons.svg#redo" /></svg>
         <span class="button-text">Redo</span>
       </button>

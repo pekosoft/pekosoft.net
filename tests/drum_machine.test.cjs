@@ -3523,3 +3523,71 @@ test('Group movement preserves recording timing offsets and per-hit settings wit
   machine.moveSelectedHits(1);
   assert.equal(edits.length,1);
 });
+
+test('Playlist add, removal, clear and import share the same undo history and restore exact stored order', async () => {
+  const { machine, context } = createEditor();
+  context.confirm = () => true;
+  const src = fs.readFileSync(require.resolve('../js/history.js'), 'utf8');
+  vm.runInContext(src, context);
+  machine.history = new context.window.PekosoftHistory({
+    canRestore: () => !machine.isRecording && !machine.isCountingIn,
+    restore: (snapshot, info) => machine.restoreGridSnapshot(snapshot, info)
+  });
+  machine.showPanelSuccess = () => {};
+  const initial = machine.patternSnapshot();
+  const a = machine.addPatternToPlaylist();
+  const b = machine.addPatternToPlaylist();
+  const c = machine.addPatternToPlaylist();
+  const ids = () => Array.from(machine.recordings, row => row.id);
+  const savedIds = () => Array.from(machine.loadRecordingPlaylist().recordings, row => row.id);
+  assert.deepEqual(ids(), [a.id,b.id,c.id]);
+  assert.equal(machine.history.entries.length,3);
+  assert.equal(machine.history.entries[0].label,'Added Recording 1');
+  machine.selectRecording(1);
+  machine.removeRecording(1);
+  assert.deepEqual(ids(),[a.id,c.id]);
+  machine.history.undo();
+  assert.deepEqual(ids(),[a.id,b.id,c.id]);
+  assert.deepEqual(savedIds(),ids());
+  assert.equal(machine.recordings[machine.selectedRecordingIndex].id,b.id);
+  machine.history.redo();
+  assert.deepEqual(ids(),[a.id,c.id]);
+  machine.clearRecordingPlaylist();
+  assert.deepEqual(ids(),[]);
+  machine.history.undo();
+  assert.deepEqual(ids(),[a.id,c.id]);
+  assert.deepEqual(savedIds(),ids());
+  machine.elements.playlistFileInput.files = [{text:async()=>JSON.stringify({recordings:[b]})}];
+  await machine.importRecordingPlaylist();
+  assert.equal(machine.recordings.length,1);
+  const importedId=machine.recordings[0].id;
+  assert.notEqual(importedId,b.id);
+  machine.history.undo();
+  assert.deepEqual(ids(),[a.id,c.id]);
+  machine.history.redo();
+  assert.deepEqual(ids(),[importedId]);
+  assert.deepEqual(savedIds(),ids());
+  machine.isCountingIn=true;
+  assert.equal(machine.history.undo(),false);
+  machine.history.goTo(0);
+  assert.deepEqual(ids(),[importedId]);
+  machine.isCountingIn=false;
+  machine.history.goTo(0);
+  assert.deepEqual(ids(),[]);
+  assert.equal(machine.patternSnapshot(),initial);
+});
+
+test('Undoing a local Playlist change preserves a take added from another tab', () => {
+  const {machine,edits}=createEditor();
+  machine.showPanelSuccess=()=>{};
+  const a=machine.addPatternToPlaylist();
+  const b=machine.addPatternToPlaylist();
+  const change=edits.at(-1);
+  const external={...a,id:'external',name:'External recording'};
+  machine.recordings.push(external);
+  machine.saveRecordingPlaylist();
+  machine.restoreGridSnapshot(change.before,{direction:'undo',entry:change});
+  assert.deepEqual(Array.from(machine.recordings,r=>r.id),[a.id,external.id]);
+  machine.restoreGridSnapshot(change.after,{direction:'redo',entry:change});
+  assert.deepEqual(Array.from(machine.recordings,r=>r.id),[a.id,b.id,external.id]);
+});

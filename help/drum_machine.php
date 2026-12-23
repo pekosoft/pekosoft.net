@@ -246,7 +246,7 @@
     <use href="/icons.svg#reset"></use>
   </svg>
   <div class="justify">
-    <h1>Reset <span class="object">button</span></h1>Stops playback and recording, clears Playlist recordings, pattern-edit history and Timeline events, and restores Drum Machine settings, voices, pattern and table column widths to defaults. Sitewide settings are unchanged.
+    <h1>Reset <span class="object">button</span></h1>Stops playback and recording, clears Playlist recordings, pattern and Playlist history and Timeline events, and restores Drum Machine settings, voices, pattern and table column widths to defaults. Sitewide settings are unchanged.
   </div>
 </div>
 
@@ -478,7 +478,7 @@
     <use href="/icons.svg#delete"></use>
   </svg>
   <div class="justify">
-    <h1>Remove <span class="object">row button</span></h1>Removes that recording from Playlist.
+    <h1>Remove <span class="object">row button</span></h1>Removes that recording from Playlist. Undo restores it in its original position.
   </div>
 </div>
 
@@ -505,7 +505,7 @@
     <use href="/icons.svg#delete"></use>
   </svg>
   <div class="justify">
-    <h1>Clear <span class="object">button</span></h1>Removes all Playlist recordings after confirmation.
+    <h1>Clear <span class="object">button</span></h1>Removes all Playlist recordings after confirmation. Undo restores them.
   </div>
 </div>
 
@@ -514,7 +514,7 @@
     <use href="/icons.svg#open"></use>
   </svg>
   <div class="justify">
-    <h1>Open <span class="object">button</span></h1>Stops playback and recording, then replaces Playlist with valid recordings imported from a Drum Machine recordings JSON (JavaScript Object Notation) file.
+    <h1>Open <span class="object">button</span></h1>Stops playback and recording, then replaces Playlist with valid recordings imported from a Drum Machine recordings JSON (JavaScript Object Notation) file. Undo restores the previous Playlist.
   </div>
 </div>
 
@@ -532,7 +532,7 @@
     <use href="/icons.svg#undo"></use>
   </svg>
   <div class="justify">
-    <h1>History <span class="object">module</span></h1>Shows the current session's hit, timing and sound edits for both the working pattern and Playlist recordings. Knob and slider adjustments take effect while dragging and add one entry on release. Held adjustment keys also add one entry on release; typed field edits add an entry when confirmed with Enter or by leaving the field. Returning to an entry displays the pattern or recording that was edited. Drag a column header edge to resize that column. On touchscreens, drag the right side of the header. Double-click or double-tap the edge to restore its default width. The highlighted row is the current history state.
+    <h1>History <span class="object">module</span></h1>Shows the current session's hit, timing and sound edits for both the working pattern and Playlist recordings. Adding, recording, removing, clearing and opening Playlist recordings also add undoable entries. Undo and Redo are unavailable during Count-in and recording. Knob and slider adjustments take effect while dragging and add one entry on release. Held adjustment keys also add one entry on release; typed field edits add an entry when confirmed with Enter or by leaving the field. Returning to an entry displays the pattern or recording that was edited. Drag a column header edge to resize that column. On touchscreens, drag the right side of the header. Double-click or double-tap the edge to restore its default width. The highlighted row is the current history state.
   </div>
 </div>
 

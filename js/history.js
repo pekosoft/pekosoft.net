@@ -22,6 +22,7 @@
       this.viewButton = options.viewButton || null;
       this.tableViews = this.tableBody?.closest("table") ? new window.TableViews(this.tableBody.closest("table")) : null;
       this.restore = typeof options.restore === "function" ? options.restore : () => {};
+      this.canRestore = typeof options.canRestore === "function" ? options.canRestore : () => true;
       this.limit = Math.max(1, Number(options.limit) || 50);
       this.initialLabel = String(options.initialLabel || "Initial state");
       this.initialIcon = String(options.initialIcon || "reset");
@@ -86,7 +87,7 @@
     }
 
     undo() {
-      if (this.position <= 0) return false;
+      if (this.position <= 0 || !this.canRestore()) return false;
       const entry = this.entries[this.position - 1];
       this.restore(entry.before, { direction: "undo", entry });
       this.position--;
@@ -95,7 +96,7 @@
     }
 
     redo() {
-      if (this.position >= this.entries.length) return false;
+      if (this.position >= this.entries.length || !this.canRestore()) return false;
       const entry = this.entries[this.position];
       this.restore(entry.after, { direction: "redo", entry });
       this.position++;
@@ -105,8 +106,8 @@
 
     goTo(position) {
       const target = Math.max(0, Math.min(this.entries.length, Number(position) || 0));
-      while (this.position > target) this.undo();
-      while (this.position < target) this.redo();
+      while (this.position > target) { if (!this.undo()) return; }
+      while (this.position < target) { if (!this.redo()) return; }
     }
 
     clear() {
@@ -220,6 +221,11 @@
       return row;
     }
 
+    updateNavigation() {
+      if (this.undoButton) this.undoButton.disabled = this.position <= 0 || !this.canRestore();
+      if (this.redoButton) this.redoButton.disabled = this.position >= this.entries.length || !this.canRestore();
+    }
+
     render() {
       if (this.tableBody) {
         this.tableBody.textContent = "";
@@ -246,8 +252,7 @@
         this.codeView.value = this.viewMode === "javascript" ? this.toJavaScript() : this.toJSON();
       }
 
-      if (this.undoButton) this.undoButton.disabled = this.position <= 0;
-      if (this.redoButton) this.redoButton.disabled = this.position >= this.entries.length;
+      this.updateNavigation();
       if (this.sortButton) {
         const isDescending = this.sortDirection === "desc";
         this.sortButton.classList.toggle("button-on", isDescending);

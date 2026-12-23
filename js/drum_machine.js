@@ -650,13 +650,14 @@
         viewButton: this.elements.historyView,
         undoButton: this.elements.historyUndo,
         redoButton: this.elements.historyRedo,
-        initialLabel: "Initial pattern",
+        initialLabel: "Initial state",
         initialIcon: "reset",
         sortStorageKey: "drum_machine.history_sort",
         viewStorageKey: "drum_machine.history_view",
         limit: 50,
-        restore: (snapshot) => {
-          this.restoreGridSnapshot(snapshot);
+        canRestore: () => !this.isRecording && !this.isCountingIn,
+        restore: (snapshot, context) => {
+          this.restoreGridSnapshot(snapshot, context);
         }
       });
       this.setupControlsMenu();
@@ -719,9 +720,56 @@
         });
       }
 
-      saveRecordingPlaylist() {
+      saveRecordingPlaylist(options) {
         this.saveRecordingSelection();
-        return this.getPlaylistStore().save(this.recordings);
+        return this.getPlaylistStore().save(this.recordings, options);
+      }
+
+      playlistSnapshot() {
+        return JSON.stringify({
+          playlist: this.recordings,
+          selectedId: this.recordings[this.selectedRecordingIndex]?.id || null,
+          gridSource: this.gridSource
+        });
+      }
+
+      recordPlaylistChange(before, label, icon) {
+        const after = this.playlistSnapshot();
+        if (before !== after) this.history?.record?.(label, before, after, { icon });
+      }
+
+      restorePlaylistSnapshot(data, previous) {
+        // Undo only membership changes made by this action. Keep recordings
+        // from other tabs and retain edits to unaffected recordings.
+        const desired = new Map(data.playlist.map(recording => [recording.id, recording]));
+        const previousIds = new Set(previous?.playlist?.map(recording => recording.id) || []);
+        const changed = previous?.playlist
+          ? new Set([...previousIds, ...desired.keys()].filter(id => previousIds.has(id) !== desired.has(id)))
+          : new Set([...this.recordings.map(recording => recording.id), ...desired.keys()]);
+        const current = new Map(this.recordings.map(recording => [recording.id, recording]));
+        for (const id of changed) {
+          if (desired.has(id)) {
+            if (!current.has(id)) current.set(id, desired.get(id));
+          } else current.delete(id);
+        }
+        const restored = [...desired.keys()].filter(id => current.has(id))
+          .concat([...current.keys()].filter(id => !desired.has(id)))
+          .map(id => current.get(id));
+        const targetIndex = restored.findIndex(recording => recording.id === data.selectedId);
+        const source = data.gridSource === "recording" && targetIndex >= 0 ? "recording" : "pattern";
+        const playingId = this.recordingPlayback?.recording.id || this.recordings[this.playingRecordingIndex]?.id;
+        if (this.isRecordingPlayback && (source !== "recording" || playingId !== data.selectedId || !current.has(playingId))) {
+          this.stopRecordingPlayback();
+        }
+        if (this.isPlaying && source !== "pattern") this.pausePlayback(true);
+        this.recordings = restored;
+        this.gridSource = source;
+        this.selectedRecordingIndex = targetIndex >= 0 ? targetIndex : restored.length - 1;
+        if (this.isRecordingPlayback) this.playingRecordingIndex = restored.findIndex(recording => recording.id === playingId);
+        this.selectedHitSource = null;
+        this.saveRecordingPlaylist({ preserveOrder: true });
+        this.refreshGrid();
+        this.renderRecordingPlaylist();
       }
 
       refreshSharedPlaylist(recordings) {
@@ -884,6 +932,9 @@
 
       removeRecording(index) {
         if (index < 0 || index >= this.recordings.length) return;
+        this.finishControlEdit();
+        const before = this.playlistSnapshot();
+        const name = this.recordings[index].name;
         if (index === this.playingRecordingIndex || !this.isRecordingPlayback) this.stopRecordingPlayback();
         this.recordings.splice(index, 1);
         if (index < this.playingRecordingIndex) this.playingRecordingIndex--;
@@ -898,11 +949,14 @@
         this.refreshGrid();
         this.saveRecordingPlaylist();
         this.renderRecordingPlaylist();
+        this.recordPlaylistChange(before, `Removed ${name}`, "delete");
       }
 
       clearRecordingPlaylist() {
         if (!this.recordings.length) return;
         if (!confirm("Clear all Drum Machine recordings?")) return;
+        this.finishControlEdit();
+        const before = this.playlistSnapshot();
         this.stopRecordingPlayback();
         this.recordings = [];
         this.selectedRecordingIndex = -1;
@@ -910,6 +964,7 @@
         this.refreshGrid();
         this.saveRecordingPlaylist();
         this.renderRecordingPlaylist();
+        this.recordPlaylistChange(before, "Cleared Playlist", "delete");
       }
 
       playAdjacentRecording(direction) {
@@ -944,13 +999,16 @@
             ...recording, id: window.RecordingPlaylistStore.newId()
           }));
           if (!imported.length) throw new Error("No valid recordings found");
+          this.finishControlEdit();
           this.stopAll(true);
+          const before = this.playlistSnapshot();
           this.recordings = imported;
           this.selectedRecordingIndex = 0;
           this.gridSource = "recording";
           this.refreshGrid();
           this.saveRecordingPlaylist();
           this.renderRecordingPlaylist();
+          this.recordPlaylistChange(before, "Opened Playlist", "open");
         } catch (error) {
           console.warn("Drum Machine recordings could not be imported:", error);
         } finally {
@@ -1567,8 +1625,13 @@
       }
     }
 
-    restoreGridSnapshot(snapshot) {
+    restoreGridSnapshot(snapshot, context) {
       const data = JSON.parse(snapshot);
+      if (Array.isArray(data.playlist)) {
+        const previous = context?.entry && JSON.parse(context.direction === "undo" ? context.entry.after : context.entry.before);
+        this.restorePlaylistSnapshot(data, previous);
+        return;
+      }
       if (this.isRecording || this.isCountingIn) this.stopAll(false);
       const current = this.getSourceSettings();
       const target = data.recording || data;
@@ -2464,12 +2527,14 @@
         console.error("Drum Machine could not add the current pattern to Playlist.");
         return;
       }
+      const before = this.playlistSnapshot();
       this.recordings.push(recording);
       if (this.selectedRecordingIndex < 0) this.selectedRecordingIndex = this.recordings.length - 1;
       this.saveRecordingPlaylist();
       this.renderRecordingPlaylist();
       this.updateGrid();
       this.showPanelSuccess(this.elements.addToPlaylist);
+      this.recordPlaylistChange(before, `Added ${recording.name}`, "plus");
       return recording;
     }
 
@@ -2513,6 +2578,7 @@
         return null;
       }
 
+      const before = this.playlistSnapshot();
       this.recordings.push(recording);
       if (this.isPlaying) this.pausePlayback(true);
       this.selectedRecordingIndex = this.recordings.length - 1;
@@ -2521,6 +2587,7 @@
       const saved = this.saveRecordingPlaylist();
       this.renderRecordingPlaylist();
       if (saved) window.PekoStatus?.show("Recording saved to Playlist.");
+      this.recordPlaylistChange(before, `Recorded ${recording.name}`, "record");
       return recording;
     }
 
@@ -3340,7 +3407,9 @@
         }
         const recording = this.getGridRecording();
         const before = this.patternSnapshot();
+        this.finishControlEdit();
         this.stopAll(false);
+        const beforePlaylist = !recording && imported ? this.playlistSnapshot() : null;
         this.gridSource = recording ? "recording" : "pattern";
         if (recording) this.selectedRecordingIndex = this.recordings.indexOf(recording);
         const shared = normalizeState({ ...this.state, ...data }, false);
@@ -3381,7 +3450,11 @@
           this.state = normalizeState({ ...this.state, ...data, freeHits: data.freeHits || [] }, false);
         }
         this.applyMasterGain();
-        this.commitPatternChange(before, false, "Applied pattern data", "check");
+        if (beforePlaylist !== null) {
+          this.saveRecordingPlaylist();
+          this.renderRecordingPlaylist();
+          this.recordPlaylistChange(beforePlaylist, `Added ${imported.name}`, "open");
+        } else this.commitPatternChange(before, false, "Applied pattern data", "check");
         this.saveAndRender();
         this.showPanelSuccess(this.elements.apply);
       } catch (error) {
@@ -3675,6 +3748,7 @@
 
     updateRecordingControls() {
       const armed = this.isRecording || this.isCountingIn;
+      this.history?.updateNavigation?.();
       const playing = this.isPlaying || this.isRecordingPlayback;
       if (this.gridArmed !== armed) {
         this.gridArmed = armed;

@@ -173,6 +173,7 @@ const STORAGE = {
     playbackMode: 'player.playback_mode',
     instrumentBright: 'player.instrument_bright',
     instrumentDecimals: 'player.instrument_decimals',
+    instrumentCover: 'player.instrument_cover',
     toolMeter: 'player.tool_meter',
     panelSource: 'player.panel_source',
     inputMonitor: 'player.input_monitor',
@@ -4057,6 +4058,7 @@ function clearLoadedTimelineAudio() {
     else forgetPlayerWorkspace();
     currentPlaylistItem = null;
     currentPlaylistIndex = -1;
+    renderInstrumentCover();
     loadedAudioBuffer = null;
     revokeGeneratedAudioUrl();
     audioPlayer.pause();
@@ -4832,6 +4834,79 @@ let presetPlaylist = [];
 let playlistView = 'presets';
 let currentPlaylistItem = null;
 let currentPlaylistIndex = -1;
+const coverEntries = new Map();
+let coverRefreshPending = false;
+
+function getFrontCover(file) {
+    if (!file || !window.AudioFrontCover) return null;
+    if (!coverEntries.has(file)) {
+        const entry = { url: null };
+        coverEntries.set(file, entry);
+        window.AudioFrontCover.extract(file).then(blob => {
+            if (!blob || coverEntries.get(file) !== entry) return;
+            const url = URL.createObjectURL(blob);
+            const image = new Image();
+            image.onload = () => {
+                if (coverEntries.get(file) !== entry) {
+                    URL.revokeObjectURL(url);
+                    return;
+                }
+                entry.url = url;
+                if (!coverRefreshPending) {
+                    coverRefreshPending = true;
+                    requestAnimationFrame(() => {
+                        coverRefreshPending = false;
+                        renderPlaylist();
+                    });
+                }
+            };
+            image.onerror = () => URL.revokeObjectURL(url);
+            image.src = url;
+        });
+    }
+    return coverEntries.get(file).url;
+}
+
+function pruneFrontCovers() {
+    if (isVideoPlayer) return;
+    const files = new Set(getCustomPlaylist().map(item => item.file));
+    if (currentPlaylistItem?.file) files.add(currentPlaylistItem.file);
+    for (const [file, entry] of coverEntries) {
+        if (!files.has(file)) {
+            if (entry.url) URL.revokeObjectURL(entry.url);
+            coverEntries.delete(file);
+        }
+    }
+}
+
+function renderInstrumentCover() {
+    const button = document.getElementById('instrument-cover-button');
+    const image = document.getElementById('instrument-front-cover');
+    if (!button || !image) return;
+    const enabled = localStorage.getItem(STORAGE.instrumentCover) === 'true';
+    const url = enabled && !compositeSession && !compositeRequest ? getFrontCover(currentPlaylistItem?.file) : null;
+    button.classList.toggle('button-on', enabled);
+    button.setAttribute('aria-pressed', String(enabled));
+    if (url) {
+        if (image.getAttribute('src') !== url) image.src = url;
+    } else image.removeAttribute('src');
+    image.hidden = !url;
+    toolTimerDisplayElement.hidden = Boolean(url);
+}
+
+function bindInstrumentCover() {
+    const button = document.getElementById('instrument-cover-button');
+    if (!button) return;
+    button.addEventListener('click', () => {
+        localStorage.setItem(STORAGE.instrumentCover, String(localStorage.getItem(STORAGE.instrumentCover) !== 'true'));
+        renderInstrumentCover();
+    });
+    window.addEventListener('storage', event => {
+        if (event.key === STORAGE.instrumentCover || event.key === null) renderInstrumentCover();
+    });
+    renderInstrumentCover();
+}
+
 
 const STORAGE_PLAYLIST = isVideoPlayer ? 'video_player.playlist' : 'player.playlist';
 const playlistStore = new window.RecordingPlaylistStore(STORAGE_PLAYLIST, normalizePlaylistMetadata, error => {
@@ -5363,6 +5438,8 @@ function readTrackTempo(item, source, buffer, wavBpm) {
 function renderPlaylist() {
     if ((compositeRequest && !sameCompositeMembers(compositeRequest.items)) ||
         (compositeSession && !sameCompositeMembers(compositeSession.items))) disposeComposite();
+    pruneFrontCovers();
+    renderInstrumentCover();
     playlistItems.innerHTML = '';
 
     playlist.forEach((item, index) => {
@@ -5375,6 +5452,20 @@ function renderPlaylist() {
         const indexCell = document.createElement('td');
         indexCell.className = 'col-index';
         indexCell.textContent = index + 1;
+
+        const coverCell = !isVideoPlayer ? document.createElement('td') : null;
+        if (coverCell) {
+            coverCell.className = 'col-cover';
+            const url = getFrontCover(item.file);
+            if (url) {
+                const image = document.createElement('img');
+                image.className = 'playlist-front-cover';
+                image.src = url;
+                image.alt = 'Front cover';
+                coverCell.title = 'Embedded front cover';
+                coverCell.appendChild(image);
+            }
+        }
 
         const nameCell = document.createElement('td');
         nameCell.className = 'col-name';
@@ -5484,6 +5575,7 @@ function renderPlaylist() {
 
         row.appendChild(indexCell);
         row.appendChild(playCell);
+        if (coverCell) row.appendChild(coverCell);
         row.appendChild(nameCell);
         row.appendChild(waveformCell);
         row.appendChild(durationCell);
@@ -6283,6 +6375,7 @@ document.addEventListener('dragend', clearPlaylistDropTarget);
 window.addEventListener('blur', clearPlaylistDropTarget);
 
 initPlayerHistory();
+bindInstrumentCover();
 loadPlaylistFromStorage();
 playlistStore.watch(() => false, refreshSharedPlaylist);
 presetPlaylist = isVideoPlayer ? [] : window.PekoTestTones.createPresets().map(item => ({

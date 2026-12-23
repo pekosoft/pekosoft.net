@@ -43,7 +43,7 @@ test('natural compact widths stay responsive and explicitly widened columns are 
 
 test('compact headings retain names and cover row buttons, symbols and selection', () => {
   const templates = [
-    ['tools/audio_player.php', ['Play', 'Delete', 'Play', 'Remove', 'Type']],
+    ['tools/audio_player.php', ['Play', 'Delete', 'Play', 'Cover', 'Remove', 'Type']],
     ['elements/recording_playlist.php', ['Play', 'Remove']],
     ['tools/drum_machine.php', ['Type']],
     ['tools/synthesizer.php', ['Play']],

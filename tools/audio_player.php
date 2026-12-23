@@ -37,6 +37,9 @@
         <div id="video-preview-info-overlay" class="video-preview-info" role="region" aria-label="Video information" hidden></div>
       </div>
       <?php endif; ?>
+      <?php if (!$isVideoPlayer): ?>
+      <img id="instrument-front-cover" alt="Front cover" hidden>
+      <?php endif; ?>
       <div id="tool-timer-display" class="player-tool-timer"<?php if ($isVideoPlayer) echo ' hidden'; ?> aria-live="polite">00:00:000</div>
     </div>
     <div class="module-footer wrapper colored<?php if ($isVideoPlayer) echo ' video-preview-footer'; ?>">
@@ -69,6 +72,10 @@
         <span class="button-text">Bright</span>
       </button>
       <?php if (!$isVideoPlayer): ?>
+      <button id="instrument-cover-button" type="button" class="square" title="Toggle front cover" aria-pressed="false" aria-controls="instrument-front-cover" data-help-entry="Cover" data-help-kind="button">
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#image" /></svg>
+        <span class="button-text">Cover</span>
+      </button>
       <button id="instrument-decimals-button" type="button" class="square button-on" title="Toggle milliseconds in the playback timer" aria-pressed="true" aria-controls="tool-timer-display" data-help-entry="Decimals" data-help-kind="button">
         <svg class="icons" aria-hidden="true"><use href="/icons.svg#decimals" /></svg>
         <span class="button-text">Decimals</span>
@@ -587,6 +594,9 @@
             <tr>
               <th class="col-index" title="Track number" data-column-icon="hash" data-column-base-width="48" data-column-width-key="Number (index)" data-column-name="Number">#</th>
               <th class="col-play" title="Play track" data-column-icon="play" data-compact-column><span class="compact-column-label">Play</span></th>
+              <?php if (!$isVideoPlayer): ?>
+              <th class="col-cover" title="Embedded front cover" data-column-icon="image" data-compact-column><span class="compact-column-label">Cover</span></th>
+              <?php endif; ?>
               <th class="col-name" title="Track name" data-column-icon="text" data-column-fill>Name</th>
               <th class="col-waveform" title="Waveform preview" data-column-icon="waves">Waveform</th>
               <th class="col-duration" title="Track duration" data-column-icon="timer">Duration</th>
@@ -605,7 +615,7 @@
           </tbody>
           <tfoot>
             <tr class="playlist-summary-row">
-              <td colspan="<?= $isVideoPlayer ? 11 : 12 ?>">
+              <td colspan="<?= $isVideoPlayer ? 11 : 13 ?>">
                 <span class="playlist-summary-item">Tracks: <span id="playlist-total-tracks">0</span></span>
                 <span class="playlist-summary-item">Total duration: <span id="playlist-total-duration">00:00:000</span></span>
                 <span class="playlist-summary-item">Total bytes: <span id="playlist-total-bytes">0</span></span>
@@ -759,6 +769,7 @@
   <?php endif; ?>
   <?php if (!$isVideoPlayer): ?>
   <script src="/js/audio_playlist_playback.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/audio_playlist_playback.js'); ?>"></script>
+  <script src="/js/audio_front_cover.js?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/audio_front_cover.js') ?>"></script>
   <script src="/js/audio_playlist_tempo.js?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/audio_playlist_tempo.js') ?>"></script>
   <script src="/js/audio_selection_loop.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/audio_selection_loop.js'); ?>"></script>
   <?php endif; ?>

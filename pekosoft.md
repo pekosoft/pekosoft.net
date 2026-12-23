@@ -1131,6 +1131,8 @@ Speech uses the shared recording-playlist table styles and standard disabled-but
 
 Decimals in Instrument defaults to on and is saved locally. When off, the timer shows elapsed whole seconds for playback and recording. The toggle affects only the Instrument display, not playback position, recording or precision in other modules.
 
+Audio Player Cover toggles the Instrument between embedded front artwork and the timer. Prefer the front picture over generic artwork. Tracks without supported artwork and Composite playback retain the timer. Display thumbnails in the compact Playlist Cover column and larger images in Grid view without increasing table row height. Read artwork directly from the source file in the browser and release image URLs when files are removed. Restore from the existing local file copies, not artwork or audio uploads.
+
 ## Audio Player playlist files
 
 Keep Audio Player imported files, finished recordings and explicit Add snapshots in origin-local IndexedDB by playlist entry ID. Keep metadata and ordering in the shared playlist journal. Never upload the audio or retain uncommitted waveform edits automatically. Warn if storage fails, and keep the file usable for the current tab. Removing or clearing playlist entries releases their browser copies. Older metadata-only rows cannot restore files. Video Player remains session-only.

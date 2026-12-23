@@ -784,7 +784,7 @@ test('Pre supports the shared icon and text modes in every tool with Meters', ()
 
 test('Only flush table scrollers opt into the existing module side frame', () => {
   for (const [file, expected] of [
-    ['tools/reference.php', 1], ['tools/audio_player.php', 2], ['tools/video_player.php', 2],
+    ['tools/reference.php', 1], ['tools/audio_player.php', 3], ['tools/video_player.php', 3],
     ['tools/drum_machine.php', 2], ['tools/bpm_calculator.php', 0], ['updates.php', 0]
   ]) {
     const { body, status } = renderPhp(file);

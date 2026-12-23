@@ -43,7 +43,7 @@ test('natural compact widths stay responsive and explicitly widened columns are 
 
 test('compact headings retain names and cover row buttons, symbols and selection', () => {
   const templates = [
-    ['tools/audio_player.php', ['Play', 'Delete', 'Play', 'Remove']],
+    ['tools/audio_player.php', ['Play', 'Delete', 'Play', 'Remove', 'Type']],
     ['elements/recording_playlist.php', ['Play', 'Remove']],
     ['tools/drum_machine.php', ['Type']],
     ['tools/synthesizer.php', ['Play']],
@@ -77,8 +77,13 @@ test('indexed Play tables start with their row number and Play', () => {
   ];
   for (const [file, count] of affected) {
     const indexedHeaders = [...read(file).matchAll(/<thead>\s*<tr>\s*<th[^>]*data-column-icon="hash"[^>]*>#<\/th>\s*(<th[^>]*>)/g)];
-    assert.equal(indexedHeaders.length, count, file);
-    for (const [, playHeader] of indexedHeaders) assert.match(playHeader, /data-column-icon="play"/, file);
+    // History starts with Number and Type, not a playback action.
+    const historyHeaders = indexedHeaders.filter(([, header]) => /data-column-icon="view_list"/.test(header));
+    assert.equal(historyHeaders.length, file === 'tools/audio_player.php' ? 1 : 0, file);
+    for (const [, header] of historyHeaders) assert.match(header, /data-column-width-key="Type \(icon\)" data-compact-column/, file);
+    const playHeaders = indexedHeaders.filter(([, header]) => !/data-column-icon="view_list"/.test(header));
+    assert.equal(playHeaders.length, count, file);
+    for (const [, playHeader] of playHeaders) assert.match(playHeader, /data-column-icon="play"/, file);
   }
 });
 

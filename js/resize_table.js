@@ -42,6 +42,11 @@ function getTableColumnKey(header, index) {
     || `column-${index}`;
 }
 
+// A column can migrate its width independently of the saved order and visibility.
+function getTableColumnWidthKey(header, index) {
+  return header.dataset.columnWidthKey || getTableColumnKey(header, index);
+}
+
 function readSavedTableColumnWidths(table) {
   if (typeof localStorage === 'undefined') return {};
   try {
@@ -60,7 +65,7 @@ function saveTableColumnWidths(table) {
     if (Number.isFinite(width) && width > 0
       && (!isCompactTableColumn(header)
         || width !== Number(header.dataset.defaultColumnWidth))) {
-      widths[getTableColumnKey(header, index)] = Math.round(width);
+      widths[getTableColumnWidthKey(header, index)] = Math.round(width);
     }
   });
 
@@ -79,7 +84,7 @@ function clearSavedTableColumnWidths(table, header = null) {
 
   const widths = readSavedTableColumnWidths(table);
   const headers = [...table.querySelectorAll('thead th')];
-  delete widths[getTableColumnKey(header, headers.indexOf(header))];
+  delete widths[getTableColumnWidthKey(header, headers.indexOf(header))];
   try {
     if (Object.keys(widths).length) localStorage.setItem(key, JSON.stringify(widths));
     else localStorage.removeItem(key);
@@ -210,7 +215,7 @@ function setupResizableTables() {
         }
 
         const index = [...header.parentElement.cells].indexOf(header);
-        const savedWidth = Number(savedWidths[getTableColumnKey(header, index)]);
+        const savedWidth = Number(savedWidths[getTableColumnWidthKey(header, index)]);
         if (isCompactTableColumn(header)) {
           const squareWidth = Math.round(bodyRowHeight || header.getBoundingClientRect().height);
           header.dataset.defaultColumnWidth = String(squareWidth);

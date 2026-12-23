@@ -316,8 +316,8 @@
           <thead>
             <tr>
               <th class="recording-col-index" title="Change number" data-column-icon="hash" data-column-name="Number">#</th>
-              <th class="history-col-icon" title="Change type" data-column-icon="view_list">Type</th>
-              <th class="history-col-label" title="Applied change" data-column-icon="text">Change</th>
+              <th class="history-col-icon" title="Change type" data-column-icon="view_list" data-column-width-key="Type (icon)" data-compact-column><span class="compact-column-label">Type</span></th>
+              <th class="history-col-label" title="Applied change" data-column-icon="text" data-column-fill>Change</th>
               <th class="history-col-time" title="Change time" data-column-icon="clock">Time</th>
             </tr>
           </thead>

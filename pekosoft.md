@@ -213,10 +213,10 @@ row. Wrapping is allowed in Cards view only.
 Always center table header text, independently of the table or column's body-cell
 alignment. Scope column-specific alignment rules to `td` so they never override
 headers. Center standalone icon buttons, such as Play and Remove, on both axes
-in their table cells. Mark columns that contain only buttons or icons with
+in their table cells. Apply the same centering and square default width to icon-only data columns, including History Type and Reference Icon. Mark columns that contain only buttons or icons with
 `data-compact-column`: their default width matches the row height. Keep the
 header name available for tooltips, Help and assistive technology, but hide it
-visually until the full label fits in a widened column. Keep card action
+visually until the full label fits in a widened column. When converting an existing ordinary column to an icon-only column, migrate its saved width independently of column order and leave other saved column widths unchanged. Keep card action
 placement independent. In indexed tables, put Play directly after the row
 number by default. The playlists that used to put Play near the end opt in
 with `data-play-after-index`. BPM Calculator puts Play after Select and opts

@@ -45,6 +45,8 @@ test('compact headings retain names and cover row buttons, symbols and selection
   const templates = [
     ['tools/audio_player.php', ['Play', 'Delete', 'Play', 'Remove']],
     ['elements/recording_playlist.php', ['Play', 'Remove']],
+    ['tools/drum_machine.php', ['Type']],
+    ['tools/synthesizer.php', ['Play']],
     ['tools/guitar.php', ['Play', 'Download', 'Audio Player', 'Remove']],
     ['tools/bpm_calculator.php', ['Select', 'Play', 'Note', 'Rest', 'Close']]
   ];
@@ -107,4 +109,18 @@ test('authored widths keep Value out of fill while leaving saved resize widths i
   const key = 'site.table-column-widths.v1:/audio_player:track-table';
   assert.equal(JSON.parse(state.get(key)).Value, 158);
   assert.match(read('tools/bpm_calculator.php'), /id="value-header"[^>]*data-column-base-width="110"/);
+});
+
+test('History Type has a square width independently of the saved legacy column order', () => {
+  const { context, table, state, headers } = setup();
+  headers[0].textContent = 'Type';
+  headers[0].dataset.columnWidthKey = 'Type (icon)';
+  headers[0].dataset.columnWidth = '64';
+  assert.equal(context.getTableColumnKey(headers[0], 0), 'Type');
+  assert.equal(context.getTableColumnWidthKey(headers[0], 0), 'Type (icon)');
+  context.saveTableColumnWidths(table);
+  const widths = JSON.parse(state.get('site.table-column-widths.v1:/audio_player:track-table'));
+  assert.equal(widths['Type (icon)'], 64);
+  assert.equal(widths.Type, undefined);
+  assert.match(read('tools/drum_machine.php'), /data-column-width-key="Type \(icon\)" data-compact-column/);
 });

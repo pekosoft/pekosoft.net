@@ -68,12 +68,14 @@
     }
 
     function removeMarkers(markers) {
-        if (locked) return;
+        if (locked || !markers.size) return;
+        const before = typeof captureBufferSnapshot === 'function' ? captureBufferSnapshot() : null;
         for (let index = timelineMarkers.length - 1; index >= 0; index--) {
             if (markers.has(timelineMarkers[index])) timelineMarkers.splice(index, 1);
         }
         markers.forEach(marker => selected.delete(marker));
         markChanged();
+        if (before && typeof recordPlayerEdit === "function") recordPlayerEdit("Delete marker", "delete", before);
     }
 
     function seekMarker(marker, play = false) {
@@ -119,9 +121,11 @@
                 const replacement = { ...marker, name: name.value };
                 const markerIndex = timelineMarkers.indexOf(marker);
                 if (markerIndex < 0) return;
+                const before = typeof captureBufferSnapshot === "function" ? captureBufferSnapshot() : null;
                 timelineMarkers[markerIndex] = replacement;
                 if (selected.delete(marker)) selected.add(replacement);
                 markChanged();
+                if (before && typeof recordPlayerEdit === "function") recordPlayerEdit("Rename marker", "text", before);
             });
             nameCell.appendChild(name);
             const timeCell = document.createElement('td');
@@ -174,9 +178,11 @@
             return;
         }
         if (!loadedAudioBuffer || !hasLoadedAudioSource()) return;
+        const before = typeof captureBufferSnapshot === "function" ? captureBufferSnapshot() : null;
         timelineMarkers.push({ time: Math.max(0, Math.min(audioPlayer.currentTime, loadedAudioBuffer.duration)), name: `Marker ${timelineMarkers.length + 1}` });
         timelineMarkers.sort((left, right) => left.time - right.time);
         markChanged();
+        if (before && typeof recordPlayerEdit === "function") recordPlayerEdit("Drop marker", "bookmark", before);
     });
 
     for (const [name, direction] of [['previous', -1], ['next', 1]]) {

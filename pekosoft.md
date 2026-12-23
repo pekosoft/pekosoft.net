@@ -1137,6 +1137,8 @@ Keep Audio Player imported files, finished recordings and explicit Add snapshots
 
 Audio Player Playback offers One, All, Random, Transitions, Preview and Composite. Loop is a separate saved toggle that repeats the selected mode without changing it or starting playback. Only One uses a Timeline selection as its loop boundary. Random visits each playable entry once per pass, and other playlist modes wrap only with Loop enabled. Migrate previous Loop One and Loop All settings without losing repetition. Transitions audition the end and start of adjoining tracks without fades.
 
+Audio Player and Video Player share a session History module for Timeline edits, markers and Playlist mutations. Undo and Redo in Timeline and History move through the same entries. Retain removed File objects in memory for undo, restore Audio Player copies to IndexedDB, and preserve unrelated shared Playlist entries. History restores edited media without changing source files or starting playback. Bound the history and describe audio snapshots in code views without exporting actual audio.
+
 Composite playback uses the displayed playlist's available source files aligned at sample zero. The temporary stereo mix stops at the longest source, shares one transport and preserves relative levels. It must not overwrite the original playlist files or the saved single-track working copy. Changing playlist membership invalidates the mix.
 
 ## Opening audio in Audio Player

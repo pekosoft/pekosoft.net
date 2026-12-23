@@ -13,7 +13,7 @@
   require($_SERVER['DOCUMENT_ROOT'] . "/elements/head.php");
   $releasePage = "";
   $hasPlaylist = true;
-  $availableModules = ["tool", "controls", "timeline", "markers", "playlist", "panel", "meters"];
+  $availableModules = ["tool", "controls", "timeline", "markers", "playlist", "history", "panel", "meters"];
   ?>
   <?php if ($isVideoPlayer): ?>
   <meta name="keywords" content="video player, video editor, waveform, camera recording">
@@ -518,14 +518,14 @@
         <span class="button-text">Color</span>
       </button>
 
-      <button id="undo-button" class="square" title="Undo waveform edit">
+      <button id="undo-button" class="square" title="Undo change">
         <svg class="icons">
           <use href="/icons.svg#undo" />
         </svg>
         <span class="button-text">Undo</span>
       </button>
 
-      <button id="redo-button" class="square" title="Redo waveform edit">
+      <button id="redo-button" class="square" title="Redo change">
         <svg class="icons">
           <use href="/icons.svg#redo" />
         </svg>
@@ -666,6 +666,43 @@
 
   <!-- PANEL -->
 
+  <div id="history-container" class="container">
+    <div class="module-body module-history-body border">
+      <div id="player-history-table" class="playlist-table scrollable table-uses-module-frame" role="region" aria-label="Player edit history">
+        <table class="playlist-data history-playlist-data" data-column-menu="<?php echo $toolStorage; ?>.history" data-grid-heading="Change">
+          <thead>
+            <tr>
+              <th class="col-index" title="Change number" data-column-icon="hash" data-column-name="Number">#</th>
+              <th class="history-col-icon" title="Change type" data-column-icon="view_list" data-column-width-key="Type (icon)" data-compact-column><span class="compact-column-label">Type</span></th>
+              <th class="history-col-label" title="Applied change" data-column-icon="text" data-column-fill>Change</th>
+              <th class="history-col-time" title="Change time" data-column-icon="clock">Time</th>
+            </tr>
+          </thead>
+          <tbody id="player-history-table-body" role="listbox" aria-label="Player edit history"></tbody>
+        </table>
+      </div>
+      <textarea id="player-history-code" class="module-history-code" aria-label="Player history code" readonly hidden></textarea>
+    </div>
+    <div class="module-footer wrapper colored">
+      <button id="history-sort-button" class="square" title="SORT: Descending" aria-label="Sort history" aria-pressed="true">
+        <svg class="icons" role="img"><use href="/icons.svg#arrow_up_down" /></svg>
+        <span class="button-text">Sort</span>
+      </button>
+      <button id="history-view-button" class="square" title="VIEW: Table" aria-label="VIEW: Table. Change History view." aria-pressed="false">
+        <svg class="icons" role="img"><use href="/icons.svg#view_table" /></svg>
+        <span class="button-text">View</span>
+      </button>
+      <button id="history-undo-button" class="square" title="Undo change" aria-label="Undo">
+        <svg class="icons" role="img"><use href="/icons.svg#undo" /></svg>
+        <span class="button-text">Undo</span>
+      </button>
+      <button id="history-redo-button" class="square" title="Redo change" aria-label="Redo">
+        <svg class="icons" role="img"><use href="/icons.svg#redo" /></svg>
+        <span class="button-text">Redo</span>
+      </button>
+    </div>
+  </div>
+
   <div id="panel-container" class="container">
     <div class="module-body standard border">
       <div class="controls-buttons wrapper module-tabs">
@@ -725,6 +762,8 @@
   <script src="/js/audio_playlist_tempo.js?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/audio_playlist_tempo.js') ?>"></script>
   <script src="/js/audio_selection_loop.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/audio_selection_loop.js'); ?>"></script>
   <?php endif; ?>
+  <script src="/js/history.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/history.js'); ?>"></script>
+  <script src="/js/player_history.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/player_history.js'); ?>"></script>
   <script src="/js/player.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/player.js'); ?>"></script>
   <script src="/js/player_markers.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/player_markers.js'); ?>"></script>
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/elements/beta_footer.php"); ?>

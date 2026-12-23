@@ -525,7 +525,7 @@
   </svg>
   <div class="justify">
     <h1>Undo <span class="object">button</span></h1>
-    Restores previous waveform edit state.
+    Undoes the previous Timeline or Playlist change.
   </div>
 </div>
 
@@ -535,7 +535,7 @@
   </svg>
   <div class="justify">
     <h1>Redo <span class="object">button</span></h1>
-    Reapplies undone waveform edit state.
+    Redoes the next Timeline or Playlist change.
   </div>
 </div>
 
@@ -717,6 +717,14 @@
   <div class="justify">
     <h1>Save <span class="object">button</span></h1>
     Exports playlist metadata as JSON.
+  </div>
+</div>
+
+<div class="feature-row module">
+  <svg class="standard-image-help"><use href="/icons.svg#undo" /></svg>
+  <div class="justify">
+    <h1>History <span class="object">module</span></h1>
+    Shows Timeline edits and Playlist changes in the current session. Undo or Redo a change or select an entry to return to that state. Removing, clearing, adding, recording, randomizing and opening playlists can be undone, including restoring the removed files. Playback and selection alone do not add entries. History holds up to 20 changes in the current tab and is not saved on reload. Undo and Redo are unavailable while recording or restoring media. Use Sort to change the order and View to choose Table, Grid, JSON or JavaScript. Source files are never modified.
   </div>
 </div>
 

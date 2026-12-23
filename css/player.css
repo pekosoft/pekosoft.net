@@ -707,3 +707,93 @@ body[data-video-player] #panel-input-button {
 .video-player-status:empty {
   display: none;
 }
+
+#history-container .module-history-body {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+#history-container .playlist-table {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow: auto;
+}
+
+.history-playlist-data {
+  min-width: 640px;
+}
+
+.history-playlist-data th,
+.history-playlist-data td {
+  color: var(--white);
+}
+
+.history-playlist-data tbody tr {
+  cursor: pointer;
+}
+
+#history-container .history-playlist-data:not(.table-grid) .module-history-entry {
+  display: table-row;
+  min-height: 0;
+  height: auto;
+  width: auto;
+  border: 0;
+  padding: 0;
+}
+
+.history-col-icon {
+  width: 40px;
+  min-width: 0;
+}
+
+#history-container table:not(.table-grid) td.history-col-icon {
+  padding-inline: 0;
+  text-align: center;
+  vertical-align: middle;
+}
+
+#history-container table:not(.table-grid) .history-entry-icon .icons {
+  width: 16px;
+  height: 16px;
+}
+
+.history-col-label {
+  width: 100%;
+  min-width: 320px;
+}
+
+td.history-col-label {
+  text-align: left;
+}
+
+.history-col-time {
+  width: 140px;
+}
+
+.history-entry-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  vertical-align: middle;
+}
+
+.history-entry-icon .icons {
+  width: 20px;
+  height: 20px;
+  fill: var(--white);
+}
+
+#history-undo-button:disabled,
+#history-redo-button:disabled {
+  color: var(--grey2);
+  cursor: default;
+}
+
+#history-undo-button:disabled .icons,
+#history-redo-button:disabled .icons {
+  fill: var(--grey2);
+}

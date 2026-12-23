@@ -247,6 +247,7 @@ const SELECTION_EDGE_HIT_PX = 8;
 const MAX_BUFFER_HISTORY = 20;
 let undoBufferStack = [];
 let redoBufferStack = [];
+var playerHistory = null;
 const savedPlayerGuides = localStorage.getItem(STORAGE.showGuides);
 let showGuides = savedPlayerGuides === null
     ? localStorage.getItem('global.guides') !== 'false'
@@ -457,6 +458,8 @@ function captureBufferSnapshot() {
         markers: timelineMarkers.slice(),
         selectionStart: selectionStartTime,
         selectionEnd: selectionEndTime,
+        position: audioPlayer.currentTime || 0,
+        markersModified: typeof markerChangesPending !== "undefined" && markerChangesPending,
         videoSegments: videoSession?.read()
     };
 }
@@ -477,6 +480,7 @@ function pushUndoSnapshot() {
     }
 
     redoBufferStack = [];
+    return snapshot;
 }
 
 async function restoreBufferSnapshot(snapshot) {
@@ -495,6 +499,7 @@ async function restoreBufferSnapshot(snapshot) {
 }
 
 async function undoWaveformEdit() {
+    if (typeof playerHistory !== 'undefined' && playerHistory) return playerHistory.undo();
     if (!loadedAudioBuffer || undoBufferStack.length === 0) return;
 
     const currentSnapshot = captureBufferSnapshot();
@@ -507,6 +512,7 @@ async function undoWaveformEdit() {
 }
 
 async function redoWaveformEdit() {
+    if (typeof playerHistory !== 'undefined' && playerHistory) return playerHistory.redo();
     if (!loadedAudioBuffer || redoBufferStack.length === 0) return;
 
     const currentSnapshot = captureBufferSnapshot();
@@ -1219,7 +1225,7 @@ function copySelectionToAudioClipboard(bounds = getProcessSampleBounds()) {
     return true;
 }
 
-async function deleteBufferRange(bounds = getProcessSampleBounds()) {
+async function deleteBufferRange(bounds = getProcessSampleBounds(), label = "Delete", icon = "delete") {
     if (!loadedAudioBuffer || !bounds) return;
 
     const removeStart = Math.max(0, Math.min(loadedAudioBuffer.length, bounds.startSample));
@@ -1227,7 +1233,7 @@ async function deleteBufferRange(bounds = getProcessSampleBounds()) {
     const removeLength = removeEnd - removeStart;
     if (removeLength <= 0) return;
 
-    pushUndoSnapshot();
+    const historyBefore = pushUndoSnapshot();
 
     const sampleRate = loadedAudioBuffer.sampleRate;
     timelineMarkers = replaceTimelineMarkerRange(timelineMarkers, removeStart, removeEnd, [], 0, sampleRate);
@@ -1269,6 +1275,7 @@ async function deleteBufferRange(bounds = getProcessSampleBounds()) {
     updateSelectionDisplay();
     waveformCacheDirty = true;
     redrawTimelineCanvas();
+    if (typeof recordPlayerEdit === "function") recordPlayerEdit(label, icon, historyBefore);
     await refreshAudioSourceFromBuffer();
     updateActionButtonStates();
 }
@@ -1280,7 +1287,7 @@ async function cutBufferRange() {
     if (!bounds) return;
 
     if (!copySelectionToAudioClipboard(bounds)) return;
-    await deleteBufferRange(bounds);
+    await deleteBufferRange(bounds, "Cut", "cut");
 }
 
 async function pasteClipboardBuffer() {
@@ -1298,6 +1305,7 @@ async function pasteClipboardBuffer() {
         updateSelectionDisplay();
         waveformCacheDirty = true;
         redrawTimelineCanvas();
+        if (typeof recordPlayerEdit === "function") recordPlayerEdit("Paste", "paste", null);
         await refreshAudioSourceFromBuffer();
         updateActionButtonStates();
         return;
@@ -1325,7 +1333,7 @@ async function pasteClipboardBuffer() {
     const newLength = loadedAudioBuffer.length - removedLength + insertedLength;
     const channelCount = Math.max(loadedAudioBuffer.numberOfChannels, audioClipboardBuffer.numberOfChannels);
 
-    pushUndoSnapshot();
+    const historyBefore = pushUndoSnapshot();
 
     const editedBuffer = mainAudioContext.createBuffer(channelCount, Math.max(1, newLength), sampleRate);
     const insertAt = replaceStart;
@@ -1368,6 +1376,7 @@ async function pasteClipboardBuffer() {
     updateSelectionDisplay();
     waveformCacheDirty = true;
     redrawTimelineCanvas();
+    if (typeof recordPlayerEdit === "function") recordPlayerEdit("Paste", "paste", historyBefore);
     await refreshAudioSourceFromBuffer();
     updateActionButtonStates();
 }
@@ -1382,7 +1391,7 @@ async function applyFadeToBuffer(type) {
     const bounds = getProcessSampleBounds();
     if (!bounds) return;
 
-    pushUndoSnapshot();
+    const historyBefore = pushUndoSnapshot();
 
     const mode = getSelectedFadeCurve();
     const sampleSpan = Math.max(1, bounds.endSample - bounds.startSample);
@@ -1401,6 +1410,7 @@ async function applyFadeToBuffer(type) {
 
     waveformCacheDirty = true;
     redrawTimelineCanvas();
+    if (typeof recordPlayerEdit === "function") recordPlayerEdit(type === "out" ? "Fade out" : "Fade in", type === "out" ? "arrow_down" : "arrow_up", historyBefore);
     await refreshAudioSourceFromBuffer();
     updateActionButtonStates();
 }
@@ -1425,7 +1435,7 @@ async function normalizeBufferToZeroDb() {
         return;
     }
 
-    pushUndoSnapshot();
+    const historyBefore = pushUndoSnapshot();
 
     const gain = 1 / peak;
     if (videoSession) {
@@ -1442,6 +1452,7 @@ async function normalizeBufferToZeroDb() {
 
     waveformCacheDirty = true;
     redrawTimelineCanvas();
+    if (typeof recordPlayerEdit === "function") recordPlayerEdit("Normalize", "eq", historyBefore);
     await refreshAudioSourceFromBuffer();
     updateActionButtonStates();
 }
@@ -1452,7 +1463,7 @@ async function reverseBufferRange() {
     const bounds = getProcessSampleBounds();
     if (!bounds) return;
 
-    pushUndoSnapshot();
+    const historyBefore = pushUndoSnapshot();
 
     const sampleRate = loadedAudioBuffer.sampleRate;
     timelineMarkers = timelineMarkers.map((marker) => {
@@ -1478,6 +1489,7 @@ async function reverseBufferRange() {
 
     waveformCacheDirty = true;
     redrawTimelineCanvas();
+    if (typeof recordPlayerEdit === "function") recordPlayerEdit("Reverse", "reverse", historyBefore);
     await refreshAudioSourceFromBuffer();
     updateActionButtonStates();
 }
@@ -1528,8 +1540,14 @@ function updateActionButtonStates() {
     setButtonGrey(deleteButton, !hasTimelineDuration || isRecording);
     setButtonGrey(selectAllButton, !hasTimelineDuration || isRecording);
     setButtonGrey(selectNoneButton, !hasSelection || isRecording);
-    setButtonGrey(undoButton, !hasTimelineDuration || isRecording || undoBufferStack.length === 0);
-    setButtonGrey(redoButton, !hasTimelineDuration || isRecording || redoBufferStack.length === 0);
+    const editHistory = typeof playerHistory !== 'undefined' ? playerHistory : null;
+    setButtonGrey(undoButton, editHistory ? editHistory.position <= 0 || editHistory.restoring || !editHistory.canRestore() : !hasTimelineDuration || isRecording || undoBufferStack.length === 0);
+    setButtonGrey(redoButton, editHistory ? editHistory.position >= editHistory.entries.length || editHistory.restoring || !editHistory.canRestore() : !hasTimelineDuration || isRecording || redoBufferStack.length === 0);
+    editHistory?.updateNavigation();
+    if (editHistory) {
+        if (undoButton) undoButton.disabled = editHistory.position <= 0 || editHistory.restoring || !editHistory.canRestore();
+        if (redoButton) redoButton.disabled = editHistory.position >= editHistory.entries.length || editHistory.restoring || !editHistory.canRestore();
+    }
     setTimelineCopyButtonsGrey(!hasTimelineDuration || isRecording);
     setButtonGrey(waveformColorButton, false);
 
@@ -3243,9 +3261,11 @@ function setTrackBpm(value, source = 'typed') {
     }
     setBpmValue(manualBpm ?? item.taggedBpm ?? 120);
     if (item.manualBpm === manualBpm && item.manualBpmSource === source) return;
+    const previous = { manualBpm: item.manualBpm ?? null, manualBpmSource: item.manualBpmSource ?? null };
     item.manualBpm = manualBpm;
     item.manualBpmSource = source;
     savePlaylistMetadata(item, ['manualBpm', 'manualBpmSource']);
+    if (typeof playerHistory !== 'undefined') playerHistory?.record('BPM', { kind: 'tempo', id: item.id, ...previous }, { kind: 'tempo', id: item.id, manualBpm, manualBpmSource: source }, { icon: 'bpm_calculator' });
     renderPlaylist();
 }
 
@@ -3624,12 +3644,14 @@ if (!isVideoPlayer) recordButton.addEventListener('click', async () => {
                     channels: null,
                     waveformPeaks: null
                 };
+                const historyBefore = capturePlayerPlaylist();
                 getCustomPlaylist().push(item);
                 currentPlaylistItem = item;
                 currentPlaylistIndex = playlist.indexOf(item);
                 beginPlayerWorkspace(item);
                 renderPlaylist();
                 saveAddedPlaylistFiles([item]);
+                recordPlayerPlaylist("Record", "record", historyBefore);
                 const audioUrl = URL.createObjectURL(audioBlob);
                 revokeGeneratedAudioUrl();
                 generatedAudioObjectUrl = audioUrl;
@@ -3784,6 +3806,7 @@ function canOpenVideoAudio() {
 
 function hasWorkingVideo() {
     return Boolean(undoBufferStack.length || redoBufferStack.length || markerChangesPending
+        || (typeof playerHistory !== 'undefined' && playerHistory?.entries.some(entry => entry.before.kind === 'edit'))
         || getCustomPlaylist().some(item => cameraTakeFiles.has(item.file)));
 }
 
@@ -5241,7 +5264,8 @@ function syncPlaylistDeadFileButtons() {
 }
 
 function cleanDeadPlaylistItems() {
-    if (!playlist.length) return 0;
+    if (!playlist.length || playlistView !== "custom" || !canChangePlaylist()) return 0;
+    const historyBefore = capturePlayerPlaylist();
 
     const removed = playlist.filter(isDeadPlaylistItem);
     const currentItem = currentPlaylistIndex >= 0 ? playlist[currentPlaylistIndex] : null;
@@ -5262,6 +5286,7 @@ function cleanDeadPlaylistItems() {
     if (removedCount > 0) {
         renderPlaylist();
         savePlaylistChanges(removed.map(createPlaylistRemoval));
+        recordPlayerPlaylist("Clean Playlist", "delete", historyBefore);
         updateActionButtonStates();
     }
 
@@ -5277,8 +5302,9 @@ function setAutoCleanDeadFilesEnabled(enabled) {
     }
 }
 
-function addToPlaylist(files, { renderedAudio = null } = {}) {
-    if (!files || files.length === 0) return;
+function addToPlaylist(files, { renderedAudio = null, historyLabel = "Add files" } = {}) {
+    if (!files || files.length === 0 || playerHistory?.restoring) return;
+    const historyBefore = capturePlayerPlaylist();
     setPlaylistView('custom');
     const added = [];
 
@@ -5311,6 +5337,7 @@ function addToPlaylist(files, { renderedAudio = null } = {}) {
 
     renderPlaylist();
     saveAddedPlaylistFiles(added);
+    recordPlayerPlaylist(renderedAudio ? "Add edit to Playlist" : historyLabel, renderedAudio ? "plus" : "open", historyBefore);
 }
 
 function readTrackTempo(item, source, buffer, wavBpm) {
@@ -5446,8 +5473,8 @@ function renderPlaylist() {
         removeBtn.title = 'Remove track';
         removeBtn.setAttribute('aria-label', 'Remove track');
         removeBtn.innerHTML = '<svg class="icons" role="img"><use href="/icons.svg#delete" /></svg>';
-        removeBtn.disabled = Boolean(item.preset);
-        setButtonGrey(removeBtn, Boolean(item.preset));
+        removeBtn.disabled = Boolean(item.preset || item.mediaLoading);
+        setButtonGrey(removeBtn, removeBtn.disabled);
         removeBtn.addEventListener('click', () => removeFromPlaylist(index));
 
         const removeCell = document.createElement('td');
@@ -5553,7 +5580,7 @@ function videoWaveformBuffer(audioBuffer, duration) {
     return buffer;
 }
 
-async function playVideoItem(item) {
+async function playVideoItem(item, { autoplay = true } = {}) {
     const generation = ++videoLoadGeneration;
     const isCurrent = () => generation === videoLoadGeneration && item === currentPlaylistItem;
     videoInstrument?.stopPreview();
@@ -5614,7 +5641,7 @@ async function playVideoItem(item) {
         }
         await refreshAudioSourceFromBuffer();
         renderPlaylist();
-        audioPlayer.play().catch(() => {
+        if (autoplay) audioPlayer.play().catch(() => {
             if (isCurrent()) playButton.classList.remove('button-on');
         });
         try {
@@ -5697,7 +5724,7 @@ function playPlaylistItem(index, { autoplay = true, resume = null, transitionHea
     transitionPhase = transitionHead ? 'head' : 'tail';
     renderPlaylist();
 
-    if (isVideoPlayer) { void playVideoItem(item); return; }
+    if (isVideoPlayer) { void playVideoItem(item, { autoplay }); return; }
 
     beginPlayerWorkspace(item, resume?.state);
     const storedBpm = item.manualBpm ?? item.taggedBpm;
@@ -5763,7 +5790,7 @@ function playPlaylistItem(index, { autoplay = true, resume = null, transitionHea
         if (parsedMarkers.errors.length) {
             console.warn('Audio marker parsing warnings:', parsedMarkers.errors);
         }
-        decodePlaylistWaveform(arrayBuffer).then(buffer => {
+        decodePlaylistWaveform(arrayBuffer.slice(0)).then(buffer => {
             if (currentPlaylistItem !== item || generatedAudioObjectUrl !== url) return;
             if (!resume?.file) {
                 item.duration = buffer.duration;
@@ -5832,12 +5859,13 @@ async function togglePlaylistItemPlayback(index) {
 }
 
 function removeFromPlaylist(index) {
-    if (index < 0 || index >= playlist.length) return;
+    if (!canChangePlaylist() || index < 0 || index >= playlist.length) return;
     if (playlist[index].preset) {
         console.warn('Preset test tones cannot be removed.');
         return;
     }
 
+    const historyBefore = capturePlayerPlaylist(index === currentPlaylistIndex);
     if (index === currentPlaylistIndex) {
         clearLoadedTimelineAudio();
         currentPlaylistIndex = -1;
@@ -5848,16 +5876,22 @@ function removeFromPlaylist(index) {
     const [removed] = playlist.splice(index, 1);
     renderPlaylist();
     savePlaylistChanges([createPlaylistRemoval(removed)]);
+    recordPlayerPlaylist("Remove track", "delete", historyBefore);
 }
 
 function randomizePlaylist() {
+    if (!canChangePlaylist()) return;
+    const historyBefore = capturePlayerPlaylist();
     for (let i = playlist.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [playlist[i], playlist[j]] = [playlist[j], playlist[i]];
     }
     currentPlaylistIndex = playlist.indexOf(currentPlaylistItem);
     renderPlaylist();
-    if (playlistView === 'custom') savePlaylistChanges([{ order: playlist.map(item => item.id) }]);
+    if (playlistView === 'custom') {
+        savePlaylistChanges([{ order: playlist.map(item => item.id) }]);
+        recordPlayerPlaylist('Randomize Playlist', 'random', historyBefore);
+    }
 }
 
 function clearPlaylist() {
@@ -5865,8 +5899,9 @@ function clearPlaylist() {
         console.warn('Preset test tones cannot be cleared.');
         return;
     }
-    if (playlist.length === 0) return;
-    if (!confirm('Clear entire playlist? This cannot be undone.')) return;
+    if (playlist.length === 0 || !canChangePlaylist()) return;
+    if (!confirm('Clear entire playlist?')) return;
+    const historyBefore = capturePlayerPlaylist(!currentPlaylistItem?.preset);
 
     const keepPresetPlayback = Boolean(currentPlaylistItem?.preset);
     const removed = playlist.map(createPlaylistRemoval);
@@ -5875,6 +5910,7 @@ function clearPlaylist() {
     if (!keepPresetPlayback) clearLoadedTimelineAudio();
     renderPlaylist();
     savePlaylistChanges(removed);
+    recordPlayerPlaylist("Clear Playlist", "delete", historyBefore);
 }
 
 function formatFileSize(bytes) {
@@ -5943,6 +5979,7 @@ function updatePlaylistMediaStatus() {
 async function trackPlaylistMediaWrite(work, failureMessage) {
     if (playlistMediaWrites++ === 0) window.addEventListener('beforeunload', holdPageForPlaylistSave);
     updatePlaylistMediaStatus();
+    playerHistory?.updateNavigation();
     try {
         return await work();
     } catch (error) {
@@ -5950,8 +5987,12 @@ async function trackPlaylistMediaWrite(work, failureMessage) {
         playlistMediaError = failureMessage;
         return undefined;
     } finally {
-        if (--playlistMediaWrites === 0) window.removeEventListener('beforeunload', holdPageForPlaylistSave);
+        if (--playlistMediaWrites === 0) {
+            window.removeEventListener('beforeunload', holdPageForPlaylistSave);
+            window.dispatchEvent(new Event('player-playlist-idle'));
+        }
         updatePlaylistMediaStatus();
+        updateActionButtonStates();
     }
 }
 
@@ -6129,6 +6170,8 @@ if (playlistLoadButton) {
                 try {
                     const data = JSON.parse(event.target.result);
                     if (Array.isArray(data)) {
+                        if (!canChangePlaylist()) return;
+                        const historyBefore = capturePlayerPlaylist(!currentPlaylistItem?.preset);
                         setPlaylistView('custom');
                         const removed = playlist.map(createPlaylistRemoval);
                         playlist = data.map(normalizePlaylistMetadata).filter(Boolean).map(metadata =>
@@ -6136,10 +6179,10 @@ if (playlistLoadButton) {
                         if (isAutoCleanDeadFilesEnabled()) {
                             playlist = playlist.filter(item => !isDeadPlaylistItem(item));
                         }
-                        currentPlaylistIndex = -1;
-                        currentPlaylistItem = null;
+                        clearLoadedTimelineAudio();
                         renderPlaylist();
                         savePlaylistChanges([...removed, ...playlist.map(createPlaylistAddition)]);
+                        recordPlayerPlaylist("Open Playlist", "open", historyBefore);
                     }
                 } catch (error) {
                     console.error('Error loading playlist:', error);
@@ -6163,7 +6206,8 @@ function isMediaFile(file) {
         : isAudioFile(file);
 }
 
-function importPlaylistFiles(files, { autoplay = true } = {}) {
+function importPlaylistFiles(files, { autoplay = true, historyLabel = "Add files" } = {}) {
+    if (playerHistory?.restoring) return;
     const audioFiles = Array.from(files).filter(isMediaFile);
     const rejectedFiles = Array.from(files).filter(file => !isMediaFile(file));
     if (rejectedFiles.length) {
@@ -6174,7 +6218,7 @@ function importPlaylistFiles(files, { autoplay = true } = {}) {
     }
     if (!audioFiles.length) return;
     const firstNewIndex = getCustomPlaylist().length;
-    addToPlaylist(audioFiles);
+    addToPlaylist(audioFiles, { historyLabel });
     const firstNewPlayableIndex = playlist.findIndex((item, index) => index >= firstNewIndex && item?.file);
     if (firstNewPlayableIndex !== -1) {
         playPlaylistItem(firstNewPlayableIndex, { autoplay });
@@ -6238,6 +6282,7 @@ document.addEventListener('drop', (event) => {
 document.addEventListener('dragend', clearPlaylistDropTarget);
 window.addEventListener('blur', clearPlaylistDropTarget);
 
+initPlayerHistory();
 loadPlaylistFromStorage();
 playlistStore.watch(() => false, refreshSharedPlaylist);
 presetPlaylist = isVideoPlayer ? [] : window.PekoTestTones.createPresets().map(item => ({
@@ -6295,7 +6340,7 @@ if (isVideoPlayer) {
         videoInstrument = window.PekoVideoInstrument?.setup({
             video: mediaElement, recordButton, onRecording: (file) => {
                 cameraTakeFiles.add(file);
-                importPlaylistFiles([file]);
+                importPlaylistFiles([file], { historyLabel: "Record" });
             },
             report: reportVideoStatus, prepareMonitor: prepareCameraMonitor, monitor: setCameraMonitor,
             getSourceFile: () => currentPlaylistItem?.file,

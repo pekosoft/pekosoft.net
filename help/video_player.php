@@ -154,7 +154,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#timeline" /></svg>
   <div class="justify">
     <h1>Timeline <span class="object">module</span></h1>
-    The waveform spans the video’s audio track. Seek in the waveform to move playback to that position in the picture. Use the existing selection, looping and editing controls with picture and sound linked. Undo and Redo apply to the current edit and never modify the source file. A silent video has a flat waveform.
+    The waveform spans the video’s audio track. Seek in the waveform to move playback to that position in the picture. Use the existing selection, looping and editing controls with picture and sound linked. Undo and Redo apply to Timeline and Playlist changes and never modify the source file. A silent video has a flat waveform.
   </div>
 </div>
 
@@ -194,7 +194,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#undo" /></svg>
   <div class="justify">
     <h1>Undo / Redo <span class="object">button</span></h1>
-    Steps back or forward through changes to the current edit, without touching the source video.
+    Steps back or forward through Timeline and Playlist changes without touching the source video.
   </div>
 </div>
 
@@ -219,6 +219,14 @@
   <div class="justify">
     <h1>Playlist <span class="object">module</span></h1>
     Holds opened and recorded video files. Only one video can be edited at a time.
+  </div>
+</div>
+
+<div class="feature-row module">
+  <svg class="standard-image-help"><use href="/icons.svg#undo" /></svg>
+  <div class="justify">
+    <h1>History <span class="object">module</span></h1>
+    Shows Timeline edits and Playlist changes in the current session. Undo or Redo a change or select an entry to return to that state. Removing, clearing, adding, recording, randomizing and opening playlists can be undone, including restoring the removed files. Playback and selection alone do not add entries. History holds up to 20 changes in the current tab and is not saved on reload. Undo and Redo are unavailable while recording or restoring media. Use Sort to change the order and View to choose Table, Grid, JSON or JavaScript. Source files are never modified.
   </div>
 </div>
 

@@ -22,6 +22,10 @@
       this.viewButton = options.viewButton || null;
       this.tableViews = this.tableBody?.closest("table") ? new window.TableViews(this.tableBody.closest("table")) : null;
       this.restore = typeof options.restore === "function" ? options.restore : () => {};
+      this.asyncRestore = options.asyncRestore === true;
+      this.restoring = false;
+      this.describeSnapshot = options.describeSnapshot || null;
+      this.onChange = options.onChange || null;
       this.canRestore = typeof options.canRestore === "function" ? options.canRestore : () => true;
       this.limit = Math.max(1, Number(options.limit) || 50);
       this.initialLabel = String(options.initialLabel || "Initial state");
@@ -87,6 +91,7 @@
     }
 
     undo() {
+      if (this.asyncRestore) return this.moveAsync(-1);
       if (this.position <= 0 || !this.canRestore()) return false;
       const entry = this.entries[this.position - 1];
       this.restore(entry.before, { direction: "undo", entry });
@@ -96,6 +101,7 @@
     }
 
     redo() {
+      if (this.asyncRestore) return this.moveAsync(1);
       if (this.position >= this.entries.length || !this.canRestore()) return false;
       const entry = this.entries[this.position];
       this.restore(entry.after, { direction: "redo", entry });
@@ -104,8 +110,37 @@
       return true;
     }
 
+    async moveAsync(direction) {
+      if (this.restoring || !this.canRestore()) return false;
+      const index = direction < 0 ? this.position - 1 : this.position;
+      const entry = this.entries[index];
+      if (!entry) return false;
+      this.restoring = true;
+      this.updateNavigation();
+      try {
+        const result = await this.restore(direction < 0 ? entry.before : entry.after,
+          { direction: direction < 0 ? "undo" : "redo", entry });
+        if (result === false) return false;
+        this.position += direction;
+        return true;
+      } catch (error) {
+        console.warn("History restore failed:", error);
+        return false;
+      } finally {
+        this.restoring = false;
+        this.render();
+      }
+    }
+
+    async goToAsync(target) {
+      while (this.position !== target) {
+        if (!await this.moveAsync(this.position > target ? -1 : 1)) return;
+      }
+    }
+
     goTo(position) {
       const target = Math.max(0, Math.min(this.entries.length, Number(position) || 0));
+      if (this.asyncRestore) return this.goToAsync(target);
       while (this.position > target) { if (!this.undo()) return; }
       while (this.position < target) { if (!this.redo()) return; }
     }
@@ -151,6 +186,7 @@
     }
 
     parseSnapshot(snapshot) {
+      if (this.describeSnapshot) return this.describeSnapshot(snapshot);
       if (typeof snapshot !== "string") return snapshot;
       try {
         return JSON.parse(snapshot);
@@ -222,8 +258,8 @@
     }
 
     updateNavigation() {
-      if (this.undoButton) this.undoButton.disabled = this.position <= 0 || !this.canRestore();
-      if (this.redoButton) this.redoButton.disabled = this.position >= this.entries.length || !this.canRestore();
+      if (this.undoButton) this.undoButton.disabled = this.position <= 0 || this.restoring || !this.canRestore();
+      if (this.redoButton) this.redoButton.disabled = this.position >= this.entries.length || this.restoring || !this.canRestore();
     }
 
     render() {
@@ -273,6 +309,7 @@
         this.viewButton.classList.toggle("button-on", this.viewMode !== "table");
         this.viewButton.setAttribute("aria-pressed", this.viewMode !== "table" ? "true" : "false");
       }
+      this.onChange?.();
     }
   }
 

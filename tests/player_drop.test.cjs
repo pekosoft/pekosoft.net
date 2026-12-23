@@ -5,7 +5,7 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'js', 'player.js'), 'utf8');
-const importSource = source.slice(source.indexOf('function isAudioFile('), source.indexOf('\nloadPlaylistFromStorage();'));
+const importSource = source.slice(source.indexOf('function isAudioFile('), source.indexOf('\ninitPlayerHistory();'));
 
 function setup() {
     function element() {
@@ -27,7 +27,7 @@ function setup() {
     const played = [];
     const playlist = [{ name: 'Existing.wav', file: {} }];
     const context = vm.createContext({
-        document, window: element(), audioFileInput: input, playlist,
+        document, window: element(), audioFileInput: input, playlist, playerHistory: null,
         console: { warn: message => warnings.push(message) },
         alert: message => alerts.push(message),
         getCustomPlaylist: () => playlist,

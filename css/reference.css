@@ -80,16 +80,37 @@
 
 table:not(.table-grid) td:has(> .reference-connector-icons) {
   padding-inline: 0;
+  text-align: center;
+  vertical-align: middle;
 }
 
 table:not(.table-grid) td > .reference-connector-icons {
   max-inline-size: 100%;
+  max-block-size: 34px;
+  overflow: hidden;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 2px;
 }
 
+table:not(.table-grid) td > .reference-connector-icons:has(.icons:nth-child(3)) {
+  inline-size: 34px;
+}
+
 table:not(.table-grid) td > .reference-connector-icons .icons {
-  flex: 0 1 var(--size1);
+  flex: 0 0 16px;
   min-inline-size: 0;
+}
+
+/* Five connectors need three across to fit inside the same square cell. */
+table:not(.table-grid) td > .reference-connector-icons:has(.icons:nth-child(5)) {
+  inline-size: 37px;
+}
+
+table:not(.table-grid) td > .reference-connector-icons:has(.icons:nth-child(5)) .icons {
+  flex-basis: 11px;
+  width: 11px;
+  height: 11px;
 }
 
 .reference-card-line {

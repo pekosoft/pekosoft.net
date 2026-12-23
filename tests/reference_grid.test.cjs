@@ -537,14 +537,19 @@ test('Cables provides at least 140 unique sourced rows with 19 complete columns'
   });
 });
 
-test('Cables aligns Icon and Year contents to the left', () => {
+test('Cables centers compact connector icons while keeping Year left aligned', () => {
   const { context, table, elements } = createRenderer('cables');
   context.renderTable();
-  for (const name of ['Icon', 'Year']) {
-    const index = table.columns.indexOf(name);
-    assert.equal(table.aligns[index], 'left');
-    elements.get('resultTable').children.forEach(row => assert.equal(row.cells[index].className, 'left'));
-  }
+  const iconIndex = table.columns.indexOf('Icon');
+  const yearIndex = table.columns.indexOf('Year');
+  assert.equal(table.aligns[iconIndex], 'center');
+  assert.equal(table.aligns[yearIndex], 'left');
+  assert.equal(elements.get('header-row').cells[iconIndex].dataset.compactColumn, '');
+  elements.get('resultTable').children.forEach((row, index) => {
+    assert.equal(row.cells[iconIndex].className, 'center');
+    assert.equal(row.cells[iconIndex].title, table.rows[index][iconIndex].text);
+    assert.equal(row.cells[yearIndex].className, 'left');
+  });
 });
 
 test('Cables includes every listed USB, HDMI, DisplayPort and Thunderbolt revision', () => {

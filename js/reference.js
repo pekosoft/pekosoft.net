@@ -662,7 +662,7 @@ const TABLES = {
   },
   cables: {
     columns: cableReferenceColumns,
-    aligns: cableReferenceColumns.map(() => 'left'),
+    aligns: cableReferenceColumns.map((column) => column === 'Icon' ? 'center' : 'left'),
     titleColumn: 1,
     widths: [16, 22, 26, 22, 7, 26, 14, 28, 28, 36, 36, 36, 32, 32, 32, 36, 54, 18, 48],
     rows: cableReferenceRows
@@ -1034,6 +1034,8 @@ function renderTable() {
       } else if (cell.className) {
         td.className = cell.className;
       }
+
+      if (state.activeMode === 'cables' && index === 0) td.title = cell.text;
 
       if (cell.html) {
         td.innerHTML = cell.html;

@@ -217,7 +217,9 @@ in their table cells. Apply the same centering and square default width to icon-
 `data-compact-column`: their default width matches the row height. Keep the
 header name available for tooltips, Help and assistive technology, but hide it
 visually until the full label fits in a widened column. When converting an existing ordinary column to an icon-only column, migrate its saved width independently of column order and leave other saved column widths unchanged. Keep card action
-placement independent. In indexed tables, put Play directly after the row
+placement independent. Center connector icon groups in Reference. Use two rows
+when needed to keep several connectors visible in the square cell without
+changing the row height. In indexed tables, put Play directly after the row
 number by default. The playlists that used to put Play near the end opt in
 with `data-play-after-index`. BPM Calculator puts Play after Select and opts
 in with `data-play-after-select`. Move only Play in previously saved orders.

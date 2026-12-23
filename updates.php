@@ -36,9 +36,9 @@ if (!in_array($requestPath, ['/updates', '/updates.php'], true)) {
       <table id="updates-table" class="over scrollable-table">
         <thead>
           <tr>
-            <th class="updates-col-title" scope="col" title="Update title">Title</th>
+            <th class="updates-col-title" scope="col" title="Update title" data-column-fill>Title</th>
             <th class="updates-col-date" scope="col" title="Update time">Date</th>
-            <th class="updates-col-number" scope="col" title="Update number">Number</th>
+            <th class="updates-col-number" scope="col" title="Update number" data-column-base-width="112" data-column-width-key="Number (index)">Number</th>
             <th class="updates-col-commit" scope="col" title="Git commit">Commit</th>
           </tr>
         </thead>

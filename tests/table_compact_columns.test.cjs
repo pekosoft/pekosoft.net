@@ -129,3 +129,38 @@ test('History Type has a square width independently of the saved legacy column o
   assert.equal(widths.Type, undefined);
   assert.match(read('tools/drum_machine.php'), /data-column-width-key="Type \(icon\)" data-compact-column/);
 });
+
+test('row-number columns have narrow authored defaults and independent migrated widths', () => {
+  for (const file of ['tools/audio_player.php', 'tools/drum_machine.php', 'tools/speech.php',
+    'elements/recording_playlist.php', 'tools/guitar.php', 'tools/synthesizer.php']) {
+    const rows = [...read(file).matchAll(/<th\b([^>]*)>#<\/th>/g)];
+    assert.ok(rows.length, file);
+    for (const [, attrs] of rows) {
+      assert.match(attrs, /data-column-base-width="(?:48|72)"/, file);
+      assert.doesNotMatch(attrs, /data-column-fill\b/, file);
+      if (/data-column-icon="hash"/.test(attrs)) {
+        assert.match(attrs, /data-column-width-key="Number \(index\)"/, file);
+      }
+    }
+    assert.match(read(file), /data-column-fill/, file);
+  }
+  const { context } = setup();
+  const number = { textContent: '#', dataset: { columnBaseWidth: '72', columnWidthKey: 'Number (index)' },
+    hasAttribute: () => false };
+  const name = { textContent: 'Name', dataset: {}, hasAttribute: key => key === 'data-column-fill' };
+  const play = { textContent: 'Play', dataset: { compactColumn: '' }, hasAttribute: () => false };
+  assert.deepEqual(Array.from(context.getTableColumnFillHeaders([number, play, name])), [name]);
+  assert.equal(context.getTableColumnWidthKey(number, 0), 'Number (index)');
+});
+
+test('Updates gives its spare width to the title, even after moving the number column first', () => {
+  const { context } = setup();
+  const number = { dataset: { columnBaseWidth: '112' }, hasAttribute: () => false };
+  const title = { dataset: {}, hasAttribute: key => key === 'data-column-fill' };
+  const date = { dataset: {}, hasAttribute: () => false };
+  const commit = { dataset: {}, hasAttribute: () => false };
+  const headers = [number, title, date, commit];
+  assert.equal(context.getUpdatesFillHeader(headers), title);
+  assert.notEqual(context.getUpdatesFillHeader(headers, title), number);
+  assert.match(read('updates.php'), /class="updates-col-number"[^>]*data-column-base-width="112" data-column-width-key="Number \(index\)"/);
+});

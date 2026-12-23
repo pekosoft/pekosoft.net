@@ -234,7 +234,7 @@ keep their existing sizes. Every column supports header-edge resizing with a 4px
 double-tap to restore its default width. Drag the body of a header, or
 focus it and use Alt+Left or Alt+Right, to move its column. Save order per
 table and per Reference table selection. Keep the resize gesture, widths
-and the original cell controls attached to the same column. BPM Calculator's
+and the original cell controls attached to the same column. Row-number columns use a narrow authored base width instead of absorbing extra table space. Give the descriptive Name, Recording or Change column the fill behavior. The Markers number column allows room for its selection checkbox. Migrate previously oversized saved index widths with a dedicated width key while keeping the other columns' settings. BPM Calculator's
 Value column uses an authored base width. It can be resized and that choice
 is saved, but it does not grow to take up spare table space.
 

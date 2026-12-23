@@ -20,6 +20,16 @@ function getTableColumnFillHeaders(headers) {
   return headers.some(getTableColumnBaseWidth) ? flexible : flexible.slice(0, 1);
 }
 
+// Updates keeps its full table width when a column is resized or moved.
+// Prefer the title, never make a fixed number column the automatic fill.
+function getUpdatesFillHeader(headers, excludedHeader = null) {
+  const candidates = headers.filter(header => header !== excludedHeader
+    && !isCompactTableColumn(header) && !getTableColumnBaseWidth(header));
+  return candidates.find(header => header.hasAttribute('data-column-fill'))
+    || (excludedHeader === headers[0] ? candidates.at(-1) : candidates[0])
+    || headers.find(header => header !== excludedHeader) || headers[0];
+}
+
 function shouldHideCompactColumnLabel(width, squareWidth, labelWidth, availableWidth) {
   return width <= squareWidth + 1 || Math.ceil(labelWidth) > availableWidth;
 }
@@ -264,7 +274,7 @@ function setupResizableTables() {
       }
       const updatesWidth = (isUpdatesTable() ? table.parentElement?.clientWidth : 0) || 0;
       if (updatesWidth > syncedWidth && headers.length) {
-        const fillHeader = headers[0];
+        const fillHeader = getUpdatesFillHeader(headers);
         const fillWidth = Number(fillHeader.dataset.columnWidth || 0) + updatesWidth - syncedWidth;
         fillHeader.dataset.columnWidth = String(fillWidth);
         fillHeader.style.width = `${fillWidth}px`;
@@ -291,7 +301,7 @@ function setupResizableTables() {
       const totalWidth = headers.reduce((width, header) => width + Number(header.dataset.columnWidth || 0), 0);
       if (totalWidth >= availableWidth) return;
 
-      const fillHeader = headers.find(header => header !== excludedHeader) || headers[0];
+      const fillHeader = getUpdatesFillHeader(headers, excludedHeader);
       const fillWidth = Number(fillHeader.dataset.columnWidth || 0) + availableWidth - totalWidth;
       fillHeader.dataset.columnWidth = String(fillWidth);
       fillHeader.style.width = `${fillWidth}px`;
@@ -423,7 +433,7 @@ function setupResizableTables() {
       resizeFillStartWidth = 0;
 
       if (isUpdatesTable() && headers.length > 1) {
-        resizeFillHeader = headers[0] !== header ? headers[0] : headers[headers.length - 1];
+        resizeFillHeader = getUpdatesFillHeader(headers, header);
         resizeFillStartWidth = resizeFillHeader.getBoundingClientRect().width;
       }
 

@@ -553,10 +553,10 @@
         <table class="marker-data" data-column-menu="<?php echo $toolStorage; ?>.markers">
           <thead>
             <tr>
-              <th class="marker-col-number" scope="col" data-column-icon="hash" data-column-name="Number">#</th>
+              <th class="marker-col-number" scope="col" title="Marker number" data-column-icon="hash" data-column-base-width="72" data-column-width-key="Number (index)" data-column-name="Number">#</th>
               <th class="marker-col-play" scope="col" data-column-icon="play" title="Play" data-compact-column><span class="compact-column-label">Play</span></th>
-              <th class="marker-col-name" scope="col" data-column-icon="text">Name</th>
-              <th class="marker-col-time" scope="col" data-column-icon="clock">Time</th>
+              <th class="marker-col-name" scope="col" data-column-icon="text" data-column-fill title="Marker name">Name</th>
+              <th class="marker-col-time" scope="col" data-column-icon="clock" title="Marker time">Time</th>
               <th class="marker-col-delete" scope="col" data-column-icon="delete" title="Delete" data-compact-column><span class="compact-column-label">Delete</span></th>
             </tr>
           </thead>
@@ -585,9 +585,9 @@
         <table data-play-after-index class="playlist-data" data-column-menu="<?php echo $toolStorage; ?>.playlist" data-view-key="<?php echo $toolStorage; ?>.playlist_table_view" data-view-button="playlist-view-button" data-grid-heading="Name">
           <thead>
             <tr>
-              <th class="col-index" title="Track number" data-column-icon="hash" data-column-name="Number">#</th>
+              <th class="col-index" title="Track number" data-column-icon="hash" data-column-base-width="48" data-column-width-key="Number (index)" data-column-name="Number">#</th>
               <th class="col-play" title="Play track" data-column-icon="play" data-compact-column><span class="compact-column-label">Play</span></th>
-              <th class="col-name" title="Track name" data-column-icon="text">Name</th>
+              <th class="col-name" title="Track name" data-column-icon="text" data-column-fill>Name</th>
               <th class="col-waveform" title="Waveform preview" data-column-icon="waves">Waveform</th>
               <th class="col-duration" title="Track duration" data-column-icon="timer">Duration</th>
               <?php if (!$isVideoPlayer): ?>
@@ -672,7 +672,7 @@
         <table class="playlist-data history-playlist-data" data-column-menu="<?php echo $toolStorage; ?>.history" data-grid-heading="Change">
           <thead>
             <tr>
-              <th class="col-index" title="Change number" data-column-icon="hash" data-column-name="Number">#</th>
+              <th class="col-index" title="Change number" data-column-icon="hash" data-column-base-width="48" data-column-width-key="Number (index)" data-column-name="Number">#</th>
               <th class="history-col-icon" title="Change type" data-column-icon="view_list" data-column-width-key="Type (icon)" data-compact-column><span class="compact-column-label">Type</span></th>
               <th class="history-col-label" title="Applied change" data-column-icon="text" data-column-fill>Change</th>
               <th class="history-col-time" title="Change time" data-column-icon="clock">Time</th>

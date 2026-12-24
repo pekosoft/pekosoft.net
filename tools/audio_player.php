@@ -43,9 +43,9 @@
           <svg class="icons" aria-hidden="true"><use href="/icons.svg#timer" /></svg>
           <span class="button-text">Time</span>
         </button>
-        <button id="instrument-remaining-button" type="button" class="square" title="Time remaining" aria-pressed="false" aria-controls="tool-timer-display" data-module-tab="Time remaining" data-instrument-view="remaining" data-help-entry="Time remaining" data-help-kind="display">
+        <button id="instrument-remaining-button" type="button" class="square" title="Time remaining" aria-label="Time remaining" data-status-label="Time remaining" aria-pressed="false" aria-controls="tool-timer-display" data-module-tab="Time remaining" data-instrument-view="remaining" data-help-entry="Time remaining" data-help-kind="display">
           <svg class="icons" aria-hidden="true"><use href="/icons.svg#countdown" /></svg>
-          <span class="button-text">Time remaining</span>
+          <span class="button-text">Remaining</span>
         </button>
         <button id="instrument-meta-button" type="button" class="square" title="File metadata" aria-pressed="false" aria-controls="instrument-meta-display" data-module-tab="Meta data" data-instrument-view="meta" data-help-entry="Meta data" data-help-kind="display">
           <svg class="icons" aria-hidden="true"><use href="/icons.svg#tag" /></svg>

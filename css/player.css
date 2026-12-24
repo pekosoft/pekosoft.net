@@ -803,6 +803,12 @@ td.history-col-label {
   flex: 0 0 auto;
 }
 
+@container (max-width: 719px) {
+  .show-button-text #tool-container .module-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .player-instrument-views {
   container-type: size;
   display: grid;

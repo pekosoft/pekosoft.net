@@ -49,7 +49,7 @@
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#countdown"></use></svg>
   <div class="justify">
-    <h1>Time remaining <span class="object">display</span></h1>
+    <h1>Remaining <span class="object">display</span></h1>
     Shows the time remaining in the current audio, preceded by a minus sign.
   </div>
 </div>
@@ -63,7 +63,7 @@
 </div>
 
 <div class="feature-row border">
-  <svg class="standard-image-help"><use href="/icons.svg#image"></use></svg>
+  <svg class="standard-image-help"><use href="/icons.svg#lp"></use></svg>
   <div class="justify">
     <h1>Front cover <span class="object">display</span></h1>
     Shows the embedded front cover. Tracks without artwork and Composite playback show a placeholder.

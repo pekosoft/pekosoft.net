@@ -27,7 +27,7 @@ const tabGroups = [
     ['tool-phasescope-button', 'Phasescope'], ['tool-bit-meter-button', 'Bit meter']
   ] },
   { file: 'tools\\audio_player.php', module: 'tool', title: 'Instrument', tabs: [
-    ['instrument-time-button', 'Time'], ['instrument-remaining-button', 'Time remaining'],
+    ['instrument-time-button', 'Time'], ['instrument-remaining-button', 'Remaining'],
     ['instrument-meta-button', 'Meta data'], ['instrument-front-cover-button', 'Front cover']
   ] },
   { file: 'tools\\audio_player.php', module: 'panel', title: 'Panel', tabs: [

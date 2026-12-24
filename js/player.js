@@ -4942,7 +4942,7 @@ function renderInstrumentView() {
         button.setAttribute('aria-pressed', String(active));
     }
     toolTimerDisplayElement.hidden = !timerVisible;
-    toolTimerDisplayElement.setAttribute('aria-label', view === 'remaining' ? 'Time remaining' : 'Time');
+    toolTimerDisplayElement.setAttribute('aria-label', view === 'remaining' ? 'Remaining' : 'Time');
     document.getElementById('instrument-meta-display').hidden = view !== 'meta';
     document.getElementById('instrument-cover-display').hidden = view !== 'cover';
     for (const id of ['instrument-bright-button', 'instrument-decimals-button']) {

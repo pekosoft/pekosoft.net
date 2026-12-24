@@ -857,7 +857,6 @@ td.history-col-label {
   place-items: center;
   width: min(100cqw, 100cqh);
   height: min(100cqw, 100cqh);
-  background: var(--grey1);
 }
 
 #instrument-cover-placeholder svg {

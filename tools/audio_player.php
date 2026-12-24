@@ -36,11 +36,39 @@
         <video id="video-camera-preview" playsinline muted hidden aria-label="Camera preview"></video>
         <div id="video-preview-info-overlay" class="video-preview-info" role="region" aria-label="Video information" hidden></div>
       </div>
+      <div id="tool-timer-display" class="player-tool-timer" hidden aria-live="polite">00:00:000</div>
+      <?php else: ?>
+      <div class="controls-buttons wrapper module-tabs">
+        <button id="instrument-time-button" type="button" class="square button-on" title="Elapsed time" aria-pressed="true" aria-controls="tool-timer-display" data-module-tab="Time" data-instrument-view="time" data-help-entry="Time" data-help-kind="display">
+          <svg class="icons" aria-hidden="true"><use href="/icons.svg#timer" /></svg>
+          <span class="button-text">Time</span>
+        </button>
+        <button id="instrument-remaining-button" type="button" class="square" title="Time remaining" aria-pressed="false" aria-controls="tool-timer-display" data-module-tab="Time remaining" data-instrument-view="remaining" data-help-entry="Time remaining" data-help-kind="display">
+          <svg class="icons" aria-hidden="true"><use href="/icons.svg#countdown" /></svg>
+          <span class="button-text">Time remaining</span>
+        </button>
+        <button id="instrument-meta-button" type="button" class="square" title="File metadata" aria-pressed="false" aria-controls="instrument-meta-display" data-module-tab="Meta data" data-instrument-view="meta" data-help-entry="Meta data" data-help-kind="display">
+          <svg class="icons" aria-hidden="true"><use href="/icons.svg#tag" /></svg>
+          <span class="button-text">Meta data</span>
+        </button>
+        <button id="instrument-front-cover-button" type="button" class="square" title="Front cover" aria-pressed="false" aria-controls="instrument-cover-display" data-module-tab="Front cover" data-instrument-view="cover" data-help-entry="Front cover" data-help-kind="display">
+          <svg class="icons" aria-hidden="true"><use href="/icons.svg#image" /></svg>
+          <span class="button-text">Front cover</span>
+        </button>
+      </div>
+      <div class="player-instrument-views">
+        <div id="tool-timer-display" class="player-tool-timer" role="timer" aria-label="Time">00:00:000</div>
+        <div id="instrument-meta-display" class="player-instrument-meta" hidden>
+          <pre id="instrument-meta-text" aria-label="File metadata"></pre>
+        </div>
+        <div id="instrument-cover-display" class="player-instrument-cover" hidden>
+          <img id="instrument-front-cover" alt="Front cover" hidden>
+          <div id="instrument-cover-placeholder" role="img" aria-label="No front cover">
+            <svg aria-hidden="true"><use href="/icons.svg#image" /></svg>
+          </div>
+        </div>
+      </div>
       <?php endif; ?>
-      <?php if (!$isVideoPlayer): ?>
-      <img id="instrument-front-cover" alt="Front cover" hidden>
-      <?php endif; ?>
-      <div id="tool-timer-display" class="player-tool-timer"<?php if ($isVideoPlayer) echo ' hidden'; ?> aria-live="polite">00:00:000</div>
     </div>
     <div class="module-footer wrapper colored<?php if ($isVideoPlayer) echo ' video-preview-footer'; ?>">
       <?php if ($isVideoPlayer): ?>
@@ -72,10 +100,6 @@
         <span class="button-text">Bright</span>
       </button>
       <?php if (!$isVideoPlayer): ?>
-      <button id="instrument-cover-button" type="button" class="square" title="Toggle front cover" aria-pressed="false" aria-controls="instrument-front-cover" data-help-entry="Cover" data-help-kind="button">
-        <svg class="icons" aria-hidden="true"><use href="/icons.svg#image" /></svg>
-        <span class="button-text">Cover</span>
-      </button>
       <button id="instrument-decimals-button" type="button" class="square button-on" title="Toggle milliseconds in the playback timer" aria-pressed="true" aria-controls="tool-timer-display" data-help-entry="Decimals" data-help-kind="button">
         <svg class="icons" aria-hidden="true"><use href="/icons.svg#decimals" /></svg>
         <span class="button-text">Decimals</span>

@@ -26,6 +26,10 @@ const tabGroups = [
     ['tool-oscilloscope-button', 'Oscilloscope'], ['tool-wavescope-button', 'Wavescope'],
     ['tool-phasescope-button', 'Phasescope'], ['tool-bit-meter-button', 'Bit meter']
   ] },
+  { file: 'tools\\audio_player.php', module: 'tool', title: 'Instrument', tabs: [
+    ['instrument-time-button', 'Time'], ['instrument-remaining-button', 'Time remaining'],
+    ['instrument-meta-button', 'Meta data'], ['instrument-front-cover-button', 'Front cover']
+  ] },
   { file: 'tools\\audio_player.php', module: 'panel', title: 'Panel', tabs: [
     ['panel-meta-button', 'Meta'], ['panel-input-button', 'Input'], ['panel-playlist-button', 'Playlist']
   ] },
@@ -89,7 +93,11 @@ function createTitleUpdater(id, labels, selected = 0) {
 for (const group of tabGroups) {
   test(`${group.file} declares every content tab and updates its ${group.title} title`, () => {
     const template = fs.readFileSync(path.join(__dirname, '..', ...group.file.split('\\')), 'utf8');
-    const tabs = Array.from(template.matchAll(/<button\b[^>]*\bid="([^"]+)"[^>]*\bdata-module-tab="([^"]+)"/g),
+    const moduleTemplate = group.file === 'tools\\audio_player.php'
+      ? group.module === 'tool' ? template.slice(template.indexOf('id="tool-container"'), template.indexOf('<!-- CONTROLS -->'))
+        : template.slice(template.indexOf('id="panel-container"'))
+      : template;
+    const tabs = Array.from(moduleTemplate.matchAll(/<button\b[^>]*\bid="([^"]+)"[^>]*\bdata-module-tab="([^"]+)"/g),
       match => [match[1], match[2]]);
     assert.deepEqual(tabs, group.tabs);
     const updater = createTitleUpdater(group.module, tabs.map(([, label]) => label));

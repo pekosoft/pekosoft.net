@@ -174,6 +174,7 @@ const STORAGE = {
     instrumentBright: 'player.instrument_bright',
     instrumentDecimals: 'player.instrument_decimals',
     instrumentCover: 'player.instrument_cover',
+    instrumentView: 'player.instrument_view',
     toolMeter: 'player.tool_meter',
     panelSource: 'player.panel_source',
     inputMonitor: 'player.input_monitor',
@@ -1934,6 +1935,7 @@ function observeTimelineContainerState() {
 }
 
 function renderPanel() {
+    renderInstrumentMetadata();
     if (!panelTextElement) return;
 
     if (localStorage.getItem(STORAGE.panelSource) === 'input') {
@@ -1957,7 +1959,11 @@ function renderPanel() {
         return;
     }
 
-    panelTextElement.value = [
+    panelTextElement.value = getFileMetadataText();
+}
+
+function getFileMetadataText() {
+    return [
         `File name: ${panelState.meta.fileName}`,
         `File size: ${panelState.meta.fileSize}`,
         `Duration: ${panelState.meta.duration}`,
@@ -1975,6 +1981,13 @@ function renderPanel() {
         `Average pitch (estimated): ${panelState.meta.averagePitch}`,
         `DC offset: ${panelState.meta.dcOffset}`
     ].join('\n');
+}
+
+function renderInstrumentMetadata() {
+    const output = document.getElementById('instrument-meta-text');
+    if (!output) return;
+    const value = panelState.meta.fileName === '-' ? 'No file loaded.' : getFileMetadataText();
+    if (output.textContent !== value) output.textContent = value;
 }
 
 if (panelMetaButton) {
@@ -3073,6 +3086,7 @@ audioPlayer.addEventListener('timeupdate', () => {
 audioPlayer.addEventListener('loadedmetadata', () => {
     applyTransitionCue();
     setDurationDisplay(audioPlayer.duration || 0);
+    setRemainingDisplay((audioPlayer.duration || 0) - (audioPlayer.currentTime || 0));
     updateActionButtonStates();
     window.refreshMarkerModule?.();
 });
@@ -3909,11 +3923,19 @@ function formatTime(ms, showDecimals = true) {
 }
 
 let playerTimerMs = 0;
+let remainingTimerMs = 0;
 let instrumentDecimals = true;
+
+function getInstrumentView() {
+    const saved = localStorage.getItem(STORAGE.instrumentView);
+    if (['time', 'remaining', 'meta', 'cover'].includes(saved)) return saved;
+    return localStorage.getItem(STORAGE.instrumentCover) === 'true' ? 'cover' : 'time';
+}
 
 function renderInstrumentTimer() {
     if (!toolTimerDisplayElement) return;
-    const value = formatTime(playerTimerMs, instrumentDecimals);
+    const remaining = !isVideoPlayer && getInstrumentView() === 'remaining';
+    const value = formatTime(remaining ? remainingTimerMs : playerTimerMs, instrumentDecimals);
     if (toolTimerDisplayElement.textContent !== value) toolTimerDisplayElement.textContent = value;
 }
 
@@ -3996,6 +4018,8 @@ function setDurationDisplay(seconds) {
 }
 
 function setRemainingDisplay(seconds) {
+    remainingTimerMs = Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds * 1000)) : 0;
+    if (!isVideoPlayer && getInstrumentView() === 'remaining') renderInstrumentTimer();
     if (!remainingDisplayElement) return;
     if (!Number.isFinite(seconds) || seconds <= 0) {
         remainingDisplayElement.value = '00:00:000';
@@ -4028,6 +4052,7 @@ function clearMetaInfo() {
     panelState.meta.dcOffset = '-';
     loadedChannelCount = 1;
     setDurationDisplay(0);
+    setRemainingDisplay(0);
     renderPanel();
     updateActionButtonStates();
 }
@@ -4880,31 +4905,51 @@ function pruneFrontCovers() {
 }
 
 function renderInstrumentCover() {
-    const button = document.getElementById('instrument-cover-button');
     const image = document.getElementById('instrument-front-cover');
-    if (!button || !image) return;
-    const enabled = localStorage.getItem(STORAGE.instrumentCover) === 'true';
-    const url = enabled && !compositeSession && !compositeRequest ? getFrontCover(currentPlaylistItem?.file) : null;
-    button.classList.toggle('button-on', enabled);
-    button.setAttribute('aria-pressed', String(enabled));
+    const placeholder = document.getElementById('instrument-cover-placeholder');
+    if (!image || !placeholder) return;
+    const url = getInstrumentView() === 'cover' && !compositeSession && !compositeRequest
+        ? getFrontCover(currentPlaylistItem?.file) : null;
     if (url) {
         if (image.getAttribute('src') !== url) image.src = url;
     } else image.removeAttribute('src');
     image.hidden = !url;
-    toolTimerDisplayElement.hidden = Boolean(url);
+    placeholder.hidden = Boolean(url);
 }
 
-function bindInstrumentCover() {
-    const button = document.getElementById('instrument-cover-button');
-    if (!button) return;
-    button.addEventListener('click', () => {
-        localStorage.setItem(STORAGE.instrumentCover, String(localStorage.getItem(STORAGE.instrumentCover) !== 'true'));
-        renderInstrumentCover();
-    });
-    window.addEventListener('storage', event => {
-        if (event.key === STORAGE.instrumentCover || event.key === null) renderInstrumentCover();
-    });
+function renderInstrumentView() {
+    if (isVideoPlayer) return;
+    const view = getInstrumentView();
+    const timerVisible = view === 'time' || view === 'remaining';
+    for (const button of document.querySelectorAll('[data-instrument-view]')) {
+        const active = button.dataset.instrumentView === view;
+        button.classList.toggle('button-on', active);
+        button.setAttribute('aria-pressed', String(active));
+    }
+    toolTimerDisplayElement.hidden = !timerVisible;
+    toolTimerDisplayElement.setAttribute('aria-label', view === 'remaining' ? 'Time remaining' : 'Time');
+    document.getElementById('instrument-meta-display').hidden = view !== 'meta';
+    document.getElementById('instrument-cover-display').hidden = view !== 'cover';
+    for (const id of ['instrument-bright-button', 'instrument-decimals-button']) {
+        document.getElementById(id).disabled = !timerVisible;
+    }
+    renderInstrumentTimer();
+    renderInstrumentMetadata();
     renderInstrumentCover();
+}
+
+function bindInstrumentView() {
+    if (isVideoPlayer) return;
+    for (const button of document.querySelectorAll('[data-instrument-view]')) {
+        button.addEventListener('click', () => {
+            localStorage.setItem(STORAGE.instrumentView, button.dataset.instrumentView);
+            renderInstrumentView();
+        });
+    }
+    window.addEventListener('storage', event => {
+        if (event.key === STORAGE.instrumentView || event.key === STORAGE.instrumentCover || event.key === null) renderInstrumentView();
+    });
+    renderInstrumentView();
 }
 
 
@@ -6375,7 +6420,7 @@ document.addEventListener('dragend', clearPlaylistDropTarget);
 window.addEventListener('blur', clearPlaylistDropTarget);
 
 initPlayerHistory();
-bindInstrumentCover();
+bindInstrumentView();
 loadPlaylistFromStorage();
 playlistStore.watch(() => false, refreshSharedPlaylist);
 presetPlaylist = isVideoPlayer ? [] : window.PekoTestTones.createPresets().map(item => ({

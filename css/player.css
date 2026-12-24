@@ -798,6 +798,70 @@ td.history-col-label {
   fill: var(--grey2);
 }
 
+/* Instrument display tabs share a fixed viewport below the tab section. */
+#tool-container .module-tabs {
+  flex: 0 0 auto;
+}
+
+.player-instrument-views {
+  container-type: size;
+  display: grid;
+  flex: 1 1 auto;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  width: 100%;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.player-instrument-views .player-tool-timer {
+  font-size: min(180px, 15cqw, 75cqh);
+  letter-spacing: 0;
+}
+
+.player-instrument-meta {
+  display: flex;
+  overflow: auto;
+  padding: 12px;
+  min-height: 0;
+  min-width: 0;
+  text-align: left;
+}
+
+#instrument-meta-text {
+  margin: auto;
+  max-width: 100%;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.player-instrument-cover {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  min-width: 0;
+}
+
+#instrument-cover-placeholder {
+  display: grid;
+  place-items: center;
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+  background: var(--grey1);
+}
+
+#instrument-cover-placeholder svg {
+  width: 36%;
+  height: 36%;
+  fill: var(--grey2);
+}
+
+#instrument-cover-placeholder[hidden],
+.player-instrument-views [hidden] {
+  display: none;
+}
+
 /* Embedded audio artwork. Keep table rows at their usual height. */
 #instrument-front-cover {
   display: block;

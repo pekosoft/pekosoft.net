@@ -40,6 +40,21 @@ test('Decimals is an Audio Player Instrument control with matching Help', () => 
   assert.match(render('help.php', '/help?t=audio_player'), /<h1>Decimals <span class="object">button<\/span><\/h1>/);
 });
 
+test('Audio Player Instrument has four isolated display tabs and no Cover toggle', () => {
+  const audio = render('tools/audio_player.php', '/audio_player');
+  const instrument = audio.slice(audio.indexOf('id="tool-container"'), audio.indexOf('<!-- CONTROLS -->'));
+  assert.deepEqual([...instrument.matchAll(/data-module-tab="([^"]+)"/g)].map(match => match[1]),
+    ['Time', 'Time remaining', 'Meta data', 'Front cover']);
+  assert.match(instrument, /id="instrument-cover-placeholder" role="img" aria-label="No front cover"/);
+  assert.doesNotMatch(instrument, /id="instrument-cover-button"/);
+  const video = render('tools/video_player.php', '/video_player');
+  assert.doesNotMatch(video, /data-instrument-view=|id="instrument-cover-placeholder"/);
+  const help = render('help.php', '/help?t=audio_player');
+  for (const label of ['Time', 'Time remaining', 'Meta data', 'Front cover']) {
+    assert.ok(help.includes(`<h1>${label} <span class="object">display</span></h1>`));
+  }
+});
+
 test('Video Player shares Player modules, with video and independent camera preview in Instrument', () => {
   const video = render('tools/video_player.php', '/video_player');
   assert.match(video, /<title>Pekosoft - Video Player<\/title>/);

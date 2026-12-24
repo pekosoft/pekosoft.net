@@ -14,7 +14,7 @@
   </svg>
   <div class="justify">
     <h1>Instrument <span class="object">module</span></h1>
-    Shows the current playback timer or the current track’s embedded front cover.
+    Shows elapsed time, time remaining, file metadata or the current track’s embedded front cover.
   </div>
 </div>
 
@@ -34,15 +34,39 @@
   </svg>
   <div class="justify">
     <h1>Decimals <span class="object">button</span></h1>
-    Toggles milliseconds in the Instrument timer. When off, the timer shows elapsed whole seconds. Time fields in Controls keep their precision. <span class="default">Default: on.</span>
+    Toggles milliseconds in the Instrument timer. When off, the time displays show whole seconds. Time fields in Controls keep their precision. <span class="default">Default: on.</span>
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#timer"></use></svg>
+  <div class="justify">
+    <h1>Time <span class="object">display</span></h1>
+    Shows elapsed playback or recording time. <span class="default">Default display.</span>
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#countdown"></use></svg>
+  <div class="justify">
+    <h1>Time remaining <span class="object">display</span></h1>
+    Shows the time remaining in the current audio.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#tag"></use></svg>
+  <div class="justify">
+    <h1>Meta data <span class="object">display</span></h1>
+    Shows the current file details and analysis also available in Panel Meta.
   </div>
 </div>
 
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#image"></use></svg>
   <div class="justify">
-    <h1>Cover <span class="object">button</span></h1>
-    Toggles the embedded front cover in Instrument. Tracks without artwork and Composite playback show the timer instead. <span class="default">Default: off.</span>
+    <h1>Front cover <span class="object">display</span></h1>
+    Shows the embedded front cover. Tracks without artwork and Composite playback show a placeholder.
   </div>
 </div>
 

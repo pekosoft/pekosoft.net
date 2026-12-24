@@ -1129,9 +1129,9 @@ Speech uses the shared recording-playlist table styles and standard disabled-but
 
 ## Audio Player Instrument timer
 
-Decimals in Instrument defaults to on and is saved locally. When off, the timer shows elapsed whole seconds for playback and recording. The toggle affects only the Instrument display, not playback position, recording or precision in other modules.
+Decimals in Instrument defaults to on and is saved locally. When off, the elapsed and remaining time displays show whole seconds. The toggle affects only the Instrument display, not playback position, recording or precision in other modules.
 
-Audio Player Cover toggles the Instrument between embedded front artwork and the timer. Prefer the front picture over generic artwork. Tracks without supported artwork and Composite playback retain the timer. Display thumbnails in the compact Playlist Cover column and larger images in Grid view without increasing table row height. Read artwork directly from the source file in the browser and release image URLs when files are removed. Restore from the existing local file copies, not artwork or audio uploads.
+Audio Player Instrument uses the shared top tab section for Time, Time remaining, Meta data and Front cover. Save the selected view locally and migrate the previous Cover toggle. Time remaining shows the remaining duration of the current audio. Meta data mirrors Panel Meta. Front cover prefers the front picture over generic artwork. Tracks without supported artwork and Composite playback use a placeholder. Bright and Decimals apply only to the time displays. Display thumbnails in the compact Playlist Cover column and larger images in Grid view without increasing table row height. Read artwork directly from the source file in the browser and release image URLs when files are removed. Restore from the existing local file copies, not artwork or audio uploads.
 
 ## Audio Player playlist files
 

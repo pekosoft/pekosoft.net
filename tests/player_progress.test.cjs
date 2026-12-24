@@ -407,7 +407,8 @@ test('Instrument Decimals changes only the large timer and restores the saved ch
             setAttribute(name, value) { this[name] = value; }
         };
         const context = vm.createContext({
-            STORAGE: { instrumentDecimals: key },
+            STORAGE: { instrumentDecimals: key, instrumentView: 'player.instrument_view', instrumentCover: 'player.instrument_cover' },
+            isVideoPlayer: false,
             localStorage: { getItem: name => saved.get(name) ?? null, setItem: (name, value) => saved.set(name, value) },
             window: { addEventListener(type, handler) { events[type] = handler; } },
             document: { getElementById: () => hasButton ? button : null },
@@ -431,6 +432,19 @@ test('Instrument Decimals changes only the large timer and restores the saved ch
     assert.equal(context.timerElement.value, '01:01:999');
     context.setPlayerTimer(62001);
     assert.equal(context.toolTimerDisplayElement.textContent, '01:02');
+    saved.set('player.instrument_view', 'remaining');
+    vm.runInContext('remainingTimerMs = 12345; renderInstrumentTimer()', context);
+    assert.equal(context.toolTimerDisplayElement.textContent, '00:12');
+    assert.equal(context.timerElement.value, '01:02:001');
+    button.click();
+    assert.equal(context.toolTimerDisplayElement.textContent, '00:12:345');
+    button.click();
+    saved.delete('player.instrument_view');
+    saved.set('player.instrument_cover', 'true');
+    assert.equal(context.getInstrumentView(), 'cover');
+    saved.set('player.instrument_view', 'time');
+    assert.equal(context.getInstrumentView(), 'time');
+
     context.stopTimer();
     assert.equal(context.toolTimerDisplayElement.textContent, '00:00');
     assert.equal(start().button['aria-pressed'], 'false');

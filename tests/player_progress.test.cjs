@@ -14,7 +14,7 @@ const monitoringSource = source.slice(source.indexOf('async function setInputMon
 const soundClickSource = source.slice(source.indexOf("toggleSound.addEventListener('click'"), source.indexOf('\nif (copyButton)'));
 const playClickSource = source.slice(source.indexOf("playButton.addEventListener('click'"), source.indexOf('\nfunction getAdjacentPlayableIndex('));
 
-test('Instrument Bright persists a timer-only override and returns to the global setting when cleared', () => {
+test('Instrument Bright persists a shared display override and returns to the global setting when cleared', () => {
     const brightSource = source.slice(source.indexOf('function bindInstrumentBright()'), source.indexOf('\nlet loadedAudioBuffer'));
     const key = 'player.instrument_bright';
     const saved = new Map();
@@ -22,6 +22,7 @@ test('Instrument Bright persists a timer-only override and returns to the global
     let globalBright = true;
     let pressed;
     let timerBright;
+    let titleBright;
     const button = {
         addEventListener(type, handler) { this[type] = handler; },
         classList: { toggle() {} },
@@ -30,26 +31,26 @@ test('Instrument Bright persists a timer-only override and returns to the global
     const context = {
         STORAGE: { instrumentBright: key },
         localStorage: { getItem: name => saved.get(name) ?? null, setItem: (name, value) => saved.set(name, value) },
-        document: { getElementById: () => button },
+        document: { getElementById: id => id === 'instrument-meta-text' ? { classList: { toggle(name, enabled) { if (name === 'timer-bright-active') titleBright = enabled; } } } : button },
         toolTimerDisplayElement: { classList: { toggle(name, enabled) { if (name === 'timer-bright-active') timerBright = enabled; } } },
         window: {
             PekoBrightGuides: { getGlobal: () => globalBright },
             addEventListener(type, handler) { events[type] = handler; }
         }
     };
-    const state = () => [pressed, timerBright];
+    const state = () => [pressed, timerBright, titleBright];
     vm.runInNewContext(brightSource, context);
-    assert.deepEqual(state(), ['true', true]);
+    assert.deepEqual(state(), ['true', true, true]);
     button.click();
     assert.equal(saved.get(key), 'false');
     vm.runInNewContext(brightSource, context);
-    assert.deepEqual(state(), ['false', false]);
+    assert.deepEqual(state(), ['false', false, false]);
     saved.delete(key);
     events['pekosoft:bright-guides-global-change']();
-    assert.deepEqual(state(), ['true', true]);
+    assert.deepEqual(state(), ['true', true, true]);
     globalBright = false;
     events['pekosoft:bright-guides-global-change']();
-    assert.deepEqual(state(), ['false', false]);
+    assert.deepEqual(state(), ['false', false, false]);
 });
 
 function setup(duration) {

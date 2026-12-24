@@ -28,7 +28,7 @@ const tabGroups = [
   ] },
   { file: 'tools\\audio_player.php', module: 'tool', title: 'Instrument', tabs: [
     ['instrument-time-button', 'Time'], ['instrument-remaining-button', 'Remaining'],
-    ['instrument-meta-button', 'Meta data'], ['instrument-front-cover-button', 'Front cover']
+    ['instrument-meta-button', 'Title'], ['instrument-front-cover-button', 'Front cover']
   ] },
   { file: 'tools\\audio_player.php', module: 'panel', title: 'Panel', tabs: [
     ['panel-meta-button', 'Meta'], ['panel-input-button', 'Input'], ['panel-playlist-button', 'Playlist']

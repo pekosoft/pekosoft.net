@@ -212,6 +212,7 @@ function bindInstrumentBright() {
     const update = () => {
         const enabled = isBright();
         toolTimerDisplayElement?.classList.toggle('timer-bright-active', enabled);
+        document.getElementById('instrument-meta-text')?.classList.toggle('timer-bright-active', enabled);
         button.classList.toggle('button-on', enabled);
         button.setAttribute('aria-pressed', String(enabled));
     };
@@ -4945,9 +4946,8 @@ function renderInstrumentView() {
     toolTimerDisplayElement.setAttribute('aria-label', view === 'remaining' ? 'Remaining' : 'Time');
     document.getElementById('instrument-meta-display').hidden = view !== 'meta';
     document.getElementById('instrument-cover-display').hidden = view !== 'cover';
-    for (const id of ['instrument-bright-button', 'instrument-decimals-button']) {
-        document.getElementById(id).disabled = !timerVisible;
-    }
+    document.getElementById('instrument-bright-button').disabled = !(timerVisible || view === 'meta');
+    document.getElementById('instrument-decimals-button').disabled = !timerVisible;
     renderInstrumentTimer();
     renderInstrumentMetadata();
     renderInstrumentCover();

@@ -14,7 +14,7 @@
   </svg>
   <div class="justify">
     <h1>Instrument <span class="object">module</span></h1>
-    Shows elapsed time, time remaining, file metadata or the current track’s embedded front cover.
+    Shows elapsed time, time remaining, title information or the current track’s embedded front cover.
   </div>
 </div>
 
@@ -24,7 +24,7 @@
   </svg>
   <div class="justify">
     <h1 data-help-entry="Instrument bright">Bright <span class="object">button</span></h1>
-    Toggles enhanced contrast for the playback timer. Overrides the Settings Bright option for Instrument only. <span class="default">Default: off.</span>
+    Toggles enhanced contrast for the time and Title displays. Overrides the Settings Bright option for Instrument only. <span class="default">Default: off.</span>
   </div>
 </div>
 
@@ -57,7 +57,7 @@
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#tag"></use></svg>
   <div class="justify">
-    <h1>Meta data <span class="object">display</span></h1>
+    <h1>Title <span class="object">display</span></h1>
     Shows the filename and embedded artist and title tags, when available.
   </div>
 </div>

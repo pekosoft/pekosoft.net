@@ -47,9 +47,9 @@
           <svg class="icons" aria-hidden="true"><use href="/icons.svg#countdown" /></svg>
           <span class="button-text">Remaining</span>
         </button>
-        <button id="instrument-meta-button" type="button" class="square" title="File metadata" aria-pressed="false" aria-controls="instrument-meta-display" data-module-tab="Meta data" data-instrument-view="meta" data-help-entry="Meta data" data-help-kind="display">
+        <button id="instrument-meta-button" type="button" class="square" title="Title" aria-pressed="false" aria-controls="instrument-meta-display" data-module-tab="Title" data-instrument-view="meta" data-help-entry="Title" data-help-kind="display">
           <svg class="icons" aria-hidden="true"><use href="/icons.svg#tag" /></svg>
-          <span class="button-text">Meta data</span>
+          <span class="button-text">Title</span>
         </button>
         <button id="instrument-front-cover-button" type="button" class="square" title="Front cover" aria-pressed="false" aria-controls="instrument-cover-display" data-module-tab="Front cover" data-instrument-view="cover" data-help-entry="Front cover" data-help-kind="display">
           <svg class="icons" aria-hidden="true"><use href="/icons.svg#lp" /></svg>
@@ -59,7 +59,7 @@
       <div class="player-instrument-views">
         <div id="tool-timer-display" class="player-tool-timer" role="timer" aria-label="Time">00:00</div>
         <div id="instrument-meta-display" class="player-instrument-meta" hidden>
-          <pre id="instrument-meta-text" aria-label="File metadata"></pre>
+          <pre id="instrument-meta-text" aria-label="Title"></pre>
         </div>
         <div id="instrument-cover-display" class="player-instrument-cover" hidden>
           <img id="instrument-front-cover" alt="Front cover" hidden>

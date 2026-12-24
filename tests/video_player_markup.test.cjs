@@ -44,14 +44,14 @@ test('Audio Player Instrument has four isolated display tabs and no Cover toggle
   const audio = render('tools/audio_player.php', '/audio_player');
   const instrument = audio.slice(audio.indexOf('id="tool-container"'), audio.indexOf('<!-- CONTROLS -->'));
   assert.deepEqual([...instrument.matchAll(/data-module-tab="([^"]+)"/g)].map(match => match[1]),
-    ['Time', 'Remaining', 'Meta data', 'Front cover']);
+    ['Time', 'Remaining', 'Title', 'Front cover']);
   assert.match(instrument, /id="instrument-front-cover-button"[^>]*>[\s\S]*?icons\.svg#lp/);
   assert.match(instrument, /id="instrument-cover-placeholder" role="img" aria-label="No front cover"[\s\S]*?icons\.svg#lp/);
   assert.doesNotMatch(instrument, /id="instrument-cover-button"/);
   const video = render('tools/video_player.php', '/video_player');
   assert.doesNotMatch(video, /data-instrument-view=|id="instrument-cover-placeholder"/);
   const help = render('help.php', '/help?t=audio_player');
-  for (const label of ['Time', 'Remaining', 'Meta data', 'Front cover']) {
+  for (const label of ['Time', 'Remaining', 'Title', 'Front cover']) {
     assert.ok(help.includes(`<h1>${label} <span class="object">display</span></h1>`));
   }
 });

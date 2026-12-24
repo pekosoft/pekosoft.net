@@ -821,7 +821,7 @@ td.history-col-label {
 }
 
 .player-instrument-views .player-tool-timer {
-  font-size: min(180px, 15cqw, 75cqh);
+  font-size: min(180px, 14cqw, 75cqh);
   letter-spacing: 0;
 }
 
@@ -831,13 +831,16 @@ td.history-col-label {
   padding: 12px;
   min-height: 0;
   min-width: 0;
-  text-align: left;
+  text-align: center;
 }
 
 #instrument-meta-text {
   margin: auto;
   max-width: 100%;
-  font: inherit;
+  font-family: Arial, sans-serif;
+  font-size: clamp(24px, 5cqw, 64px);
+  line-height: 1.2;
+  color: var(--grey2);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -858,8 +861,8 @@ td.history-col-label {
 }
 
 #instrument-cover-placeholder svg {
-  width: 36%;
-  height: 36%;
+  width: 68%;
+  height: 68%;
   fill: var(--grey2);
 }
 

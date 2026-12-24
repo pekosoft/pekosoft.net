@@ -34,7 +34,7 @@
   </svg>
   <div class="justify">
     <h1>Decimals <span class="object">button</span></h1>
-    Toggles milliseconds in the Instrument timer. When off, the time displays show whole seconds. Time fields in Controls keep their precision. <span class="default">Default: on.</span>
+    Toggles milliseconds in the Instrument timer. When off, the time displays show whole seconds. Time fields in Controls keep their precision. <span class="default">Default: off.</span>
   </div>
 </div>
 
@@ -50,7 +50,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#countdown"></use></svg>
   <div class="justify">
     <h1>Time remaining <span class="object">display</span></h1>
-    Shows the time remaining in the current audio.
+    Shows the time remaining in the current audio, preceded by a minus sign.
   </div>
 </div>
 
@@ -58,7 +58,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#tag"></use></svg>
   <div class="justify">
     <h1>Meta data <span class="object">display</span></h1>
-    Shows the current file details and analysis also available in Panel Meta.
+    Shows the filename and embedded artist and title tags, when available.
   </div>
 </div>
 

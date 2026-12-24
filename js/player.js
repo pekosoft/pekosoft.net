@@ -1985,8 +1985,22 @@ function getFileMetadataText() {
 
 function renderInstrumentMetadata() {
     const output = document.getElementById('instrument-meta-text');
-    if (!output) return;
-    const value = panelState.meta.fileName === '-' ? 'No file loaded.' : getFileMetadataText();
+    if (!output || getInstrumentView() !== 'meta') return;
+    const composite = compositeSession || compositeRequest;
+    const file = composite ? null : currentPlaylistItem?.file;
+    const name = composite ? 'Composite' : file?.name || currentPlaylistItem?.name || 'No file loaded.';
+    let tags = null;
+    if (file && window.AudioFrontCover?.readTags) {
+        if (!trackTagCache.has(file)) {
+            trackTagCache.set(file, null);
+            window.AudioFrontCover.readTags(file).then(result => {
+                trackTagCache.set(file, result);
+                renderInstrumentMetadata();
+            });
+        }
+        tags = trackTagCache.get(file);
+    }
+    const value = [name, tags?.artist, tags?.title].filter(Boolean).join('\n');
     if (output.textContent !== value) output.textContent = value;
 }
 
@@ -3924,7 +3938,7 @@ function formatTime(ms, showDecimals = true) {
 
 let playerTimerMs = 0;
 let remainingTimerMs = 0;
-let instrumentDecimals = true;
+let instrumentDecimals = false;
 
 function getInstrumentView() {
     const saved = localStorage.getItem(STORAGE.instrumentView);
@@ -3935,7 +3949,7 @@ function getInstrumentView() {
 function renderInstrumentTimer() {
     if (!toolTimerDisplayElement) return;
     const remaining = !isVideoPlayer && getInstrumentView() === 'remaining';
-    const value = formatTime(remaining ? remainingTimerMs : playerTimerMs, instrumentDecimals);
+    const value = (remaining ? '-' : '') + formatTime(remaining ? remainingTimerMs : playerTimerMs, instrumentDecimals);
     if (toolTimerDisplayElement.textContent !== value) toolTimerDisplayElement.textContent = value;
 }
 
@@ -3949,7 +3963,7 @@ function bindInstrumentDecimals() {
     const button = document.getElementById('instrument-decimals-button');
     if (!button) return;
     const update = () => {
-        instrumentDecimals = localStorage.getItem(STORAGE.instrumentDecimals) !== 'false';
+        instrumentDecimals = localStorage.getItem(STORAGE.instrumentDecimals) === 'true';
         button.classList.toggle('button-on', instrumentDecimals);
         button.setAttribute('aria-pressed', String(instrumentDecimals));
         renderInstrumentTimer();
@@ -4860,6 +4874,7 @@ let playlistView = 'presets';
 let currentPlaylistItem = null;
 let currentPlaylistIndex = -1;
 const coverEntries = new Map();
+const trackTagCache = new WeakMap();
 let coverRefreshPending = false;
 
 function getFrontCover(file) {
@@ -5485,6 +5500,7 @@ function renderPlaylist() {
         (compositeSession && !sameCompositeMembers(compositeSession.items))) disposeComposite();
     pruneFrontCovers();
     renderInstrumentCover();
+    renderInstrumentMetadata();
     playlistItems.innerHTML = '';
 
     playlist.forEach((item, index) => {

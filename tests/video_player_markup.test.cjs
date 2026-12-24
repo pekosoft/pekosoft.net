@@ -34,7 +34,7 @@ test('Audio Player keeps the original media markup, route and scripts', () => {
 test('Decimals is an Audio Player Instrument control with matching Help', () => {
   const audio = render('tools/audio_player.php', '/audio_player');
   const instrument = audio.slice(audio.indexOf('id="tool-container"'), audio.indexOf('<!-- CONTROLS -->'));
-  assert.match(instrument, /id="instrument-decimals-button"[^>]*aria-pressed="true"[^>]*data-help-entry="Decimals"/);
+  assert.match(instrument, /id="instrument-decimals-button"[^>]*aria-pressed="false"[^>]*data-help-entry="Decimals"/);
   assert.match(instrument, /icons\.svg#decimals[\s\S]*?<span class="button-text">Decimals<\/span>/);
   assert.doesNotMatch(render('tools/video_player.php', '/video_player'), /id="instrument-decimals-button"/);
   assert.match(render('help.php', '/help?t=audio_player'), /<h1>Decimals <span class="object">button<\/span><\/h1>/);
@@ -45,7 +45,7 @@ test('Audio Player Instrument has four isolated display tabs and no Cover toggle
   const instrument = audio.slice(audio.indexOf('id="tool-container"'), audio.indexOf('<!-- CONTROLS -->'));
   assert.deepEqual([...instrument.matchAll(/data-module-tab="([^"]+)"/g)].map(match => match[1]),
     ['Time', 'Time remaining', 'Meta data', 'Front cover']);
-  assert.match(instrument, /id="instrument-cover-placeholder" role="img" aria-label="No front cover"/);
+  assert.match(instrument, /id="instrument-cover-placeholder" role="img" aria-label="No front cover"[\s\S]*?icons\.svg#lp/);
   assert.doesNotMatch(instrument, /id="instrument-cover-button"/);
   const video = render('tools/video_player.php', '/video_player');
   assert.doesNotMatch(video, /data-instrument-view=|id="instrument-cover-placeholder"/);

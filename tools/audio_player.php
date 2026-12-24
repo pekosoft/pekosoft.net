@@ -57,14 +57,14 @@
         </button>
       </div>
       <div class="player-instrument-views">
-        <div id="tool-timer-display" class="player-tool-timer" role="timer" aria-label="Time">00:00:000</div>
+        <div id="tool-timer-display" class="player-tool-timer" role="timer" aria-label="Time">00:00</div>
         <div id="instrument-meta-display" class="player-instrument-meta" hidden>
           <pre id="instrument-meta-text" aria-label="File metadata"></pre>
         </div>
         <div id="instrument-cover-display" class="player-instrument-cover" hidden>
           <img id="instrument-front-cover" alt="Front cover" hidden>
           <div id="instrument-cover-placeholder" role="img" aria-label="No front cover">
-            <svg aria-hidden="true"><use href="/icons.svg#image" /></svg>
+            <svg aria-hidden="true"><use href="/icons.svg#lp" /></svg>
           </div>
         </div>
       </div>
@@ -100,7 +100,7 @@
         <span class="button-text">Bright</span>
       </button>
       <?php if (!$isVideoPlayer): ?>
-      <button id="instrument-decimals-button" type="button" class="square button-on" title="Toggle milliseconds in the playback timer" aria-pressed="true" aria-controls="tool-timer-display" data-help-entry="Decimals" data-help-kind="button">
+      <button id="instrument-decimals-button" type="button" class="square" title="Toggle milliseconds in the playback timer" aria-pressed="false" aria-controls="tool-timer-display" data-help-entry="Decimals" data-help-kind="button">
         <svg class="icons" aria-hidden="true"><use href="/icons.svg#decimals" /></svg>
         <span class="button-text">Decimals</span>
       </button>

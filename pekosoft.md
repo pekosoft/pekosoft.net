@@ -374,7 +374,7 @@ The main shared `:root` variables currently defined in `css/index.css` are:
 }
 ```
 
-These variables define the main Pekosoft palette, typography scale, and layout sizing.
+These variables define the main Pekosoft palette, typography scale, and layout sizing. Always use shared color variables for interface colors rather than hard-coded color values. Use the theme-dependent `--grey1` for neutral Instrument displays, guides and placeholders.
 Settings Font uses Small (16px), Medium (20px, the default), and Large (24px).
 The homepage intro inherits this setting. The sidebar menu labels and slider captions use a fixed 22px.
 Settings Max width uses the horizontal Reverse icon and is off by default,

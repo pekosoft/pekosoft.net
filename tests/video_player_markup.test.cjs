@@ -48,6 +48,8 @@ test('Audio Player Instrument has four isolated display tabs and no Cover toggle
   assert.match(instrument, /id="instrument-front-cover-button"[^>]*>[\s\S]*?icons\.svg#lp/);
   assert.match(instrument, /id="instrument-cover-placeholder" role="img" aria-label="No front cover"[\s\S]*?icons\.svg#lp/);
   assert.doesNotMatch(instrument, /id="instrument-cover-button"/);
+  const styles = fs.readFileSync(path.join(root, 'css', 'player.css'), 'utf8');
+  assert.match(styles, /#instrument-cover-placeholder svg\s*\{[^}]*fill:\s*var\(--grey1\)/);
   const video = render('tools/video_player.php', '/video_player');
   assert.doesNotMatch(video, /data-instrument-view=|id="instrument-cover-placeholder"/);
   const help = render('help.php', '/help?t=audio_player');

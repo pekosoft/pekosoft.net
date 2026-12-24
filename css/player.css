@@ -608,7 +608,7 @@ body[data-tool-storage="player"] #playlist-container .col-play button .icons {
   width: 100%;
   min-height: 0;
   overflow: hidden;
-  background: #000;
+  background: var(--black);
 }
 
 body[data-video-player] #audio-player,
@@ -620,7 +620,7 @@ body[data-video-player] #audio-player,
   min-width: 0;
   min-height: 0;
   object-fit: contain;
-  background: #000;
+  background: var(--black);
   transform: translate(var(--video-preview-pan-x, 0px), var(--video-preview-pan-y, 0px))
     scale(var(--video-preview-scale, 1));
   transform-origin: center;
@@ -653,7 +653,7 @@ body[data-video-player] .player-video-viewport > video {
   overflow: hidden;
   pointer-events: none;
   user-select: none;
-  color: #fff;
+  color: var(--white);
   padding: 4px 8px;
   text-align: left;
   white-space: pre-line;
@@ -866,7 +866,7 @@ td.history-col-label {
 #instrument-cover-placeholder svg {
   width: 68%;
   height: 68%;
-  fill: var(--grey2);
+  fill: var(--grey1);
 }
 
 #instrument-cover-placeholder[hidden],

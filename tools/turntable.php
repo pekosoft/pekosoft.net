@@ -45,20 +45,6 @@
           </div>
         </div>
       </div>
-      <div class="controls-knobs wrapper turntable-instrument-knobs">
-        <?php foreach ([
-          ["record", "Record", "Record size", "12″", 3, 3],
-          ["label", "Label", "Center label size", "Off", 0, 2],
-          ["hole", "Hole", "Spindle hole size", "Standard", 1, 2]
-        ] as [$id, $caption, $tooltip, $value, $index, $max]) : ?>
-          <div class="controls-knob">
-            <button id="turntable-<?= $id ?>-knob" type="button" class="knob-control" role="slider" aria-label="<?= $caption ?>" aria-valuemin="0" aria-valuemax="<?= $max ?>" aria-valuenow="<?= $index ?>" aria-valuetext="<?= $value ?>" title="<?= $tooltip ?>"></button>
-            <span title="<?= $tooltip ?>"><?= $caption ?></span>
-            <span id="turntable-<?= $id ?>-value" class="turntable-knob-value"><?= $value ?></span>
-          </div>
-        <?php endforeach; ?>
-      </div>
-
       <div id="turntable-tool-menu-controls" class="module-panel-menu" hidden>
         <fieldset class="module-panel-menu-row">
           <legend class="module-panel-menu-label" title="Artwork">Artwork:</legend>
@@ -254,6 +240,34 @@
           <input type="number" id="volume-value" data-range-value="volume-slider" value="20" min="0" max="100" step="1" data-help-kind="slider">
         </div>
 
+        <div class="pair">
+          <label for="turntable-record-value" title="Record size">Record:</label>
+          <select id="turntable-record-value">
+            <option value="0">Off</option>
+            <option value="7">7″</option>
+            <option value="10">10″</option>
+            <option value="12" selected>12″</option>
+          </select>
+        </div>
+
+        <div class="pair">
+          <label for="turntable-label-value" title="Center label size">Label:</label>
+          <select id="turntable-label-value">
+            <option value="off" selected>Off</option>
+            <option value="small">Small</option>
+            <option value="large">Large</option>
+          </select>
+        </div>
+
+        <div class="pair">
+          <label for="turntable-hole-value" title="Spindle hole size">Hole:</label>
+          <select id="turntable-hole-value">
+            <option value="off">Off</option>
+            <option value="standard" selected>Standard</option>
+            <option value="large">Large</option>
+          </select>
+        </div>
+
       </div>
 
       <div class="controls-sliders">
@@ -292,6 +306,9 @@
 
       <div class="controls-knobs wrapper">
         <div class="controls-knob"><button id="tone-knob" class="knob-control" type="button" title="Tone type" aria-label="Tone" aria-controls="tone-type" data-control-menu-knob></button><span title="Tone type">Tone</span></div>
+        <div class="controls-knob"><button id="turntable-record-knob" class="knob-control" type="button" title="Record size" aria-label="Record" aria-controls="turntable-record-value" data-control-menu-knob></button><span title="Record size">Record</span></div>
+        <div class="controls-knob"><button id="turntable-label-knob" class="knob-control" type="button" title="Center label size" aria-label="Label" aria-controls="turntable-label-value" data-control-menu-knob></button><span title="Center label size">Label</span></div>
+        <div class="controls-knob"><button id="turntable-hole-knob" class="knob-control" type="button" title="Spindle hole size" aria-label="Hole" aria-controls="turntable-hole-value" data-control-menu-knob></button><span title="Spindle hole size">Hole</span></div>
       </div>
 
     </div>

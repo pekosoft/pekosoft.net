@@ -23,7 +23,7 @@ test('Standard, Large and Jukebox preserve the expected hole and adapter state',
     holeMode: 'standard', jukeboxAdapterEnabled: false,
     centerHole: element(), jukeboxAdapter: element(),
     jukeboxButton: element(),
-    syncInstrumentKnob(name) { assert.equal(name, 'hole'); },
+    syncSizeMenu(name) { assert.equal(name, 'hole'); },
     saveSettings() {}
   });
   vm.runInContext(js.slice(js.indexOf('function applyHoleMode('), js.indexOf('// Limits')), context);

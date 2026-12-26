@@ -59,30 +59,6 @@
 </div>
 
 <div class="feature-row border">
-  <svg class="standard-image-help"><use href="/icons.svg#knob"></use></svg>
-  <div class="justify">
-    <h1>Record <span class="object">knob</span></h1>
-    Selects Off or a 7″, 10″ or 12″ record. Off removes the record without stopping the platter. <span class="default">Default: 12″.</span>
-  </div>
-</div>
-
-<div class="feature-row border">
-  <svg class="standard-image-help"><use href="/icons.svg#knob"></use></svg>
-  <div class="justify">
-    <h1>Label <span class="object">knob</span></h1>
-    Selects no center label, a small label or a large label. <span class="default">Default: Off.</span>
-  </div>
-</div>
-
-<div class="feature-row border">
-  <svg class="standard-image-help"><use href="/icons.svg#knob"></use></svg>
-  <div class="justify">
-    <h1>Hole <span class="object">knob</span></h1>
-    Selects no spindle hole, a standard hole or a large hole. Selecting Off or Standard removes a fitted Jukebox adapter. <span class="default">Default: Standard.</span>
-  </div>
-</div>
-
-<div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#open"></use></svg>
   <div class="justify">
     <h1>Import <span class="object">button</span></h1>
@@ -114,6 +90,54 @@
   <div class="justify">
     <h1>Controls <span class="object">module</span></h1>
     Buttons, fields, menus, knobs and sliders are collected in the Controls module.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#menu"></use></svg>
+  <div class="justify">
+    <h1>Record <span class="object">menu</span></h1>
+    Selects Off or a 7″, 10″ or 12″ record. Off removes the record without stopping the platter. <span class="default">Default: 12″.</span>
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#menu"></use></svg>
+  <div class="justify">
+    <h1>Label <span class="object">menu</span></h1>
+    Selects no center label, a small label or a large label. <span class="default">Default: Off.</span>
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#menu"></use></svg>
+  <div class="justify">
+    <h1>Hole <span class="object">menu</span></h1>
+    Selects no spindle hole, a standard hole or a large hole. Selecting Off or Standard removes a fitted Jukebox adapter. <span class="default">Default: Standard.</span>
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#knob"></use></svg>
+  <div class="justify">
+    <h1>Record <span class="object">knob</span></h1>
+    Selects the same size as the Record menu. Double-click restores 12″.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#knob"></use></svg>
+  <div class="justify">
+    <h1>Label <span class="object">knob</span></h1>
+    Selects the same label as the Label menu. Double-click restores Off.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#knob"></use></svg>
+  <div class="justify">
+    <h1>Hole <span class="object">knob</span></h1>
+    Selects the same hole as the Hole menu. Double-click restores Standard.
   </div>
 </div>
 

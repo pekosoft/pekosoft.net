@@ -12,7 +12,7 @@
   overflow: auto;
 }
 
-/* Reserve a separate, centered viewport above the Instrument knobs. */
+/* Center the platter in the available Instrument viewport. */
 #tool-container > .record-player > .turntable-display {
   position: relative;
   display: grid;
@@ -42,47 +42,10 @@
   width: min(100cqw, calc(100cqh * 588 / 378.88));
 }
 
-#tool-container > .record-player > .turntable-instrument-knobs {
-  flex: 0 0 auto;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
-  width: 100%;
-  height: auto;
-  aspect-ratio: auto;
-  border-top: 4px solid var(--grey1);
-  padding: 8px 4px;
-  text-align: center;
-}
-
-.turntable-instrument-knobs .knob-control {
-  width: clamp(var(--size2), 7cqw, 64px);
-  height: auto;
-  aspect-ratio: 1;
-}
-
-.turntable-instrument-knobs .knob-control::before {
-  clip-path: none;
-}
-
-.turntable-instrument-knobs .controls-knob {
-  min-width: 0;
-}
-
-.turntable-knob-value {
-  color: var(--white);
-  font-size: 0.85em;
-}
-
 @media (max-width: 799px) {
   #tool-container:not(.module-maximized) > .module-body.record-player > .turntable-display {
     flex: 0 0 auto;
     container-type: inline-size;
-    height: auto;
-    aspect-ratio: auto;
-  }
-
-  #tool-container:not(.module-maximized) > .module-body.record-player > .turntable-instrument-knobs {
     height: auto;
     aspect-ratio: auto;
   }

@@ -573,53 +573,28 @@ function setupTurntableToolMenuPanel() {
   menuControls.hidden = false;
 }
 
-const instrumentKnobs = {
-  record: {
-    button: document.getElementById('turntable-record-knob'),
-    value: document.getElementById('turntable-record-value'),
-    choices: [0, 7, 10, 12], captions: ['Off', '7″', '10″', '12″'],
-    get: () => recordSize, set: applyRecordSize, defaultValue: 12
-  },
-  label: {
-    button: document.getElementById('turntable-label-knob'),
-    value: document.getElementById('turntable-label-value'),
-    choices: ['off', 'small', 'large'], captions: ['Off', 'Small', 'Large'],
-    get: () => labelMode, set: applyLabelMode, defaultValue: 'off'
-  },
-  hole: {
-    button: document.getElementById('turntable-hole-knob'),
-    value: document.getElementById('turntable-hole-value'),
-    choices: ['off', 'standard', 'large'], captions: ['Off', 'Standard', 'Large'],
-    get: () => holeMode, set: mode => applyHoleMode(mode, jukeboxAdapterEnabled),
-    defaultValue: 'standard'
-  }
+const sizeMenus = {
+  record: document.getElementById('turntable-record-value'),
+  label: document.getElementById('turntable-label-value'),
+  hole: document.getElementById('turntable-hole-value')
 };
 
-function syncInstrumentKnob(name) {
-  const { button, value, choices, captions, get } = instrumentKnobs[name];
-  const index = choices.indexOf(get());
-  button.style.setProperty('--knob-angle', `${-135 + 270 * index / (choices.length - 1)}deg`);
-  button.setAttribute('aria-valuenow', String(index));
-  button.setAttribute('aria-valuetext', captions[index]);
-  value.textContent = captions[index];
+function syncSizeMenu(name, value) {
+  const menu = sizeMenus[name];
+  menu.value = String(value);
+  window.syncControlMenuKnob?.(menu);
 }
 
-function setupInstrumentKnobs() {
-  for (const { button, choices, get, set, defaultValue } of Object.values(instrumentKnobs)) {
-    const choose = index => {
-      const next = choices[Math.max(0, Math.min(choices.length - 1, index))];
-      if (next !== get()) {
-        set(next);
-        saveSettings();
-      }
-    };
-    bindKnobControl(button, {
-      get: () => choices.indexOf(get()),
-      nudge: direction => choose(choices.indexOf(get()) + direction),
-      drag: (index, distance) => choose(index + Math.round(distance / 14)),
-      home: () => choose(0),
-      end: () => choose(choices.length - 1),
-      reset: () => choose(choices.indexOf(defaultValue))
+function setupSizeMenus() {
+  const apply = {
+    record: value => applyRecordSize(Number(value)),
+    label: applyLabelMode,
+    hole: value => applyHoleMode(value, jukeboxAdapterEnabled)
+  };
+  for (const [name, menu] of Object.entries(sizeMenus)) {
+    menu.addEventListener('change', () => {
+      apply[name](menu.value);
+      saveSettings();
     });
   }
 }
@@ -627,14 +602,14 @@ function setupInstrumentKnobs() {
 function applyRecordSize(size) {
   recordSize = [0, 7, 10, 12].includes(size) ? size : 12;
   platterWrapper.dataset.recordSize = String(recordSize);
-  syncInstrumentKnob('record');
+  syncSizeMenu('record', recordSize);
 }
 
 function applyLabelMode(mode) {
   labelMode = mode === 'small' || mode === 'large' ? mode : 'off';
   labelSmall.classList.toggle('hidden', labelMode !== 'small');
   labelLarge.classList.toggle('hidden', labelMode !== 'large');
-  syncInstrumentKnob('label');
+  syncSizeMenu('label', labelMode);
 }
 
 function restoreLabelMode(savedMode, legacySmall, legacyLarge) {
@@ -662,7 +637,7 @@ function applyHoleMode(mode, adapterEnabled = false) {
 
   jukeboxButton.classList.toggle('button-on', jukeboxAdapterEnabled);
   jukeboxButton.setAttribute('aria-pressed', String(jukeboxAdapterEnabled));
-  syncInstrumentKnob('hole');
+  syncSizeMenu('hole', holeMode);
 }
 
 function restoreHoleMode(savedMode, legacyLarge) {
@@ -1326,7 +1301,7 @@ resetButton.addEventListener('click', () => {
   saveSettings();
 });
 
-document.addEventListener('DOMContentLoaded', setupInstrumentKnobs, { once: true });
+document.addEventListener('DOMContentLoaded', setupSizeMenus, { once: true });
 
 jukeboxButton.addEventListener('click', () => {
   applyHoleMode('large', !jukeboxAdapterEnabled);

@@ -10,7 +10,7 @@ const js = read('js/turntable.js');
 test('Record size selects a single diameter and migrates old outline choices', () => {
   const context = vm.createContext({
     recordSize: 12, platterWrapper: { dataset: {} },
-    syncInstrumentKnob(name) { assert.equal(name, 'record'); }
+    syncSizeMenu(name) { assert.equal(name, 'record'); }
   });
   vm.runInContext(js.slice(js.indexOf('function applyRecordSize('), js.indexOf('function applyHoleMode(')), context);
   for (const size of [0, 7, 10, 12, 0, 7, 1]) {
@@ -31,7 +31,7 @@ test('Record size selects a single diameter and migrates old outline choices', (
 test('Record sizes reveal the oversized platter without altering guide or spindle proportions', () => {
   const css = read('css/turntable.css'), markup = read('tools/turntable.php'), help = read('help/turntable.php');
   assert.match(markup, /class="turntable-wrapper" data-record-size="12"/);
-  assert.match(markup, /\["record", "Record", "Record size", "12″", 3, 3\]/);
+  assert.match(markup, /<select id="turntable-record-value">[\s\S]*?<option value="12" selected>12″<\/option>/);
   assert.doesNotMatch(markup, /diameter-ring|Toggle \d+ inch outline/);
   assert.match(css, /\.turntable-stage::before\s*\{[^}]*width:\s*var\(--platter-size\)[^}]*background:\s*var\(--grey1\)[^}]*z-index:\s*3/);
   assert.match(css, /\.turntable-wrapper\s*\{[^}]*width:\s*calc\(var\(--platter-size\) \* 12 \/ 12\.5\)/);

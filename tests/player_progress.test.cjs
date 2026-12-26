@@ -14,6 +14,138 @@ const monitoringSource = source.slice(source.indexOf('async function setInputMon
 const soundClickSource = source.slice(source.indexOf("toggleSound.addEventListener('click'"), source.indexOf('\nif (copyButton)'));
 const playClickSource = source.slice(source.indexOf("playButton.addEventListener('click'"), source.indexOf('\nfunction getAdjacentPlayableIndex('));
 
+function setupPlaybackTimer() {
+    const tasks = new Map();
+    let id = 0;
+    let now = 0;
+    const addEventListener = function (type, handler) { this[type] = handler; };
+    const select = { value: '0', addEventListener };
+    const events = {};
+    const audioPlayer = {
+        paused: true, ended: false, currentTime: 14,
+        addEventListener(type, handler) { events[type] = handler; },
+        pause() { pauses.push(audioPlayer.currentTime); audioPlayer.paused = true; }
+    };
+    const pauses = [];
+    const playbackGain = { gain: { value: 1 } };
+    let finishFade;
+    const context = {
+        select, audioPlayer, window: { addEventListener }, videoInstrument: null, mediaRecorder: null,
+        playbackGain, response: 'instant', playbackMode: 'tracks',
+        getTargetVolumeLevel: () => 1, getTargetPlaybackRate: () => 1,
+        getSelectedResponseMode: () => context.response, getSelectedFadeCurve: () => 'linear',
+        getCurveRatio: ratio => ratio,
+        hasLoadedAudioSource: () => true,
+        playButton: { classList: { remove() {} } }, syncVisualFreeze() {}, cancelResponseAnimation() {},
+        runResponseAnimation(duration, step) {
+            return new Promise(resolve => {
+                step(0.5);
+                finishFade = () => { step(1); resolve(true); };
+                assert.equal(duration, 3000);
+            });
+        },
+        setTimeout(callback, delay) { tasks.set(++id, { callback, at: now + delay }); return id; },
+        clearTimeout(handle) { tasks.delete(handle); }
+    };
+    vm.runInNewContext(source.slice(source.indexOf('async function pausePlaybackWithResponse('),
+        source.indexOf('async function stopPlaybackWithResponse(')) + '\nbindPlaybackTimer(select);', context);
+    return {
+        audioPlayer, select, context, pauses, playbackGain,
+        choose(minutes) { select.value = String(minutes); select.change(); },
+        play() {
+            if (audioPlayer.paused) {
+                audioPlayer.paused = false;
+                events.play();
+            }
+            events.playing();
+        },
+        finishFade() { finishFade(); },
+        async advance(ms) {
+            now += ms;
+            for (const [handle, task] of tasks) {
+                if (task.at > now) continue;
+                tasks.delete(handle);
+                await task.callback();
+            }
+        }
+    };
+}
+
+test('playback timer waits for playback and reuses the selected duration on the next play', async () => {
+    const timer = setupPlaybackTimer();
+    timer.choose(1);
+    await timer.advance(60_000);
+    assert.equal(timer.select.value, '1');
+    timer.play();
+    await timer.advance(59_999);
+    assert.deepEqual(timer.pauses, []);
+    timer.play(); // A repeated playing event must not extend the deadline.
+    await timer.advance(1);
+    assert.deepEqual(timer.pauses, [14]);
+    assert.equal(timer.select.value, '1');
+    timer.play();
+    await timer.advance(59_999);
+    assert.deepEqual(timer.pauses, [14]);
+    await timer.advance(1);
+    assert.deepEqual(timer.pauses, [14, 14]);
+});
+
+test('the timer starts the selected fade response at expiry without rearming during the fade', async () => {
+    const timer = setupPlaybackTimer();
+    timer.context.response = 'fade';
+    timer.choose(1);
+    timer.play();
+    await timer.advance(59_999);
+    assert.equal(timer.playbackGain.gain.value, 1);
+    const expiry = timer.advance(1);
+    assert.equal(timer.playbackGain.gain.value, 0.5);
+    assert.equal(timer.audioPlayer.paused, false);
+    timer.play(); // A repeated playing event during the fade is not a new playback.
+    timer.finishFade();
+    await expiry;
+    assert.deepEqual(timer.pauses, [14]);
+    assert.equal(timer.select.value, '1');
+    timer.audioPlayer.paused = false;
+    await timer.advance(60_000);
+    assert.deepEqual(timer.pauses, [14]);
+});
+
+test('changing the timer replaces its deadline and Off cancels it', async () => {
+    const timer = setupPlaybackTimer();
+    timer.play();
+    timer.choose(1);
+    await timer.advance(45_000);
+    timer.choose(5);
+    await timer.advance(60_000);
+    assert.deepEqual(timer.pauses, []);
+    timer.choose(0);
+    await timer.advance(300_000);
+    assert.deepEqual(timer.pauses, []);
+});
+
+test('the timer runs through a pause and never stops recording or camera preview', async () => {
+    const timer = setupPlaybackTimer();
+    timer.play();
+    timer.choose(1);
+    timer.audioPlayer.paused = true;
+    await timer.advance(45_000);
+    timer.play();
+    await timer.advance(15_000);
+    assert.equal(timer.pauses.length, 1);
+    for (const mode of [
+        { mediaRecorder: { state: 'recording' }, videoInstrument: null },
+        { mediaRecorder: null, videoInstrument: { isPreviewing: () => true, isRecording: () => false } }
+    ]) {
+        Object.assign(timer.context, { mediaRecorder: null, videoInstrument: null });
+        timer.play();
+        timer.choose(1);
+        Object.assign(timer.context, mode);
+        await timer.advance(60_000);
+        assert.equal(timer.pauses.length, 1);
+        assert.equal(timer.select.value, '1');
+    }
+});
+
 test('Instrument Bright persists a shared display override and returns to the global setting when cleared', () => {
     const brightSource = source.slice(source.indexOf('function bindInstrumentBright()'), source.indexOf('\nlet loadedAudioBuffer'));
     const key = 'player.instrument_bright';

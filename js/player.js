@@ -2421,6 +2421,37 @@ async function pausePlaybackWithResponse() {
     }
 }
 
+function bindPlaybackTimer(select) {
+    let timeout = null;
+    let expired = false;
+    const isPlaying = () => !audioPlayer.paused && !audioPlayer.ended && hasLoadedAudioSource()
+        && mediaRecorder?.state !== 'recording'
+        && !videoInstrument?.isPreviewing() && !videoInstrument?.isRecording();
+    const cancel = () => {
+        clearTimeout(timeout);
+        timeout = null;
+    };
+    const start = () => {
+        const minutes = Number(select.value);
+        if (timeout !== null || expired || !Number.isFinite(minutes) || minutes <= 0 || !isPlaying()) return;
+        timeout = setTimeout(async () => {
+            timeout = null;
+            expired = true;
+            if (isPlaying()) await pausePlaybackWithResponse();
+        }, minutes * 60_000);
+    };
+
+    select.addEventListener('change', () => {
+        cancel();
+        expired = false;
+        start();
+    });
+    // Buffering can emit another playing event while the timer's fade is in progress.
+    audioPlayer.addEventListener('play', () => { expired = false; });
+    audioPlayer.addEventListener('playing', start);
+    window.addEventListener('pagehide', cancel);
+}
+
 async function stopPlaybackWithResponse() {
     if (mediaRecorder && mediaRecorder.state === 'recording') {
         mediaRecorder.stop();
@@ -3071,6 +3102,8 @@ stopButton.addEventListener('click', async () => {
     if (compositeRequest) disposeComposite();
     await stopPlaybackWithResponse();
 });
+
+bindPlaybackTimer(document.getElementById('playback-timer-select'));
 
 // Progress and seek
 audioPlayer.addEventListener('timeupdate', () => {

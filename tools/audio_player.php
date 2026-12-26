@@ -253,6 +253,22 @@
         <?php endif; ?>
 
         <div class="pair">
+          <label for="playback-timer-select" title="Set when playback pauses">Timer:</label>
+          <select id="playback-timer-select" autocomplete="off">
+            <option value="0">Off</option>
+            <option value="1">1 min</option>
+            <option value="5">5 min</option>
+            <option value="10">10 min</option>
+            <option value="15">15 min</option>
+            <option value="30">30 min</option>
+            <option value="45">45 min</option>
+            <option value="60">60 min</option>
+            <option value="90">90 min</option>
+            <option value="120">120 min</option>
+          </select>
+        </div>
+
+        <div class="pair">
           <label for="bpm-input" title="Tempo for BPM ruler">BPM:</label>
           <input type="number" id="bpm-input" min="1" max="400" step="1" value="120">
         </div>

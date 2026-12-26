@@ -266,6 +266,14 @@
 </div>
 
 <div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#menu" /></svg>
+  <div class="justify">
+    <h1>Timer <span class="object">menu</span></h1>
+    Pauses playback without rewinding when the selected time runs out. Response determines whether playback pauses immediately or fades out first. The countdown starts during playback and keeps running if you pause. Choose a new duration to restart it, or choose Off to cancel. After expiry, the selected duration is used again the next time you play. Recording is not affected. <span class="default">Default: Off.</span>
+  </div>
+</div>
+
+<div class="feature-row border">
   <svg class="standard-image-help">
     <use href="/icons.svg#menu"></use>
   </svg>

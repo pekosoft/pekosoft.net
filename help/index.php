@@ -735,7 +735,13 @@
 
 <div class="feature-row border">
   <svg class="standard-image-help" aria-hidden="true"><use href="/icons.svg?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg') ?>#keyboard" /></svg>
-  <div class="justify"><h1>Shortcuts <span class="object">option</span></h1>Toggles tool keyboard shortcuts and Drum Machine performance keys. See each tool’s Help for its keys. Browser shortcuts and standard control navigation are unchanged. <span class="default">Default: on.</span></div>
+  <div class="justify"><h1>Shortcuts <span class="object">option</span></h1>Toggles site and tool keyboard shortcuts and Drum Machine performance keys. See each tool’s Help for its keys. These site shortcuts work outside editing fields. Standard control navigation is unchanged. <span class="default">Default: on.</span>
+    <ul class="tool-shortcut-list" role="list">
+      <?php foreach (siteShortcutConfig() as [$key, $open, $close, $action]): ?>
+        <li><kbd><?= htmlspecialchars($key, ENT_QUOTES, 'UTF-8') ?></kbd> <?= htmlspecialchars($action, ENT_QUOTES, 'UTF-8') ?></li>
+      <?php endforeach; ?>
+    </ul>
+  </div>
 </div>
 
 <div class="feature-row border">

@@ -107,7 +107,7 @@ test('tool letters honor focus, editing, native activation, disabled controls an
     },
     document: {
       readyState: 'complete',
-      getElementById: id => id === 'legacy-shortcut-tooltips' ? null : id === 'toggle-tool-shortcuts' ? toggle : { textContent: '[["P","#play","Play"]]' },
+      getElementById: id => ['legacy-shortcut-tooltips','site-shortcut-config'].includes(id) ? null : id === 'toggle-tool-shortcuts' ? toggle : { textContent: '[["P","#play","Play"]]' },
       querySelector: selector => selector === '#play' ? button : null,
       querySelectorAll: () => [],
       addEventListener: (type, fn) => { handlers[type] = fn; }
@@ -143,4 +143,45 @@ test('tool letters honor focus, editing, native activation, disabled controls an
   assert.equal(attributes.has('aria-keyshortcuts'), false);
   assert.equal(attributes.get('title'), 'Pause playback');
   assert.deepEqual(actions, ['prevent','click']);
+});
+
+test('Site shortcut registry is rendered on tools and non-tool pages and documented in General Help', () => {
+  const site = JSON.parse(fs.readFileSync(path.join(root,'data','site_shortcuts.json'),'utf8'));
+  for (const [file,url] of [['index.php','/'],['tools/metronome.php','/metronome'],['help.php','/help?t=index']]) {
+    const page=render(file,url);
+    assert.deepEqual(JSON.parse(page.match(/id="site-shortcut-config" type="application\/json">([^<]+)/)[1]),site);
+  }
+  const help=render('help.php','/help?t=index');
+  for (const [key,,,action] of site) assert.ok(help.includes('<kbd>'+key+'</kbd> '+action));
+});
+
+test('Global Alt+T and Alt+S work outside modules, use the visible open/close control, and respect editing and disabled shortcuts', () => {
+  const actions=[], handlers={}, storage=new Map();
+  class Element {
+    constructor(name,open=false){this.name=name;this.visible=true;this.attrs=new Map([['title',name],['aria-expanded',String(open)]]);}
+    closest(s){return s.startsWith('input,') && this.editor ? this : null;}
+    matches(){return true;} getClientRects(){return this.visible?[1]:[];}
+    getAttribute(k){return this.attrs.get(k)??null;}
+    setAttribute(k,v){this.attrs.set(k,v);}
+    removeAttribute(k){this.attrs.delete(k);}
+    click(){actions.push(this.name);}
+  }
+  const menu=new Element('Menu'),menuClose=new Element('Close menu'),settings=new Element('Settings'),settingsClose=new Element('Close settings'),page=new Element('Body');
+  menuClose.visible=false;settingsClose.visible=false;
+  const elements={'#toggle-menu-button':menu,'#toggle-menu-close-button':menuClose,'#toggle-settings-panel-button':settings,'#toggle-settings-panel-close-button':settingsClose};
+  const toggle={setAttribute(){},classList:{toggle(){}},addEventListener(t,f){handlers.toggle=f}};
+  const context={Element,window:{addEventListener(){}},getComputedStyle:()=>({visibility:'visible'}),localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},document:{
+    readyState:'complete',getElementById:id=>id==='toggle-tool-shortcuts'?toggle:id==='site-shortcut-config'?{textContent:fs.readFileSync(path.join(root,'data','site_shortcuts.json'),'utf8')}:null,
+    querySelector:s=>elements[s]||null,querySelectorAll:()=>[],addEventListener:(t,f)=>handlers[t]=f
+  }};
+  vm.runInNewContext(code,context);
+  const press=(key,extra={})=>handlers.keydown({key,altKey:true,target:page,preventDefault(){actions.push('prevent')},...extra});
+  assert.equal(menu.getAttribute('aria-keyshortcuts'),'Alt+T');assert.equal(settingsClose.getAttribute('aria-keyshortcuts'),'Alt+S');
+  press('t');press('s');
+  menu.setAttribute('aria-expanded','true');menu.visible=false;menuClose.visible=true;
+  press('t');
+  page.editor=true;press('s');page.editor=false;
+  for(const extra of [{ctrlKey:true},{metaKey:true},{shiftKey:true},{repeat:true},{isComposing:true},{defaultPrevented:true},{altKey:false}]) press('s',extra);
+  handlers.toggle();press('t');assert.equal(menu.getAttribute('aria-keyshortcuts'),null);
+  assert.deepEqual(actions,['prevent','Menu','prevent','Settings','prevent','Close menu']);
 });

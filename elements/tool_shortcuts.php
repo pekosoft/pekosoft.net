@@ -7,6 +7,14 @@ function toolShortcutConfig(string $release): array {
     return $config[$release] ?? [];
 }
 
+function siteShortcutConfig(): array {
+    static $config = null;
+    if ($config === null) {
+        $config = json_decode(file_get_contents(__DIR__ . '/../data/site_shortcuts.json'), true) ?? [];
+    }
+    return $config;
+}
+
 function annotateToolShortcutHelp(string $release, string $content): string {
     $config = toolShortcutConfig($release);
     $entries = [];

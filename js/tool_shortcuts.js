@@ -29,6 +29,9 @@
         const toggle = document.getElementById('toggle-tool-shortcuts');
         const config = document.getElementById('tool-shortcut-config');
         const entries = config ? JSON.parse(config.textContent) : [];
+        const siteConfig = document.getElementById('site-shortcut-config');
+        const siteEntries = siteConfig ? JSON.parse(siteConfig.textContent) : [];
+        const siteBindings = new Map();
         const bindings = new Map();
         const sharedDisplayBindings = [
             ['G', '#tool-guides-button', '[data-setting-toggle="guides"]'],
@@ -55,6 +58,15 @@
             if (!bindings.has(key)) bindings.set(key, []);
             bindings.get(key).push({ button, scopeSelector, scopedOnly });
             addTooltip(selector, [key], caption, false);
+        }
+
+        for (const [key, openSelector, closeSelector, caption] of siteEntries) {
+            const open = document.querySelector(openSelector);
+            const close = document.querySelector(closeSelector);
+            if (!open || !close) continue;
+            siteBindings.set(key, { open, close });
+            addTooltip(openSelector, [key], caption, false);
+            addTooltip(closeSelector, [key], caption, false);
         }
 
         const localDisplayActions = new Set(['Toggle guides', 'Toggle rulers', 'Toggle brightness']);
@@ -133,12 +145,25 @@
         });
         sync();
 
-        if (!bindings.size) return;
+        if (!bindings.size && !siteBindings.size) return;
         document.addEventListener('keydown', event => {
             if (disabled()) return;
             const focused = event.target;
             if (!(focused instanceof Element) || focused.closest(editor) || focused.isContentEditable ||
                 focused.closest('[inert], [hidden], .hidden, [aria-hidden="true"]')) return;
+            if (!event.defaultPrevented && !event.repeat && !event.isComposing &&
+                event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey &&
+                /^[a-z]$/i.test(event.key)) {
+                const binding = siteBindings.get('Alt+' + event.key.toUpperCase());
+                if (binding) {
+                    const button = binding.open.getAttribute('aria-expanded') === 'true' ? binding.close : binding.open;
+                    if (available(button)) {
+                        event.preventDefault();
+                        button.click();
+                    }
+                    return;
+                }
+            }
             const module = focused.closest(shortcutScope);
             const settings = focused.closest('#settings-panel');
             if (!module && !settings) return;

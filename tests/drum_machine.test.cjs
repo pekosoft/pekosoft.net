@@ -3655,7 +3655,7 @@ test('Undoing a local Playlist change preserves a take added from another tab', 
   assert.deepEqual(Array.from(machine.recordings,r=>r.id),[a.id,b.id,external.id]);
 });
 
-test('Auto fire is opt-in, persists and uses the shared joystick footer icon', () => {
+test('Auto fire is opt-in, persists and uses the existing Controls footer icon', () => {
   const { machine, api, storage, handlers } = createTransport();
   machine.updatePanel = () => {};
   machine.updateRecordingControls = () => {};
@@ -3671,9 +3671,10 @@ test('Auto fire is opt-in, persists and uses the shared joystick footer icon', (
   handlers['autoFire:click']();
   assert.equal(machine.state.autoFire, false);
   const markup = fs.readFileSync(path.join(__dirname, '..', 'tools', 'drum_machine.php'), 'utf8');
-  assert.match(markup.split('id="controls-container"')[0], /id="auto-fire-button"[^>]*aria-pressed="false"[\s\S]*?<use href="\/icons.svg#joystick"/);
+  assert.match(markup.split('id="controls-container"')[0], /id="auto-fire-button"[^>]*aria-pressed="false"[\s\S]*?<use href="\/icons.svg#controls"/);
   const icons = fs.readFileSync(path.join(__dirname, '..', 'icons.svg'), 'utf8');
-  assert.match(icons, /<symbol id="joystick"/);
+  assert.match(icons, /<symbol id="controls"/);
+  assert.doesNotMatch(icons, /<symbol id="joystick"/);
 });
 
 test('Held pads repeat at swaying sixteenth-note intervals with independent releases', async () => {

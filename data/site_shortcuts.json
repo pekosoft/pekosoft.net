@@ -1,0 +1,4 @@
+[
+  ["Alt+T", "#toggle-menu-button", "#toggle-menu-close-button", "Toggle TOC"],
+  ["Alt+S", "#toggle-settings-panel-button", "#toggle-settings-panel-close-button", "Toggle Settings"]
+]

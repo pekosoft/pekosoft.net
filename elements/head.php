@@ -219,4 +219,5 @@ if ($shortcutBindings):
 <script id="legacy-shortcut-tooltips" type="application/json"><?= json_encode($legacyShortcutTooltips, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
 <?php endif; ?>
 <?php endif; ?>
+<script id="site-shortcut-config" type="application/json"><?= json_encode(siteShortcutConfig(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
 <script defer src="/js/tool_shortcuts.js?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/tool_shortcuts.js') ?>"></script>

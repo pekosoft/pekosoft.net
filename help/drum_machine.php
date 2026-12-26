@@ -52,7 +52,7 @@
 </div>
 
 <div class="feature-row border">
-  <svg class="standard-image-help"><use href="/icons.svg#joystick"></use></svg>
+  <svg class="standard-image-help"><use href="/icons.svg#controls"></use></svg>
   <div class="justify">
     <h1>Auto fire <span class="object">button</span></h1>
     Repeats a held pad in Pad or Kit mode, or a held drum shortcut key, at sixteenth-note intervals following BPM and Swing. The first hit plays immediately and releasing the pad or key stops repeats. Record captures the repeated hits. <span class="default">Default: off.</span>

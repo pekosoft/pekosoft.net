@@ -148,10 +148,6 @@
   display: none;
 }
 
-.turntable-wrapper[data-record-size="0"] .center-hole {
-  background: var(--black);
-}
-
 .center-hole {
   width: var(--turntable-hole-size, var(--turntable-hole-standard));
   height: var(--turntable-hole-size, var(--turntable-hole-standard));

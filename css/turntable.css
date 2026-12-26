@@ -123,7 +123,7 @@
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: var(--color1);
+  background: var(--grey1);
   z-index: 3;
   pointer-events: none;
 }
@@ -131,7 +131,7 @@
 .turntable {
   width: 100%;
   aspect-ratio: 1 / 1;
-  background: var(--grey1);
+  background: var(--black);
   border-radius: inherit;
   position: relative;
   clip-path: circle(calc(var(--record-size) / 2) at 50% 50%);
@@ -139,10 +139,19 @@
   touch-action: none;
 }
 
+/* Removing the record reveals the slipmat; keep the RPM indicator rotating. */
+.turntable-wrapper[data-record-size="0"] .turntable {
+  background: transparent;
+}
+
+.turntable-wrapper[data-record-size="0"] :is(#turntable-label-art, .diameter-overlay) {
+  display: none;
+}
+
 .center-hole {
   width: var(--turntable-hole-size, var(--turntable-hole-standard));
   height: var(--turntable-hole-size, var(--turntable-hole-standard));
-  background: var(--black);
+  background: var(--grey1);
   border-radius: 50%;
   position: absolute;
   top: 50%;

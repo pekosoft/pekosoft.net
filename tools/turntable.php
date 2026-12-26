@@ -47,12 +47,12 @@
       </div>
       <div class="controls-knobs wrapper turntable-instrument-knobs">
         <?php foreach ([
-          ["record", "Record", "Record size", "12″", 2],
-          ["label", "Label", "Center label size", "Off", 0],
-          ["hole", "Hole", "Spindle hole size", "Standard", 1]
-        ] as [$id, $caption, $tooltip, $value, $index]) : ?>
+          ["record", "Record", "Record size", "12″", 3, 3],
+          ["label", "Label", "Center label size", "Off", 0, 2],
+          ["hole", "Hole", "Spindle hole size", "Standard", 1, 2]
+        ] as [$id, $caption, $tooltip, $value, $index, $max]) : ?>
           <div class="controls-knob">
-            <button id="turntable-<?= $id ?>-knob" type="button" class="knob-control" role="slider" aria-label="<?= $caption ?>" aria-valuemin="0" aria-valuemax="2" aria-valuenow="<?= $index ?>" aria-valuetext="<?= $value ?>" title="<?= $tooltip ?>"></button>
+            <button id="turntable-<?= $id ?>-knob" type="button" class="knob-control" role="slider" aria-label="<?= $caption ?>" aria-valuemin="0" aria-valuemax="<?= $max ?>" aria-valuenow="<?= $index ?>" aria-valuetext="<?= $value ?>" title="<?= $tooltip ?>"></button>
             <span title="<?= $tooltip ?>"><?= $caption ?></span>
             <span id="turntable-<?= $id ?>-value" class="turntable-knob-value"><?= $value ?></span>
           </div>

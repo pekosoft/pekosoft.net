@@ -62,7 +62,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#knob"></use></svg>
   <div class="justify">
     <h1>Record <span class="object">knob</span></h1>
-    Selects a 7″, 10″ or 12″ record. <span class="default">Default: 12″.</span>
+    Selects Off or a 7″, 10″ or 12″ record. Off removes the record without stopping the platter. <span class="default">Default: 12″.</span>
   </div>
 </div>
 

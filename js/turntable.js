@@ -563,7 +563,7 @@ const instrumentKnobs = {
   record: {
     button: document.getElementById('turntable-record-knob'),
     value: document.getElementById('turntable-record-value'),
-    choices: [7, 10, 12], captions: ['7″', '10″', '12″'],
+    choices: [0, 7, 10, 12], captions: ['Off', '7″', '10″', '12″'],
     get: () => recordSize, set: applyRecordSize, defaultValue: 12
   },
   label: {
@@ -611,7 +611,7 @@ function setupInstrumentKnobs() {
 }
 
 function applyRecordSize(size) {
-  recordSize = [7, 10, 12].includes(size) ? size : 12;
+  recordSize = [0, 7, 10, 12].includes(size) ? size : 12;
   platterWrapper.dataset.recordSize = String(recordSize);
   syncInstrumentKnob('record');
 }
@@ -632,7 +632,7 @@ function restoreLabelMode(savedMode, legacySmall, legacyLarge) {
 
 function restoreRecordSize(savedSize, legacy7, legacy10) {
   const size = Number(savedSize);
-  if ([7, 10, 12].includes(size)) return size;
+  if (savedSize !== null && savedSize !== '' && [0, 7, 10, 12].includes(size)) return size;
   if (legacy7 === 'true') return 7;
   if (legacy10 === 'true') return 10;
   return 12;

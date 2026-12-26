@@ -7,7 +7,7 @@ const root = path.join(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const js = read('js/turntable.js');
 
-test('Instrument knobs have three detents, current values, independent defaults and shared interaction', () => {
+test('Instrument knobs have discrete detents, current values, independent defaults and shared interaction', () => {
   const make = () => {
     const attrs = new Map(), classes = new Set();
     return {
@@ -28,9 +28,11 @@ test('Instrument knobs have three detents, current values, independent defaults 
   vm.runInContext(js.slice(js.indexOf('const instrumentKnobs ='), js.indexOf('// Limits')), context);
   context.setupInstrumentKnobs();
   const record = nodes.get('turntable-record-knob'), label = nodes.get('turntable-label-knob'), hole = nodes.get('turntable-hole-knob');
-  record.handlers.home(); assert.equal(context.recordSize, 7);
+  record.handlers.home(); assert.equal(context.recordSize, 0);
+  assert.equal(record.attrs.get('aria-valuetext'), 'Off');
+  record.handlers.nudge(1); assert.equal(context.recordSize, 7);
   record.handlers.nudge(1); assert.equal(record.attrs.get('aria-valuetext'), '10″');
-  record.handlers.drag(0, 28); assert.equal(context.recordSize, 12);
+  record.handlers.drag(0, 42); assert.equal(context.recordSize, 12);
   record.handlers.nudge(1); assert.equal(context.recordSize, 12);
   label.handlers.end(); assert.equal(context.labelMode, 'large'); assert.equal(context.labelSmall.classes.has('hidden'), true);
   label.handlers.nudge(-1); assert.equal(context.labelMode, 'small'); assert.equal(context.labelLarge.classes.has('hidden'), true);

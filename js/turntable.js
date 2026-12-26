@@ -78,6 +78,7 @@ function drawDiameterGuides() {
   const horizontal = [{ position: centerX }];
   const vertical = [{ position: centerY }];
   const labelChoices = [];
+  const verticalChoices = [];
   for (const inches of [7, 10, 12]) {
     const radius = platter.width * inches / 24;
     const labelOnLeft = inches === 10 && platter.width < 460;
@@ -91,7 +92,10 @@ function drawDiameterGuides() {
       ...(labelOnLeft ? [leftLabel, rightLabel] : [rightLabel, leftLabel]),
       { ...leftLabel, labelPosition: 'before' }, { ...rightLabel, labelPosition: 'after' }
     ]);
-    vertical.push({ position: centerY - radius }, { position: centerY + radius, label: `${inches}″` });
+    const topTick = { position: centerY - radius }, bottomTick = { position: centerY + radius };
+    vertical.push(topTick, bottomTick);
+    verticalChoices.push([bottomTick, topTick].flatMap(tick =>
+      [-5, 15].map(labelOffset => ({ tick, labelOffset, label: `${inches}″` }))));
   }
 
   const sizes = getComputedStyle(platterWrapper);
@@ -100,7 +104,6 @@ function drawDiameterGuides() {
     ['hole-standard', true], ['hole-large', false],
     ['label-small', true], ['label-large', false]
   ];
-  const verticalLabels = vertical.filter(tick => tick.label);
   const labelSpan = ({ position, label, labelPosition }) => {
     // Use the same measurement and snapped anchor as the shared ruler.
     position = Math.max(0.5, Math.min(width - 0.5, Math.round(position) + 0.5));
@@ -126,34 +129,44 @@ function drawDiameterGuides() {
     const topTick = { position: centerY - radius };
     const bottomTick = { position: centerY + radius };
     const ends = preferLeft ? [topTick, bottomTick] : [bottomTick, topTick];
-    const tick = ends.find(({ position }) => position >= 16 && position <= height &&
-      verticalLabels.every(other => Math.abs(position - other.position) >= 14));
-    if (tick) {
-      tick.label = `${Number(inches.toFixed(2))}″`;
-      verticalLabels.push(tick);
-    }
+    verticalChoices.push(ends.flatMap(tick =>
+      [-5, 15].map(labelOffset => ({ tick, labelOffset, label: `${Number(inches.toFixed(2))}″` }))));
     vertical.push(topTick, bottomTick);
   }
 
-  // Try both ends of each diameter before hiding any number in a tight layout.
-  const overlaps = (span, other) => span[1] + 4 > other[0] && span[0] < other[1] + 4;
-  let best = [];
-  function placeLabels(index, placed, occupied) {
-    if (placed.length + labelChoices.length - index <= best.length) return;
-    if (index === labelChoices.length) {
-      if (placed.length > best.length) best = placed;
-      return;
-    }
-    for (const choice of labelChoices[index]) {
-      const span = labelSpan({ ...choice, position: choice.tick.position });
-      if (span[0] >= 0 && span[1] <= width && !occupied.some(other => overlaps(span, other))) {
-        placeLabels(index + 1, [...placed, choice], [...occupied, span]);
+  // Try the gaps on both ends of every diameter, retaining all tick lines.
+  const overlaps = (span, other, gap) => span[1] + gap > other[0] && span[0] < other[1] + gap;
+  function fitChoices(choices, ticks, limit, spanFor, snap, gap) {
+    const lines = ticks.map(tick => snap(tick.position));
+    let best = [];
+    function placeLabels(index, placed, occupied) {
+      if (placed.length + choices.length - index <= best.length) return;
+      if (index === choices.length) {
+        if (placed.length > best.length) best = placed;
+        return;
       }
+      for (const choice of choices[index]) {
+        const span = spanFor(choice);
+        if (timeline.rulerSpanFits(...span, 0, limit, lines) &&
+            !occupied.some(other => overlaps(span, other, gap))) {
+          placeLabels(index + 1, [...placed, choice], [...occupied, span]);
+        }
+      }
+      placeLabels(index + 1, placed, occupied);
     }
-    placeLabels(index + 1, placed, occupied);
+    placeLabels(0, [], []);
+    best.forEach(({ tick, ...label }) => Object.assign(tick, label));
   }
-  if (rulers) placeLabels(0, [], []);
-  best.forEach(({ tick, label, labelPosition }) => Object.assign(tick, { label, labelPosition }));
+  if (rulers) {
+    const snapX = position => Math.max(0.5, Math.min(width - 0.5, Math.round(position) + 0.5));
+    const snapY = position => Math.max(0.5, Math.min(height + 0.5, Math.floor(position) + 0.5));
+    fitChoices(labelChoices, horizontal, width,
+      choice => labelSpan({ ...choice, position: choice.tick.position }), snapX, 4);
+    fitChoices(verticalChoices, vertical, height, ({ tick, labelOffset }) => {
+      const baseline = Math.max(12, Math.min(height - 4, snapY(tick.position) + labelOffset));
+      return [baseline - 11, baseline + 3];
+    }, snapY, 3);
+  }
 
   instrumentGuides.setAttribute('viewBox', `0 0 ${bounds.width} ${bounds.height}`);
   instrumentGuides.replaceChildren();

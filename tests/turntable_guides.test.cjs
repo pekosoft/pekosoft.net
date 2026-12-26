@@ -6,6 +6,8 @@ const vm = require('node:vm');
 
 const js = fs.readFileSync(path.join(__dirname, '../js/turntable.js'), 'utf8');
 const css = fs.readFileSync(path.join(__dirname, '../css/turntable.css'), 'utf8');
+const rulerWindow = {};
+vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/svg_timeline.js'), 'utf8'), { window: rulerWindow });
 const draw = js.slice(js.indexOf('function drawDiameterGuides()'), js.indexOf('function updateInstrumentGuides()'));
 
 function render(platterSize, showGuides = true, showRulers = true) {
@@ -32,6 +34,7 @@ function render(platterSize, showGuides = true, showRulers = true) {
     window: {
       PekoSvgUtils: { createElement: () => ({ setAttribute() {} }), setAttributes() {} },
       PekoSvgTimeline: {
+        rulerSpanFits: rulerWindow.PekoSvgTimeline.rulerSpanFits,
         measureRulerText: label => label.length * 7 - (label.includes('.') ? 3 : 0),
         drawTickExtensions: (_, options) => { result.guides = options; },
         drawRulerCorner() {},
@@ -50,8 +53,22 @@ for (const size of [248, 320, 760]) {
     assert.equal(guides.vertical, vertical);
     assert.equal(horizontal.length, 15);
     assert.equal(vertical.length, 15);
-    assert.equal(horizontal.filter(tick => tick.label).length, size === 248 ? 6 : 7);
-    assert.equal(vertical.filter(tick => tick.label).length, 7);
+    const horizontalLabels = horizontal.filter(tick => tick.label);
+    const verticalLabels = vertical.filter(tick => tick.label);
+    assert.ok(horizontalLabels.length > 0 && horizontalLabels.length <= 7);
+    assert.ok(verticalLabels.length > 0 && verticalLabels.length <= 7);
+    const width = size + 24, height = size + 24;
+    const snapX = position => Math.max(0.5, Math.min(width - 0.5, Math.round(position) + 0.5));
+    const snapY = position => Math.max(0.5, Math.min(height + 0.5, Math.floor(position) + 0.5));
+    for (const tick of horizontalLabels) {
+      const x = snapX(tick.position), span = tick.label.length * 7 - (tick.label.includes('.') ? 3 : 0);
+      const start = tick.labelPosition === 'before' ? x - 3 - span : x + 3;
+      assert.ok(rulerWindow.PekoSvgTimeline.rulerSpanFits(start, start + span, 0, width, horizontal.map(t => snapX(t.position))));
+    }
+    for (const tick of verticalLabels) {
+      const y = Math.max(12, Math.min(height - 4, snapY(tick.position) + tick.labelOffset));
+      assert.ok(rulerWindow.PekoSvgTimeline.rulerSpanFits(y - 11, y + 3, 0, height, vertical.map(t => snapY(t.position))));
+    }
     const center = horizontal[0].position;
     for (const percentage of [32.79, 27.54, 12.46, 2.3]) {
       const radius = size * percentage / 200;
@@ -84,4 +101,12 @@ test('Instrument rulers default off, with an explicit global preference respecte
   assert.equal(rulers.fallback(), true);
   saved = 'false';
   assert.equal(rulers.fallback(), false);
+});
+
+test('Turntable restores more diameter numbers when the platter has more space', () => {
+  const small = render(160), large = render(760);
+  assert.equal(small.horizontal.length, large.horizontal.length);
+  assert.equal(small.vertical.length, large.vertical.length);
+  assert.ok(large.horizontal.filter(t => t.label).length > small.horizontal.filter(t => t.label).length);
+  assert.ok(large.vertical.filter(t => t.label).length > small.vertical.filter(t => t.label).length);
 });

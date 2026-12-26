@@ -182,13 +182,13 @@ test('ruler labels thin on both axes without removing ticks or plot extensions',
   const ticks = Array.from({ length: 10 }, (_, i) => ({ position: 10 + i * 8, label: String(100 + i) }));
   const names = svg => svg.children.filter(node => node.name === 'text');
   const lines = svg => svg.children.filter(node => node.name === 'line');
-  timelineUtils.drawHorizontalRuler(horizontalRuler, { width: 100, height: 24, ticks, color: '#fff' });
+  timelineUtils.drawHorizontalRuler(horizontalRuler, { width: 120, height: 24, ticks, color: '#fff' });
   const thinCount = names(horizontalRuler).length;
   assert.ok(thinCount > 0 && thinCount < ticks.length);
   assert.equal(lines(horizontalRuler).length, ticks.length + 1);
   timelineUtils.drawHorizontalRuler(horizontalRuler, { width: 500, height: 24, ticks: ticks.map(t => ({ ...t, position: t.position * 5 })), color: '#fff' });
   assert.equal(names(horizontalRuler).length, ticks.length);
-  const verticalOptions = { width: 48, height: 100, ticks, color: '#fff', title: 'Hz', titleY: 24 };
+  const verticalOptions = { width: 48, height: 130, ticks: ticks.map(t => ({...t, position: t.position + 25})), color: '#fff', title: 'Hz', titleY: 15 };
   timelineUtils.drawVerticalRuler(verticalRuler, verticalOptions);
   const verticalLabels = names(verticalRuler);
   assert.ok(verticalLabels.some(node => node.textContent === 'Hz'));
@@ -210,4 +210,25 @@ test('label fitting handles priorities, bounds, and restores space when resized'
   assert.ok(narrow.has(labels[2]) && narrow.has(labels[3]));
   assert.ok(!narrow.has(labels[0]) && !narrow.has(labels[1]) && !narrow.has(labels[4]));
   assert.ok(timelineUtils.selectRulerLabels(labels, 0, 90, 4).has(labels[5]));
+});
+
+test('ruler labels never straddle their neighbors even when all tick lines remain', () => {
+  const { horizontalRuler, verticalRuler, timelineUtils } = createRulers();
+  const ticks = [{ position: 10, label: '100' }, { position: 20 }, { position: 32, label: '200' }, { position: 40 }, { position: 80, label: '300' }];
+  timelineUtils.drawHorizontalRuler(horizontalRuler, { width: 120, height: 24, ticks, color: '#fff' });
+  const texts = horizontalRuler.children.filter(node => node.name === 'text');
+  assert.ok(texts.length > 0 && texts.length < 3);
+  assert.equal(verticalLines(horizontalRuler).length, 5);
+  for (const node of texts) {
+    const x = Number(node.attributes.x), span = timelineUtils.measureRulerText(node.textContent);
+    const start = node.attributes['text-anchor'] === 'end' ? x - span : x;
+    assert.ok(timelineUtils.rulerSpanFits(start, start + span, 0, 120, verticalLines(horizontalRuler).map(line => Number(line.x1))));
+  }
+  timelineUtils.drawVerticalRuler(verticalRuler, { width: 48, height: 120, ticks, color: '#fff' });
+  const horizontal = verticalRuler.children.filter(node => node.name === 'line' && node.attributes.y1 === node.attributes.y2);
+  assert.equal(horizontal.length, 5);
+  for (const text of verticalRuler.children.filter(node => node.name === 'text')) {
+    const y = Number(text.attributes.y);
+    assert.ok(timelineUtils.rulerSpanFits(y - 11, y + 3, 0, 120, horizontal.map(line => Number(line.attributes.y1))));
+  }
 });

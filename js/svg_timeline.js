@@ -181,6 +181,11 @@
     return new Set(visible);
   }
 
+  function rulerSpanFits(start, end, min, max, tickPositions = []) {
+    return start >= min && end <= max && end > start &&
+      tickPositions.every(position => position < start - 1 || position > end + 1);
+  }
+
   let rulerTextContext;
   const rulerTextWidths = new Map();
   function measureRulerText(label) {
@@ -246,12 +251,17 @@
     }));
 
     const candidates = [];
-    const addLabel = (label, baseline, priority = 0) => {
+    const tickPositions = tickLength > 8
+      ? ticks.filter(tick => tick.drawLine !== false).map(tick => verticalTickY(tick.position, height))
+      : [];
+    const addLabel = (label, baselines, priority = 0) => {
       if (label === undefined || label === null || label === '') return;
       const x = Math.max(0, width - 8);
       if (measureRulerText(label) > x) return;
       // A 12px Arial line needs room above and below its baseline.
-      const y = Math.max(12, Math.min(height - 4, baseline));
+      const y = baselines.map(baseline => Math.max(12, Math.min(height - 4, baseline)))
+        .find(baseline => rulerSpanFits(baseline - 11, baseline + 3, 0, height, tickPositions));
+      if (y === undefined) return;
       candidates.push({
         start: y - 11, end: y + 3, priority,
         element: createRulerElement('text', {
@@ -261,8 +271,9 @@
       });
     };
 
-    if (title) addLabel(title, Math.max(10, Math.min(height - 8, titleY)), 2);
-    labels.forEach(({ position, label }) => addLabel(label, position + 4, 1));
+    if (title) addLabel(title, [titleY, titleY - 7, titleY + 7], 2);
+    labels.forEach(({ position, label }) => addLabel(label,
+      [position + 4, position - 5, position + 15], 1));
 
     icons.forEach(({ position, href, label }) => {
       const size = 16;
@@ -276,7 +287,7 @@
     });
 
     const drawnTicks = new Set();
-    ticks.forEach(({ position, label, labelPosition = 'above', drawLine = true }) => {
+    ticks.forEach(({ position, label, labelPosition = 'above', labelOffset, drawLine = true }) => {
       const y = verticalTickY(position, height);
       if (drawLine && !drawnTicks.has(y)) {
         drawnTicks.add(y);
@@ -288,8 +299,11 @@
           stroke: color
         }));
       }
-      const labelY = labelPosition === 'below' ? y + 24 : y - 5;
-      addLabel(label, labelY);
+      const above = y - 5, below = y + 15;
+      const choices = Number.isFinite(labelOffset)
+        ? [y + labelOffset]
+        : labelPosition === 'below' ? [y + 24, below, above] : [above, below];
+      addLabel(label, choices);
     });
     appendFittedRulerLabels(svg, candidates, 0, height, 3);
   }
@@ -335,7 +349,7 @@
     if (title) {
       svg.appendChild(createRulerElement('text', {
         x: Math.max(0, width - 8),
-        y: Math.max(10, height - 3),
+        y: Math.max(10, height - 5),
         fill: color,
         'font-size': 12,
         'font-family': 'Arial, sans-serif',
@@ -375,6 +389,8 @@
     }));
 
     const candidates = [];
+    const tickPositions = ticks.filter(tick => tick.position > 0 && tick.drawLine !== false)
+      .map(tick => horizontalTickX(tick.position, width));
     const drawnTicks = new Set();
     ticks.forEach(({ position, label, labelPosition = 'after', drawLine = true }) => {
       if (Number(position) <= 0) return;
@@ -392,17 +408,19 @@
       if (label === undefined || label === null || label === '') return;
       const labelWidth = measureRulerText(label);
       const before = labelPosition === 'before';
-      let start = before ? x - 3 - labelWidth : x + 3;
-      let end = start + labelWidth;
-      // Keep the requested side unless it would be clipped at the ruler edge.
-      const useBefore = start < 0 || end > width ? !before : before;
-      start = useBefore ? x - 3 - labelWidth : x + 3;
-      end = start + labelWidth;
+      const getStart = useBefore => useBefore ? x - 3 - labelWidth : x + 3;
+      // Try both adjacent gaps without moving the tick or drawing through text.
+      const useBefore = [before, !before].find(side => {
+        const start = getStart(side);
+        return rulerSpanFits(start, start + labelWidth, 0, width, tickPositions);
+      });
+      if (useBefore === undefined) return;
+      const start = getStart(useBefore), end = start + labelWidth;
       candidates.push({
         start, end,
         element: createRulerElement('text', {
           x: useBefore ? x - 3 : x + 3,
-          y: labelBaseline === undefined ? (axisAtTop ? 12 : Math.max(10, height - 3)) : labelBaseline,
+          y: labelBaseline === undefined ? (axisAtTop ? 12 : Math.max(10, height - 5)) : labelBaseline,
           fill: color, 'font-size': 12, 'font-family': 'Arial, sans-serif',
           'text-anchor': useBefore ? 'end' : 'start'
         }, label)
@@ -618,6 +636,7 @@
     drawVerticalRuler,
     getGuideStrokeWidth,
     selectRulerLabels,
+    rulerSpanFits,
     measureRulerText,
     getTickExtensionLines,
     getHeight,

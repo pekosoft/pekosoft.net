@@ -3423,18 +3423,18 @@ body.module-order-dragging .module-maximized .module-header {
 }
 
 .module-panel-menu {
-  --module-panel-menu-label-width: 120px;
-  --module-panel-menu-label-gap: 8px;
+  --module-panel-menu-label-width: min(48%, clamp(max(120px, calc(var(--font-size) * 5.5)), calc((100% - 12px) / 4), 180px));
+  --module-panel-menu-divider: 4px;
   display: flex;
   position: relative;
   z-index: 1;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
+  align-items: stretch;
+  gap: 0;
   text-align: left;
   width: 100%;
   height: 100%;
-  padding: 4px;
+  padding: 0;
   overflow: auto;
 }
 
@@ -3442,41 +3442,36 @@ body.module-order-dragging .module-maximized .module-header {
   display: none;
 }
 
-.module-panel-menu:has(> .controls-values) {
-  gap: 0;
-  padding: 0;
-}
-
+/* Match the Controls label/value grid, including its single shared dividers. */
 .module-panel-menu-row {
   position: relative;
   display: block;
+  flex: 0 0 auto;
   width: 100%;
   min-height: var(--size2);
   min-inline-size: 0;
   text-align: left;
   margin: 0;
-  padding: 0 0 0 calc(var(--module-panel-menu-label-width) + var(--module-panel-menu-label-gap));
+  padding: 0 0 0 var(--module-panel-menu-label-width);
   border: 0;
+  border-bottom: var(--module-panel-menu-divider) solid var(--grey1);
 }
 
 .module-panel-menu-label {
   position: absolute;
-  top: 0;
-  left: 0;
-  flex: 0 0 auto;
-  display: block;
+  inset: 0 auto 0 0;
+  display: grid;
+  place-items: center;
   width: var(--module-panel-menu-label-width);
-  min-width: var(--module-panel-menu-label-width);
-  max-width: var(--module-panel-menu-label-width);
-  height: var(--size2);
+  height: auto;
   margin: 0;
-  padding: 8px;
+  padding: 4px;
   overflow: hidden;
   background-color: var(--field-background);
-  border: 1px solid var(--grey1);
+  border: 0;
   color: var(--white);
   font-size: var(--font-size);
-  line-height: 16px;
+  line-height: normal;
   text-align: center;
   user-select: none;
   white-space: nowrap;
@@ -3486,20 +3481,40 @@ body.module-order-dragging .module-maximized .module-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  align-content: start;
+  gap: 8px;
   width: 100%;
   min-width: 0;
+  padding: 4px;
+  border-inline-start: var(--module-panel-menu-divider) solid var(--grey1);
 }
 
-.show-button-text .table-column-menu button,
-.show-button-text .module-panel-menu-buttons > .module-menu-button {
-  width: max-content;
-  min-width: min(104px, 100%);
+.module-panel-menu-buttons:has(> select) {
+  padding: 0;
+}
+
+.module-panel-menu-buttons > select {
+  width: 100%;
+  min-width: 0;
   max-width: 100%;
+  border: 0;
 }
 
-.module-panel-menu select {
-  border: 1px solid var(--grey1);
+/* Text mode uses the same black cells and 4px gaps as Controls. */
+.show-button-text .module-panel-menu-buttons:has(> button) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(max(104px, calc(var(--font-size) * 5.5)), 100%), 1fr));
+  align-items: stretch;
+  gap: var(--module-panel-menu-divider);
+  padding: 0;
+  background: var(--grey1);
+}
+
+.show-button-text .module-panel-menu-buttons > button:not(.icon-only) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  background: var(--black);
 }
 
 body.hide-module-headers .module-header {

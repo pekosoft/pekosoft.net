@@ -13,12 +13,17 @@ test('More uses regular control spacing and borders and indicates its open state
     assert.ok(start >= 0, selector);
     return styles.slice(start, styles.indexOf('}', start));
   };
-  const menu = rule('.module-panel-menu:has(> .controls-values)');
+  const menu = rule('.module-panel-menu');
+  assert.match(menu, /--module-panel-menu-divider:\s*4px;/);
   assert.match(menu, /gap:\s*0;/);
   assert.match(menu, /padding:\s*0;/);
-  for (const selector of ['.module-panel-menu-label', '.module-panel-menu select']) {
-    assert.match(rule(selector), /border:\s*1px solid var\(--grey1\)/);
+  assert.match(rule('.module-panel-menu-row'), /border-bottom:\s*var\(--module-panel-menu-divider\) solid var\(--grey1\)/);
+  assert.match(rule('.module-panel-menu-buttons'), /border-inline-start:\s*var\(--module-panel-menu-divider\) solid var\(--grey1\)/);
+  for (const selector of ['.module-panel-menu-label', '.module-panel-menu-buttons > select']) {
+    assert.match(rule(selector), /border:\s*0;/);
   }
+  assert.match(rule('.show-button-text .module-panel-menu-buttons:has(> button)'), /gap:\s*var\(--module-panel-menu-divider\)/);
+  assert.match(rule('.show-button-text .module-panel-menu-buttons > button:not(.icon-only)'), /background:\s*var\(--black\)/);
   assert.match(rule('.module-more-btn.button-on'), /color:\s*var\(--color1\)/);
   assert.match(rule('.module-more-btn.button-on .icons'), /fill:\s*var\(--color1\)/);
 });

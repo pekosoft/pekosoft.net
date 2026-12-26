@@ -108,6 +108,10 @@ const bassKnob = document.getElementById('bass-knob');
 const trebleKnob = document.getElementById('treble-knob');
 const balanceKnob = document.getElementById('balance-knob');
 const speedKnob = document.getElementById('speed-knob');
+const bassValueInput = document.getElementById('bass-value');
+const trebleValueInput = document.getElementById('treble-value');
+const balanceValueInput = document.getElementById('balance-value');
+const speedValueInput = document.getElementById('speed-value');
 
 const toolLevelButton = document.getElementById('tool-level-button');
 const toolGuidesButton = document.getElementById('tool-guides-button');
@@ -1752,7 +1756,8 @@ function clampNumber(value, min, max) {
     return Math.max(min, Math.min(max, Number.isFinite(value) ? value : min));
 }
 
-function setKnobAngle(knob, value, min, max) {
+function setKnobAngle(knob, value, min, max, input) {
+    if (input) input.value = String(value);
     if (!knob) return;
     const ratio = (value - min) / Math.max(1e-9, (max - min));
     const angle = -135 + (Math.max(0, Math.min(1, ratio)) * 270);
@@ -1762,7 +1767,7 @@ function setKnobAngle(knob, value, min, max) {
 function setBassValue(value, persist = true) {
         const next = Math.round(clampNumber(value, -12, 12));
         playerKnobState.bass = next;
-        setKnobAngle(bassKnob, next, -12, 12);
+        setKnobAngle(bassKnob, next, -12, 12, bassValueInput);
         bassFilter.gain.setValueAtTime(next, mainAudioContext.currentTime);
         if (persist) localStorage.setItem(STORAGE.bass, String(next));
 }
@@ -1770,7 +1775,7 @@ function setBassValue(value, persist = true) {
 function setTrebleValue(value, persist = true) {
     const next = Math.round(clampNumber(value, -12, 12));
     playerKnobState.treble = next;
-    setKnobAngle(trebleKnob, next, -12, 12);
+    setKnobAngle(trebleKnob, next, -12, 12, trebleValueInput);
     trebleFilter.gain.setValueAtTime(next, mainAudioContext.currentTime);
     if (persist) localStorage.setItem(STORAGE.treble, String(next));
 }
@@ -1778,7 +1783,7 @@ function setTrebleValue(value, persist = true) {
 function setBalanceValue(value, persist = true) {
     const next = Math.round(clampNumber(value, -100, 100));
     playerKnobState.balance = next;
-    setKnobAngle(balanceKnob, next, -100, 100);
+    setKnobAngle(balanceKnob, next, -100, 100, balanceValueInput);
     if (stereoPanner) {
         stereoPanner.pan.setValueAtTime(next / 100, mainAudioContext.currentTime);
         updateMetersSourceBridge();
@@ -1789,7 +1794,7 @@ function setBalanceValue(value, persist = true) {
 function setSpeedValue(value, persist = true) {
     const next = Math.round(clampNumber(value, 50, 150));
     playerKnobState.speed = next;
-    setKnobAngle(speedKnob, next, 50, 150);
+    setKnobAngle(speedKnob, next, 50, 150, speedValueInput);
     audioPlayer.playbackRate = next / 100;
     if (persist) localStorage.setItem(STORAGE.speed, String(next));
 }
@@ -1804,6 +1809,14 @@ function initPlayerKnobs() {
     setTrebleValue(getStoredNumber(STORAGE.treble, 0), false);
     setBalanceValue(getStoredNumber(STORAGE.balance, 0), false);
     setSpeedValue(getStoredNumber(STORAGE.speed, 100), false);
+
+    [[bassValueInput, setBassValue, 'bass'], [trebleValueInput, setTrebleValue, 'treble'],
+        [balanceValueInput, setBalanceValue, 'balance'], [speedValueInput, setSpeedValue, 'speed']].forEach(([input, set, key]) => {
+        input?.addEventListener('change', () => {
+            const value = parseFloat(input.value);
+            set(Number.isFinite(value) ? value : playerKnobState[key], true);
+        });
+    });
 
     bindKnobControl(bassKnob, {
         get: () => playerKnobState.bass,

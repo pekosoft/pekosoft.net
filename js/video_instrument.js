@@ -206,10 +206,12 @@
 
     function bindZoom(video, knob, pans) {
         if (!knob) return () => {};
+        const field = video.ownerDocument.getElementById('video-preview-zoom-value');
         let scale = MIN_ZOOM;
         function setZoom(value, persist = true) {
             scale = Number.isFinite(value) ? Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, value)) : MIN_ZOOM;
             const percent = Number((scale * 100).toFixed(2));
+            if (field) field.value = String(Math.round(scale * 100));
             pans.forEach(pan => pan.setScale(scale));
             knob.style.setProperty('--knob-angle', `${-135 + (scale - MIN_ZOOM) / (MAX_ZOOM - MIN_ZOOM) * 270}deg`);
             knob.setAttribute('role', 'slider');
@@ -224,6 +226,10 @@
         let saved;
         try { saved = Number.parseFloat(root.localStorage.getItem(ZOOM_KEY)); } catch (_) { /* Use Fit. */ }
         setZoom(saved, false);
+        field?.addEventListener('change', () => {
+            const value = Number.parseFloat(field.value);
+            setZoom(Number.isFinite(value) ? value / 100 : scale);
+        });
         const reset = () => setZoom(MIN_ZOOM);
         const connect = () => {
             if (typeof root.bindKnobControl !== 'function') return;
@@ -284,6 +290,7 @@
         const download = doc.getElementById('video-preview-download');
         const copy = doc.getElementById('video-preview-copy');
         const brightnessKnob = doc.getElementById('video-preview-brightness');
+        const brightnessField = doc.getElementById('video-preview-brightness-value');
         const grayscaleButton = doc.getElementById('video-preview-grayscale');
         const infoButton = doc.getElementById('video-preview-info');
         const overlay = doc.getElementById('video-preview-info-overlay');
@@ -393,6 +400,7 @@
         function setBrightness(value, persist = true) {
             brightness = Number.isFinite(value) ? Math.max(MIN_BRIGHTNESS, Math.min(MAX_BRIGHTNESS, value)) : DEFAULT_BRIGHTNESS;
             const percent = Number((brightness * 100).toFixed(3));
+            if (brightnessField) brightnessField.value = String(Math.round(brightness * 100));
             const offset = brightness - DEFAULT_BRIGHTNESS;
             const span = offset < 0 ? DEFAULT_BRIGHTNESS - MIN_BRIGHTNESS : MAX_BRIGHTNESS - DEFAULT_BRIGHTNESS;
             brightnessKnob.style.setProperty('--knob-angle', `${offset / span * 135}deg`);
@@ -407,6 +415,10 @@
 
         if (brightnessKnob) {
             setBrightness(Number.parseFloat(loadSaved('preview_brightness')), false);
+            brightnessField?.addEventListener('change', () => {
+                const value = Number.parseFloat(brightnessField.value);
+                setBrightness(Number.isFinite(value) ? value / 100 : brightness);
+            });
             const connect = () => root.bindKnobControl?.(brightnessKnob, {
                 get: () => brightness,
                 nudge: direction => setBrightness(brightness + direction * 0.01),

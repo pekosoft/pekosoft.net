@@ -146,6 +146,16 @@ test('both Players offer an independent Crosshair toggle in Timeline and context
   }
 });
 
+test('both Players pair each numeric knob with a value field in Controls', () => {
+  for (const [tool, extra] of [['audio_player', []], ['video_player', ['video-preview-zoom', 'video-preview-brightness']]]) {
+    const html = render(`tools/${tool}.php`, `/${tool}`);
+    const controls = html.slice(html.indexOf('<!-- CONTROLS -->'), html.indexOf('<!-- TIMELINE -->'));
+    for (const id of ['bass', 'treble', 'balance', 'speed', ...extra]) {
+      assert.match(controls, new RegExp(`<div class="pair">\\s*<label for="${id}-value"[^>]*>[^<]+:</label>\\s*<input type="number" id="${id}-value"`), id);
+    }
+  }
+});
+
 test('only Audio Player Controls offer Add for a separate edited waveform', () => {
   const audio = render('tools/audio_player.php', '/audio_player');
   const video = render('tools/video_player.php', '/video_player');

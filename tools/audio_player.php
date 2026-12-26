@@ -334,7 +334,35 @@
           <input type="number" id="volume-value" data-range-value="volume-slider" value="100" min="0" max="100" step="1" data-help-kind="slider" data-help-release="audio_player">
         </div>
 
+        <div class="pair">
+          <label for="bass-value" title="Low EQ in dB" data-help-kind="knob">Bass:</label>
+          <input type="number" id="bass-value" value="0" min="-12" max="12" step="1" data-help-kind="knob">
+        </div>
+
+        <div class="pair">
+          <label for="treble-value" title="High EQ in dB" data-help-kind="knob">Treble:</label>
+          <input type="number" id="treble-value" value="0" min="-12" max="12" step="1" data-help-kind="knob">
+        </div>
+
+        <div class="pair">
+          <label for="balance-value" title="Stereo balance from left to right" data-help-kind="knob">Balance:</label>
+          <input type="number" id="balance-value" value="0" min="-100" max="100" step="1" data-help-kind="knob">
+        </div>
+
+        <div class="pair">
+          <label for="speed-value" title="Playback speed in percent" data-help-kind="knob">Speed:</label>
+          <input type="number" id="speed-value" value="100" min="50" max="150" step="1" data-help-kind="knob">
+        </div>
+
         <?php if ($isVideoPlayer): ?>
+        <div class="pair">
+          <label for="video-preview-zoom-value" title="Preview zoom in percent of fit" data-help-entry="Zoom preview" data-help-kind="knob">Zoom:</label>
+          <input type="number" id="video-preview-zoom-value" value="100" min="100" max="400" step="1" data-help-entry="Zoom preview" data-help-kind="knob">
+        </div>
+        <div class="pair">
+          <label for="video-preview-brightness-value" title="Picture brightness in percent" data-help-entry="Brightness" data-help-kind="knob">Brightness:</label>
+          <input type="number" id="video-preview-brightness-value" value="100" min="1" max="200" step="1" data-help-entry="Brightness" data-help-kind="knob">
+        </div>
         <div class="pair">
           <label for="video-camera" title="Recording camera">Camera:</label>
           <select id="video-camera"><option value="">Default camera</option></select>

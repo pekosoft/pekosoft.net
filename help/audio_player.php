@@ -94,7 +94,7 @@
   </svg>
   <div class="justify">
     <h1>Bass / Treble / Balance / Speed <span class="object">knobs</span></h1>
-    Adjust low EQ (equalization), high EQ, stereo balance and playback speed.
+    Adjust low EQ (equalization), high EQ, stereo balance and playback speed. Each knob has a matching field in Controls for typing an exact value.
   </div>
 </div>
 

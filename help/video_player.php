@@ -82,7 +82,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#knob" /></svg>
   <div class="justify">
     <h1>Bass / Treble / Balance <span class="object">knobs</span></h1>
-    Bass adjusts low frequencies and Treble adjusts high frequencies. Balance adjusts the left and right output levels. These knobs affect playback and microphone monitoring, not recordings or video exports. <span class="default">Default: 0 dB for Bass and Treble, centered for Balance.</span>
+    Bass adjusts low frequencies and Treble adjusts high frequencies. Balance adjusts the left and right output levels. These knobs affect playback and microphone monitoring, not recordings or video exports. Each knob has a matching field in Controls for typing an exact value. <span class="default">Default: 0 dB for Bass and Treble, centered for Balance.</span>
   </div>
 </div>
 
@@ -90,7 +90,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#zoom_in" /></svg>
   <div class="justify">
     <h1 data-help-entry="Zoom preview">Zoom <span class="object">knob</span></h1>
-    Magnifies the video or live camera preview without changing its aspect ratio. The lowest setting fits the entire picture. Drag the zoomed-in picture to move around it, or use a mouse wheel or trackpad. Preview zoom and position do not affect fullscreen or the exported file.
+    Magnifies the video or live camera preview without changing its aspect ratio. The lowest setting fits the entire picture. Drag the zoomed-in picture to move around it, or use a mouse wheel or trackpad. Preview zoom and position do not affect fullscreen or the exported file. The Zoom field shows and sets the same value in percent of fit, from 100 to 400.
   </div>
 </div>
 
@@ -98,7 +98,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#sun" /></svg>
   <div class="justify">
     <h1 data-help-entry="Brightness">Brightness <span class="object">knob</span></h1>
-    Darkens or brightens video and live camera previews, including fullscreen and bitmap captures. Ranges from 1% to 200%. Does not change exported video or camera recordings. <span class="default">Default: 100% (original brightness).</span>
+    Darkens or brightens video and live camera previews, including fullscreen and bitmap captures. Ranges from 1% to 200%, also set in the Brightness field. Does not change exported video or camera recordings. <span class="default">Default: 100% (original brightness).</span>
   </div>
 </div>
 

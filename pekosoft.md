@@ -507,6 +507,11 @@ Tools with a Volume slider also expose its value as a field in Controls.
 Both adjust the same local level. Settings Volume still applies to final
 speaker output and does not move the tool sliders or change Meters.
 
+Numeric knobs in Audio Player and Video Player (Bass, Treble, Balance, Speed,
+Zoom and Brightness) have a matching label/value pair in the Controls fields
+section, like Drum Machine's voice knobs. The field and knob share one setter,
+so typing, dragging, double-click reset and saved values stay in sync.
+
 ## Controls footers
 
 - Keep Controls footers empty when they have no footer controls. Keep recording announcements outside the footer, as on Piano and Drum Machine.

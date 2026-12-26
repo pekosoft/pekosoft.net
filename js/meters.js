@@ -451,33 +451,12 @@
   }
 
   function getLevelHorizontalTicks(width) {
-    const ctx = canvasByMode.level.getContext('2d');
-    if (!ctx) return [];
     width = Math.floor(width);
-    const ticks = [-60, -40, -24, -12, -6, -3, 0].map((db) => ({
-      position: Math.max(0, Math.min(width - 1, Math.floor(width * Math.pow(10, db / 20)))),
+    return [-60, -40, -24, -12, -6, -3, 0].map((db) => ({
+      position: Math.max(1, Math.min(width - 1, Math.floor(width * Math.pow(10, db / 20)))),
       label: `${db} dB`,
       labelPosition: db === 0 ? 'before' : 'after'
     }));
-    ctx.save();
-    ctx.font = meterLabelFont;
-    const endLabelLeft = width - 0.5 - 3 - ctx.measureText('0 dB').width;
-    let labelRight = 0;
-    const visibleTicks = ticks.filter((tick) => {
-      const labelWidth = ctx.measureText(tick.label).width;
-      const labelLeft = tick.labelPosition === 'before'
-        ? endLabelLeft
-        : tick.position + 0.5 + 3;
-      const labelEnd = labelLeft + labelWidth;
-      if (tick.position < 12 || labelLeft < labelRight + 4 || labelEnd > width
-        || (tick.labelPosition !== 'before' && labelEnd + 4 > endLabelLeft)) {
-        return false;
-      }
-      labelRight = labelEnd;
-      return true;
-    });
-    ctx.restore();
-    return visibleTicks;
   }
 
   function getMeterTimeTicks(mode, width, source) {
@@ -545,17 +524,6 @@
       bright: brightGuides, sideBorders: true, leftBorder: false,
       labelBaseline: mode === 'level' ? 14 : undefined
     });
-    if (mode !== 'level') {
-      let labelRight = 0;
-      horizontalRuler.querySelectorAll('text').forEach((label) => {
-        const bounds = label.getBBox();
-        if (bounds.x < labelRight + 4 || bounds.x + bounds.width > width) {
-          label.remove();
-        } else {
-          labelRight = bounds.x + bounds.width;
-        }
-      });
-    }
     timelineUtils.syncViewBox(rulerCorner, 48, 24);
     timelineUtils.drawRulerCorner(rulerCorner, {
       width: 48, height: 24, color: guideColor, bright: brightGuides,

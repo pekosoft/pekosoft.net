@@ -165,6 +165,45 @@
     });
   }
 
+  // Select labels independently of the ticks. Fit actual text spans, prioritizing
+  // axis titles/channel names; the earliest ending ordinary span leaves the
+  // most space for subsequent labels. The caller retains every guide coordinate.
+  function selectRulerLabels(candidates, min, max, gap = 4) {
+    const ordered = candidates.filter(({ start, end }) =>
+      Number.isFinite(start) && Number.isFinite(end) && end > start && start >= min && end <= max
+    ).sort((a, b) => (b.priority || 0) - (a.priority || 0) || a.end - b.end || a.start - b.start);
+    const visible = [];
+    for (const label of ordered) {
+      if (visible.every(other => label.end + gap <= other.start || other.end + gap <= label.start)) {
+        visible.push(label);
+      }
+    }
+    return new Set(visible);
+  }
+
+  let rulerTextContext;
+  const rulerTextWidths = new Map();
+  function measureRulerText(label) {
+    const text = String(label);
+    if (rulerTextWidths.has(text)) return rulerTextWidths.get(text);
+    if (rulerTextContext === undefined) {
+      rulerTextContext = document.createElement?.('canvas')?.getContext?.('2d') || null;
+      if (rulerTextContext) rulerTextContext.font = '12px Arial, sans-serif';
+    }
+    // Include a small allowance for glyph overhang and subpixel rounding.
+    const width = (rulerTextContext ? rulerTextContext.measureText(text).width : text.length * 7) + 1;
+    if (rulerTextWidths.size >= 2048) rulerTextWidths.clear();
+    rulerTextWidths.set(text, width);
+    return width;
+  }
+
+  function appendFittedRulerLabels(svg, candidates, min, max, gap) {
+    const visible = selectRulerLabels(candidates, min, max, gap);
+    candidates.forEach(candidate => {
+      if (visible.has(candidate)) svg.appendChild(candidate.element);
+    });
+  }
+
   function drawVerticalRuler(svg, options) {
     if (!svg) return;
     const { width, height, title = '', titleY = 24, ticks = [], labels = [], icons = [], color, bright = false, sideBorders = false, topBorder = false, bottomBorder = true, tickLength = width } = options || {};
@@ -206,42 +245,41 @@
       stroke: color
     }));
 
-    if (title) {
-      svg.appendChild(createRulerElement('text', {
-        x: Math.max(0, width - 8),
-        y: Math.max(10, Math.min(height - 8, titleY)),
-        fill: color,
-        'font-size': 12,
-        'font-family': 'Arial, sans-serif',
-        'text-anchor': 'end'
-      }, title));
-    }
+    const candidates = [];
+    const addLabel = (label, baseline, priority = 0) => {
+      if (label === undefined || label === null || label === '') return;
+      const x = Math.max(0, width - 8);
+      if (measureRulerText(label) > x) return;
+      // A 12px Arial line needs room above and below its baseline.
+      const y = Math.max(12, Math.min(height - 4, baseline));
+      candidates.push({
+        start: y - 11, end: y + 3, priority,
+        element: createRulerElement('text', {
+          x, y, fill: color, 'font-size': 12,
+          'font-family': 'Arial, sans-serif', 'text-anchor': 'end'
+        }, label)
+      });
+    };
 
-    labels.forEach(({ position, label }) => {
-      svg.appendChild(createRulerElement('text', {
-        x: Math.max(0, width - 8),
-        y: Math.max(10, Math.min(height - 5, position + 4)),
-        fill: color,
-        'font-size': 12,
-        'font-family': 'Arial, sans-serif',
-        'text-anchor': 'end'
-      }, label));
-    });
+    if (title) addLabel(title, Math.max(10, Math.min(height - 8, titleY)), 2);
+    labels.forEach(({ position, label }) => addLabel(label, position + 4, 1));
 
     icons.forEach(({ position, href, label }) => {
       const size = 16;
+      const y = Math.max(0, Math.min(height - size, position - size / 2));
       const group = createRulerElement('g', { fill: color });
       if (label) group.appendChild(createRulerElement('title', {}, label));
       group.appendChild(createRulerElement('use', {
-        href, x: Math.max(0, (width - size) / 2),
-        y: Math.max(0, Math.min(height - size, position - size / 2)), width: size, height: size
+        href, x: Math.max(0, (width - size) / 2), y, width: size, height: size
       }));
-      svg.appendChild(group);
+      candidates.push({ start: y, end: y + size, priority: 1, element: group });
     });
 
+    const drawnTicks = new Set();
     ticks.forEach(({ position, label, labelPosition = 'above', drawLine = true }) => {
       const y = verticalTickY(position, height);
-      if (drawLine) {
+      if (drawLine && !drawnTicks.has(y)) {
+        drawnTicks.add(y);
         svg.appendChild(createRulerElement('line', {
           x1: Math.max(0, width - tickLength),
           y1: y,
@@ -250,19 +288,10 @@
           stroke: color
         }));
       }
-      if (label === undefined || label === null || label === '') return;
-      const labelY = labelPosition === 'below'
-        ? Math.min(height - 5, y + 24)
-        : Math.max(10, y - 5);
-      svg.appendChild(createRulerElement('text', {
-        x: Math.max(0, width - 8),
-        y: labelY,
-        fill: color,
-        'font-size': 12,
-        'font-family': 'Arial, sans-serif',
-        'text-anchor': 'end'
-      }, label));
+      const labelY = labelPosition === 'below' ? y + 24 : y - 5;
+      addLabel(label, labelY);
     });
+    appendFittedRulerLabels(svg, candidates, 0, height, 3);
   }
 
   function drawRulerCorner(svg, options) {
@@ -345,10 +374,13 @@
       stroke: color
     }));
 
+    const candidates = [];
+    const drawnTicks = new Set();
     ticks.forEach(({ position, label, labelPosition = 'after', drawLine = true }) => {
       if (Number(position) <= 0) return;
       const x = horizontalTickX(position, width);
-      if (drawLine && !(bright && sideBorders && x === width - 0.5)) {
+      if (drawLine && !drawnTicks.has(x) && !(bright && sideBorders && x === width - 0.5)) {
+        drawnTicks.add(x);
         svg.appendChild(createRulerElement('line', {
           x1: x,
           y1: axisY,
@@ -358,15 +390,25 @@
         }));
       }
       if (label === undefined || label === null || label === '') return;
-      svg.appendChild(createRulerElement('text', {
-        x: labelPosition === 'before' ? x - 3 : x + 3,
-        y: labelBaseline === undefined ? (axisAtTop ? 12 : Math.max(10, height - 3)) : labelBaseline,
-        fill: color,
-        'font-size': 12,
-        'font-family': 'Arial, sans-serif',
-        'text-anchor': labelPosition === 'before' ? 'end' : 'start'
-      }, label));
+      const labelWidth = measureRulerText(label);
+      const before = labelPosition === 'before';
+      let start = before ? x - 3 - labelWidth : x + 3;
+      let end = start + labelWidth;
+      // Keep the requested side unless it would be clipped at the ruler edge.
+      const useBefore = start < 0 || end > width ? !before : before;
+      start = useBefore ? x - 3 - labelWidth : x + 3;
+      end = start + labelWidth;
+      candidates.push({
+        start, end,
+        element: createRulerElement('text', {
+          x: useBefore ? x - 3 : x + 3,
+          y: labelBaseline === undefined ? (axisAtTop ? 12 : Math.max(10, height - 3)) : labelBaseline,
+          fill: color, 'font-size': 12, 'font-family': 'Arial, sans-serif',
+          'text-anchor': useBefore ? 'end' : 'start'
+        }, label)
+      });
     });
+    appendFittedRulerLabels(svg, candidates, 0, width, 4);
   }
 
   function createRafScheduler(callback) {
@@ -575,6 +617,8 @@
     drawTickExtensions,
     drawVerticalRuler,
     getGuideStrokeWidth,
+    selectRulerLabels,
+    measureRulerText,
     getTickExtensionLines,
     getHeight,
     resolveHeight: getHeight,

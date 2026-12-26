@@ -90,7 +90,7 @@
         <svg class="icons" aria-hidden="true"><use href="/icons.svg#guides" /></svg>
         <span class="button-text">Guides</span>
       </button>
-      <button id="instrument-rulers-button" data-help-entry="Instrument rulers" class="square" type="button" title="Toggle rulers" aria-pressed="true">
+      <button id="instrument-rulers-button" data-help-entry="Instrument rulers" class="square" type="button" title="Toggle rulers" aria-pressed="false">
         <svg class="icons" aria-hidden="true"><use href="/icons.svg#ruler" /></svg>
         <span class="button-text">Rulers</span>
       </button>

@@ -80,6 +80,7 @@ window.addEventListener('DOMContentLoaded', () => {
   let instrumentGuidesLayer = null;
   let instrumentRulersLayer = null;
   let sampleRateRulerLabels = [];
+  let bitDepthRulerLabels = [];
   let resizeObserver = null;
   const svgUtils = window.PekoSvgUtils;
   const timelineUtils = window.PekoSvgTimeline;
@@ -774,23 +775,21 @@ window.addEventListener('DOMContentLoaded', () => {
 
   function fitSampleRateRulers() {
     if (!geometry || instrumentRulersLayer?.getAttribute('display') !== 'inline') return;
-    const selected = config.sampleRates.indexOf(Number(refs.sampleRate.value));
-    const occupied = [];
-    const fit = (index) => {
-      const pair = sampleRateRulerLabels[index];
-      if (!pair) return;
-      const x = Number(pair[0].getAttribute('x'));
-      const halfWidth = Math.max(...pair.map((label) => label.getComputedTextLength())) / 2 + 2;
-      const start = x - halfWidth;
-      const end = x + halfWidth;
-      const visible = index === selected || !occupied.some(([left, right]) => start < right && end > left);
-      if (visible) occupied.push([start, end]);
-      pair.forEach((label) => label.setAttribute('visibility', visible ? 'visible' : 'hidden'));
-    };
-    fit(selected);
-    sampleRateRulerLabels.forEach((_, index) => {
-      if (index !== selected) fit(index);
-    });
+    function fitPairs(pairs, vertical, selected, limit) {
+      const candidates = pairs.map((pair, index) => {
+        const boxes = pair.map(label => label.getBBox());
+        return {
+          pair, priority: index === selected ? 1 : 0,
+          start: Math.min(...boxes.map(box => vertical ? box.y : box.x)),
+          end: Math.max(...boxes.map(box => vertical ? box.y + box.height : box.x + box.width))
+        };
+      });
+      const visible = timelineUtils.selectRulerLabels(candidates, 0, limit, 4);
+      candidates.forEach(candidate => candidate.pair.forEach(label =>
+        label.setAttribute('visibility', visible.has(candidate) ? 'visible' : 'hidden')));
+    }
+    fitPairs(sampleRateRulerLabels, false, config.sampleRates.indexOf(Number(refs.sampleRate.value)), geometry.viewportWidth);
+    fitPairs(bitDepthRulerLabels, true, config.bitDepths.indexOf(Number(refs.bitDepth.value)), geometry.viewportHeight);
   }
 
   function setCellRect(rect, sampleRateIndex, bitDepthIndex) {
@@ -870,7 +869,9 @@ window.addEventListener('DOMContentLoaded', () => {
     const viewportWidth = Math.round(refs.grid.clientWidth || FALLBACK_VIEWPORT_WIDTH);
     const viewportHeight = Math.round(refs.grid.clientHeight || FALLBACK_VIEWPORT_HEIGHT);
     const rulers = getInstrumentDisplay(instrumentDisplay[2]);
-    const marginX = rulers ? Math.min(96, Math.max(44, Math.round(viewportWidth * 0.07))) : 0.5;
+    const fontSize = parseFloat(getComputedStyle(refs.grid).getPropertyValue('--font-size')) || 20;
+    // Reserve room for the three-digit dynamic-range labels even on phones.
+    const marginX = rulers ? Math.min(96, Math.max(44, Math.round(viewportWidth * 0.07), Math.ceil(fontSize * 1.8) + 18)) : 0.5;
     const marginY = rulers ? Math.min(72, Math.max(34, Math.round(viewportHeight * 0.14))) : 0.5;
     const innerWidth = viewportWidth - (2 * marginX);
     const innerHeight = viewportHeight - (2 * marginY);
@@ -938,7 +939,7 @@ window.addEventListener('DOMContentLoaded', () => {
       return [bottomLabel, topLabel];
     });
 
-    config.bitDepths.forEach((depth, index) => {
+    bitDepthRulerLabels = config.bitDepths.map((depth, index) => {
       const y = viewportHeight - marginY - (index * cellHeight) - (cellHeight / 2);
 
       const leftLabel = createSvgNode('text', {
@@ -960,6 +961,7 @@ window.addEventListener('DOMContentLoaded', () => {
       });
       dynamicRangeLabel.textContent = (20 * Math.log10(Math.pow(2, depth))).toFixed(0);
       instrumentRulersLayer.appendChild(dynamicRangeLabel);
+      return [leftLabel, dynamicRangeLabel];
     });
 
     const hoverCell = createSvgNode('rect', {

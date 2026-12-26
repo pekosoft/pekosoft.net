@@ -1091,12 +1091,17 @@
 
       if (this.timelineRulers) {
         ctx.fillStyle = this.timelineBright ? colors.white : colors.grey2;
-        ctx.font = `${Math.max(8, Math.min(12, Math.floor(rowHeight - 2)))}px Arial`;
+        ctx.font = "12px Arial";
         ctx.textBaseline = "middle";
+        const candidates = [];
         for (let midi = TIMELINE_START_MIDI; midi <= TIMELINE_END_MIDI; midi++) {
           const y = this.getTimelineNoteY(midi, rowHeight);
-          ctx.fillText(this.midiToTimelineNoteName(midi), 6, y);
+          candidates.push({ start: y - 7, end: y + 7, y, midi });
         }
+        const visible = window.PekoSvgTimeline.selectRulerLabels(candidates, 0, height, 3);
+        candidates.forEach(({ midi, y }, index) => {
+          if (visible.has(candidates[index])) ctx.fillText(this.midiToTimelineNoteName(midi), 6, y);
+        });
       }
 
       this.timelineEvents.forEach((event) => {

@@ -8,7 +8,10 @@ const source = fs.readFileSync(path.join(__dirname, "..", "js", "circle_of_fifth
 const start = source.indexOf("    drawTimeline() {");
 const end = source.indexOf("    getTimelineRowTop(", start);
 assert.ok(start >= 0 && end > start);
+const window = {};
+vm.runInNewContext(fs.readFileSync(path.join(__dirname, "..", "js", "svg_timeline.js"), "utf8"), { window });
 const draw = vm.runInNewContext(`(function ${source.slice(start, end).trim()})`, {
+  window,
   performance: { now: () => 0 },
   TIMELINE_ROW_COUNT: 25,
   TIMELINE_START_MIDI: 48,
@@ -37,11 +40,12 @@ for (const rulers of [true, false]) {
         timelineRulers: rulers,
         timelineEvents: [{ time: 0, midis: [60] }],
         timelineWindowMs: 30000,
-        getTimelineNoteY: () => 10,
+        getTimelineNoteY: (midi, height) => (72 - midi + 0.5) * height,
         getTimelineRowTop: () => 10,
         midiToTimelineNoteName: (midi) => String(midi),
       });
-      assert.equal(labels.length, rulers ? 25 : 0);
+      if (rulers) assert.ok(labels.length > 0 && labels.length < 25);
+      else assert.equal(labels.length, 0);
       assert.equal(lines.length > 0, guides || rulers);
       if (rulers && !guides) {
         assert.ok(lines.every(([x1, y1, x2, y2]) => x1 === 34 && x2 === 500 && y1 === y2));

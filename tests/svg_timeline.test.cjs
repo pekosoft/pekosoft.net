@@ -176,3 +176,38 @@ test('vertical rulers support short ticks without changing existing full-width t
   assert.equal(tick().y1, '32.5');
   assert.equal(tick()['shape-rendering'], 'crispEdges');
 });
+
+test('ruler labels thin on both axes without removing ticks or plot extensions', () => {
+  const { horizontalRuler, verticalRuler, timelineUtils } = createRulers();
+  const ticks = Array.from({ length: 10 }, (_, i) => ({ position: 10 + i * 8, label: String(100 + i) }));
+  const names = svg => svg.children.filter(node => node.name === 'text');
+  const lines = svg => svg.children.filter(node => node.name === 'line');
+  timelineUtils.drawHorizontalRuler(horizontalRuler, { width: 100, height: 24, ticks, color: '#fff' });
+  const thinCount = names(horizontalRuler).length;
+  assert.ok(thinCount > 0 && thinCount < ticks.length);
+  assert.equal(lines(horizontalRuler).length, ticks.length + 1);
+  timelineUtils.drawHorizontalRuler(horizontalRuler, { width: 500, height: 24, ticks: ticks.map(t => ({ ...t, position: t.position * 5 })), color: '#fff' });
+  assert.equal(names(horizontalRuler).length, ticks.length);
+  const verticalOptions = { width: 48, height: 100, ticks, color: '#fff', title: 'Hz', titleY: 24 };
+  timelineUtils.drawVerticalRuler(verticalRuler, verticalOptions);
+  const verticalLabels = names(verticalRuler);
+  assert.ok(verticalLabels.some(node => node.textContent === 'Hz'));
+  assert.ok(verticalLabels.length < ticks.length + 1);
+  assert.equal(lines(verticalRuler).length, ticks.length + 1);
+  const baselines = verticalLabels.map(node => Number(node.attributes.y)).sort((a, b) => a - b);
+  assert.ok(baselines.slice(1).every((y, i) => y - baselines[i] >= 17));
+  assert.equal(timelineUtils.getTickExtensionLines({ width: 100, height: 100, horizontal: ticks, vertical: ticks }).length, ticks.length * 2);
+});
+
+test('label fitting handles priorities, bounds, and restores space when resized', () => {
+  const { timelineUtils } = createRulers();
+  const labels = [
+    { start: -1, end: 5 },
+    { start: 0, end: 20 }, { start: 10, end: 30, priority: 2 },
+    { start: 34, end: 44 }, { start: 47, end: 55 }, { start: 68, end: 85 }
+  ];
+  const narrow = timelineUtils.selectRulerLabels(labels, 0, 60, 4);
+  assert.ok(narrow.has(labels[2]) && narrow.has(labels[3]));
+  assert.ok(!narrow.has(labels[0]) && !narrow.has(labels[1]) && !narrow.has(labels[4]));
+  assert.ok(timelineUtils.selectRulerLabels(labels, 0, 90, 4).has(labels[5]));
+});

@@ -32,6 +32,7 @@ function render(platterSize, showGuides = true, showRulers = true) {
     window: {
       PekoSvgUtils: { createElement: () => ({ setAttribute() {} }), setAttributes() {} },
       PekoSvgTimeline: {
+        measureRulerText: label => label.length * 7 - (label.includes('.') ? 3 : 0),
         drawTickExtensions: (_, options) => { result.guides = options; },
         drawRulerCorner() {},
         drawHorizontalRuler: (_, options) => { result.horizontal = options.ticks; },
@@ -68,4 +69,19 @@ test('Turntable rulers and guides are independent', () => {
   assert.equal(guides.guides.horizontal.length, 15);
   assert.ok(!guides.horizontal);
   assert.deepEqual(render(248, false, false), {});
+});
+
+test('Instrument rulers default off, with an explicit global preference respected', () => {
+  let saved = null;
+  const instrumentDisplay = vm.runInNewContext(js.slice(js.indexOf('const instrumentDisplay ='), js.indexOf('function drawDiameterGuides()')) + '\ninstrumentDisplay', {
+    localStorage: { getItem: key => key === 'global.rulers' ? saved : null },
+    document: { getElementById: () => ({}) },
+    window: { PekoBrightGuides: { getGlobal: () => false } }
+  });
+  const rulers = instrumentDisplay.find(control => control.name === 'rulers');
+  assert.equal(rulers.fallback(), false);
+  saved = 'true';
+  assert.equal(rulers.fallback(), true);
+  saved = 'false';
+  assert.equal(rulers.fallback(), false);
 });

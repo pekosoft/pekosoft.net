@@ -1761,6 +1761,8 @@ class BPMCurve {
       const range = this.getBpmRange();
       const innerHeight = this.getInnerHeight();
       const scale = this.getSvgScaleFactors();
+      const timeLabels = [];
+      const tempoLabels = [];
 
       const verticalCount = Math.max(2, Math.round(duration));
       for (let index = 0; index <= verticalCount; index++) {
@@ -1784,7 +1786,8 @@ class BPMCurve {
         label.textContent = `${time.toFixed(1)}`;
         const labelGroup = this.createNonStretchGroup(x, this.svgHeight - 28, scale);
         labelGroup.appendChild(label);
-        fragment.appendChild(labelGroup);
+        const halfWidth = this.svgTimeline.measureRulerText(label.textContent) / 2;
+        timeLabels.push({ start: x * scale.x - halfWidth, end: x * scale.x + halfWidth, groups: [labelGroup] });
       }
 
       const horizontalCount = 6;
@@ -1808,7 +1811,6 @@ class BPMCurve {
         label.textContent = `${Math.round(bpm)}`;
         const labelGroup = this.createNonStretchGroup(12, y + 4, scale);
         labelGroup.appendChild(label);
-        fragment.appendChild(labelGroup);
 
         const hzLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
         hzLabel.setAttribute('text-anchor', 'end');
@@ -1817,7 +1819,14 @@ class BPMCurve {
         hzLabel.textContent = this.getHzRulerLabel(bpm);
         const hzGroup = this.createNonStretchGroup(this.svgWidth - 7 / scale.x, y + 4, scale);
         hzGroup.appendChild(hzLabel);
-        fragment.appendChild(hzGroup);
+        const baseline = (y + 4) * scale.y;
+        tempoLabels.push({ start: baseline - 7, end: baseline + 7, groups: [labelGroup, hzGroup] });
+      }
+      for (const [labels, max] of [[timeLabels, this.svgWidth * scale.x], [tempoLabels, this.svgHeight * scale.y]]) {
+        const visible = this.svgTimeline.selectRulerLabels(labels, 0, max, 4);
+        labels.forEach(candidate => {
+          if (visible.has(candidate)) candidate.groups.forEach(group => fragment.appendChild(group));
+        });
       }
     }
 

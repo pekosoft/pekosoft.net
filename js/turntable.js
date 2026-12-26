@@ -47,7 +47,7 @@ turntableBodyButton.addEventListener('click', () => {
 
 const instrumentDisplay = [
   ['guides', () => false, 'pekosoft:guides-global-change'],
-  ['rulers', window.PekoRulers.getGlobal, 'pekosoft:rulers-global-change'],
+  ['rulers', () => localStorage.getItem('global.rulers') === 'true', 'pekosoft:rulers-global-change'],
   ['bright', window.PekoBrightGuides.getGlobal, 'pekosoft:bright-guides-global-change']
 ].map(([name, fallback, event]) => ({
   name, fallback, event,
@@ -102,8 +102,9 @@ function drawDiameterGuides() {
   ];
   const verticalLabels = vertical.filter(tick => tick.label);
   const labelSpan = ({ position, label, labelPosition }) => {
-    // Leave room for 12px Arial and the shared ruler's 3px offset.
-    const span = label.length * 7 - (label.includes('.') ? 3 : 0);
+    // Use the same measurement and snapped anchor as the shared ruler.
+    position = Math.max(0.5, Math.min(width - 0.5, Math.round(position) + 0.5));
+    const span = timeline.measureRulerText(label);
     return labelPosition === 'before'
       ? [position - 3 - span, position - 3]
       : [position + 3, position + 3 + span];
@@ -135,7 +136,7 @@ function drawDiameterGuides() {
   }
 
   // Try both ends of each diameter before hiding any number in a tight layout.
-  const overlaps = (span, other) => span[1] + 3 > other[0] && span[0] < other[1] + 3;
+  const overlaps = (span, other) => span[1] + 4 > other[0] && span[0] < other[1] + 4;
   let best = [];
   function placeLabels(index, placed, occupied) {
     if (placed.length + labelChoices.length - index <= best.length) return;

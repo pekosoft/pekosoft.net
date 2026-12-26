@@ -1246,6 +1246,28 @@ function restartPlaying(advanceImmediately = false) {
   playButton.classList.add("button-on");
 }
 
+function fitPreviewRulerLabels() {
+  if (!previewStage?.classList.contains("preview-rulers-on")) return;
+  for (const [ruler, vertical] of [[previewRulerTop, false], [previewRulerBottom, false],
+    [previewRulerLeft, true], [previewRulerRight, true]]) {
+    if (!ruler) continue;
+    const bounds = ruler.getBoundingClientRect();
+    const candidates = [...ruler.querySelectorAll(".preview-ruler-label")].map(element => {
+      const rect = element.getBoundingClientRect();
+      return { element, start: vertical ? rect.top : rect.left, end: vertical ? rect.bottom : rect.right };
+    });
+    const visible = window.PekoSvgTimeline.selectRulerLabels(candidates,
+      vertical ? bounds.top : bounds.left, vertical ? bounds.bottom : bounds.right, 4);
+    candidates.forEach(candidate => {
+      candidate.element.style.visibility = visible.has(candidate) ? "" : "hidden";
+    });
+  }
+}
+if (previewRulers && typeof ResizeObserver === "function") {
+  const previewRulerResize = new ResizeObserver(fitPreviewRulerLabels);
+  previewRulerResize.observe(previewRulers);
+}
+
 function buildPreviewRulers() {
   if (!previewRulerTop || !previewRulerLeft || !previewRulerRight || !previewRulerBottom) {
     return;
@@ -1287,6 +1309,7 @@ function buildPreviewRulers() {
     bottomLabel.style.setProperty("--ruler-pos", rulerPosition);
     previewRulerBottom.appendChild(bottomLabel);
   });
+  fitPreviewRulerLabels();
 }
 
 function initDiscreteKnob(knob, config) {
@@ -1519,6 +1542,7 @@ function applyPreviewToggles() {
   if (previewStage) {
     previewStage.classList.toggle("preview-grid-on", showGrid);
     previewStage.classList.toggle("preview-rulers-on", showRulers);
+    if (showRulers) fitPreviewRulerLabels();
   }
 
   if (previewWrapper) {

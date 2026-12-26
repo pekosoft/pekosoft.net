@@ -34,6 +34,7 @@ const addPlaylistSnapshotButton = document.getElementById('add-playlist-snapshot
 const openInAudioPlayerButton = document.getElementById('open-in-audio-player-button');
 const toggleLoop = document.getElementById('toggle-loop-button');
 const playbackModeSelect = document.getElementById('playback-mode-select');
+const monitoringSelect = document.getElementById('monitoring-select');
 const playlistPlayback = isVideoPlayer ? null : window.AudioPlaylistPlayback;
 const playlistTempo = isVideoPlayer ? null : window.AudioPlaylistTempo;
 const toggleSound = document.getElementById('toggle-sound-button');
@@ -195,6 +196,7 @@ const STORAGE = {
     bass: 'player.bass',
     treble: 'player.treble',
     balance: 'player.balance',
+    monitoring: 'player.monitoring',
     speed: 'player.speed'
 };
 
@@ -1676,7 +1678,67 @@ function reconnectOutputChain() {
 
 playbackGain.connect(bassFilter);
 inputGain.connect(bassFilter);
-postAnalyser.connect(masterGain);
+// Monitoring is a speaker-only channel matrix, downstream of the Post meter.
+const monitoringOutput = createMonitoringOutput(mainAudioContext, postAnalyser, masterGain);
+
+function createMonitoringOutput(context, source, destination) {
+    // A speaker-interpreted stereo input duplicates mono and downmixes multichannel
+    // sources before we isolate channels. The matrix always feeds both speakers.
+    const input = context.createGain();
+    input.channelCount = 2;
+    input.channelCountMode = 'explicit';
+    input.channelInterpretation = 'speakers';
+    const splitter = context.createChannelSplitter(2);
+    const merger = context.createChannelMerger(2);
+    source.connect(input);
+    input.connect(splitter);
+    merger.connect(destination);
+
+    // Coefficients: L to L, R to L, L to R, R to R.
+    const routes = [[0, 0], [1, 0], [0, 1], [1, 1]];
+    const gains = routes.map(([from, to]) => {
+        const node = context.createGain();
+        splitter.connect(node, from);
+        node.connect(merger, 0, to);
+        return node.gain;
+    });
+    const modes = {
+        stereo: [1, 0, 0, 1],
+        mono: [0.5, 0.5, 0.5, 0.5],
+        left: [1, 0, 1, 0],
+        right: [0, 1, 0, 1],
+        mid: [0.5, 0.5, 0.5, 0.5],
+        side: [0.5, -0.5, 0.5, -0.5]
+    };
+
+    function setMode(mode, smooth = true) {
+        const selected = Object.hasOwn(modes, mode) ? mode : 'stereo';
+        const now = context.currentTime;
+        gains.forEach((gain, index) => {
+            gain.cancelScheduledValues(now);
+            if (smooth) {
+                // Smooth each coefficient in place without disconnecting playback.
+                gain.setTargetAtTime(modes[selected][index], now, 0.005);
+            } else {
+                gain.setValueAtTime(modes[selected][index], now);
+            }
+        });
+        return selected;
+    }
+
+    setMode('stereo', false);
+    return { setMode };
+}
+
+function initMonitoring() {
+    if (!monitoringSelect) return;
+    monitoringSelect.value = monitoringOutput.setMode(localStorage.getItem(STORAGE.monitoring), false);
+    monitoringSelect.addEventListener('change', () => {
+        const selected = monitoringOutput.setMode(monitoringSelect.value);
+        monitoringSelect.value = selected;
+        localStorage.setItem(STORAGE.monitoring, selected);
+    });
+}
 reconnectOutputChain();
 
 const playerKnobState = {
@@ -2907,6 +2969,7 @@ window.addEventListener('load', () => {
     connectAudioElement(mediaElement);   // connect once
     applySavedPanelSource();
     initPlayerKnobs();
+    initMonitoring();
 
     setPlayerVolumePercent(getStoredVolumePercent(), false);
 

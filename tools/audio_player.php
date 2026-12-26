@@ -253,6 +253,18 @@
         <?php endif; ?>
 
         <div class="pair">
+          <label for="monitoring-select" title="Speaker channel monitoring">Monitoring:</label>
+          <select id="monitoring-select">
+            <option value="stereo">Stereo</option>
+            <option value="mono">Mono</option>
+            <option value="left">Left</option>
+            <option value="right">Right</option>
+            <option value="mid">Mid</option>
+            <option value="side">Side</option>
+          </select>
+        </div>
+
+        <div class="pair">
           <label for="playback-timer-select" title="Set when playback pauses">Timer:</label>
           <select id="playback-timer-select" autocomplete="off">
             <option value="0">Off</option>

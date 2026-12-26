@@ -552,6 +552,8 @@ Test-tone definitions, names and sample generation live in [js/test_tones.js](js
 
 Player records uncompressed WAV by default. [js/pcm_recorder.js](js/pcm_recorder.js) is an AudioWorklet processor that sends channel-separated PCM chunks to Player, which uses its existing 16-bit WAV encoder. Its output is silent and connected only to keep capture processing active. Capture uses the existing AudioContext and preserves its sample rate and the input channel count. The recording-format menu persists under `player.recording_format` and offers only browser-supported MediaRecorder alternatives. Recorded downloads retain their actual MIME type and extension. Timeline edits and generated tones remain WAV. Audio Player Controls Add uses the same WAV encoder to append the entire current waveform and its markers to Playlist: Custom as a separate playable file. It does not replace the source, switch the playing file or include listening controls in the copy.
 
+Audio Player and Video Player expose a Monitoring menu in Controls. Stereo preserves the original output, Left and Right audition the selected channel in both speakers, Mono and Mid use (L + R) / 2, and Side uses (L - R) / 2. Monitoring is a speaker-only matrix between the post-control analyser and Sound. It must not change Meters, input recording, Timeline editing or exported files. Changes must not interrupt transport. Each player saves its own setting and defaults to Stereo.
+
 Pekosoft audio tools should follow one simple signal path unless a tool has a clear reason to differ:
 
 - Route audible voices through an analyser first, then through a master output gain, then to destination.

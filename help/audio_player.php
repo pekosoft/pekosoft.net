@@ -81,6 +81,14 @@
 </div>
 
 <div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#menu" /></svg>
+  <div class="justify">
+    <h1>Monitoring <span class="object">menu</span></h1>
+    Selects what you hear through the speakers. Stereo plays the original left and right output channels. Mono and Mid play their average in both channels. Left and Right isolate that channel in both speakers. Side plays half the difference between the channels to hear stereo-only content. Monitoring does not affect Meters, recordings, Timeline or exported files. <span class="default">Default: Stereo.</span>
+  </div>
+</div>
+
+<div class="feature-row border">
   <svg class="standard-image-help">
     <use href="/icons.svg#knob"></use>
   </svg>

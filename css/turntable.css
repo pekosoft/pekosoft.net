@@ -41,7 +41,9 @@
   width: 100%;
   height: auto;
   transform: translate(-50%, -50%);
+  background: var(--black);
   fill: var(--grey1);
+  z-index: 2;
   pointer-events: none;
 }
 
@@ -195,7 +197,7 @@
   transform: translateZ(0);
   will-change: transform;
   contain: layout paint;
-  z-index: 2;
+  z-index: 3;
   overflow: hidden;
   border-radius: 50%;
   position: relative;

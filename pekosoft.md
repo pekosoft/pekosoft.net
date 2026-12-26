@@ -216,7 +216,13 @@ headers. Center standalone icon buttons, such as Play and Remove, on both axes
 in their table cells. Apply the same centering and square default width to icon-only data columns, including History Type and Reference Icon. Mark columns that contain only buttons or icons with
 `data-compact-column`: their default width matches the row height. Keep the
 header name available for tooltips, Help and assistive technology, but hide it
-visually until the full label fits in a widened column. When converting an existing ordinary column to an icon-only column, migrate its saved width independently of column order and leave other saved column widths unchanged. Keep card action
+visually until the full label fits in a widened column. **Every visually blank
+or icon-only table header must have a descriptive, nonempty tooltip on the
+header cell itself (`title`), even when its label is hidden.** This applies
+sitewide to authored and dynamically generated headers, including action,
+selection and icon columns. Keep the underlying accessible column name.
+Do not rely on tooltips on the body cells or on the hidden label alone.
+When converting an existing ordinary column to an icon-only column, migrate its saved width independently of column order and leave other saved column widths unchanged. Keep card action
 placement independent. Center connector icon groups in Reference. Use two rows
 when needed to keep several connectors visible in the square cell without
 changing the row height. In indexed tables, put Play directly after the row

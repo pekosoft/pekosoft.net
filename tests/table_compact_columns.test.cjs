@@ -47,11 +47,13 @@ test('compact headings retain names and cover row buttons, symbols and selection
     ['elements/recording_playlist.php', ['Play', 'Remove']],
     ['tools/drum_machine.php', ['Type']],
     ['tools/synthesizer.php', ['Play']],
+    ['tools/metronome.php', ['Play', 'Remove']],
+    ['tools/speech.php', ['Play', 'Open', 'Remove']],
     ['tools/guitar.php', ['Play', 'Download', 'Audio Player', 'Remove']],
     ['tools/bpm_calculator.php', ['Select', 'Play', 'Note', 'Rest', 'Close']]
   ];
   for (const [file, labels] of templates) {
-    const marked = Array.from(read(file).matchAll(/data-compact-column><span class="compact-column-label">([^<]+)<\/span>/g),
+    const marked = Array.from(read(file).matchAll(/data-compact-column[^>]*><span class="compact-column-label">([^<]+)<\/span>/g),
       match => match[1]);
     assert.deepEqual(marked, labels, file);
   }
@@ -163,4 +165,18 @@ test('Updates gives its spare width to the title, even after moving the number c
   assert.equal(context.getUpdatesFillHeader(headers), title);
   assert.notEqual(context.getUpdatesFillHeader(headers, title), number);
   assert.match(read('updates.php'), /class="updates-col-number"[^>]*data-column-base-width="112" data-column-width-key="Number \(index\)"/);
+});
+
+test('All authored compact table headers have descriptive tooltips on the header cell', () => {
+  for (const dir of ['tools', 'elements']) {
+    for (const name of fs.readdirSync(path.join(root, dir)).filter(name => name.endsWith('.php'))) {
+      const file = dir + '/' + name;
+      for (const [header, attrs] of read(file).matchAll(/<th\b([^>]*\bdata-compact-column\b[^>]*)>/g)) {
+        assert.match(attrs, /\btitle="[^"\s][^"]*"/, file + ': ' + header);
+      }
+    }
+  }
+  assert.match(read('js/reference.js'), /th\.title = getReferenceHeaderTooltip\(state\.activeMode, columnLabel\)/);
+  const markup = read('pekosoft.md');
+  assert.match(markup, /Every visually blank\s+or icon-only table header must have a descriptive, nonempty tooltip/);
 });

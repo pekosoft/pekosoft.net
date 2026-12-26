@@ -325,7 +325,7 @@
         <table id="metronome-playlist" data-play-after-index class="recording-playlist-data metronome-playlist-data" aria-label="Saved metronome songs" data-view-key="metronome.playlist_table_view" data-view-button="playlist-view-button" data-grid-heading="Title" data-column-menu="metronome.playlist" data-card-no-copy>
           <thead><tr>
             <th scope="col" class="recording-col-index" data-column-base-width="48" data-column-icon="hash" data-column-name="Index" title="Playlist index">#</th>
-            <th scope="col" data-compact-column data-column-icon="play"><span class="compact-column-label">Play</span></th>
+            <th scope="col" title="Play song" data-compact-column data-column-icon="play"><span class="compact-column-label">Play</span></th>
             <th scope="col" class="recording-col-name" data-column-fill data-column-icon="text" title="Song title">Title</th>
             <th scope="col" data-column-base-width="88" data-column-icon="1_4" title="Beats Per Minute">BPM</th>
             <th scope="col" data-column-base-width="112" data-column-icon="beat_signature" title="Time signature">Signature</th>
@@ -333,7 +333,7 @@
             <th scope="col" data-column-base-width="92" data-column-default-hidden data-column-icon="beat" title="Beat sound">Beat</th>
             <th scope="col" data-column-base-width="88" data-column-default-hidden data-column-icon="beat_accent" title="Accent setting">Accent</th>
             <th scope="col" data-column-base-width="88" data-column-default-hidden data-column-icon="sound" title="Muted beat numbers">Muted</th>
-            <th scope="col" data-compact-column data-column-icon="delete"><span class="compact-column-label">Remove</span></th>
+            <th scope="col" title="Remove song" data-compact-column data-column-icon="delete"><span class="compact-column-label">Remove</span></th>
           </tr></thead>
           <tbody id="metronome-playlist-items"></tbody>
           <tfoot>

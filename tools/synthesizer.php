@@ -140,11 +140,11 @@
       <div class="playlist-table scrollable table-uses-module-frame" tabindex="0" role="region" aria-label="Synthesizer playlist">
         <table class="synth-playlist" aria-label="Synthesizer sounds" data-view-key="synthesizer.playlist_view" data-view-button="synth-playlist-view" data-grid-heading="Sound">
           <thead><tr>
-            <th scope="col" class="synth-index-column" data-column-base-width="48">#</th>
+            <th scope="col" class="synth-index-column" title="Sound number" data-column-base-width="48">#</th>
             <th scope="col" class="synth-play-column" title="Play sound" data-compact-column><span class="compact-column-label">Play</span></th>
-            <th scope="col" class="synth-sound-column" data-column-fill>Sound</th>
-            <th scope="col" class="synth-group-column" data-column-base-width="200">Group</th>
-            <th scope="col" class="synth-wave-column" data-column-base-width="136">Waveform</th>
+            <th scope="col" class="synth-sound-column" title="Sound name" data-column-fill>Sound</th>
+            <th scope="col" class="synth-group-column" title="Sound group" data-column-base-width="200">Group</th>
+            <th scope="col" class="synth-wave-column" title="Waveform preview" data-column-base-width="136">Waveform</th>
           </tr></thead>
           <tbody>
             <?php $index = 0; foreach ($presets as $group => $sounds): ?>

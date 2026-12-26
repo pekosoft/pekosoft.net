@@ -96,14 +96,13 @@
         <table data-play-after-index class="recording-playlist-data speech-playlist-data" data-view-key="speech.playlist_table_view" data-view-button="speech-view" data-grid-heading="Name" data-column-menu="speech.playlist">
           <thead><tr>
             <th class="recording-col-index" title="Playlist index" data-column-icon="hash" data-column-base-width="48" data-column-width-key="Number (index)" data-column-name="Index">#</th>
-            <th data-column-icon="play" data-compact-column><span class="compact-column-label">Play</span></th>
+            <th title="Play saved speech" data-column-icon="play" data-compact-column><span class="compact-column-label">Play</span></th>
             <th class="recording-col-name" title="Entry name" data-column-icon="text" data-column-fill>Name</th>
-            <th class="speech-col-voice" data-column-icon="speech">Voice</th>
+            <th class="speech-col-voice" title="Voice" data-column-icon="speech">Voice</th>
             <th class="speech-col-words" title="Word count" data-column-icon="text">Words</th>
             <th class="recording-col-added" title="Date and time added to playlist" data-column-icon="calendar">Added</th>
-            <?php foreach (['Open' => 'open', 'Remove' => 'delete'] as $label => $icon): ?>
-              <th data-column-icon="<?= $icon ?>" data-compact-column><span class="compact-column-label"><?= $label ?></span></th>
-            <?php endforeach; ?>
+            <th title="Open saved speech" data-column-icon="open" data-compact-column><span class="compact-column-label">Open</span></th>
+            <th title="Remove saved speech" data-column-icon="delete" data-compact-column><span class="compact-column-label">Remove</span></th>
           </tr></thead>
           <tbody id="speech-entries"></tbody>
           <tfoot>

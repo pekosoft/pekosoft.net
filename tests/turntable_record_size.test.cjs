@@ -26,12 +26,13 @@ test('Record size selects a single diameter and migrates old outline choices', (
   assert.equal(context.restoreRecordSize(null, null, null), 12);
 });
 
-test('Record masks the unused platter without altering guide or spindle measurements', () => {
+test('Record sizes reveal the oversized platter without altering guide or spindle proportions', () => {
   const css = read('css/turntable.css'), markup = read('tools/turntable.php'), help = read('help/turntable.php');
   assert.match(markup, /class="turntable-wrapper" data-record-size="12"/);
   assert.match(markup, /\["record", "Record", "Record size", "12″", 2\]/);
   assert.doesNotMatch(markup, /diameter-ring|Toggle \d+ inch outline/);
-  assert.match(css, /\.turntable-wrapper\s*\{[^}]*background:\s*var\(--black\)/);
+  assert.match(css, /\.turntable-stage::before\s*\{[^}]*width:\s*var\(--platter-size\)[^}]*background:\s*var\(--color1\)[^}]*z-index:\s*3/);
+  assert.match(css, /\.turntable-wrapper\s*\{[^}]*width:\s*calc\(var\(--platter-size\) \* 12 \/ 12\.5\)/);
   assert.match(css, /\.turntable\s*\{[^}]*clip-path:\s*circle\(calc\(var\(--record-size\) \/ 2\) at 50% 50%\)/);
   for (const size of [7, 10]) assert.match(css, new RegExp('data-record-size="' + size + '"\\] \\{\\s*--record-size: calc\\(100% \\* ' + size + ' / 12\\)'));
   assert.match(css, /#turntable-label-art\s*\{[^}]*width: var\(--record-size\);[^}]*height: var\(--record-size\)/);

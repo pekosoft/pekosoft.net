@@ -28,6 +28,7 @@
 }
 
 .turntable-stage {
+  --platter-size: 100%;
   display: grid;
   place-items: center;
   position: relative;
@@ -108,9 +109,23 @@
   display: none;
 }
 
-.turntable-stage.body-on .turntable-wrapper {
+.turntable-stage.body-on {
   /* Leave a gap inside the icon-derived cutout, and room for the tonearm. */
-  width: calc(100% * 302 / 588);
+  --platter-size: calc(100% * 302 / 588);
+}
+
+/* A 12.5-inch platter sits behind the centered 12-inch record. */
+.turntable-stage::before {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: var(--platter-size);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--color1);
+  z-index: 3;
+  pointer-events: none;
 }
 
 .turntable {
@@ -242,12 +257,11 @@
 
 .turntable-wrapper {
   --record-size: 100%;
-  background: var(--black);
   --turntable-label-small: 27.54%;
   --turntable-label-large: 32.79%;
   --turntable-hole-standard: 2.3%;
   --turntable-hole-large: 12.46%;
-  width: 100%;
+  width: calc(var(--platter-size) * 12 / 12.5);
   aspect-ratio: 1 / 1;
   transform: translateZ(0);
   will-change: transform;

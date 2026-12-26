@@ -37,7 +37,9 @@ test('Record sizes reveal the oversized platter without altering guide or spindl
   assert.match(css, /\.turntable-wrapper\s*\{[^}]*width:\s*calc\(var\(--platter-size\) \* 12 \/ 12\.5\)/);
   assert.match(css, /\.turntable\s*\{[^}]*background:\s*var\(--black\)/);
   assert.match(css, /data-record-size="0"\] \.turntable \{[^}]*background:\s*transparent/);
-  assert.match(css, /data-record-size="0"\] :is\(#turntable-label-art, \.diameter-overlay\) \{[^}]*display:\s*none/);
+  assert.match(css, /data-record-size="0"\] #turntable-label-art \{[^}]*display:\s*none/);
+  assert.match(css, /data-record-size="0"\] \.center-hole \{[^}]*background:\s*var\(--black\)/);
+  assert.doesNotMatch(css, /data-record-size="0"[^{}]*\.diameter-overlay[^{}]*\{[^}]*display:\s*none/);
   assert.match(css, /\.turntable\s*\{[^}]*clip-path:\s*circle\(calc\(var\(--record-size\) \/ 2\) at 50% 50%\)/);
   for (const size of [7, 10]) assert.match(css, new RegExp('data-record-size="' + size + '"\\] \\{\\s*--record-size: calc\\(100% \\* ' + size + ' / 12\\)'));
   assert.match(css, /#turntable-label-art\s*\{[^}]*width: var\(--record-size\);[^}]*height: var\(--record-size\)/);

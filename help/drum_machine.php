@@ -52,6 +52,14 @@
 </div>
 
 <div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#joystick"></use></svg>
+  <div class="justify">
+    <h1>Auto fire <span class="object">button</span></h1>
+    Repeats a held pad in Pad or Kit mode, or a held drum shortcut key, at sixteenth-note intervals following BPM and Swing. The first hit plays immediately and releasing the pad or key stops repeats. Record captures the repeated hits. <span class="default">Default: off.</span>
+  </div>
+</div>
+
+<div class="feature-row border">
   <svg class="standard-image-help">
     <use href="/icons.svg#blink"></use>
   </svg>
@@ -67,7 +75,7 @@
   </svg>
   <div class="justify">
     <h1>Voice <span class="object">buttons</span></h1>
-    Play and select kick, snare, hi-hat or percussion. Percussion produces a short maraca-like rattle. Use <kbd>D</kbd> or <kbd>1</kbd> for kick, <kbd>F</kbd> or <kbd>2</kbd> for snare, <kbd>J</kbd> or <kbd>3</kbd> for hi-hat, and <kbd>K</kbd> or <kbd>4</kbd> for percussion. These keys work in Grid, Pad and Kit modes unless Shortcuts is turned off in Settings. They work while a button has focus, but not while editing a field. Each key press plays one hit; holding a key does not repeat. Record captures keyboard hits in the same way as pad presses.
+    Play and select kick, snare, hi-hat or percussion. Percussion produces a short maraca-like rattle. Use <kbd>D</kbd> or <kbd>1</kbd> for kick, <kbd>F</kbd> or <kbd>2</kbd> for snare, <kbd>J</kbd> or <kbd>3</kbd> for hi-hat, and <kbd>K</kbd> or <kbd>4</kbd> for percussion. These keys work in Grid, Pad and Kit modes unless Shortcuts is turned off in Settings. They work while a button has focus, but not while editing a field. Each key press plays one hit unless Auto fire is on. Record captures keyboard hits in the same way as pad presses.
   </div>
 </div>
 
@@ -129,7 +137,7 @@
     <use href="/icons.svg#play"></use>
   </svg>
   <div class="justify">
-    <h1>Play <span class="object">button</span></h1>Plays the displayed pattern or recording. With Loop off, plays one cycle and returns the playhead to the beginning. With Loop on, repeats it. Length changes restart playback from the beginning with the new duration. Changing a recording's BPM or Swing also restarts its playback with the new timing. Manually pausing the working pattern keeps its current position; stopping a recording returns to its beginning. When a Playlist recording is displayed, Play first completes an active take. Space provides the same shortcut when no field or button has focus. <span class="default">Default: off.</span>
+    <h1>Play <span class="object">button</span></h1>Plays the displayed pattern or recording. With Loop off, plays one cycle and returns the playhead to the beginning. With Loop on, repeats it. Length changes restart playback from the beginning with the new duration. Changing a recording's BPM or Swing also restarts its playback with the new timing. Pausing keeps the current position in either a pattern or a Playlist recording. Play resumes from there. Stop returns to the beginning. When a Playlist recording is displayed, Play first completes an active take. Space provides the same shortcut when no field or button has focus. <span class="default">Default: off.</span>
   </div>
 </div>
 

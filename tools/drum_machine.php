@@ -35,6 +35,10 @@
         <svg class="icons" aria-hidden="true"><use href="/icons.svg#reset" /></svg>
         <span class="button-text">Reset kit</span>
       </button>
+      <button id="auto-fire-button" class="square" type="button" title="Toggle automatic pad repetition" aria-pressed="false">
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#joystick" /></svg>
+        <span class="button-text">Auto fire</span>
+      </button>
       <button id="blink-button" class="square" title="Toggle blink" aria-pressed="false">
         <svg class="icons" role="img"><use href="/icons.svg#blink" /></svg>
         <span class="button-text">Blink</span>

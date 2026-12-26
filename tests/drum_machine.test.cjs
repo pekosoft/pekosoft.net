@@ -36,6 +36,7 @@ function createMachine(saved = {}, iconVersion) {
   machine.state = context.api.loadState();
   machine.tapSession = context.window.PekoTapTempo.createSession();
   machine.voiceFlashTimers = new Map();
+  machine.padHolds = new Map();
   machine.visualTimers = new Set();
   context.window.clearTimeout = () => {};
   return { machine, storage, api: context.api, context };
@@ -1107,17 +1108,78 @@ test('Loop off after repeated passes finishes the current audible cycle rather t
   assert.equal(sounds.filter(sound => sound.source.stoppedAt === undefined).length, 12);
 });
 
-test('Manual sequencer pause resumes the next step but natural completion resets for replay', async () => {
-  const { machine, advance } = createSequencer();
+test('Manual sequencer pause resumes the fractional step, without retriggering elapsed hits', async () => {
+  const { machine, advance, sounds } = createSequencer();
   await machine.togglePlayback();
   advance(0.09);
   assert.equal(machine.currentStep, 1);
   await machine.togglePlayback();
   assert.equal(machine.currentStep, 1);
+  assert.ok(Math.abs(machine.pausedPattern.position - 1.28) < 1e-9);
+  advance(0.5);
+  assert.equal(machine.currentStep, 1);
+  const count = sounds.length;
   await machine.togglePlayback();
-  advance(0.121);
+  advance(0.531);
+  assert.equal(machine.currentStep, 1);
+  advance(0.564);
   assert.equal(machine.currentStep, 2);
-  advance(0.21375 + 1e-12);
+  const resumed = sounds.slice(count);
+  assert.ok(Math.abs(resumed[0].when - 0.56375) < 1e-9);
+  advance(0.6575 + 1e-12);
+  assert.equal(machine.isPlaying, false);
+  assert.equal(machine.currentStep, -1);
+  assert.equal(machine.pausedPattern, null);
+  await machine.togglePlayback();
+  advance(0.69);
+  assert.equal(machine.currentStep, 0);
+  machine.stopAll(true);
+  assert.equal(machine.currentStep, -1);
+});
+
+test('Playlist pause preserves exact silence and remaining duration, and Stop clears the resume position', async () => {
+  const { machine, sounds, advance } = createRecordingPlayback();
+  machine.gridSource = 'recording';
+  await machine.togglePlayback();
+  advance(0.15);
+  await machine.togglePlayback();
+  assert.equal(machine.isRecordingPlayback, false);
+  assert.ok(Math.abs(machine.pausedRecording.offset - 0.12) < 1e-9);
+  const step = machine.currentStep;
+  advance(1);
+  assert.equal(machine.currentStep, step);
+  const count = sounds.length;
+  await machine.togglePlayback();
+  advance(1.5);
+  assert.equal(machine.isRecordingPlayback, false);
+  assert.equal(machine.currentStep, -1);
+  const expected = machine.recordings[0].events.filter(event => event.timestampMs >= 120);
+  assert.equal(sounds.length - count, expected.length);
+  expected.forEach((event, index) => assert.ok(Math.abs(sounds[count + index].when - (1.03 + event.timestampMs / 1000 - 0.12)) < 1e-9));
+  await machine.togglePlayback();
+  advance(1.65);
+  await machine.toggleRecordingPlayback(machine.selectedRecordingIndex);
+  assert.ok(machine.pausedRecording);
+  machine.stopAll(true);
+  assert.equal(machine.pausedRecording, null);
+  assert.equal(machine.currentStep, -1);
+  const restart = sounds.length;
+  await machine.togglePlayback();
+  advance(2);
+  assert.ok(Math.abs(sounds[restart].when - (1.68 + machine.recordings[0].events[0].timestampMs / 1000)) < 1e-9);
+});
+
+test('Pause in the final step resumes the remaining silence, not a fresh loop', async () => {
+  const { machine, advance, sounds } = createSequencer();
+  await machine.togglePlayback();
+  advance(0.2);
+  await machine.togglePlayback();
+  const count = sounds.length;
+  assert.equal(machine.currentStep, 3);
+  advance(1);
+  await machine.togglePlayback();
+  advance(1.049);
+  assert.equal(sounds.length, count);
   assert.equal(machine.isPlaying, false);
   assert.equal(machine.currentStep, -1);
 });
@@ -3590,4 +3652,71 @@ test('Undoing a local Playlist change preserves a take added from another tab', 
   assert.deepEqual(Array.from(machine.recordings,r=>r.id),[a.id,external.id]);
   machine.restoreGridSnapshot(change.after,{direction:'redo',entry:change});
   assert.deepEqual(Array.from(machine.recordings,r=>r.id),[a.id,b.id,external.id]);
+});
+
+test('Auto fire is opt-in, persists and uses the shared joystick footer icon', () => {
+  const { machine, api, storage, handlers } = createTransport();
+  machine.updatePanel = () => {};
+  machine.updateRecordingControls = () => {};
+  machine.bindEvents();
+  assert.equal(machine.state.autoFire, false);
+  handlers['autoFire:click']();
+  assert.equal(machine.state.autoFire, true);
+  assert.equal(machine.elements.autoFire['aria-pressed'], 'true');
+  assert.equal(JSON.parse(storage.get('drum_machine.state')).autoFire, true);
+  assert.equal(api.loadState().autoFire, true);
+  assert.equal(machine.getExportData().autoFire, true);
+  assert.equal(api.normalizeState({}, false).autoFire, false);
+  handlers['autoFire:click']();
+  assert.equal(machine.state.autoFire, false);
+  const markup = fs.readFileSync(path.join(__dirname, '..', 'tools', 'drum_machine.php'), 'utf8');
+  assert.match(markup.split('id="controls-container"')[0], /id="auto-fire-button"[^>]*aria-pressed="false"[\s\S]*?<use href="\/icons.svg#joystick"/);
+  const icons = fs.readFileSync(path.join(__dirname, '..', 'icons.svg'), 'utf8');
+  assert.match(icons, /<symbol id="joystick"/);
+});
+
+test('Held pads repeat at swaying sixteenth-note intervals with independent releases', async () => {
+  const { machine, advance } = createTransport();
+  const hits = [];
+  machine.state.bpm = 120;
+  machine.state.swing = 20;
+  machine.auditionVoice = (voice, stillHeld) => {
+    if (!stillHeld || stillHeld()) hits.push([voice, machine.audioContext.currentTime]);
+  };
+  machine.startPadHold('kick', 'pointer:1');
+  advance(0.3);
+  assert.equal(hits.length, 1, 'default is one hit');
+  machine.state.autoFire = true;
+  machine.startPadHold('kick', 'pointer:1');
+  machine.startPadHold('hat', 'pointer:2');
+  await Promise.resolve();
+  advance(0.451); await Promise.resolve();
+  advance(0.551); await Promise.resolve();
+  assert.equal(hits.filter(([voice]) => voice === 'kick').length, 4);
+  assert.equal(hits.filter(([voice]) => voice === 'hat').length, 3);
+  const hatTimes = hits.filter(([voice]) => voice === 'hat').map(([, time]) => time);
+  assert.ok(Math.abs(hatTimes[1] - hatTimes[0] - 0.15) < 1e-8);
+  assert.ok(Math.abs(hatTimes[2] - hatTimes[1] - 0.10) < 1e-8);
+  machine.stopPadHold('pointer:1');
+  advance(0.701); await Promise.resolve();
+  assert.equal(hits.filter(([voice]) => voice === 'kick').length, 4);
+  assert.equal(hits.filter(([voice]) => voice === 'hat').length, 4);
+  machine.stopPadHolds();
+  advance(2); await Promise.resolve();
+  assert.equal(hits.length, 8);
+  assert.equal(machine.padHolds.size, 0);
+});
+
+test('Quick release before audio is ready never arms a repeat', async () => {
+  const { machine, advance } = createTransport();
+  let ready, plays = 0;
+  machine.state.autoFire = true;
+  machine.auditionVoice = () => { plays++; return new Promise(resolve => { ready = resolve; }); };
+  machine.startPadHold('kick', 'key:KeyD');
+  machine.stopPadHold('key:KeyD');
+  ready();
+  await Promise.resolve();
+  advance(2);
+  assert.equal(plays, 1);
+  assert.equal(machine.padHolds.size, 0);
 });

@@ -315,6 +315,7 @@
       hiddenCoreVoices: [],
       padPreset: "basic",
       blink: false,
+      autoFire: false,
       snap: true,
       loop: false,
       metronome: false,
@@ -357,6 +358,7 @@
       hiddenCoreVoices,
       padPreset: PAD_PRESETS.some(({ id }) => id === raw.padPreset) ? raw.padPreset : defaults.padPreset,
       blink: raw.blink === undefined ? defaults.blink : !!raw.blink,
+      autoFire: raw.autoFire === undefined ? defaults.autoFire : !!raw.autoFire,
       snap: raw.snap === undefined ? defaults.snap : !!raw.snap,
       loop: raw.loop === undefined ? defaults.loop : !!raw.loop,
       metronome: raw.metronome === undefined ? defaults.metronome : !!raw.metronome,
@@ -554,12 +556,15 @@
       this.recordingPlayback = null;
       this.transportSessionId = 0;
       this.currentStep = -1;
+      this.pausedPattern = null;
+      this.pausedRecording = null;
       this.nextStep = 0;
       this.nextStepTime = 0;
       this.schedulerTimer = null;
       this.sequencerPlayback = null;
       this.visualTimers = new Set();
       this.voiceFlashTimers = new Map();
+      this.padHolds = new Map();
       this.activeSources = new Set();
       this.lastMetersActivitySec = 0;
       this.paintGesture = null;
@@ -574,6 +579,7 @@
         kitArrange: document.getElementById("kit-arrange-button"),
         kitReset: document.getElementById("kit-reset-button"),
         blink: document.getElementById("blink-button"),
+        autoFire: document.getElementById("auto-fire-button"),
         snap: document.getElementById("snap-button"),
         play: document.getElementById("play-button"),
         record: document.getElementById("record-button"),
@@ -761,7 +767,8 @@
         if (this.isRecordingPlayback && (source !== "recording" || playingId !== data.selectedId || !current.has(playingId))) {
           this.stopRecordingPlayback();
         }
-        if (this.isPlaying && source !== "pattern") this.pausePlayback(true);
+        if ((this.isPlaying || this.pausedPattern) && source !== "pattern") this.pausePlayback(true);
+        if (this.pausedRecording && (source !== "recording" || this.pausedRecording.id !== data.selectedId)) this.stopRecordingPlayback();
         this.recordings = restored;
         this.gridSource = source;
         this.selectedRecordingIndex = targetIndex >= 0 ? targetIndex : restored.length - 1;
@@ -1270,6 +1277,7 @@
       const desired = new Set(ids);
       const next = VOICES.filter(({ id }) => desired.has(id));
       if (!next.length) return;
+      for (const [input, hold] of this.padHolds || []) if (!desired.has(hold.voice)) this.stopPadHold(input);
       if (presetId !== null) this.state.padPreset = presetId;
       this.state.optionalVoices = EXTRA_VOICES.filter(({ id }) => desired.has(id)).map(({ id }) => id);
       this.state.hiddenCoreVoices = CORE_VOICES.filter(({ id }) => !desired.has(id)).map(({ id }) => id);
@@ -1441,7 +1449,9 @@
         : focused?.matches(".step-button") ? `.step-button[data-voice="${focused.dataset.voice}"][data-step="${focused.dataset.step}"]` : null;
       this.hitGesture = null;
       const recording = this.getGridRecording();
-      if (recording ? this.recordingPlayback?.recording.id !== recording.id : !this.isPlaying) this.currentStep = -1;
+      if (recording
+          ? this.recordingPlayback?.recording.id !== recording.id && this.pausedRecording?.id !== recording.id
+          : !this.isPlaying && !this.pausedPattern) this.currentStep = -1;
       this.buildGrid();
       this.updateAll();
       if (selector) this.elements.grid.querySelector(selector)?.focus({ preventScroll: true });
@@ -1767,6 +1777,7 @@
     }
 
     setKitArranging(enabled) {
+      if (enabled) this.stopPadHolds();
       if (!enabled && this.kitDrag) this.finishKitDrag(this.kitDrag.pointerId, false);
       this.kitArranging = enabled;
       this.updateKitControls();
@@ -1827,6 +1838,7 @@
     bindEvents() {
       this.elements.mode.addEventListener("click", (event = {}) => {
         if (event.ctrlKey || event.metaKey) return;
+        this.stopPadHolds();
         if (this.kitArranging) this.setKitArranging(false);
         this.selectedHitSource = null;
         this.state.mode = INSTRUMENT_MODES[(INSTRUMENT_MODES.indexOf(this.state.mode) + 1) % INSTRUMENT_MODES.length];
@@ -1848,6 +1860,14 @@
       this.elements.grid.addEventListener("pointerup", event => this.finishKitDrag(event.pointerId, true));
       this.elements.grid.addEventListener("pointercancel", event => this.finishKitDrag(event.pointerId, false));
       this.elements.grid.addEventListener("lostpointercapture", event => this.finishKitDrag(event.pointerId, false));
+      this.elements.autoFire?.addEventListener("click", (event = {}) => {
+        if (event.ctrlKey || event.metaKey) return;
+        this.state.autoFire = !this.state.autoFire;
+        if (!this.state.autoFire) this.stopPadHolds();
+        this.saveState();
+        this.updateToggleButtons();
+        this.updatePanel();
+      });
       this.elements.blink.addEventListener("click", () => {
         this.state.blink = !this.state.blink;
         this.saveState();
@@ -1863,6 +1883,18 @@
       this.elements.grid.addEventListener("pointerdown", (event) => this.handleGridPointerDown(event));
       this.elements.grid.addEventListener("click", (event) => this.handleGridClick(event));
       this.elements.grid.addEventListener("keydown", (event) => this.handleGridKeyDown(event));
+      document.addEventListener("pointerup", event => this.stopPadHold(`pointer:${event.pointerId}`), true);
+      document.addEventListener("pointercancel", event => this.stopPadHold(`pointer:${event.pointerId}`), true);
+      this.elements.grid.addEventListener("lostpointercapture", event => this.stopPadHold(`pointer:${event.pointerId}`));
+      document.addEventListener("keyup", event => {
+        const input = this.padKeyInput(event);
+        if (this.padHolds?.has(input) && ["Enter", " "].includes(event.key)) event.preventDefault();
+        this.stopPadHold(input);
+      }, true);
+      window.addEventListener("blur", () => this.stopPadHolds());
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) this.stopPadHolds();
+      });
       document.addEventListener("pointermove", (event) => this.handlePaintMove(event), { passive: false });
       document.addEventListener("pointerup", (event) => this.endPaintGesture(event), true);
       document.addEventListener("pointercancel", (event) => this.endPaintGesture(event), true);
@@ -2055,7 +2087,10 @@
       if (this.state.mode !== "grid" && trigger && event.button === 0) {
         event.preventDefault();
         this.selectVoice(trigger.dataset.voice);
-        this.auditionVoice(trigger.dataset.voice);
+        if (this.state.autoFire && !event.ctrlKey && !event.metaKey) {
+          this.elements.grid.setPointerCapture?.(event.pointerId);
+          this.startPadHold(trigger.dataset.voice, `pointer:${event.pointerId}`);
+        } else this.auditionVoice(trigger.dataset.voice);
         return;
       }
 
@@ -2183,6 +2218,16 @@
         }
         return;
       }
+      const trigger = event.target.closest(".voice-trigger");
+      if (this.state.autoFire && this.state.mode !== "grid" && trigger &&
+          ["Enter", " "].includes(event.key) && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        event.preventDefault();
+        if (!event.repeat) {
+          this.selectVoice(trigger.dataset.voice);
+          this.startPadHold(trigger.dataset.voice, this.padKeyInput(event));
+        }
+        return;
+      }
       const hitButton = event.target.closest(".grid-hit");
       if (hitButton && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Delete", "Backspace", "Enter", " "].includes(event.key)) {
         event.preventDefault();
@@ -2237,7 +2282,7 @@
       if (!voice) return;
       event.preventDefault();
       this.selectVoice(voice.id);
-      this.auditionVoice(voice.id);
+      this.startPadHold(voice.id, this.padKeyInput(event));
     }
 
     handleGlobalKeyDown(event) {
@@ -2263,7 +2308,7 @@
       if (voice && !this.state.hiddenCoreVoices?.includes(voice.id)) {
         event.preventDefault();
         this.selectVoice(voice.id);
-        this.auditionVoice(voice.id);
+        this.startPadHold(voice.id, this.padKeyInput(event));
       }
     }
 
@@ -2276,8 +2321,63 @@
       this.updatePanel();
     }
 
-    async auditionVoice(voice) {
+    padKeyInput(event) {
+      return `key:${event.code || event.key?.toUpperCase()}`;
+    }
+
+    startPadHold(voice, input) {
+      if (!this.state.autoFire || this.kitArranging) {
+        this.auditionVoice(voice);
+        return;
+      }
+      if (this.padHolds.has(input)) return;
+      const hold = { voice, input, step: 0, timer: null, deadline: 0 };
+      this.padHolds.set(input, hold);
+      // The initial hit is immediate. Begin repeats only once audio is ready.
+      Promise.resolve(this.auditionVoice(voice)).then(() => {
+        if (this.padHolds.get(input) !== hold) return;
+        hold.deadline = performance.now();
+        this.schedulePadRepeat(hold);
+      }).catch(error => {
+        if (this.padHolds.get(input) === hold) this.stopPadHold(input);
+        console.warn("Could not start pad repetition", error);
+      });
+    }
+
+    schedulePadRepeat(hold) {
+      if (this.padHolds.get(hold.input) !== hold || !this.state.autoFire) return;
+      const { bpm, swing } = this.getSourceSettings();
+      const interval = 1000 * (timeAtStep(hold.step + 1, bpm, swing) - timeAtStep(hold.step, bpm, swing));
+      hold.step++;
+      hold.deadline += interval;
+      const now = performance.now();
+      // A delayed or suspended tab must never fire a burst of missed hits.
+      if (hold.deadline <= now) hold.deadline = now + interval;
+      hold.timer = window.setTimeout(() => {
+        if (this.padHolds.get(hold.input) !== hold || !this.state.autoFire) return;
+        hold.timer = null;
+        Promise.resolve(this.auditionVoice(hold.voice, () => this.padHolds.get(hold.input) === hold && this.state.autoFire))
+          .then(() => this.schedulePadRepeat(hold)).catch(error => {
+            if (this.padHolds.get(hold.input) === hold) this.stopPadHold(hold.input);
+            console.warn("Could not repeat pad", error);
+          });
+      }, Math.max(0, hold.deadline - now));
+    }
+
+    stopPadHold(input) {
+      const hold = this.padHolds?.get(input);
+      if (!hold) return;
+      if (hold.timer !== null) window.clearTimeout(hold.timer);
+      this.padHolds.delete(input);
+    }
+
+    stopPadHolds() {
+      for (const input of this.padHolds?.keys() || []) this.stopPadHold(input);
+    }
+
+    async auditionVoice(voice, stillHeld = null) {
       await this.ensureAudioReady();
+      if (stillHeld && !stillHeld()) return;
       this.playVoice(voice, 2, this.audioContext.currentTime + 0.001);
       this.flashVoice(voice, 0);
       this.vibrate(8);
@@ -2384,11 +2484,20 @@
       );
     }
 
-    startGuide() {
+    captureGuidePosition(now = this.audioContext.currentTime) {
+      if (this.guideTimer === null || this.isRecording || this.isCountingIn) return null;
+      const period = 60 / this.getSourceSettings().bpm;
+      // Lookahead may have queued a beat that has not sounded yet.
+      const previous = this.nextGuideTime - period;
+      const queued = this.guideBeat > 0 && previous >= now;
+      return { beat: this.guideBeat - (queued ? 1 : 0), delay: Math.max(0, (queued ? previous : this.nextGuideTime) - now) };
+    }
+
+    startGuide(position = null) {
       if (this.guideTimer !== null) return;
       if (!this.isCountingIn && !(this.state.metronome && (this.isPlaying || this.isRecording || this.isRecordingPlayback))) return;
-      this.guideBeat = 0;
-      this.nextGuideTime = this.audioContext.currentTime + 0.03;
+      this.guideBeat = position?.beat ?? 0;
+      this.nextGuideTime = this.audioContext.currentTime + 0.03 + (position?.delay ?? 0);
       this.scheduleGuide();
     }
 
@@ -2580,7 +2689,8 @@
 
       const before = this.playlistSnapshot();
       this.recordings.push(recording);
-      if (this.isPlaying) this.pausePlayback(true);
+      if (this.isPlaying || this.pausedPattern) this.pausePlayback(true);
+      this.pausedRecording = null;
       this.selectedRecordingIndex = this.recordings.length - 1;
       this.gridSource = "recording";
       this.refreshGrid();
@@ -2594,7 +2704,7 @@
     async toggleRecordingPlayback(index = null) {
       const targetIndex = index === null ? this.selectedRecordingIndex : index;
       if (this.isRecordingPlayback && targetIndex === this.playingRecordingIndex) {
-        this.stopRecordingPlayback();
+        this.stopRecordingPlayback(false);
         return;
       }
       await this.startRecordingPlayback(index);
@@ -2610,6 +2720,7 @@
       if (index < 0 || index >= this.recordings.length) return;
       const recordingId = this.recordings[index]?.id;
       if (!recordingId) return;
+      const paused = this.pausedRecording?.id === recordingId ? this.pausedRecording : null;
       this.stopRecordingPlayback();
       this.pausePlayback(true);
       const sessionId = this.transportSessionId;
@@ -2624,17 +2735,22 @@
       this.refreshGrid();
       this.playingRecordingIndex = index;
       this.isRecordingPlayback = true;
+      const duration = Math.max(8, recording.durationMs) / 1000;
+      const offset = paused && paused.offset < duration ? paused.offset : 0;
+      const resumeAt = this.audioContext.currentTime + 0.03;
+      const firstEvent = recording.events.findIndex(event => event.timestampMs / 1000 >= offset - 1e-9);
       this.recordingPlayback = {
         recording,
-        startTime: this.audioContext.currentTime + 0.03,
-        duration: Math.max(8, recording.durationMs) / 1000,
-        cycle: 0,
-        eventIndex: 0,
+        startTime: resumeAt - offset,
+        resumeAt,
+        duration,
+        cycle: firstEvent < 0 && recording.events.length ? 1 : 0,
+        eventIndex: Math.max(0, firstEvent),
         endCycle: this.state.loop ? Infinity : 1,
         pending: []
       };
       this.scheduleRecordingPlayback();
-      this.startGuide();
+      this.startGuide(paused?.guide);
 
       this.saveRecordingSelection();
       this.renderRecordingPlaylist();
@@ -2745,7 +2861,7 @@
         return;
       }
       if (this.getGridRecording()?.id === playback.recording.id) {
-        const time = Math.max(0, now - playback.startTime) % playback.duration;
+        const time = Math.max(0, Math.max(now, playback.resumeAt ?? now) - playback.startTime) % playback.duration;
         const step = Math.floor(stepAtTime(time, playback.recording.bpm, playback.recording.swing));
         if (step !== this.currentStep) this.setCurrentStep(step);
       }
@@ -2761,7 +2877,7 @@
         const event = events[playback.eventIndex];
         const when = playback.startTime + playback.cycle * playback.duration + event.timestampMs / 1000;
         if (when >= now + SCHEDULE_AHEAD_SEC) break;
-        if (when >= now - 0.000001 && when > (playback.skipThrough ?? -Infinity) && !this.state.mutes[event.voice]) {
+        if (when >= Math.max(now, playback.resumeAt ?? -Infinity) - 0.000001 && when > (playback.skipThrough ?? -Infinity) && !this.state.mutes[event.voice]) {
           const boundary = playback.recording.fixedDuration
             ? playback.startTime + (playback.cycle + 1) * playback.duration : null;
           const result = this.playVoice(event.voice, event.velocity, when, event.settings, false, boundary);
@@ -2783,16 +2899,33 @@
       );
     }
 
-    stopRecordingPlayback() {
+    stopRecordingPlayback(resetPlayhead = true) {
+      const playback = this.recordingPlayback;
+      const wasPaused = this.pausedRecording;
+      if (resetPlayhead) this.pausedRecording = null;
+      else if (playback) {
+        const now = Math.max(this.audioContext.currentTime, playback.resumeAt ?? -Infinity);
+        const elapsed = Math.max(0, now - playback.startTime);
+        this.pausedRecording = elapsed < playback.endCycle * playback.duration
+          ? { id: playback.recording.id, offset: elapsed % playback.duration, guide: this.captureGuidePosition(now) }
+          : null;
+      }
       this.transportSessionId = (this.transportSessionId || 0) + 1;
       window.clearTimeout(this.recordingPlaybackTimer);
       this.recordingPlaybackTimer = null;
       this.recordingPlayback = null;
-      if (!this.isRecordingPlayback && this.playingRecordingIndex < 0) return;
+      if (!this.isRecordingPlayback && this.playingRecordingIndex < 0) {
+        if (resetPlayhead && wasPaused && !this.isPlaying) this.setCurrentStep(-1);
+        return;
+      }
       this.isRecordingPlayback = false;
       this.playingRecordingIndex = -1;
       if (!this.isPlaying && !this.isRecording && !this.isCountingIn) this.stopGuide();
-      if (!this.isPlaying) this.setCurrentStep(-1);
+      if (!this.isPlaying) {
+        if (this.pausedRecording && playback) {
+          this.setCurrentStep(Math.floor(stepAtTime(this.pausedRecording.offset, playback.recording.bpm, playback.recording.swing)));
+        } else this.setCurrentStep(-1);
+      }
       this.visualTimers.forEach((timer) => window.clearTimeout(timer));
       this.visualTimers.clear();
       this.voiceFlashTimers.clear();
@@ -2811,6 +2944,7 @@
     }
 
     stopAll(resetPlayhead) {
+      this.stopPadHolds();
       this.finishRecording();
       this.pausePlayback(resetPlayhead);
       this.stopRecordingPlayback();
@@ -2870,10 +3004,14 @@
       await this.ensureAudioReady();
       if (sessionId !== this.transportSessionId) return;
       this.isPlaying = true;
-      this.nextStep = !this.isRecording && this.currentStep >= 0
-        ? (this.currentStep + 1) % this.state.length : 0;
-      this.nextStepTime = this.audioContext.currentTime + 0.03;
+      const paused = !this.isRecording ? this.pausedPattern : null;
+      this.pausedPattern = null;
+      const position = paused ? Math.min(this.state.length - 1e-8, paused.position) : 0;
+      this.nextStep = Math.floor(position);
+      const resumeAt = this.audioContext.currentTime + 0.03;
+      this.nextStepTime = resumeAt - (position - this.nextStep) * this.getStepDuration(this.nextStep);
       this.sequencerPlayback = {
+        resumeAt,
         cycle: 0,
         endCycle: this.state.loop ? Infinity : 1,
         endTime: Infinity,
@@ -2882,7 +3020,7 @@
       };
       this.updateToggleButtons();
       this.scheduler();
-      this.startGuide();
+      this.startGuide(paused?.guide);
     }
 
     scheduler(playback = this.sequencerPlayback) {
@@ -2920,6 +3058,7 @@
       window.clearTimeout(this.schedulerTimer);
       this.schedulerTimer = null;
       this.sequencerPlayback = null;
+      this.pausedPattern = null;
       this.isPlaying = false;
       if (!this.isRecording && !this.isCountingIn) this.stopGuide();
       this.setCurrentStep(-1);
@@ -2948,7 +3087,7 @@
 
       VOICES.forEach(({ id }) => {
         const velocity = this.state.pattern[id]?.[step];
-        if (!velocity || this.state.mutes[id]) return;
+        if (!velocity || this.state.mutes[id] || when < (playback.resumeAt ?? -Infinity) - 1e-9) return;
         this.schedulePatternHit(pending, id, velocity, when);
       });
       return pending;
@@ -2958,7 +3097,7 @@
       const now = this.audioContext.currentTime;
       pending.freeHits = pending.freeHits.filter((hit) => {
         if (hit.when >= now + SCHEDULE_AHEAD_SEC) return true;
-        if (hit.when >= now - 0.000001 && !this.state.mutes[hit.voice]) {
+        if (hit.when >= Math.max(now, this.sequencerPlayback?.resumeAt ?? -Infinity) - 0.000001 && !this.state.mutes[hit.voice]) {
           this.schedulePatternHit(pending, hit.voice, hit.velocity, hit.when);
         }
         return false;
@@ -3018,6 +3157,16 @@
     pausePlayback(resetPlayhead) {
       this.transportSessionId = (this.transportSessionId || 0) + 1;
       const playback = this.sequencerPlayback;
+      if (resetPlayhead) this.pausedPattern = null;
+      else if (playback && !this.isRecording) {
+        const now = Math.max(this.audioContext.currentTime, playback.resumeAt ?? -Infinity);
+        const current = playback.pending.find(step => step.when <= now && step.when + step.duration > now);
+        const position = current ? current.step + (now - current.when) / current.duration
+          : Math.max(0, this.currentStep);
+        this.pausedPattern = now < playback.endTime
+          ? { position, guide: this.captureGuidePosition(now) } : null;
+        this.setCurrentStep(this.pausedPattern ? Math.floor(position) : -1);
+      }
       this.sequencerPlayback = null;
       playback?.pending.forEach((step) => step.captureTimers.forEach((timer) => {
         window.clearTimeout(timer);
@@ -3361,6 +3510,7 @@
         hiddenCoreVoices: [...(this.state.hiddenCoreVoices || [])],
         padPreset: this.state.padPreset,
         blink: this.state.blink,
+        autoFire: this.state.autoFire,
         snap: this.state.snap,
         loop: this.state.loop,
         metronome: this.state.metronome,
@@ -3413,7 +3563,7 @@
         this.gridSource = recording ? "recording" : "pattern";
         if (recording) this.selectedRecordingIndex = this.recordings.indexOf(recording);
         const shared = normalizeState({ ...this.state, ...data }, false);
-        for (const property of ["mode", "optionalVoices", "hiddenCoreVoices", "padPreset", "blink", "snap", "loop", "metronome", "countIn",
+        for (const property of ["mode", "optionalVoices", "hiddenCoreVoices", "padPreset", "blink", "autoFire", "snap", "loop", "metronome", "countIn",
           "volume", "sound", "haptic", "timelineGuides", "selectedVoice", "mutes"]) {
           this.state[property] = shared[property];
         }
@@ -3723,6 +3873,8 @@
     }
 
     updateToggleButtons() {
+      this.elements.autoFire?.classList.toggle("button-on", this.state.autoFire);
+      this.elements.autoFire?.setAttribute("aria-pressed", String(this.state.autoFire));
       this.elements.blink.classList.toggle("button-on", this.state.blink);
       this.elements.blink.setAttribute("aria-pressed", this.state.blink ? "true" : "false");
       this.elements.snap.classList.toggle("button-on", this.state.snap);

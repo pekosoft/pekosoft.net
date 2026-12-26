@@ -1110,6 +1110,8 @@ Pekosoft is free and ad-free. Donations are welcome through the bitcoin-only add
 
 ### Recording playlists across tabs
 
+Drum Machine's Instrument Auto fire toggle uses the joystick icon and defaults to off. Hold playable pads in Pad or Kit mode, or a drum shortcut key, for immediate hits followed by sixteenth-note repeats at the current BPM and Swing. Repeat hits follow the ordinary audition and recording paths. Release, cancellation, focus loss, mode changes, Arrange and Stop cancel holds without affecting other held inputs. Persist the toggle with the other local settings. Play pauses and resumes the current fractional position of a pattern or Playlist take without replaying elapsed hits. Stop and natural one-shot completion clear the resume position.
+
 Piano and Drum Machine each keep one local playlist per browser profile.
 Selection is stored separately from recordings. Save only the changed takes
 by ID. Stage each change durably before compacting under a browser lock so

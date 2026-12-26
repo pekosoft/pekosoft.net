@@ -241,7 +241,7 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  background: var(--grey2);
+  background: var(--white);
   border-radius: 50%;
   pointer-events: none;
   z-index: 1;
@@ -307,7 +307,7 @@
 
 .turntable-wrapper:has(#turntable-label-art:not([hidden])) .diameter-overlay .label-overlay {
   background: transparent;
-  box-shadow: inset 0 0 0 1px var(--grey2);
+  box-shadow: inset 0 0 0 1px var(--white);
 }
 
 /* END OF FILE */

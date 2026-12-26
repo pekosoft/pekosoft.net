@@ -45,3 +45,9 @@ test('Record sizes reveal the oversized platter without altering guide or spindl
   assert.match(js, /applyRecordSize\(12\);/);
   assert.match(help, /Selects Off or a 7″, 10″ or 12″ record/);
 });
+
+test('Center labels use palette white without covering imported artwork', () => {
+  const css = read('css/turntable.css');
+  assert.match(css, /\.label-overlay\s*\{[^}]*background:\s*var\(--white\)/);
+  assert.match(css, /#turntable-label-art:not\(\[hidden\]\)\) \.diameter-overlay \.label-overlay\s*\{[^}]*background:\s*transparent;[^}]*box-shadow: inset 0 0 0 1px var\(--white\)/);
+});

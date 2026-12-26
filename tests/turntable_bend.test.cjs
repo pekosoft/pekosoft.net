@@ -40,6 +40,7 @@ function createTurntable() {
     soundVolume: 20,
     toneType: 'sine',
     recordSize: 12,
+    labelMode: 'off',
     holeMode: 'standard',
     jukeboxAdapterEnabled: false,
     showGuides: true,

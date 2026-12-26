@@ -30,7 +30,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#guides"></use></svg>
   <div class="justify">
     <h1>Instrument guides <span class="object">button</span></h1>
-    Guides shows straight lines behind the platter at the edges of 7″, 10″ and 12″ records, both center labels and both spindle holes. Two centerlines cross at the spindle. Guides do not change what is selected in More. <span class="default">Default: off.</span>
+    Guides shows straight lines behind the platter at the edges of 7″, 10″ and 12″ records, both center labels and both spindle holes. Two centerlines cross at the spindle. Guides do not change the selected record, label or hole. <span class="default">Default: off.</span>
   </div>
 </div>
 
@@ -54,52 +54,31 @@
   <svg class="standard-image-help"><use href="/icons.svg#more"></use></svg>
   <div class="justify">
     <h1>More <span class="object">button</span></h1>
-    Opens the Instrument menu for Record size, Labels, Artwork and Holes.
+    Opens the Instrument menu for Artwork.
   </div>
 </div>
 
-<div class="feature-row border"><svg class="standard-image-help">
-    <use href="/icons.svg#vinyl_7"></use>
-  </svg>
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#knob"></use></svg>
   <div class="justify">
-    <h1>7&quot; <span class="object">button</span></h1>
-    Selects a 7&quot; record. <span class="default">Default: off.</span>
+    <h1>Record <span class="object">knob</span></h1>
+    Selects a 7″, 10″ or 12″ record. <span class="default">Default: 12″.</span>
   </div>
 </div>
 
-<div class="feature-row border"><svg class="standard-image-help">
-    <use href="/icons.svg#vinyl_10"></use>
-  </svg>
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#knob"></use></svg>
   <div class="justify">
-    <h1>10&quot; <span class="object">button</span></h1>
-    Selects a 10&quot; record. <span class="default">Default: off.</span>
+    <h1>Label <span class="object">knob</span></h1>
+    Selects no center label, a small label or a large label. <span class="default">Default: Off.</span>
   </div>
 </div>
 
-<div class="feature-row border"><svg class="standard-image-help">
-    <use href="/icons.svg#vinyl_12"></use>
-  </svg>
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#knob"></use></svg>
   <div class="justify">
-    <h1>12&quot; <span class="object">button</span></h1>
-    Selects a 12&quot; record. <span class="default">Default: on.</span>
-  </div>
-</div>
-
-<div class="feature-row border"><svg class="standard-image-help">
-    <use href="/icons.svg#label_s"></use>
-  </svg>
-  <div class="justify">
-    <h1>Label S <span class="object">button</span></h1>
-    Toggles small label. These are used on 7" records. <span class="default">Default: off.</span>
-  </div>
-</div>
-
-<div class="feature-row border"><svg class="standard-image-help">
-    <use href="/icons.svg#label_l"></use>
-  </svg>
-  <div class="justify">
-    <h1>Label L <span class="object">button</span></h1>
-    Toggles large label. These are used on 10" and 12" records. <span class="default">Default: off.</span>
+    <h1>Hole <span class="object">knob</span></h1>
+    Selects no spindle hole, a standard hole or a large hole. Selecting Off or Standard removes a fitted Jukebox adapter. <span class="default">Default: Standard.</span>
   </div>
 </div>
 
@@ -116,24 +95,6 @@
   <div class="justify">
     <h1>Remove <span class="object">button</span></h1>
     Removes the imported artwork from the record without deleting the original photo.
-  </div>
-</div>
-
-<div class="feature-row border"><svg class="standard-image-help">
-    <use href="/icons.svg#radio_button"></use>
-  </svg>
-  <div class="justify">
-    <h1>Standard <span class="object">button</span></h1>
-    Toggles the standard spindle hole. Selecting Standard replaces the large hole or adapter. Pressing the active Standard button hides the hole. <span class="default">Default: on.</span>
-  </div>
-</div>
-
-<div class="feature-row border"><svg class="standard-image-help">
-    <use href="/icons.svg#large_hole"></use>
-  </svg>
-  <div class="justify">
-    <h1>Large <span class="object">button</span></h1>
-    Toggles the large spindle hole commonly used on 7″ singles. Selecting Large removes the adapter if one is fitted. <span class="default">Default: off.</span>
   </div>
 </div>
 

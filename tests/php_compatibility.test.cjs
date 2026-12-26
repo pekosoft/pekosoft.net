@@ -707,11 +707,11 @@ test('private route restriction leaves public pages, tool redirects and the Upda
 });
 
 test('official controls and global Sound and Rulers have matching contextual Help destinations', () => {
-  for (const [release, heading] of [['metronome', 'Weight'], ['turntable', 'Standard']]) {
+  for (const [release, heading, kind] of [['metronome', 'Weight', 'button'], ['turntable', 'Hole', 'knob'], ['turntable', 'Label', 'knob'], ['turntable', 'Record', 'knob'], ['turntable', 'Jukebox', 'button']]) {
     const help = renderPhp('help.php', `t=${release}`);
     assert.equal(help.status, 200);
     assert.equal(help.diagnostics, '');
-    assert.ok(help.body.includes(`<h1>${heading} <span class="object">button</span></h1>`), release);
+    assert.ok(help.body.includes(`<h1>${heading} <span class="object">${kind}</span></h1>`), release);
   }
   const help = renderPhp('help.php', 't=index');
   for (const release of ['metronome', 'bpm_calculator', 'tap_pad', 'turntable']) {

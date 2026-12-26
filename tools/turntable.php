@@ -20,76 +20,46 @@
 
   <div id="tool-container" class="container">
     <div class="module-body standard record-player circular-instrument border no-swipe">
-      <svg id="instrument-guides" class="diameter-guides" aria-hidden="true" focusable="false" hidden></svg>
-      <div class="turntable-stage">
-        <svg id="turntable-body" class="turntable-body" viewBox="0 66.56 588 378.88" aria-hidden="true" focusable="false" hidden>
-          <path fill-rule="evenodd" d="M0 66.56H588V445.44H0Z
-            M294 97a159 159 0 1 0 0 318a159 159 0 1 0 0-318Z
-            M516.32 183.804v184.836h10.24v40.96h-30.72v-40.96h10.24V183.804c-23.007-2.577-40.96-21.868-40.96-45.564 0-25.449 20.631-46.08 46.08-46.08s46.08 20.631 46.08 46.08c0 23.696-17.953 42.986-40.96 45.564Z"/>
-        </svg>
-        <div class="turntable-wrapper" data-record-size="12">
-          <div class="turntable">
-            <div class="rotation-line"></div>
-            <canvas id="turntable-label-art" width="1" height="1" aria-hidden="true" hidden></canvas>
-            <div class="diameter-overlay record-diameters">
-              <div class="center-hole">
-                <svg id="jukebox-adapter" viewBox="0 0 512 512" aria-hidden="true" focusable="false" hidden>
-                  <use href="/icons.svg#jukebox" />
-                </svg>
+      <div class="turntable-display">
+        <svg id="instrument-guides" class="diameter-guides" aria-hidden="true" focusable="false" hidden></svg>
+        <div class="turntable-stage">
+          <svg id="turntable-body" class="turntable-body" viewBox="0 66.56 588 378.88" aria-hidden="true" focusable="false" hidden>
+            <path fill-rule="evenodd" d="M0 66.56H588V445.44H0Z
+              M294 97a159 159 0 1 0 0 318a159 159 0 1 0 0-318Z
+              M516.32 183.804v184.836h10.24v40.96h-30.72v-40.96h10.24V183.804c-23.007-2.577-40.96-21.868-40.96-45.564 0-25.449 20.631-46.08 46.08-46.08s46.08 20.631 46.08 46.08c0 23.696-17.953 42.986-40.96 45.564Z"/>
+          </svg>
+          <div class="turntable-wrapper" data-record-size="12">
+            <div class="turntable">
+              <div class="rotation-line"></div>
+              <canvas id="turntable-label-art" width="1" height="1" aria-hidden="true" hidden></canvas>
+              <div class="diameter-overlay record-diameters">
+                <div class="center-hole">
+                  <svg id="jukebox-adapter" viewBox="0 0 512 512" aria-hidden="true" focusable="false" hidden>
+                    <use href="/icons.svg#jukebox" />
+                  </svg>
+                </div>
+                <div class="label-overlay label-small hidden"></div>
+                <div class="label-overlay label-large hidden"></div>
               </div>
-              <div class="label-overlay label-small hidden"></div>
-              <div class="label-overlay label-large hidden"></div>
             </div>
           </div>
         </div>
       </div>
+      <div class="controls-knobs wrapper turntable-instrument-knobs">
+        <?php foreach ([
+          ["record", "Record", "Record size", "12″", 2],
+          ["label", "Label", "Center label size", "Off", 0],
+          ["hole", "Hole", "Spindle hole size", "Standard", 1]
+        ] as [$id, $caption, $tooltip, $value, $index]) : ?>
+          <div class="controls-knob">
+            <button id="turntable-<?= $id ?>-knob" type="button" class="knob-control" role="slider" aria-label="<?= $caption ?>" aria-valuemin="0" aria-valuemax="2" aria-valuenow="<?= $index ?>" aria-valuetext="<?= $value ?>" title="<?= $tooltip ?>"></button>
+            <span title="<?= $tooltip ?>"><?= $caption ?></span>
+            <span id="turntable-<?= $id ?>-value" class="turntable-knob-value"><?= $value ?></span>
+          </div>
+        <?php endforeach; ?>
+      </div>
 
       <div id="turntable-tool-menu-controls" class="module-panel-menu" hidden>
-        <fieldset class="module-panel-menu-row">
-          <legend class="module-panel-menu-label" title="Record size">Record:</legend>
-          <div class="module-panel-menu-buttons">
-            <button id="7in-button" class="square" title="Select 7 inch record" aria-pressed="false">
-              <svg class="icons">
-                <use href="/icons.svg#vinyl_7" />
-              </svg>
-              <span class="button-text">7"</span>
-            </button>
-
-            <button id="10in-button" class="square" title="Select 10 inch record" aria-pressed="false">
-              <svg class="icons">
-                <use href="/icons.svg#vinyl_10" />
-              </svg>
-              <span class="button-text">10"</span>
-            </button>
-
-            <button id="12in-button" class="square button-on" title="Select 12 inch record" aria-pressed="true">
-              <svg class="icons">
-                <use href="/icons.svg#vinyl_12" />
-              </svg>
-              <span class="button-text">12"</span>
-            </button>
-          </div>
-        </fieldset>
-
-        <fieldset class="module-panel-menu-row">
-          <legend class="module-panel-menu-label" title="Labels">Labels:</legend>
-          <div class="module-panel-menu-buttons">
-            <button id="label-s-button" class="square" title="Toggle small center label">
-              <svg class="icons">
-                <use href="/icons.svg#label_s" />
-              </svg>
-              <span class="button-text">Label S</span>
-            </button>
-
-            <button id="label-l-button" class="square" title="Toggle large center label">
-              <svg class="icons">
-                <use href="/icons.svg#label_l" />
-              </svg>
-              <span class="button-text">Label L</span>
-            </button>
-          </div>
-        </fieldset>
-
         <fieldset class="module-panel-menu-row">
           <legend class="module-panel-menu-label" title="Artwork">Artwork:</legend>
           <div class="module-panel-menu-buttons">
@@ -105,37 +75,16 @@
           </div>
         </fieldset>
 
-        <fieldset class="module-panel-menu-row">
-          <legend class="module-panel-menu-label" title="Holes">Holes:</legend>
-          <div class="module-panel-menu-buttons">
-            <button id="standard-hole-button" class="square button-on" title="Toggle standard spindle hole" aria-pressed="true">
-              <svg class="icons">
-                <use href="/icons.svg#radio_button" />
-              </svg>
-              <span class="button-text">Standard</span>
-            </button>
-
-            <button id="large-hole-button" class="square" title="Toggle large spindle hole" aria-pressed="false">
-              <svg class="icons">
-                <use href="/icons.svg#large_hole" />
-              </svg>
-              <span class="button-text">Large</span>
-            </button>
-
-            <button id="jukebox-button" class="square" title="Toggle jukebox hole adapter" aria-pressed="false">
-              <svg class="icons">
-                <use href="/icons.svg#jukebox" />
-              </svg>
-              <span class="button-text">Jukebox</span>
-            </button>
-          </div>
-        </fieldset>
       </div>
     </div>
     <div class="module-footer wrapper colored">
       <button id="instrument-turntable-button" class="square" type="button" title="Toggle turntable body" aria-pressed="false">
         <svg class="icons" aria-hidden="true"><use href="/icons.svg#turntable" /></svg>
         <span class="button-text">Turntable</span>
+      </button>
+      <button id="jukebox-button" class="square" type="button" title="Toggle jukebox hole adapter" aria-pressed="false">
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#jukebox" /></svg>
+        <span class="button-text">Jukebox</span>
       </button>
       <button id="instrument-guides-button" data-help-entry="Instrument guides" class="square" type="button" title="Toggle guides" aria-pressed="false">
         <svg class="icons" aria-hidden="true"><use href="/icons.svg#guides" /></svg>

@@ -17,16 +17,9 @@ const bendButton = document.getElementById('bend-button');
 const torqueButton = document.getElementById('torque-button');
 const hapticButton = document.getElementById('haptic-button');
 const resetButton = document.getElementById('reset-button');
-const btn7in = document.getElementById('7in-button');
-const btn10in = document.getElementById('10in-button');
-const btn12in = document.getElementById('12in-button');
-const standardHoleButton = document.getElementById('standard-hole-button');
-const largeHoleButton = document.getElementById('large-hole-button');
 const jukeboxAdapter = document.getElementById('jukebox-adapter');
 const jukeboxButton = document.getElementById('jukebox-button');
 const centerHole = document.querySelector('.center-hole');
-const btnLabelS = document.getElementById('label-s-button');
-const btnLabelL = document.getElementById('label-l-button');
 const labelSmall = document.querySelector('.label-small');
 const labelLarge = document.querySelector('.label-large');
 const labelArt = document.getElementById('turntable-label-art');
@@ -485,6 +478,7 @@ let scratchLastMoveTime = 0;
 let scratchIdleMuteTimer = null;
 let scratchPointerId = null;
 let recordSize = 12;
+let labelMode = 'off';
 let holeMode = 'standard';
 let jukeboxAdapterEnabled = false;
 const TORQUE_ACCELERATION_RPM_PER_SEC = 60;
@@ -565,14 +559,75 @@ function setupTurntableToolMenuPanel() {
   menuControls.hidden = false;
 }
 
+const instrumentKnobs = {
+  record: {
+    button: document.getElementById('turntable-record-knob'),
+    value: document.getElementById('turntable-record-value'),
+    choices: [7, 10, 12], captions: ['7″', '10″', '12″'],
+    get: () => recordSize, set: applyRecordSize, defaultValue: 12
+  },
+  label: {
+    button: document.getElementById('turntable-label-knob'),
+    value: document.getElementById('turntable-label-value'),
+    choices: ['off', 'small', 'large'], captions: ['Off', 'Small', 'Large'],
+    get: () => labelMode, set: applyLabelMode, defaultValue: 'off'
+  },
+  hole: {
+    button: document.getElementById('turntable-hole-knob'),
+    value: document.getElementById('turntable-hole-value'),
+    choices: ['off', 'standard', 'large'], captions: ['Off', 'Standard', 'Large'],
+    get: () => holeMode, set: mode => applyHoleMode(mode, jukeboxAdapterEnabled),
+    defaultValue: 'standard'
+  }
+};
+
+function syncInstrumentKnob(name) {
+  const { button, value, choices, captions, get } = instrumentKnobs[name];
+  const index = choices.indexOf(get());
+  button.style.setProperty('--knob-angle', `${-135 + 270 * index / (choices.length - 1)}deg`);
+  button.setAttribute('aria-valuenow', String(index));
+  button.setAttribute('aria-valuetext', captions[index]);
+  value.textContent = captions[index];
+}
+
+function setupInstrumentKnobs() {
+  for (const { button, choices, get, set, defaultValue } of Object.values(instrumentKnobs)) {
+    const choose = index => {
+      const next = choices[Math.max(0, Math.min(choices.length - 1, index))];
+      if (next !== get()) {
+        set(next);
+        saveSettings();
+      }
+    };
+    bindKnobControl(button, {
+      get: () => choices.indexOf(get()),
+      nudge: direction => choose(choices.indexOf(get()) + direction),
+      drag: (index, distance) => choose(index + Math.round(distance / 14)),
+      home: () => choose(0),
+      end: () => choose(choices.length - 1),
+      reset: () => choose(choices.indexOf(defaultValue))
+    });
+  }
+}
+
 function applyRecordSize(size) {
   recordSize = [7, 10, 12].includes(size) ? size : 12;
   platterWrapper.dataset.recordSize = String(recordSize);
-  for (const [button, inches] of [[btn7in, 7], [btn10in, 10], [btn12in, 12]]) {
-    const selected = inches === recordSize;
-    button.classList.toggle('button-on', selected);
-    button.setAttribute('aria-pressed', String(selected));
-  }
+  syncInstrumentKnob('record');
+}
+
+function applyLabelMode(mode) {
+  labelMode = mode === 'small' || mode === 'large' ? mode : 'off';
+  labelSmall.classList.toggle('hidden', labelMode !== 'small');
+  labelLarge.classList.toggle('hidden', labelMode !== 'large');
+  syncInstrumentKnob('label');
+}
+
+function restoreLabelMode(savedMode, legacySmall, legacyLarge) {
+  if (['off', 'small', 'large'].includes(savedMode)) return savedMode;
+  if (legacyLarge === 'true') return 'large';
+  if (legacySmall === 'true') return 'small';
+  return 'off';
 }
 
 function restoreRecordSize(savedSize, legacy7, legacy10) {
@@ -591,14 +646,9 @@ function applyHoleMode(mode, adapterEnabled = false) {
   centerHole.classList.toggle('large-hole', holeMode === 'large');
   jukeboxAdapter.toggleAttribute('hidden', !jukeboxAdapterEnabled);
 
-  for (const [button, enabled] of [
-    [standardHoleButton, holeMode === 'standard'],
-    [largeHoleButton, holeMode === 'large' && !jukeboxAdapterEnabled],
-    [jukeboxButton, jukeboxAdapterEnabled]
-  ]) {
-    button.classList.toggle('button-on', enabled);
-    button.setAttribute('aria-pressed', String(enabled));
-  }
+  jukeboxButton.classList.toggle('button-on', jukeboxAdapterEnabled);
+  jukeboxButton.setAttribute('aria-pressed', String(jukeboxAdapterEnabled));
+  syncInstrumentKnob('hole');
 }
 
 function restoreHoleMode(savedMode, legacyLarge) {
@@ -1241,6 +1291,7 @@ resetButton.addEventListener('click', () => {
     'turntable.hole_mode',
     'turntable.jukebox',
     'turntable.jukebox_adapter',
+    'turntable.label_mode',
     'turntable.label_s',
     'turntable.label_l'
   ].forEach(key => localStorage.removeItem(key));
@@ -1250,28 +1301,9 @@ resetButton.addEventListener('click', () => {
   updateInstrumentGuides();
   window.PekoGuides.syncPageRegistry();
 
-  // Reset spindle hole and adapter
-  if (typeof jukeboxButton !== 'undefined' && typeof centerHole !== 'undefined') {
-    applyHoleMode('standard');
-  }
-
+  applyHoleMode('standard');
+  applyLabelMode('off');
   clearLabelArt();
-
-  // Reset Label S button and state
-  if (typeof labelSmall !== 'undefined') {
-    labelSmall.classList.add('hidden');
-  }
-  if (typeof btnLabelS !== 'undefined') {
-    btnLabelS.classList.remove('button-on');
-  }
-
-  // Reset Label L button and state
-  if (typeof labelLarge !== 'undefined') {
-    labelLarge.classList.add('hidden');
-  }
-  if (typeof btnLabelL !== 'undefined') {
-    btnLabelL.classList.remove('button-on');
-  }
 
   if (toneVoice) {
     stopTone();
@@ -1280,40 +1312,11 @@ resetButton.addEventListener('click', () => {
   saveSettings();
 });
 
-for (const [button, inches] of [[btn7in, 7], [btn10in, 10], [btn12in, 12]]) {
-  button.addEventListener('click', () => {
-    applyRecordSize(inches);
-    saveSettings();
-  });
-}
-
-standardHoleButton?.addEventListener('click', () => {
-  applyHoleMode(holeMode === 'standard' ? 'off' : 'standard');
-  saveSettings();
-});
-
-largeHoleButton.addEventListener('click', () => {
-  applyHoleMode(holeMode === 'large' && !jukeboxAdapterEnabled ? 'off' : 'large');
-  saveSettings();
-});
+document.addEventListener('DOMContentLoaded', setupInstrumentKnobs, { once: true });
 
 jukeboxButton.addEventListener('click', () => {
   applyHoleMode('large', !jukeboxAdapterEnabled);
   saveSettings();
-});
-
-btnLabelS.addEventListener('click', () => {
-  labelSmall.classList.toggle('hidden');
-  btnLabelS.classList.toggle('button-on', !labelSmall.classList.contains('hidden'));
-  localStorage.setItem('turntable.label_s', !labelSmall.classList.contains('hidden'));
-});
-
-btnLabelL.addEventListener('click', () => {
-  labelLarge.classList.toggle('hidden');
-  btnLabelL.classList.toggle('button-on', !labelLarge.classList.contains('hidden'));
-  localStorage.setItem('turntable.label_l', !labelLarge.classList.contains('hidden'));
-
-  redrawTimeline();
 });
 
 btnGuides.addEventListener('click', () => {
@@ -1657,6 +1660,7 @@ function saveSettings() {
   localStorage.setItem('turntable.tone_type', toneType);
   localStorage.setItem('turntable.speed_btn', (original ? original.button : currentSpeedButton)?.id || '');
   localStorage.setItem('turntable.record_size', String(recordSize));
+  localStorage.setItem('turntable.label_mode', labelMode);
   localStorage.setItem('turntable.hole_mode', holeMode);
   localStorage.setItem('turntable.jukebox', String(holeMode === 'large'));
   localStorage.setItem('turntable.jukebox_adapter', String(jukeboxAdapterEnabled));
@@ -1747,14 +1751,11 @@ function loadSettings() {
 
   applyHoleMode(restoreHoleMode(savedHoleMode, savedJukebox), savedAdapter);
 
-  const labelSVisible = localStorage.getItem('turntable.label_s') === 'true';
-  const labelLVisible = localStorage.getItem('turntable.label_l') === 'true';
-
-  labelSmall.classList.toggle('hidden', !labelSVisible);
-  btnLabelS.classList.toggle('button-on', labelSVisible);
-
-  labelLarge.classList.toggle('hidden', !labelLVisible);
-  btnLabelL.classList.toggle('button-on', labelLVisible);
+  applyLabelMode(restoreLabelMode(
+    localStorage.getItem('turntable.label_mode'),
+    localStorage.getItem('turntable.label_s'),
+    localStorage.getItem('turntable.label_l')
+  ));
 
   const savedPanel = localStorage.getItem("turntable.panel");
   if (savedPanel) {

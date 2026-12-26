@@ -1,37 +1,94 @@
 /* Pekosoft Turntable */
 /* pekosoft.net/css/turntable.css */
 
-.record-player {
+#tool-container > .module-body.record-player {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  padding: 16px;
-}
-
-#tool-container .record-player {
-  justify-content: center;
+  align-items: stretch;
+  justify-content: flex-start;
+  min-height: 0;
   height: 100%;
-  padding: 8px;
+  padding: 0;
   overflow: auto;
 }
 
-/* Center the stationary housing and the existing, independently spinning platter. */
+/* Reserve a separate, centered viewport above the Instrument knobs. */
+#tool-container > .record-player > .turntable-display {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 1 1 auto;
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: auto;
+  container-type: size;
+  padding: 8px;
+}
+
 .turntable-stage {
   display: grid;
   place-items: center;
   position: relative;
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
   min-width: 0;
   min-height: 0;
 }
 
-#tool-container > .record-player > .turntable-stage.body-on {
+.turntable-stage.body-on {
   width: min(100cqw, calc(100cqh * 588 / 378.88));
+}
+
+#tool-container > .record-player > .turntable-instrument-knobs {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  width: 100%;
+  height: auto;
   aspect-ratio: auto;
+  border-top: 4px solid var(--grey1);
+  padding: 8px 4px;
+  text-align: center;
+}
+
+.turntable-instrument-knobs .knob-control {
+  width: clamp(var(--size2), 7cqw, 64px);
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.turntable-instrument-knobs .knob-control::before {
+  clip-path: none;
+}
+
+.turntable-instrument-knobs .controls-knob {
+  min-width: 0;
+}
+
+.turntable-knob-value {
+  color: var(--white);
+  font-size: 0.85em;
 }
 
 @media (max-width: 799px) {
-  #tool-container:not(.module-maximized) > .record-player > .turntable-stage.body-on {
+  #tool-container:not(.module-maximized) > .module-body.record-player > .turntable-display {
+    flex: 0 0 auto;
+    container-type: inline-size;
+    height: auto;
+    aspect-ratio: auto;
+  }
+
+  #tool-container:not(.module-maximized) > .module-body.record-player > .turntable-instrument-knobs {
+    height: auto;
+    aspect-ratio: auto;
+  }
+
+  #tool-container:not(.module-maximized) .turntable-stage {
     width: 100cqw;
+    height: 100cqw;
   }
 }
 
@@ -122,21 +179,21 @@
   --record-size: calc(100% * 10 / 12);
 }
 
-#tool-container .record-player {
+.turntable-display {
   --diameter-ruler-top: 24px;
   --diameter-ruler-left: 40px;
   position: relative;
 }
 
-#tool-container .record-player:has(> .diameter-guides:not([hidden])) {
+#tool-container .turntable-display:has(> .diameter-guides:not([hidden])) {
   padding: 12px;
 }
 
-#tool-container .record-player:has(> .diameter-guides.show-rulers:not([hidden])) {
+#tool-container .turntable-display:has(> .diameter-guides.show-rulers:not([hidden])) {
   padding: calc(var(--diameter-ruler-top) + 12px) 12px 12px calc(var(--diameter-ruler-left) + 12px);
 }
 
-#tool-container > .module-body.record-player > .diameter-guides {
+#tool-container .turntable-display > .diameter-guides {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -151,7 +208,7 @@
   display: none;
 }
 
-#tool-container .record-player .diameter-guides.bright-guides {
+#tool-container .turntable-display .diameter-guides.bright-guides {
   color: var(--white);
 }
 

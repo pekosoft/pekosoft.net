@@ -2,12 +2,12 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const { normalizeSong } = require('../js/metronome_playlist.js');
+const { normalizeSong,parseDuration,formatDuration,SongDurationClock } = require('../js/metronome_playlist.js');
 const source = fs.readFileSync(require.resolve('../js/metronome.js'), 'utf8');
 
 test('Song normalization retains only playable rhythm settings', () => {
   assert.deepEqual(normalizeSong({id:'a',name:' Song ',bpm:75.1234,signature:'7/8',beat:'sticks',accent:false,mutedBeats:[6,6,-1,1,7,'2']}), {
-    id:'a',name:'Song',bpm:75.123,signature:'7/8',beat:'sticks',accent:false,mutedBeats:[1,6]
+    id:'a',name:'Song',bpm:75.123,signature:'7/8',beat:'sticks',accent:false,durationSeconds:0,mutedBeats:[1,6]
   });
   for (const data of [{bpm:0},{bpm:321},{signature:'63/8'},{beat:'unavailable'}]) {
     assert.equal(normalizeSong({bpm:75,signature:'4/4',beat:'click',...data}),null);
@@ -32,4 +32,34 @@ test('Recalling a song preserves the user volume and sound and recalls all rhyth
   assert.deepEqual(calls,['stop','bend',['bpm',125.125,false],'save']);
   ctx.recallMetronomeRhythm(song,true);
   assert.equal(calls.at(-1),'start');
+});
+
+test('Song durations migrate to manual and accept safe seconds or minutes:seconds', () => {
+  const base={bpm:120,signature:'4/4',beat:'click'};
+  assert.equal(normalizeSong(base).durationSeconds,0);
+  assert.equal(normalizeSong({...base,durationSeconds:225}).durationSeconds,225);
+  assert.equal(normalizeSong({...base,durationSeconds:-1}).durationSeconds,0);
+  assert.equal(parseDuration('3:45'),225);
+  assert.equal(parseDuration('225'),225);
+  assert.equal(parseDuration('1:02:03'),3723);
+  assert.equal(parseDuration(''),0);
+  for (const value of ['3:99','-3','1.5','abc','25:00:00']) assert.equal(parseDuration(value),null);
+  assert.equal(formatDuration(225),'3:45');
+});
+
+test('Song duration uses only elapsed audio-clock time and resets on manual selection or Stop', () => {
+  const clock=new SongDurationClock();
+  clock.start('one',10);
+  assert.equal(clock.deadline(5),15);
+  assert.equal(clock.deadline(0),Infinity);
+  clock.pause(12);
+  assert.equal(clock.elapsed,2);
+  assert.equal(clock.deadline(5),Infinity);
+  clock.start('one',30);
+  assert.equal(clock.deadline(5),33);
+  clock.start('two',32);
+  assert.equal(clock.deadline(5),37);
+  clock.reset('two');
+  assert.equal(clock.elapsed,0);
+  assert.equal(clock.deadline(5),Infinity);
 });

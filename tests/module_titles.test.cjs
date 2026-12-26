@@ -34,7 +34,7 @@ const tabGroups = [
     ['panel-meta-button', 'Meta'], ['panel-input-button', 'Input'], ['panel-playlist-button', 'Playlist']
   ] },
   { file: 'tools\\metronome.php', module: 'panel', title: 'Panel', tabs: [
-    ['panel-beats-button', 'Beats'], ['panel-tempi-button', 'Italian Tempi']
+    ['panel-beats-button', 'Beats'], ['panel-tempi-button', 'Italian Tempi'], ['panel-playlist-button', 'Playlist']
   ] },
   { file: 'tools\\icons.php', module: 'panel', title: 'Panel', tabs: [
     ['panel-current-button', 'Current'], ['panel-all-button', 'All']

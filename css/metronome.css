@@ -187,7 +187,7 @@
 
 /* Use the shared playlist grid with compact song columns. */
 .metronome-playlist-data {
-  min-width: 480px;
+  min-width: 572px;
 }
 
 .metronome-playlist-data.table-grid {
@@ -198,7 +198,7 @@
   width: 156px;
 }
 
-.metronome-playlist-data .metronome-song-title {
+.metronome-playlist-data :is(.metronome-song-title, .metronome-song-duration) {
   width: 100%;
   min-width: 0;
   max-width: 100%;
@@ -212,5 +212,9 @@
 }
 
 .metronome-playlist-data.table-grid .metronome-song-title {
+  text-align: center;
+}
+
+.metronome-playlist-data .metronome-song-duration {
   text-align: center;
 }

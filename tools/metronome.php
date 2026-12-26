@@ -329,13 +329,14 @@
             <th scope="col" class="recording-col-name" data-column-fill data-column-icon="text" title="Song title">Title</th>
             <th scope="col" data-column-base-width="88" data-column-icon="1_4" title="Beats Per Minute">BPM</th>
             <th scope="col" data-column-base-width="112" data-column-icon="beat_signature" title="Time signature">Signature</th>
+            <th scope="col" data-column-base-width="112" data-column-icon="clock" title="Song duration">Duration</th>
             <th scope="col" data-column-base-width="92" data-column-default-hidden data-column-icon="beat" title="Beat sound">Beat</th>
             <th scope="col" data-column-base-width="88" data-column-default-hidden data-column-icon="beat_accent" title="Accent setting">Accent</th>
             <th scope="col" data-column-base-width="88" data-column-default-hidden data-column-icon="sound" title="Muted beat numbers">Muted</th>
             <th scope="col" data-compact-column data-column-icon="delete"><span class="compact-column-label">Remove</span></th>
           </tr></thead>
           <tbody id="metronome-playlist-items"></tbody>
-          <tfoot><tr><td colspan="9">Songs: <span id="metronome-playlist-count">0</span></td></tr></tfoot>
+          <tfoot><tr><td colspan="10">Songs: <span id="metronome-playlist-count">0</span></td></tr></tfoot>
         </table>
       </div>
     </div>
@@ -377,6 +378,10 @@
             <use href="/icons.svg#italy" />
           </svg>
           <span class="button-text">Tempi</span>
+        </button>
+        <button id="panel-playlist-button" class="square" title="Playlist summary" data-module-tab="Playlist">
+          <svg class="icons" aria-hidden="true"><use href="/icons.svg#view_list" /></svg>
+          <span class="button-text">Playlist</span>
         </button>
       </div>
       <textarea id="metronome-text" placeholder="Metronome data will appear here. Each line format: {timestamp} BPM: {bpm} | Beat: {beat} | Note duration: {interval}"></textarea>

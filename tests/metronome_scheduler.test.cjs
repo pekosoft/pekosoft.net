@@ -73,3 +73,17 @@ test('A recalled Playlist rhythm starts at beat one without discarding existing 
   assert.equal(ctx.beatHistory.length,3);
   assert.equal(ctx.playlistDownbeat,false);
 });
+
+test('Lookahead does not schedule a click at or beyond the duration boundary and advances just once', () => {
+  const {at,ctx,clicks,timers}=fixture(120);
+  let advanced=0;
+  ctx.metronomePlaylistTransport={
+    deadline:()=>0.51,
+    advanceIfDue(now) { if(now<0.51) return false; advanced++; ctx.isPlaying=false; return true; }
+  };
+  at(0);at(.45);
+  assert.equal(clicks.length,2);
+  // Deadline may fall just after the second click but before the next one.
+  at(.49);assert.equal(clicks.length,2);
+  at(.51);assert.equal(advanced,1);assert.equal(timers.size,0);
+});

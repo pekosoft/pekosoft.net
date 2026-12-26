@@ -5,6 +5,43 @@
   const signatures = { '2/4': 2, '3/4': 3, '4/4': 4, '5/4': 5, '6/8': 6, '7/8': 7, '9/8': 9 };
   const beats = ['click', 'kick', 'hat', 'sticks', 'sine', 'square', 'sawtooth', 'triangle', 'piano'];
 
+  const MAX_DURATION = 24 * 60 * 60;
+
+  function parseDuration(value) {
+    const input = String(value ?? '').trim();
+    if (!input || input === '—') return 0;
+    if (!/^\d+(?::\d{1,2}){0,2}$/.test(input)) return null;
+    const parts = input.split(':').map(Number);
+    if (parts.slice(1).some(n => n >= 60)) return null;
+    const seconds = parts.reduce((total, n) => total * 60 + n, 0);
+    return Number.isSafeInteger(seconds) && seconds <= MAX_DURATION ? seconds : null;
+  }
+
+  function formatDuration(seconds) {
+    if (!seconds) return '';
+    const minutes = Math.floor(seconds / 60);
+    const remainder = String(seconds % 60).padStart(2, '0');
+    return minutes + ':' + remainder;
+  }
+
+  class SongDurationClock {
+    constructor() { this.reset(); }
+    reset(id = null) { this.id = id; this.elapsed = 0; this.startedAt = null; }
+    start(id, now) {
+      if (id !== this.id) this.reset(id);
+      if (id && this.startedAt === null) this.startedAt = now;
+    }
+    pause(now) {
+      if (this.startedAt === null) return;
+      this.elapsed += Math.max(0, now - this.startedAt);
+      this.startedAt = null;
+    }
+    deadline(duration) {
+      return this.startedAt === null || !duration ? Infinity
+        : this.startedAt + Math.max(0, duration - this.elapsed);
+    }
+  }
+
   function normalizeSong(raw, index = 0) {
     if (!raw || typeof raw !== 'object') return null;
     const bpm = Number(raw.bpm);
@@ -18,13 +55,14 @@
       signature,
       beat: raw.beat,
       accent: raw.accent !== false,
+      durationSeconds: Number.isInteger(raw.durationSeconds) && raw.durationSeconds >= 0 && raw.durationSeconds <= MAX_DURATION ? raw.durationSeconds : 0,
       mutedBeats: [...new Set(Array.isArray(raw.mutedBeats) ? raw.mutedBeats.filter(
         n => Number.isInteger(n) && n >= 0 && n < signatures[signature]) : [])].sort((a, b) => a - b)
     };
   }
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { normalizeSong };
+    module.exports = { normalizeSong, parseDuration, formatDuration, SongDurationClock };
     return;
   }
 
@@ -38,6 +76,7 @@
     const fileInput = get('playlist-file-input');
     const show = message => window.PekoStatus?.show(message);
     let songs = [], selected = null, failed = false;
+    const songClock = new SongDurationClock();
     const store = new window.RecordingPlaylistStore('metronome.playlist', normalizeSong,
       () => show('Could not save or read the Metronome Playlist.'));
     try {
@@ -53,11 +92,17 @@
     const selectedIndex = () => songs.findIndex(song => song.id === selected);
     const selectedSong = () => songs[selectedIndex()];
     const tempoButton = get('toggle-play-button');
-    function playingSong(song) {
-      if (!song || !isPlaying || song.id !== selected) return false;
+    function matchesRhythm(song) {
+      if (!song || song.id !== selected) return false;
       const rhythm = captureMetronomeRhythm();
       return ['bpm', 'signature', 'beat', 'accent'].every(key => rhythm[key] === song[key]) &&
         JSON.stringify(rhythm.mutedBeats) === JSON.stringify(song.mutedBeats);
+    }
+
+    function playingSong(song) { return isPlaying && matchesRhythm(song); }
+
+    function updatePlaylistPanel() {
+      if (showPanelPlaylist) renderPanelView();
     }
 
     function updateButtons() {
@@ -86,6 +131,7 @@
       const song = songs.find(item => item.id === id);
       if (!song) return;
       selected = id;
+      songClock.reset(id);
       store.saveSelection({ id });
       for (const row of body.rows) {
         row.classList.toggle('table-row-selected', row.dataset.songId === id);
@@ -93,16 +139,17 @@
       }
       if (load) recallMetronomeRhythm(song, play);
       updateButtons();
+      updatePlaylistPanel();
     }
 
     function save(next, preserveOrder = false, rerender = true) {
       if (failed) return false;
       const success = store.save(next, { preserveOrder });
       songs = next;
-      if (!songs.some(song => song.id === selected)) selected = null;
+      if (!songs.some(song => song.id === selected)) { selected = null; songClock.reset(); }
       store.saveSelection({ id: selected });
       if (rerender) render();
-      else updateButtons();
+      else { updateButtons(); updatePlaylistPanel(); }
       return success;
     }
 
@@ -176,18 +223,48 @@
           const next = songs.map(item => item.id === song.id ? { ...item, name } : item);
           if (save(next, false, false)) show('Song title saved.');
         });
+        const durationCell = cell('', 'metronome-duration-cell');
+        const duration = document.createElement('input');
+        duration.type = 'text';
+        duration.className = 'metronome-song-duration';
+        duration.inputMode = 'text';
+        duration.placeholder = '—';
+        duration.value = formatDuration(song.durationSeconds);
+        duration.setAttribute('aria-label', 'Song duration ' + (index + 1) + ' (minutes:seconds)');
+        duration.addEventListener('click', event => event.stopPropagation());
+        duration.addEventListener('keydown', event => {
+          if (event.key === 'Enter') { event.preventDefault(); duration.blur(); }
+        });
+        duration.addEventListener('change', () => {
+          const current = songs.find(item => item.id === song.id);
+          if (!current) return;
+          const seconds = parseDuration(duration.value);
+          if (seconds === null) {
+            duration.value = formatDuration(current.durationSeconds);
+            show('Enter a duration in minutes:seconds, or leave blank for manual advance.');
+            return;
+          }
+          duration.value = formatDuration(seconds);
+          if (seconds !== current.durationSeconds &&
+              save(songs.map(item => item.id === song.id ? { ...item, durationSeconds: seconds } : item), false, false)) {
+            show('Song duration saved.');
+          }
+        });
+        durationCell.append(duration);
         titleCell.append(title);
         row.append(
           cell(index + 1, 'recording-col-index'),
           action('Play song', 'play', () => {
             const current = songs.find(item => item.id === song.id);
             if (playingSong(current)) stopMetronome();
+            else if (matchesRhythm(current)) startMetronome();
             else select(song.id, true, true);
             updateButtons();
           }, true),
           titleCell,
           cell(song.bpm.toFixed(3)),
           cell(song.signature),
+          durationCell,
           cell(displayBeat(song.beat)),
           cell(song.accent ? 'On' : 'Off'),
           cell(song.mutedBeats.length ? song.mutedBeats.map(n => n + 1).join(', ') : 'Off'),
@@ -208,6 +285,7 @@
       }));
       get('metronome-playlist-count').textContent = String(songs.length);
       updateButtons();
+      updatePlaylistPanel();
     }
 
     function addSong() {
@@ -215,6 +293,8 @@
         name: 'Song ' + (songs.length + 1), id: window.RecordingPlaylistStore.newId() });
       if (!entry) return;
       selected = entry.id;
+      songClock.reset(entry.id);
+      if (isPlaying) songClock.start(entry.id, audioContext.currentTime);
       if (save([...songs, entry])) show('Added to Playlist.');
       const title = [...body.rows].find(row => row.dataset.songId === entry.id)?.querySelector('input');
       title?.focus();
@@ -234,6 +314,33 @@
       const other = index < 0 ? (direction < 0 ? songs.length - 1 : 0) : index + direction;
       if (songs[other]) select(songs[other].id);
     }
+
+    globalThis.metronomePlaylistTransport = {
+      start(now) { songClock.start(selected, now); },
+      pause(now) { songClock.pause(now); },
+      reset() { songClock.reset(selected); },
+      deadline() { return songClock.deadline(selectedSong()?.durationSeconds); },
+      advanceIfDue(now) {
+        if (now < this.deadline()) return false;
+        const next = songs[selectedIndex() + 1];
+        if (next) select(next.id, true, true);
+        else {
+          stopMetronome();
+          songClock.reset(selected);
+          updateButtons();
+          show('Playlist completed.');
+        }
+        return true;
+      },
+      summary() {
+        if (!songs.length) return 'No songs in Playlist.';
+        const total = songs.reduce((sum, song) => sum + song.durationSeconds, 0);
+        const untimed = songs.filter(song => !song.durationSeconds).length;
+        const list = songs.map((song, index) =>
+          `${song.id === selected ? '>' : ' '} ${index + 1}. ${song.name} | BPM: ${song.bpm.toFixed(3)} | Signature: ${song.signature} | Duration: ${formatDuration(song.durationSeconds) || 'Manual'}`);
+        return [`Songs: ${songs.length} | Timed duration: ${formatDuration(total) || '0:00'}${untimed ? ` | Untimed: ${untimed}` : ''}`, '', ...list].join('\n');
+      }
+    };
 
     function clearSongs() {
       if (save([])) show('Playlist cleared.');
@@ -294,7 +401,7 @@
 
     if (!failed) store.watch(() => body.contains(document.activeElement) && document.activeElement?.tagName === 'INPUT', entries => {
       songs = entries;
-      if (!selectedSong()) selected = null;
+      if (!selectedSong()) { selected = null; songClock.reset(); }
       render();
     });
     new MutationObserver(updateButtons).observe(tempoButton, { attributes: true, attributeFilter: ['class'] });

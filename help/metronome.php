@@ -341,7 +341,12 @@
 
 <div class="feature-row module">
   <svg class="standard-image-help"><use href="/icons.svg#view_list"></use></svg>
-  <div class="justify"><h1>Playlist <span class="object">module</span></h1>Keep an ordered list of songs for rehearsal or performance. Each song stores its BPM, time signature, beat sound, Accent setting and muted beats. Title, BPM and Signature are shown first. Use More to show the other columns. Select a row to recall the rhythm without starting playback when stopped. Selecting another song during playback starts the new rhythm on beat one. Edit the title directly in the list. Songs are stored locally in this browser. The last selected song is restored without starting playback when the page is reopened.</div>
+  <div class="justify"><h1>Playlist <span class="object">module</span></h1>Keep an ordered list of songs for rehearsal or performance. Each song stores its BPM, time signature, beat sound, Accent setting and muted beats. Title, BPM, Signature and Duration are shown first. Use More to show the other columns. Select a row to recall the rhythm without starting playback when stopped. Selecting another song during playback starts the new rhythm on beat one. Edit the title and duration directly in the list. Timed songs advance to the next song when their duration expires. The last timed song stops at the end. Leave Duration blank for manual advance. Pause retains elapsed time and Stop resets it. Songs are stored locally in this browser. The last selected song is restored without starting playback when the page is reopened.</div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#clock"></use></svg>
+  <div class="justify"><h1>Duration <span class="object">field</span></h1>Enter minutes and seconds, such as 3:45, or a whole number of seconds. Leave the field blank to play until manually changing songs. The duration follows actual playback time, excluding pauses. <span class="default">Default: manual.</span></div>
 </div>
 
 <div class="feature-row border">
@@ -351,7 +356,7 @@
 
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#play"></use></svg>
-  <div class="justify"><h1>Play song <span class="object">button</span></h1>Starts the saved rhythm on beat one. Press again to pause.</div>
+  <div class="justify"><h1>Play song <span class="object">button</span></h1>Starts the saved rhythm on beat one. Press again to pause. Play resumes the remaining duration of a paused song.</div>
 </div>
 
 <div class="feature-row border">
@@ -376,7 +381,7 @@
 
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#check"></use></svg>
-  <div class="justify"><h1>Update <span class="object">button</span></h1>Replaces the selected song’s saved rhythm with the current Metronome settings, keeping its title.</div>
+  <div class="justify"><h1>Update <span class="object">button</span></h1>Replaces the selected song’s saved rhythm with the current Metronome settings, keeping its title and duration.</div>
 </div>
 
 <div class="feature-row border">
@@ -407,6 +412,11 @@
     <h1>Panel <span class="object">module</span></h1>
     Select Beats or Tempi in the Panel tabs to switch between beat history and the Italian tempi list. Beat history includes timestamp, beat number, BPM and interval in ms. Next selects the next tab.
   </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#view_list"></use></svg>
+  <div class="justify"><h1>Playlist <span class="object">button</span></h1>Shows a text summary of the ordered songs, tempo, time signature, duration and total timed duration in Panel. The Playlist module remains available for editing.</div>
 </div>
 
 <div class="feature-row border">

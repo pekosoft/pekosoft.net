@@ -26,6 +26,7 @@ const metronomeText = document.getElementById('metronome-text');
 const copyButton = document.getElementById("copy-button");
 const panelBeatsButton = document.getElementById("panel-beats-button");
 const panelTempiButton = document.getElementById("panel-tempi-button");
+const panelPlaylistButton = document.getElementById("panel-playlist-button");
 const btnGuides = document.getElementById("guides-button");
 const rulersButton = document.getElementById("rulers-button");
 const playheadButton = document.getElementById('toggle-playhead-button');
@@ -65,6 +66,7 @@ let showBaseSignature = true;
 let showMetronomeWeight = true;
 let emulatePendulum = true;
 let showPanelTempi = false;
+let showPanelPlaylist = false;
 let mutedBeatIndexes = new Set();
 let beatsPanelText = '';
 let pendulumDirection = -30;
@@ -527,11 +529,12 @@ function updateToggleButtons() {
     baseEmulateButton.setAttribute('aria-pressed', String(emulatePendulum));
   }
   if (panelBeatsButton) {
-    panelBeatsButton.classList.toggle('button-on', !showPanelTempi);
+    panelBeatsButton.classList.toggle('button-on', !showPanelTempi && !showPanelPlaylist);
   }
   if (panelTempiButton) {
     panelTempiButton.classList.toggle('button-on', showPanelTempi);
   }
+  if (panelPlaylistButton) panelPlaylistButton.classList.toggle('button-on', showPanelPlaylist);
   if (toggleAccentButton) {
     toggleAccentButton.classList.toggle('button-on', accentOn);
   }
@@ -542,7 +545,9 @@ function updateToggleButtons() {
 function renderPanelView() {
   if (!metronomeText) return;
 
-  if (showPanelTempi) {
+  if (showPanelPlaylist) {
+    metronomeText.value = globalThis.metronomePlaylistTransport?.summary() || "No songs in Playlist.";
+  } else if (showPanelTempi) {
     metronomeText.value = buildTempiListText();
     metronomeText.scrollTop = 0;
   } else {
@@ -689,7 +694,7 @@ function tick(time, interval, bpm) {
   const logMessage = `[${timeString}] Beat: ${beatCount} | BPM: ${bpm.toFixed(3)} | Interval: ${durationMs.toFixed(3)} ms`;
   beatsPanelText += logMessage + "\n";
 
-  if (!showPanelTempi) {
+  if (!showPanelTempi && !showPanelPlaylist) {
     renderPanelView();
   }
 
@@ -720,6 +725,8 @@ function playMetronome() {
     const bpm = getValidatedBPM() ?? lastValidBPM;
     const interval = 60 / bpm;
     const now = audioContext.currentTime;
+    if (globalThis.metronomePlaylistTransport?.advanceIfDue(now)) return;
+    const boundary = globalThis.metronomePlaylistTransport?.deadline() ?? Infinity;
     const earliest = now + METRONOME_MIN_LEAD;
     if (nextTickTime === 0) {
       nextTickTime = earliest;
@@ -736,7 +743,7 @@ function playMetronome() {
       beatInBar += missed;
       if (missed % 2) pendulumDirection *= -1;
     }
-    if (nextTickTime < now + METRONOME_LOOKAHEAD) {
+    if (nextTickTime < now + METRONOME_LOOKAHEAD && Math.max(nextTickTime, earliest) < boundary) {
       const time = Math.max(nextTickTime, earliest);
       nextTickTime += interval;
       tick(time, interval, bpm);
@@ -755,6 +762,7 @@ window.addEventListener('pagehide', () => {
 });
 
 function stopMetronome() {
+  if (isPlaying) globalThis.metronomePlaylistTransport?.pause(audioContext.currentTime);
   clearTimeout(metronomeTimer);
   metronomeTimer = null;
   isPlaying = false;
@@ -785,6 +793,7 @@ function stopMetronome() {
 }
 
 function clearBeatSessionData() {
+  globalThis.metronomePlaylistTransport?.reset();
   playlistDownbeat = false;
   beatsPanelText = "";
   beatHistory = [];
@@ -825,6 +834,7 @@ async function startMetronome() {
   }
   if (isPlaying || request !== startRequest) return;
   isPlaying = true;
+  globalThis.metronomePlaylistTransport?.start(audioContext.currentTime + METRONOME_MIN_LEAD);
   togglePlayButton.classList.add("button-on");
   updateMetersSourceBridge();
   playMetronome();
@@ -1118,6 +1128,11 @@ function loadSettings() {
   if (savedShowPanelTempi !== null) {
     showPanelTempi = JSON.parse(savedShowPanelTempi);
   }
+  const savedPanelView = localStorage.getItem('metronome.panel_view');
+  if (['beats', 'tempi', 'playlist'].includes(savedPanelView)) {
+    showPanelPlaylist = savedPanelView === 'playlist';
+    showPanelTempi = savedPanelView === 'tempi';
+  }
   if (savedAccent !== null) {
     accentOn = JSON.parse(savedAccent);
   }
@@ -1265,23 +1280,19 @@ if (signatureSelect) {
   });
 }
 
-if (panelBeatsButton) {
-  panelBeatsButton.addEventListener('click', () => {
-    showPanelTempi = false;
-    localStorage.setItem('metronome.show_panel_tempi', JSON.stringify(showPanelTempi));
-    updateToggleButtons();
-    renderPanelView();
-  });
+function setMetronomePanelView(mode) {
+  showPanelTempi = mode === 'tempi';
+  showPanelPlaylist = mode === 'playlist';
+  localStorage.setItem('metronome.show_panel_tempi', JSON.stringify(showPanelTempi));
+  localStorage.setItem('metronome.panel_view', mode);
+  updateToggleButtons();
+  metronomeText.scrollTop = 0;
+  renderPanelView();
 }
 
-if (panelTempiButton) {
-  panelTempiButton.addEventListener('click', () => {
-    showPanelTempi = true;
-    localStorage.setItem('metronome.show_panel_tempi', JSON.stringify(showPanelTempi));
-    updateToggleButtons();
-    renderPanelView();
-  });
-}
+panelBeatsButton?.addEventListener('click', () => setMetronomePanelView('beats'));
+panelTempiButton?.addEventListener('click', () => setMetronomePanelView('tempi'));
+panelPlaylistButton?.addEventListener('click', () => setMetronomePanelView('playlist'));
 
 if (stopButton) {
   stopButton.addEventListener('click', () => {
@@ -1319,6 +1330,7 @@ resetButton.addEventListener('click', () => {
   localStorage.removeItem('metronome.show_base_tempi');
   localStorage.removeItem('metronome.show_base_signature');
   localStorage.removeItem('metronome.show_panel_tempi');
+  localStorage.removeItem('metronome.panel_view');
   localStorage.removeItem('metronome.signature');
   localStorage.removeItem('metronome.accent_on');
   localStorage.removeItem('metronome.muted_beats');
@@ -1341,6 +1353,7 @@ resetButton.addEventListener('click', () => {
   showMetronomeWeight = true;
   emulatePendulum = true;
   showPanelTempi = false;
+  showPanelPlaylist = false;
   showTimelinePlayhead = true;
   followTimeline = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   mutedBeatIndexes = new Set();

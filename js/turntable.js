@@ -33,6 +33,23 @@ const labelImport = document.getElementById('turntable-label-import');
 const labelClear = document.getElementById('turntable-label-clear');
 const instrumentGuides = document.getElementById('instrument-guides');
 const platterWrapper = turntable.closest('.turntable-wrapper');
+const turntableStage = platterWrapper.closest('.turntable-stage');
+const turntableBody = document.getElementById('turntable-body');
+const turntableBodyButton = document.getElementById('instrument-turntable-button');
+
+function setTurntableBody(enabled, persist = true) {
+  turntableStage.classList.toggle('body-on', enabled);
+  turntableBody.toggleAttribute('hidden', !enabled);
+  turntableBodyButton.classList.toggle('button-on', enabled);
+  turntableBodyButton.setAttribute('aria-pressed', String(enabled));
+  if (persist) localStorage.setItem('turntable.instrument_body', String(enabled));
+  drawDiameterGuides();
+}
+
+turntableBodyButton.addEventListener('click', () => {
+  setTurntableBody(turntableBodyButton.getAttribute('aria-pressed') !== 'true');
+});
+
 const instrumentDisplay = [
   ['guides', () => false, 'pekosoft:guides-global-change'],
   ['rulers', window.PekoRulers.getGlobal, 'pekosoft:rulers-global-change'],
@@ -207,6 +224,7 @@ for (const { key, button, event } of instrumentDisplay) {
   });
   window.addEventListener(event, updateInstrumentGuides);
 }
+setTurntableBody(localStorage.getItem('turntable.instrument_body') === 'true', false);
 updateInstrumentGuides();
 if (typeof ResizeObserver === 'function') {
   const guideResize = new ResizeObserver(drawDiameterGuides);
@@ -1189,6 +1207,7 @@ resetButton.addEventListener('click', () => {
     'turntable.rulers',
     'turntable.instrument_rulers',
     'turntable.instrument_bright',
+    'turntable.instrument_body',
     'turntable.hole_mode',
     'turntable.jukebox',
     'turntable.label_s',
@@ -1196,6 +1215,7 @@ resetButton.addEventListener('click', () => {
   ].forEach(key => localStorage.removeItem(key));
   turntableTimelineRulers?.setVisible(true, false);
   localStorage.setItem('turntable.instrument_guides', 'false');
+  setTurntableBody(false, false);
   updateInstrumentGuides();
   window.PekoGuides.syncPageRegistry();
 

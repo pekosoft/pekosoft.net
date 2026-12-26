@@ -19,6 +19,14 @@
 </div>
 
 <div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#turntable"></use></svg>
+  <div class="justify">
+    <h1>Turntable <span class="object">button</span></h1>
+    Toggles a stationary turntable body and tonearm around the centered platter. Does not affect rotation, scratching or the sound. <span class="default">Default: off.</span>
+  </div>
+</div>
+
+<div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#guides"></use></svg>
   <div class="justify">
     <h1>Instrument guides <span class="object">button</span></h1>

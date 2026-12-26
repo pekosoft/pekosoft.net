@@ -15,6 +15,45 @@
   overflow: auto;
 }
 
+/* Center the stationary housing and the existing, independently spinning platter. */
+.turntable-stage {
+  display: grid;
+  place-items: center;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+#tool-container > .record-player > .turntable-stage.body-on {
+  width: min(100cqw, calc(100cqh * 588 / 378.88));
+  aspect-ratio: auto;
+}
+
+@media (max-width: 799px) {
+  #tool-container:not(.module-maximized) > .record-player > .turntable-stage.body-on {
+    width: 100cqw;
+  }
+}
+
+.turntable-body {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 100%;
+  height: auto;
+  transform: translate(-50%, -50%);
+  fill: var(--grey1);
+  pointer-events: none;
+}
+
+.turntable-body[hidden] {
+  display: none;
+}
+
+.turntable-stage.body-on .turntable-wrapper {
+  /* Leave a gap inside the icon-derived cutout, and room for the tonearm. */
+  width: calc(100% * 302 / 588);
+}
+
 .turntable {
   width: 100%;
   aspect-ratio: 1 / 1;
@@ -105,6 +144,7 @@
   width: 100%;
   height: 100%;
   color: var(--grey1);
+  z-index: 1;
   pointer-events: none;
   user-select: none;
 }
@@ -155,7 +195,7 @@
   transform: translateZ(0);
   will-change: transform;
   contain: layout paint;
-  z-index: 1;
+  z-index: 2;
   overflow: hidden;
   border-radius: 50%;
   position: relative;

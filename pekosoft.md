@@ -522,6 +522,7 @@ so typing, dragging, double-click reset and saved values stay in sync.
 - Use the shared `circular-instrument` module-body class for a single circular instrument. It fits a square into the module's available content width and height with standard margins, including when maximized.
 - On phones, a non-maximized circular instrument fills the module width and the module grows to contain it. Do not add tool-specific diameter caps or viewport-based maximize calculations.
 - Visualizer's All mode keeps smaller meters so several can be shown together. Its Single mode uses the shared circular sizing.
+- Turntable Instrument has a Turntable footer toggle for an optional stationary, icon-derived housing and tonearm using `--grey1`. The platter must remain centered in the Instrument's available area with or without the housing. Scale the housing and platter together to fit the available space. The housing never rotates, receives scratching input or changes playback. The toggle is off by default and persisted locally.
 - Clock's Instrument has separate Clock, Calendar, Timer and Countdown tabs in its uppermost tab section. Timer and Countdown continue running when another tab is selected. Fit Clock and Calendar to the available Instrument space while retaining their date and time labels.
 - The calendar uses equally sized squares for week numbers and dates, with a spacer between the week-number column and the dates.
 

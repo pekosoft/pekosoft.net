@@ -21,18 +21,25 @@
   <div id="tool-container" class="container">
     <div class="module-body standard record-player circular-instrument border no-swipe">
       <svg id="instrument-guides" class="diameter-guides" aria-hidden="true" focusable="false" hidden></svg>
-      <div class="turntable-wrapper">
-        <div class="turntable">
-          <div class="rotation-line"></div>
-          <canvas id="turntable-label-art" width="1" height="1" aria-hidden="true" hidden></canvas>
-        </div>
-        <div class="diameter-overlay record-diameters">
-          <div class="center-hole"></div>
-          <div class="label-overlay label-small hidden"></div>
-          <div class="label-overlay label-large hidden"></div>
-          <div class="diameter-ring ring-7 hidden"></div>
-          <div class="diameter-ring ring-10 hidden"></div>
-          <div class="diameter-ring ring-12 hidden"></div>
+      <div class="turntable-stage">
+        <svg id="turntable-body" class="turntable-body" viewBox="0 66.56 588 378.88" aria-hidden="true" focusable="false" hidden>
+          <path fill-rule="evenodd" d="M0 66.56H588V445.44H0Z
+            M294 97a159 159 0 1 0 0 318a159 159 0 1 0 0-318Z
+            M516.32 183.804v184.836h10.24v40.96h-30.72v-40.96h10.24V183.804c-23.007-2.577-40.96-21.868-40.96-45.564 0-25.449 20.631-46.08 46.08-46.08s46.08 20.631 46.08 46.08c0 23.696-17.953 42.986-40.96 45.564Z"/>
+        </svg>
+        <div class="turntable-wrapper">
+          <div class="turntable">
+            <div class="rotation-line"></div>
+            <canvas id="turntable-label-art" width="1" height="1" aria-hidden="true" hidden></canvas>
+          </div>
+          <div class="diameter-overlay record-diameters">
+            <div class="center-hole"></div>
+            <div class="label-overlay label-small hidden"></div>
+            <div class="label-overlay label-large hidden"></div>
+            <div class="diameter-ring ring-7 hidden"></div>
+            <div class="diameter-ring ring-10 hidden"></div>
+            <div class="diameter-ring ring-12 hidden"></div>
+          </div>
         </div>
       </div>
 
@@ -118,6 +125,10 @@
       </div>
     </div>
     <div class="module-footer wrapper colored">
+      <button id="instrument-turntable-button" class="square" type="button" title="Toggle turntable body" aria-pressed="false">
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#turntable" /></svg>
+        <span class="button-text">Turntable</span>
+      </button>
       <button id="instrument-guides-button" data-help-entry="Instrument guides" class="square" type="button" title="Toggle guides" aria-pressed="false">
         <svg class="icons" aria-hidden="true"><use href="/icons.svg#guides" /></svg>
         <span class="button-text">Guides</span>

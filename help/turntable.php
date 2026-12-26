@@ -124,7 +124,16 @@
   </svg>
   <div class="justify">
     <h1>Standard <span class="object">button</span></h1>
-    Toggles the standard spindle hole. Selecting Standard turns off Jukebox. Pressing the active Standard button hides the hole. <span class="default">Default: on.</span>
+    Toggles the standard spindle hole. Selecting Standard replaces the large hole or adapter. Pressing the active Standard button hides the hole. <span class="default">Default: on.</span>
+  </div>
+</div>
+
+<div class="feature-row border"><svg class="standard-image-help">
+    <use href="/icons.svg#large_hole"></use>
+  </svg>
+  <div class="justify">
+    <h1>Large <span class="object">button</span></h1>
+    Toggles the large spindle hole commonly used on 7″ singles. Selecting Large removes the adapter if one is fitted. <span class="default">Default: off.</span>
   </div>
 </div>
 
@@ -133,7 +142,7 @@
   </svg>
   <div class="justify">
     <h1>Jukebox <span class="object">button</span></h1>
-    Toggles large spindle hole. These are used mainly for jukebox releases on 7" records. Selecting Jukebox replaces the standard spindle hole. <span class="default">Default: off.</span>
+    Fits a three-armed adapter into the large spindle hole. The adapter rotates with the record and fits a standard spindle. Press again to remove the adapter and leave the large hole. <span class="default">Default: off.</span>
   </div>
 </div>
 

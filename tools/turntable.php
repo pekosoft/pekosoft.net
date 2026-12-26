@@ -31,14 +31,18 @@
           <div class="turntable">
             <div class="rotation-line"></div>
             <canvas id="turntable-label-art" width="1" height="1" aria-hidden="true" hidden></canvas>
-          </div>
-          <div class="diameter-overlay record-diameters">
-            <div class="center-hole"></div>
-            <div class="label-overlay label-small hidden"></div>
-            <div class="label-overlay label-large hidden"></div>
-            <div class="diameter-ring ring-7 hidden"></div>
-            <div class="diameter-ring ring-10 hidden"></div>
-            <div class="diameter-ring ring-12 hidden"></div>
+            <div class="diameter-overlay record-diameters">
+              <div class="center-hole">
+                <svg id="jukebox-adapter" viewBox="0 0 512 512" aria-hidden="true" focusable="false" hidden>
+                  <use href="/icons.svg#jukebox" />
+                </svg>
+              </div>
+              <div class="label-overlay label-small hidden"></div>
+              <div class="label-overlay label-large hidden"></div>
+              <div class="diameter-ring ring-7 hidden"></div>
+              <div class="diameter-ring ring-10 hidden"></div>
+              <div class="diameter-ring ring-12 hidden"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -107,14 +111,21 @@
         <fieldset class="module-panel-menu-row">
           <legend class="module-panel-menu-label" title="Holes">Holes:</legend>
           <div class="module-panel-menu-buttons">
-            <button id="standard-hole-button" class="square button-on" title="Use standard spindle hole">
+            <button id="standard-hole-button" class="square button-on" title="Toggle standard spindle hole" aria-pressed="true">
               <svg class="icons">
                 <use href="/icons.svg#radio_button" />
               </svg>
               <span class="button-text">Standard</span>
             </button>
 
-            <button id="jukebox-button" class="square" title="Toggle large jukebox spindle hole">
+            <button id="large-hole-button" class="square" title="Toggle large spindle hole" aria-pressed="false">
+              <svg class="icons">
+                <use href="/icons.svg#large_hole" />
+              </svg>
+              <span class="button-text">Large</span>
+            </button>
+
+            <button id="jukebox-button" class="square" title="Toggle jukebox hole adapter" aria-pressed="false">
               <svg class="icons">
                 <use href="/icons.svg#jukebox" />
               </svg>

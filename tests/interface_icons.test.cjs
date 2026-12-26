@@ -295,11 +295,11 @@ test('BPM Curve leaves circular transparent gaps around three unchanged dots', (
 });
 
 test('Crosshair and circular labels have stronger lines, with an enlarged Pivot dot', () => {
-  for (const id of ['label_l', 'label_s', 'pivot', 'jukebox']) {
+  for (const id of ['label_l', 'label_s', 'pivot', 'large_hole']) {
     assert.match(content(id), /fill-rule="evenodd" d="M256 0a256 256/);
     assert.match(content(id), /M256 32a224 224/);
   }
-  for (const [id, radius] of [['label_l', 86], ['label_s', 72], ['pivot', 12], ['jukebox', 32]]) {
+  for (const [id, radius] of [['label_l', 86], ['label_s', 72], ['pivot', 12], ['large_hole', 32]]) {
     assert.match(content(id), new RegExp(`<circle cx="256" cy="256" r="${radius}"`));
   }
   assert.match(content('crosshair'), /M256 96a160 160/);

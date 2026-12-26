@@ -523,6 +523,7 @@ so typing, dragging, double-click reset and saved values stay in sync.
 - On phones, a non-maximized circular instrument fills the module width and the module grows to contain it. Do not add tool-specific diameter caps or viewport-based maximize calculations.
 - Visualizer's All mode keeps smaller meters so several can be shown together. Its Single mode uses the shared circular sizing.
 - Turntable Instrument has a Turntable footer toggle for an optional stationary, icon-derived housing and tonearm using `--grey1`. The platter must remain centered in the Instrument's available area with or without the housing. Scale the housing and platter together to fit the available space. The housing and its cutouts must cover the instrument guides, including in Bright mode. The housing never rotates, receives scratching input or changes playback. The toggle is off by default and persisted locally.
+- Turntable Instrument More offers Standard, Large and Jukebox hole buttons. Jukebox fits a three-armed adapter in the large hole that rotates with the record. Removing the adapter leaves the large hole. Older Jukebox hole settings restore as Large without an adapter.
 - Clock's Instrument has separate Clock, Calendar, Timer and Countdown tabs in its uppermost tab section. Timer and Countdown continue running when another tab is selected. Fit Clock and Calendar to the available Instrument space while retaining their date and time labels.
 - The calendar uses equally sized squares for week numbers and dates, with a spacer between the week-number column and the dates.
 

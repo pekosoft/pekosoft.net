@@ -78,8 +78,20 @@
   z-index: 6;
 }
 
-.center-hole.jukebox-hole {
-  --turntable-hole-size: var(--turntable-hole-jukebox);
+.center-hole.large-hole {
+  --turntable-hole-size: var(--turntable-hole-large);
+}
+
+#jukebox-adapter {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: var(--grey2);
+  pointer-events: none;
+}
+
+#jukebox-adapter[hidden] {
+  display: none;
 }
 
 .rotation-line {
@@ -191,7 +203,7 @@
   --turntable-label-small: 27.54%;
   --turntable-label-large: 32.79%;
   --turntable-hole-standard: 2.3%;
-  --turntable-hole-jukebox: 12.46%;
+  --turntable-hole-large: 12.46%;
   width: 100%;
   aspect-ratio: 1 / 1;
   transform: translateZ(0);

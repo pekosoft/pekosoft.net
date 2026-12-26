@@ -21,6 +21,8 @@ const btn7in = document.getElementById('7in-button');
 const btn10in = document.getElementById('10in-button');
 const btn12in = document.getElementById('12in-button');
 const standardHoleButton = document.getElementById('standard-hole-button');
+const largeHoleButton = document.getElementById('large-hole-button');
+const jukeboxAdapter = document.getElementById('jukebox-adapter');
 const jukeboxButton = document.getElementById('jukebox-button');
 const centerHole = document.querySelector('.center-hole');
 const btnLabelS = document.getElementById('label-s-button');
@@ -102,7 +104,7 @@ function drawDiameterGuides() {
   const sizes = getComputedStyle(platterWrapper);
   // These percentages also size the visible labels and both spindle holes.
   const innerDiameters = [
-    ['hole-standard', true], ['hole-jukebox', false],
+    ['hole-standard', true], ['hole-large', false],
     ['label-small', true], ['label-large', false]
   ];
   const verticalLabels = vertical.filter(tick => tick.label);
@@ -483,6 +485,7 @@ let scratchLastMoveTime = 0;
 let scratchIdleMuteTimer = null;
 let scratchPointerId = null;
 let holeMode = 'standard';
+let jukeboxAdapterEnabled = false;
 const TORQUE_ACCELERATION_RPM_PER_SEC = 60;
 
 function getMotorTargetSpeed() {
@@ -561,16 +564,28 @@ function setupTurntableToolMenuPanel() {
   menuControls.hidden = false;
 }
 
-function applyHoleMode(mode) {
-  holeMode = mode === 'jukebox' || mode === 'off' ? mode : 'standard';
+function applyHoleMode(mode, adapterEnabled = false) {
+  holeMode = mode === 'large' || mode === 'off' ? mode : 'standard';
+  jukeboxAdapterEnabled = holeMode === 'large' && adapterEnabled;
 
   centerHole.classList.toggle('hidden', holeMode === 'off');
-  centerHole.classList.toggle('jukebox-hole', holeMode === 'jukebox');
+  centerHole.classList.toggle('large-hole', holeMode === 'large');
+  jukeboxAdapter.toggleAttribute('hidden', !jukeboxAdapterEnabled);
 
-  jukeboxButton.classList.toggle('button-on', holeMode === 'jukebox');
-  if (standardHoleButton) {
-    standardHoleButton.classList.toggle('button-on', holeMode === 'standard');
+  for (const [button, enabled] of [
+    [standardHoleButton, holeMode === 'standard'],
+    [largeHoleButton, holeMode === 'large' && !jukeboxAdapterEnabled],
+    [jukeboxButton, jukeboxAdapterEnabled]
+  ]) {
+    button.classList.toggle('button-on', enabled);
+    button.setAttribute('aria-pressed', String(enabled));
   }
+}
+
+function restoreHoleMode(savedMode, legacyLarge) {
+  if (savedMode === 'jukebox') return 'large';
+  if (['off', 'standard', 'large'].includes(savedMode)) return savedMode;
+  return legacyLarge ? 'large' : 'standard';
 }
 
 // Limits
@@ -1210,6 +1225,7 @@ resetButton.addEventListener('click', () => {
     'turntable.instrument_body',
     'turntable.hole_mode',
     'turntable.jukebox',
+    'turntable.jukebox_adapter',
     'turntable.label_s',
     'turntable.label_l'
   ].forEach(key => localStorage.removeItem(key));
@@ -1219,7 +1235,7 @@ resetButton.addEventListener('click', () => {
   updateInstrumentGuides();
   window.PekoGuides.syncPageRegistry();
 
-  // Reset Jukebox button and state
+  // Reset spindle hole and adapter
   if (typeof jukeboxButton !== 'undefined' && typeof centerHole !== 'undefined') {
     applyHoleMode('standard');
   }
@@ -1272,8 +1288,13 @@ standardHoleButton?.addEventListener('click', () => {
   saveSettings();
 });
 
+largeHoleButton.addEventListener('click', () => {
+  applyHoleMode(holeMode === 'large' && !jukeboxAdapterEnabled ? 'off' : 'large');
+  saveSettings();
+});
+
 jukeboxButton.addEventListener('click', () => {
-  applyHoleMode(holeMode === 'jukebox' ? 'off' : 'jukebox');
+  applyHoleMode('large', !jukeboxAdapterEnabled);
   saveSettings();
 });
 
@@ -1635,7 +1656,8 @@ function saveSettings() {
   localStorage.setItem('turntable.ring10', !document.querySelector('.record-diameters .ring-10').classList.contains('hidden'));
   localStorage.setItem('turntable.ring12', !document.querySelector('.record-diameters .ring-12').classList.contains('hidden'));
   localStorage.setItem('turntable.hole_mode', holeMode);
-  localStorage.setItem('turntable.jukebox', String(holeMode === 'jukebox'));
+  localStorage.setItem('turntable.jukebox', String(holeMode === 'large'));
+  localStorage.setItem('turntable.jukebox_adapter', String(jukeboxAdapterEnabled));
   localStorage.setItem('turntable.show_guides', showGuides);
   localStorage.setItem('turntable.timeline_rpm', showTimelineRPM);
   localStorage.setItem('turntable.timeline_speed', showTimelineSpeed);
@@ -1657,6 +1679,7 @@ function loadSettings() {
   const savedBtnId = localStorage.getItem('turntable.speed_btn');
   const savedHoleMode = localStorage.getItem('turntable.hole_mode');
   const savedJukebox = localStorage.getItem('turntable.jukebox') === 'true';
+  const savedAdapter = localStorage.getItem('turntable.jukebox_adapter') === 'true';
   const savedTimelineRPM = localStorage.getItem('turntable.timeline_rpm');
   const savedTimelineSpeed = localStorage.getItem('turntable.timeline_speed');
   const savedTimelinePlayhead = localStorage.getItem('turntable.timeline_playhead');
@@ -1726,10 +1749,7 @@ function loadSettings() {
   btn10in.classList.toggle('button-on', ring10);
   btn12in.classList.toggle('button-on', ring12);
 
-  const initialHoleMode = savedHoleMode === 'off' || savedHoleMode === 'standard' || savedHoleMode === 'jukebox'
-    ? savedHoleMode
-    : (savedJukebox ? 'jukebox' : 'standard');
-  applyHoleMode(initialHoleMode);
+  applyHoleMode(restoreHoleMode(savedHoleMode, savedJukebox), savedAdapter);
 
   const labelSVisible = localStorage.getItem('turntable.label_s') === 'true';
   const labelLVisible = localStorage.getItem('turntable.label_l') === 'true';

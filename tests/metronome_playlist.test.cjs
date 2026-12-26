@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const { normalizeSong,parseDuration,formatDuration,SongDurationClock } = require('../js/metronome_playlist.js');
+const { normalizeSong,parseDuration,formatDuration,summarizeDurations,SongDurationClock } = require('../js/metronome_playlist.js');
 const source = fs.readFileSync(require.resolve('../js/metronome.js'), 'utf8');
 
 test('Song normalization retains only playable rhythm settings', () => {
@@ -62,4 +62,10 @@ test('Song duration uses only elapsed audio-clock time and resets on manual sele
   clock.reset('two');
   assert.equal(clock.elapsed,0);
   assert.equal(clock.deadline(5),Infinity);
+});
+
+test('Playlist total includes all timed songs and counts untimed songs separately', () => {
+  assert.deepEqual(summarizeDurations([]), {total:0,untimed:0});
+  assert.deepEqual(summarizeDurations([{durationSeconds:225},{durationSeconds:0},{durationSeconds:150}]), {total:375,untimed:1});
+  assert.deepEqual(summarizeDurations([{durationSeconds:0}]), {total:0,untimed:1});
 });

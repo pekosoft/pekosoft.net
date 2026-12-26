@@ -24,6 +24,13 @@
     return minutes + ':' + remainder;
   }
 
+  function summarizeDurations(songs) {
+    return {
+      total: songs.reduce((sum, song) => sum + song.durationSeconds, 0),
+      untimed: songs.filter(song => !song.durationSeconds).length
+    };
+  }
+
   class SongDurationClock {
     constructor() { this.reset(); }
     reset(id = null) { this.id = id; this.elapsed = 0; this.startedAt = null; }
@@ -62,7 +69,7 @@
   }
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { normalizeSong, parseDuration, formatDuration, SongDurationClock };
+    module.exports = { normalizeSong, parseDuration, formatDuration, summarizeDurations, SongDurationClock };
     return;
   }
 
@@ -100,6 +107,13 @@
     }
 
     function playingSong(song) { return isPlaying && matchesRhythm(song); }
+
+    function updatePlaylistSummary() {
+      const { total, untimed } = summarizeDurations(songs);
+      get('metronome-playlist-count').textContent = String(songs.length);
+      get('metronome-playlist-duration').textContent = formatDuration(total) || '0:00';
+      get('metronome-playlist-untimed').textContent = untimed ? ` (${untimed} untimed)` : '';
+    }
 
     function updatePlaylistPanel() {
       if (showPanelPlaylist) renderPanelView();
@@ -149,7 +163,7 @@
       if (!songs.some(song => song.id === selected)) { selected = null; songClock.reset(); }
       store.saveSelection({ id: selected });
       if (rerender) render();
-      else { updateButtons(); updatePlaylistPanel(); }
+      else { updatePlaylistSummary(); updateButtons(); updatePlaylistPanel(); }
       return success;
     }
 
@@ -283,7 +297,7 @@
         });
         return row;
       }));
-      get('metronome-playlist-count').textContent = String(songs.length);
+      updatePlaylistSummary();
       updateButtons();
       updatePlaylistPanel();
     }
@@ -334,8 +348,7 @@
       },
       summary() {
         if (!songs.length) return 'No songs in Playlist.';
-        const total = songs.reduce((sum, song) => sum + song.durationSeconds, 0);
-        const untimed = songs.filter(song => !song.durationSeconds).length;
+        const { total, untimed } = summarizeDurations(songs);
         const list = songs.map((song, index) =>
           `${song.id === selected ? '>' : ' '} ${index + 1}. ${song.name} | BPM: ${song.bpm.toFixed(3)} | Signature: ${song.signature} | Duration: ${formatDuration(song.durationSeconds) || 'Manual'}`);
         return [`Songs: ${songs.length} | Timed duration: ${formatDuration(total) || '0:00'}${untimed ? ` | Untimed: ${untimed}` : ''}`, '', ...list].join('\n');

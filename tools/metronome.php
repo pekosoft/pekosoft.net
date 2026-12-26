@@ -336,7 +336,14 @@
             <th scope="col" data-compact-column data-column-icon="delete"><span class="compact-column-label">Remove</span></th>
           </tr></thead>
           <tbody id="metronome-playlist-items"></tbody>
-          <tfoot><tr><td colspan="10">Songs: <span id="metronome-playlist-count">0</span></td></tr></tfoot>
+          <tfoot>
+            <tr>
+              <td colspan="10">
+                <span class="recording-playlist-summary">Songs: <span id="metronome-playlist-count">0</span></span>
+                <span class="recording-playlist-summary">Total duration: <span id="metronome-playlist-duration">0:00</span><span id="metronome-playlist-untimed"></span></span>
+              </td>
+            </tr>
+          </tfoot>
         </table>
       </div>
     </div>

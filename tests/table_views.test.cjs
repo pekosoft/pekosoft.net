@@ -611,3 +611,23 @@ test('Synthesizer Table keeps the shared single-line cell and button styles', ()
     assert.doesNotMatch(declarations, /\b(?:white-space|overflow-wrap|word-break|font-size)\s*:/, selectors.trim());
   }
 });
+
+test('Opted-in columns hide by default, remember showing all, and restore authored defaults on Reset', async () => {
+  const environment = createEnvironment();
+  vm.runInContext(columnsSource, environment.context);
+  const { table, headers } = createTable();
+  table.dataset.columnMenu = 'metronome.playlist';
+  headers[1].dataset.columnDefaultHidden = '';
+  const reset = new Element('button');
+  environment.elements.set('reset-button', reset);
+  const panel = new Element();
+  environment.window.setupTableColumnMenu({ querySelector: () => table }, panel);
+  assert.equal(headers[1].hidden,true);
+  const [,value] = panel.querySelectorAll('button');
+  await value.click();
+  assert.equal(headers[1].hidden,false);
+  assert.equal(environment.storage.get('site.table-column-visibility.v1:metronome.playlist'),'[]');
+  await reset.click();
+  assert.equal(headers[1].hidden,true);
+  assert.equal(environment.storage.has('site.table-column-visibility.v1:metronome.playlist'),false);
+});

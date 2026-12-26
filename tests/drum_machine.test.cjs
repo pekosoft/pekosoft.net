@@ -250,6 +250,7 @@ test('Drum Machine matches Metronome beat timing and count at 120 BPM and other 
       scheduledBPM: null,
       lastTickTime: null,
       pendulumDirection: -30,
+      playlistDownbeat: false,
       METRONOME_MIN_LEAD: 0.006,
       METRONOME_LOOKAHEAD: 0.1,
       setTimeout: context.window.setTimeout,

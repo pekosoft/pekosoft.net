@@ -12,7 +12,7 @@ function fixture(bpm) {
   let timer = 0;
   const ctx = vm.createContext({
     METRONOME_MIN_LEAD: 0.006, METRONOME_LOOKAHEAD: 0.1,
-    isPlaying: true, metronomeTimer: null, beatHistory: [], beatInBar: -1, pendulumDirection: -30,
+    isPlaying: true, playlistDownbeat: false, metronomeTimer: null, beatHistory: [], beatInBar: -1, pendulumDirection: -30,
     audioContext: { state: 'running', currentTime: 0 },
     nextTickTime: 0, scheduledBPM: null, lastTickTime: null, lastValidBPM: bpm, bpm,
     getValidatedBPM: () => ctx.bpm,
@@ -62,4 +62,14 @@ test('interrupted audio leaves one timer and schedules no clicks until it return
   ctx.audioContext.state = 'running';
   at(1);
   assert.deepEqual(clicks.map(click => click[0]), [1.006]);
+});
+
+test('A recalled Playlist rhythm starts at beat one without discarding existing history', () => {
+  const {at,ctx,clicks}=fixture(120);
+  ctx.beatHistory.push({}, {}, {});
+  ctx.playlistDownbeat = true;
+  at(0);
+  assert.equal(clicks[0][3],0);
+  assert.equal(ctx.beatHistory.length,3);
+  assert.equal(ctx.playlistDownbeat,false);
 });

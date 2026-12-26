@@ -242,7 +242,7 @@
   </svg>
   <div class="justify">
     <h1>Reset <span class="object">button</span></h1>
-    Resets session data and tool-specific settings without changing Settings preferences. Returns the pendulum to center.
+    Resets session data and tool-specific settings without changing Settings preferences. Returns the pendulum to center. Clearing saved songs requires confirmation.
   </div>
 </div>
 
@@ -337,6 +337,66 @@
     <h1>Follow <span class="object">button</span></h1>
     Keeps the current beat visible in Timeline. Timeline navigation turns Follow off. <span class="default">Default: on, or off when reduced motion is preferred.</span>
   </div>
+</div>
+
+<div class="feature-row module">
+  <svg class="standard-image-help"><use href="/icons.svg#view_list"></use></svg>
+  <div class="justify"><h1>Playlist <span class="object">module</span></h1>Keep an ordered list of songs for rehearsal or performance. Each song stores its BPM, time signature, beat sound, Accent setting and muted beats. Title, BPM and Signature are shown first. Use More to show the other columns. Select a row to recall the rhythm without starting playback when stopped. Selecting another song during playback starts the new rhythm on beat one. Edit the title directly in the list. Songs are stored locally in this browser. The last selected song is restored without starting playback when the page is reopened.</div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#plus"></use></svg>
+  <div class="justify"><h1>Add to Playlist <span class="object">button</span></h1>Add the current tempo and rhythm as a new song. Enter its title in the Playlist.</div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#play"></use></svg>
+  <div class="justify"><h1>Play song <span class="object">button</span></h1>Starts the saved rhythm on beat one. Press again to pause.</div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#skip_left"></use></svg>
+  <div class="justify"><h1>Previous <span class="object">button</span></h1>Loads the previous song in the Playlist.</div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#skip_right"></use></svg>
+  <div class="justify"><h1>Next <span class="object">button</span></h1>Loads the next song in the Playlist.</div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#arrow_up"></use></svg>
+  <div class="justify"><h1>Move up <span class="object">button</span></h1>Moves the selected song one position earlier in the Playlist.</div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#arrow_down"></use></svg>
+  <div class="justify"><h1>Move down <span class="object">button</span></h1>Moves the selected song one position later in the Playlist.</div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#check"></use></svg>
+  <div class="justify"><h1>Update <span class="object">button</span></h1>Replaces the selected song’s saved rhythm with the current Metronome settings, keeping its title.</div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#delete"></use></svg>
+  <div class="justify"><h1>Remove song <span class="object">button</span></h1>Removes that song from the Playlist.</div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#delete"></use></svg>
+  <div class="justify"><h1>Clear Playlist <span class="object">button</span></h1>Removes all songs after confirmation.</div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#open"></use></svg>
+  <div class="justify"><h1>Open Playlist <span class="object">button</span></h1>Adds songs from a saved Metronome Playlist JSON file to the end of the current list.</div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#download"></use></svg>
+  <div class="justify"><h1>Save Playlist <span class="object">button</span></h1>Downloads the ordered song list as a JSON file for reuse or backup.</div>
 </div>
 
 <div class="feature-row module">

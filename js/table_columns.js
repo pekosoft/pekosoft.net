@@ -4,9 +4,11 @@
   const storagePrefix = 'site.table-column-visibility.v1:';
   const svgNamespace = 'http://www.w3.org/2000/svg';
 
-  function readHiddenColumns(storageKey, keys) {
+  function readHiddenColumns(storageKey, keys, defaults) {
     try {
-      const values = JSON.parse(localStorage.getItem(storageKey) || '[]');
+      const saved = localStorage.getItem(storageKey);
+      if (saved === null) return new Set(defaults);
+      const values = JSON.parse(saved);
       if (!Array.isArray(values)) return new Set();
       const hidden = new Set(values.filter(key => keys.includes(key)));
       return hidden.size < keys.length ? hidden : new Set();
@@ -22,7 +24,8 @@
 
     const storageKey = storagePrefix + table.dataset.columnMenu;
     const keys = headers.map(header => header.textContent.trim());
-    const hidden = readHiddenColumns(storageKey, keys);
+    const defaults = keys.filter((_, index) => headers[index].dataset.columnDefaultHidden !== undefined);
+    const hidden = readHiddenColumns(storageKey, keys, defaults);
 
     const menu = document.createElement('div');
     menu.className = 'module-panel-menu table-column-menu';
@@ -62,7 +65,7 @@
         if (hidden.has(keys[index])) hidden.delete(keys[index]);
         else if (hidden.size < headers.length - 1) hidden.add(keys[index]);
         try {
-          if (hidden.size) localStorage.setItem(storageKey, JSON.stringify([...hidden]));
+          if (hidden.size || defaults.length) localStorage.setItem(storageKey, JSON.stringify([...hidden]));
           else localStorage.removeItem(storageKey);
         } catch {
           // Apply the choice for this session even if storage is unavailable.
@@ -111,6 +114,7 @@
     [...table.tBodies].forEach(body => observer.observe(body, { childList: true }));
     document.getElementById('reset-button')?.addEventListener('click', () => {
       hidden.clear();
+      defaults.forEach(key => hidden.add(key));
       try { localStorage.removeItem(storageKey); } catch {}
       applyColumns();
     });

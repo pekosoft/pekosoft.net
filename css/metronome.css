@@ -184,3 +184,33 @@
 }
 
 /* END OF FILE */
+
+/* Use the shared playlist grid with compact song columns. */
+.metronome-playlist-data {
+  min-width: 480px;
+}
+
+.metronome-playlist-data.table-grid {
+  min-width: 0;
+}
+
+.metronome-playlist-data:not(.table-grid) .recording-col-name {
+  width: 156px;
+}
+
+.metronome-playlist-data .metronome-song-title {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  padding: 0;
+  border: 0;
+  text-align: left;
+  font: inherit;
+  background: transparent;
+  color: var(--white);
+}
+
+.metronome-playlist-data.table-grid .metronome-song-title {
+  text-align: center;
+}

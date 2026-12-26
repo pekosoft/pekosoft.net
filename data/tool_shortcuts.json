@@ -156,6 +156,7 @@
     "bindings": [
       ["P", "#toggle-play-button", "Play or pause", ["Controls|Play"]],
       ["X", "#stop-button", "Stop playback", ["Controls|Stop"]],
+      ["A", "#add-to-playlist-button", "Add to Playlist", ["Playlist|Add to Playlist"]],
       ["G", "#instrument-guides-button", "Toggle guides", ["Instrument|Instrument guides"]],
       ["H", "#instrument-bright-button", "Toggle brightness", ["Instrument|Instrument bright"]],
       ["G", "#guides-button", "Toggle guides", ["Timeline|Guides"]],

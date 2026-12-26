@@ -7,7 +7,7 @@
   $release = "metronome";
   $releaseName = "Metronome";
   $releasePage = "";
-  $availableModules = ["tool", "controls", "timeline", "panel", "meters"];
+  $availableModules = ["tool", "controls", "timeline", "playlist", "panel", "meters"];
   ?>
   <meta name="keywords" content="metronome, emulated metronome, online metronome">
   <script>
@@ -29,6 +29,7 @@
       document.documentElement.style.setProperty('--metronome-scale', String(scale));
     })();
   </script>
+  <link rel="stylesheet" href="/css/recording_playlist.css?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/css/recording_playlist.css') ?>">
   <link rel="stylesheet" type="text/css" href="/css/<?php echo $release; ?>.css?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/css/' . $release . '.css'); ?>">
 </head>
 
@@ -164,6 +165,11 @@
             <use href="/icons.svg#haptic" />
           </svg>
           <span class="button-text">Haptic</span>
+        </button>
+
+        <button id="add-to-playlist-button" class="square" type="button" title="Add current rhythm to Playlist" data-help-entry="Add to Playlist">
+          <svg class="icons" aria-hidden="true"><use href="/icons.svg#plus" /></svg>
+          <span class="button-text">Add</span>
         </button>
 
         <button id="set-default-bpm-button" class="square" title="Set default BPM" aria-label="Set default BPM">
@@ -311,6 +317,49 @@
     </div>
   </div>
 
+  <!-- PLAYLIST -->
+
+  <div id="playlist-container" class="container">
+    <div class="module-body standard border">
+      <div class="playlist-table scrollable table-uses-module-frame" tabindex="0" role="region" aria-label="Metronome playlist">
+        <table id="metronome-playlist" data-play-after-index class="recording-playlist-data metronome-playlist-data" aria-label="Saved metronome songs" data-view-key="metronome.playlist_table_view" data-view-button="playlist-view-button" data-grid-heading="Title" data-column-menu="metronome.playlist" data-card-no-copy>
+          <thead><tr>
+            <th scope="col" class="recording-col-index" data-column-base-width="48" data-column-icon="hash" data-column-name="Index" title="Playlist index">#</th>
+            <th scope="col" data-compact-column data-column-icon="play"><span class="compact-column-label">Play</span></th>
+            <th scope="col" class="recording-col-name" data-column-fill data-column-icon="text" title="Song title">Title</th>
+            <th scope="col" data-column-base-width="88" data-column-icon="1_4" title="Beats Per Minute">BPM</th>
+            <th scope="col" data-column-base-width="112" data-column-icon="beat_signature" title="Time signature">Signature</th>
+            <th scope="col" data-column-base-width="92" data-column-default-hidden data-column-icon="beat" title="Beat sound">Beat</th>
+            <th scope="col" data-column-base-width="88" data-column-default-hidden data-column-icon="beat_accent" title="Accent setting">Accent</th>
+            <th scope="col" data-column-base-width="88" data-column-default-hidden data-column-icon="sound" title="Muted beat numbers">Muted</th>
+            <th scope="col" data-compact-column data-column-icon="delete"><span class="compact-column-label">Remove</span></th>
+          </tr></thead>
+          <tbody id="metronome-playlist-items"></tbody>
+          <tfoot><tr><td colspan="9">Songs: <span id="metronome-playlist-count">0</span></td></tr></tfoot>
+        </table>
+      </div>
+    </div>
+    <div class="module-footer wrapper colored">
+      <?php foreach ([
+        ['view','View','view_table','Table view. Switch to Grid view.','aria-pressed="false" data-help-release="index" data-help-entry="Table view"'],
+        ['previous','Previous','skip_left','Load previous song','disabled'],
+        ['next','Next','skip_right','Load next song','disabled'],
+        ['up','Move up','arrow_up','Move selected song up','disabled'],
+        ['down','Move down','arrow_down','Move selected song down','disabled'],
+        ['update','Update','check','Update selected song from current rhythm','disabled'],
+        ['clear','Clear','delete','Clear Playlist','disabled data-help-entry="Clear Playlist"'],
+        ['open','Open','open','Open saved Playlist','data-help-entry="Open Playlist"'],
+        ['save','Save','download','Save Playlist','disabled data-help-entry="Save Playlist"']
+      ] as [$id,$label,$icon,$title,$attributes]): ?>
+        <button id="playlist-<?= $id ?>-button" class="square" type="button" title="<?= $title ?>" <?= $attributes ?>>
+          <svg class="icons" aria-hidden="true"><use href="/icons.svg#<?= $icon ?>" /></svg>
+          <span class="button-text"><?= $label ?></span>
+        </button>
+      <?php endforeach; ?>
+      <input id="playlist-file-input" type="file" accept="application/json,.json" hidden>
+    </div>
+  </div>
+
   <!-- PANEL -->
 
   <div id="panel-container" class="container">
@@ -353,6 +402,8 @@
   <script src="/js/tempi.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/tempi.js'); ?>"></script>
   <script src="/js/tempo_bend.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/tempo_bend.js'); ?>"></script>
   <script src="/js/<?php echo $release; ?>.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/' . $release . '.js'); ?>"></script>
+  <script src="/js/recording_playlist_store.js?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/recording_playlist_store.js') ?>"></script>
+  <script src="/js/metronome_playlist.js?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/metronome_playlist.js') ?>"></script>
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/elements/footer.php"); ?>
 </body>
 

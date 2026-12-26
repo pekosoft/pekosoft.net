@@ -82,6 +82,7 @@ let historyStorageAvailable = true;
 const METRONOME_LOOKAHEAD = 0.1;
 const METRONOME_MIN_LEAD = 0.006;
 let beatCount = 0;
+let playlistDownbeat = false;
 let beatInBar = -1;
 let signatureBeatEvents = [];
 let signatureBeatActiveIndex = -1;
@@ -722,7 +723,8 @@ function playMetronome() {
     const earliest = now + METRONOME_MIN_LEAD;
     if (nextTickTime === 0) {
       nextTickTime = earliest;
-      beatInBar = beatHistory.length - 1;
+      beatInBar = playlistDownbeat ? -1 : beatHistory.length - 1;
+      playlistDownbeat = false;
     } else if (bpm !== scheduledBPM && lastTickTime !== null && nextTickTime >= now) {
       nextTickTime = Math.max(lastTickTime + interval, earliest);
     }
@@ -783,6 +785,7 @@ function stopMetronome() {
 }
 
 function clearBeatSessionData() {
+  playlistDownbeat = false;
   beatsPanelText = "";
   beatHistory = [];
   beatCount = 0;
@@ -1017,6 +1020,34 @@ function updateTimelineControlButtons() {
     followButton.classList.toggle('button-on', followTimeline);
     followButton.setAttribute('aria-pressed', String(followTimeline));
   }
+}
+
+function captureMetronomeRhythm() {
+  return {
+    bpm: Number(tempoBend.getOriginal() ?? getValidatedBPM() ?? lastValidBPM),
+    signature: getSignatureLabel(),
+    beat: beatSoundSelect.value || window.getDefaultBeatSound?.() || 'click',
+    accent: accentOn,
+    mutedBeats: [...mutedBeatIndexes].sort((a, b) => a - b)
+  };
+}
+
+function recallMetronomeRhythm(rhythm, play = isPlaying) {
+  stopMetronome();
+  finishTempoBend();
+  signatureSelect.value = rhythm.signature;
+  beatSoundSelect.value = rhythm.beat;
+  accentOn = rhythm.accent;
+  mutedBeatIndexes = new Set(rhythm.mutedBeats);
+  normalizeMutedBeatIndexes();
+  playlistDownbeat = true;
+  updateBPM(rhythm.bpm, false);
+  window.syncControlMenuKnob?.(signatureSelect);
+  window.syncControlMenuKnob?.(beatSoundSelect);
+  updateToggleButtons();
+  redrawTimeline();
+  saveSettings();
+  if (play) return startMetronome();
 }
 
 function saveSettings() {

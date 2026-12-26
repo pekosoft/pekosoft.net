@@ -1110,6 +1110,8 @@ Pekosoft is free and ad-free. Donations are welcome through the bitcoin-only add
 
 ### Recording playlists across tabs
 
+Metronome Playlist is a browser-local ordered song list using the shared playlist store, Table and Grid views, compact action columns, and column preferences. Show Title, BPM and Signature by default and offer Beat, Accent and Muted as optional columns in More. Add captures the current BPM, Signature, Beat, Accent and muted beats without changing global settings. Titles are editable. Selecting a song recalls its rhythm, without autoplay if stopped. When already playing, start the newly selected song at beat one. Restore the last selected song paused on reload. Previous and Next follow the saved order. Move and Update preserve the song identity. Save exports JSON and Open appends validated songs. Reset clears the playlist only after confirmation. No new dependencies.
+
 Drum Machine's Instrument Auto fire toggle uses the joystick icon and defaults to off. Hold playable pads in Pad or Kit mode, or a drum shortcut key, for immediate hits followed by sixteenth-note repeats at the current BPM and Swing. Repeat hits follow the ordinary audition and recording paths. Release, cancellation, focus loss, mode changes, Arrange and Stop cancel holds without affecting other held inputs. Persist the toggle with the other local settings. Play pauses and resumes the current fractional position of a pattern or Playlist take without replaying elapsed hits. Stop and natural one-shot completion clear the resume position.
 
 Piano and Drum Machine each keep one local playlist per browser profile.

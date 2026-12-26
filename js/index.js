@@ -1040,7 +1040,7 @@ function addBitmapBackground(bitmap) {
   if (!ctx) throw new Error("Could not draw the bitmap background.");
   ctx.save();
   ctx.globalCompositeOperation = "destination-over";
-  ctx.fillStyle = "#000";
+  ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--black").trim();
   ctx.fillRect(0, 0, bitmap.width, bitmap.height);
   ctx.restore();
   return bitmap;

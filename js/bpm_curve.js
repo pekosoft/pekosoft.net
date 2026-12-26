@@ -354,6 +354,7 @@ class BPMCurve {
       this.syncButtonStates();
       this.renderTimeline();
     });
+    window.addEventListener('interface-color-change', () => this.renderTimeline());
     this.panelValuesButton?.addEventListener('click', () => this.setPanelView('values'));
     this.panelCurveButton?.addEventListener('click', () => this.setPanelView('curve'));
 
@@ -585,7 +586,7 @@ class BPMCurve {
     background.setAttribute('y', '0');
     background.setAttribute('width', String(this.svgWidth));
     background.setAttribute('height', String(this.svgHeight));
-    background.setAttribute('fill', '#000');
+    background.setAttribute('fill', getComputedStyle(document.documentElement).getPropertyValue('--black').trim());
     cloneSvg.insertBefore(background, cloneSvg.firstChild);
 
     return cloneSvg;
@@ -2024,11 +2025,6 @@ class BPMCurve {
     this.renderPlayhead();
   }
 
-  getCssVariable(name, fallback) {
-    const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-    return value || fallback;
-  }
-
   renderTimeline() {
     if (!this.timelineSvg || !this.svgUtils) return;
 
@@ -2038,7 +2034,8 @@ class BPMCurve {
     const duration = this.getDuration();
     const rulersVisible = this.timelineRulers?.getVisible();
     const bright = this.isTimelineBright;
-    const guideColor = bright ? '#fff' : 'var(--grey1)';
+    const colors = getComputedStyle(document.documentElement);
+    const guideColor = colors.getPropertyValue(bright ? '--white' : '--grey1').trim();
     const timeCount = Math.max(2, Math.min(64, Math.round(duration)));
     const timeTicks = Array.from({ length: timeCount + 1 }, (_, index) => ({
       position: index === 0 ? 0.01 : width * index / timeCount,
@@ -2087,7 +2084,7 @@ class BPMCurve {
     barsLayer.setAttribute('class', 'curve-timeline-bars');
     this.timelineSvg.appendChild(barsLayer);
     const barCount = Math.floor(width / 6);
-    const barColor = this.getCssVariable('--color1', '#0080ff');
+    const barColor = colors.getPropertyValue('--color1').trim();
     for (let index = 0; index <= barCount; index++) {
       const time = duration * index / barCount;
       const bpm = this.sampleBpmAt(time);

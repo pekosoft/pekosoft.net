@@ -241,7 +241,7 @@ body.settings-sidebar-open:has(#settings-panel-toolbar-close, .settings-quick-ac
   position: fixed;
   inset: 0;
   z-index: 2147483647;
-  background: #000;
+  background: var(--black);
   perspective: var(--screen-saver-perspective);
 }
 
@@ -260,12 +260,12 @@ html.invert-colors body > .site-ui-screen-saver-root-inversion { filter: invert(
   animation: site-ui-screen-saver-spin 8s linear infinite;
 }
 
-.site-ui-screen-saver-mark:not(:has(.icons)) { background: #222; }
+.site-ui-screen-saver-mark:not(:has(.icons)) { background: var(--grey1); }
 
 .site-ui-screen-saver-mark > .icons {
   width: 100%;
   height: 100%;
-  fill: #222;
+  fill: var(--grey1);
 }
 
 @keyframes site-ui-screen-saver-spin {
@@ -279,7 +279,7 @@ html.invert-colors body > .site-ui-screen-saver-root-inversion { filter: invert(
 
 /* Use a single blue keyboard focus rectangle when no component sets its own. */
 :where(:focus-visible) {
-  outline: 1px solid var(--color1, #0080ff);
+  outline: 1px solid var(--color1);
 }
 
 #toc :is(a, button):focus-visible, #settings-panel button:focus-visible {
@@ -389,7 +389,7 @@ html.site-background-enabled :is(.site-background, .background-bitmap).backgroun
   content: "";
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.8);
+  background: rgb(from var(--black) r g b / 80%);
 }
 
 .invert-colors body > .site-background {

@@ -61,7 +61,7 @@ $betaPromo = ($_GET['variant'] ?? '') === 'beta';
             <use href="/icons.svg?v=<?php echo $iconVersion; ?>#pendulum_weight" x="228" y="110" width="52" height="52"></use>
           </g>
           <use href="/icons.svg?v=<?php echo $iconVersion; ?>#metronome" clip-path="url(#demo-metronome-base)"></use>
-          <g fill="#000" stroke="#000" stroke-width="6">
+          <g fill="var(--black)" stroke="var(--black)" stroke-width="6">
             <circle data-demo-signature-beat cx="188.051" cy="454" r="13"></circle>
             <circle data-demo-signature-beat cx="232.051" cy="454" r="13"></circle>
             <circle data-demo-signature-beat cx="276.051" cy="454" r="13"></circle>

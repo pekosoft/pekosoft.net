@@ -3,8 +3,8 @@
   min-height: 100dvh;
   display: grid;
   place-items: center;
-  background: #000;
-  color: #fff;
+  background: var(--black);
+  color: var(--white);
   overflow: hidden;
 }
 
@@ -95,7 +95,7 @@
 }
 
 .demo-moving-part {
-  fill: #fff;
+  fill: var(--white);
 }
 
 [data-demo-point-icon] {
@@ -111,12 +111,12 @@
 .demo-icon[data-demo-floppy] {
   width: 38cqw;
   height: 38cqw;
-  color: #fff;
+  color: var(--white);
 }
 
 .demo-feedback {
   fill: none;
-  stroke: #fff;
+  stroke: var(--white);
   stroke-width: 14px;
 }
 
@@ -169,7 +169,7 @@
 
 .demo-url-typing[data-demo-url-color],
 .demo-url-typing[data-demo-url-color]:visited {
-  color: #0080ff;
+  color: var(--color1);
   pointer-events: auto;
 }
 
@@ -178,11 +178,11 @@
   width: 0.6em;
   height: 0.6em;
   margin-left: 0.1em;
-  background: #fff;
+  background: var(--white);
 }
 
 .demo-slide [data-demo-description] {
-  color: #fff;
+  color: var(--white);
   opacity: 0;
 }
 
@@ -221,7 +221,7 @@
 }
 
 .demo-controls button[aria-pressed="true"] {
-  color: #0080ff;
+  color: var(--color1);
 }
 
 .demo-controls .icons {

@@ -155,7 +155,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  let colorGrey1 = getComputedStyle(document.documentElement).getPropertyValue('--grey1').trim() || '#222';
+  let colorGrey1 = getComputedStyle(document.documentElement).getPropertyValue('--grey1').trim();
   let guideColor = colorGrey1;
   const meterLabelFont = '12px Arial, sans-serif';
 
@@ -1367,7 +1367,7 @@
 
   function applyBright(nextState, persist = true) {
     brightGuides = !!nextState;
-    guideColor = brightGuides ? '#fff' : colorGrey1;
+    guideColor = brightGuides ? getComputedStyle(document.documentElement).getPropertyValue('--white').trim() : colorGrey1;
     if (persist) {
       localStorage.setItem(`${storagePrefix}.bright`, brightGuides ? 'on' : 'off');
     }

@@ -36,8 +36,8 @@
   }
 
   function draw(ctx, waveform, style, multicolor) {
-    const blue = style.getPropertyValue('--color1').trim() || '#0080ff';
-    const bass = style.getPropertyValue('--color2').trim() || '#ff00ff';
+    const blue = style.getPropertyValue('--color1').trim();
+    const bass = style.getPropertyValue('--color2').trim();
     if (!multicolor) {
       ctx.strokeStyle = blue;
       ctx.stroke(waveform.outline);

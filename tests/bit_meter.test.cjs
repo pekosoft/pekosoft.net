@@ -113,7 +113,7 @@ function createMeter(initialStorage = {}, { publishedOnly = false, loudnessReadi
       columnGap: '4px', rowGap: '4px', paddingLeft: '8px', borderBottomWidth: '4px',
       backgroundColor: '#000', borderBottomColor: '#222', color: '#fff',
       fontWeight: '400', fontSize: '22px', fontFamily: 'Arial',
-      getPropertyValue: name => ({ '--color1': '#0080ff', '--color2': '#ff00ff', '--white': '#ffffff' })[name] ?? ''
+      getPropertyValue: name => ({ '--color1': '#0080ff', '--color2': '#ff00ff', '--white': '#fff', '--black': '#000', '--grey1': '#222' })[name] ?? ''
     }),
     buildTimelineBitmap: plot => plot.bitmap,
     triggerDownloadFromCanvas: (bitmap, filename) => bitmapExports.push({ bitmap, filename }),

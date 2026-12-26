@@ -93,7 +93,7 @@
   }
 
   function getTimelineGuideColor(fallback) {
-    return getTimelineBright() ? "#fff" : fallback;
+    return getTimelineBright() ? getComputedStyle(document.documentElement).getPropertyValue("--white").trim() : fallback;
   }
 
   function getRegistry() {

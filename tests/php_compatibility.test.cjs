@@ -394,7 +394,7 @@ test('Beta embeds its own promo with the Beta tools, icon and ending link', () =
   assert.doesNotMatch(tunerScene, /<text\b|data-beta-needle/);
   assert.match(tunerScene, /<circle data-beta-fork-base cx="256" cy="480" r="32"/);
   const pianoScene = promo.body.match(/data-demo-beta-tool="piano"[\s\S]*?<\/section>/)?.[0] ?? '';
-  assert.equal([...pianoScene.matchAll(/<path data-beta-piano-key[^>]*fill="#fff"[^>]*stroke="none"[^>]*stroke-width="14"/g)].length, 3);
+  assert.equal([...pianoScene.matchAll(/<path data-beta-piano-key[^>]*fill="var\(--white\)"[^>]*stroke="none"[^>]*stroke-width="14"/g)].length, 3);
   assert.doesNotMatch(pianoScene, /data-beta-press|<use/);
   assert.match(promo.body, /data-duration="4000" data-demo-beta-tool="audio_player"/);
   assert.match(promo.body, /<script src="\/js\/guitar_sound\.js\?v=\d+"><\/script>/);
@@ -410,7 +410,7 @@ test('Beta embeds its own promo with the Beta tools, icon and ending link', () =
   assert.doesNotMatch(playerScene, /stroke=|data-beta-(?:wave|head)/);
   const circleScene = promo.body.match(/data-demo-beta-tool="bpm_circle"[\s\S]*?<\/section>/)?.[0] ?? '';
   assert.equal([...circleScene.matchAll(/data-beta-segment=/g)].length, 14);
-  assert.match(circleScene, /<g data-beta-circle-outline[^>]*stroke="#fff" stroke-width="8"/);
+  assert.match(circleScene, /<g data-beta-circle-outline[^>]*stroke="var\(--white\)" stroke-width="8"/);
   assert.doesNotMatch(circleScene, /data-beta-beat/);
   const fifthsScene = promo.body.match(/data-demo-beta-tool="circle_of_fifths"[\s\S]*?<\/section>/)?.[0] ?? '';
   assert.match(fifthsScene, /<path data-beta-relative-sector/);

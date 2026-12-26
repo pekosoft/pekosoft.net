@@ -214,7 +214,7 @@
     grid.classList.toggle(className, enabled);
     if (key === 'rulers' || key === 'bright') {
       const visible = grid.classList.contains('show-rulers');
-      const color = grid.classList.contains('bright-rulers') ? 'var(--white, #fff)' : 'var(--grey1, #222)';
+      const color = grid.classList.contains('bright-rulers') ? 'var(--white)' : 'var(--grey1)';
       grid.querySelectorAll('.guitar-fret-numbers, .guitar-string-name').forEach(label => {
         label.style.setProperty('visibility', visible ? 'visible' : 'hidden', 'important');
         label.style.setProperty('color', color, 'important');

@@ -121,7 +121,7 @@
 }
 
 #guitar-strings .guitar-string .guitar-fret {
-  background: linear-gradient(to var(--fret-divider-direction, left), #000 2px, transparent 2px), var(--grey1);
+  background: linear-gradient(to var(--fret-divider-direction, left), var(--black) 2px, transparent 2px), var(--grey1);
 }
 
 .guitar-neck.left-handed { --fret-divider-direction: right; }
@@ -140,7 +140,7 @@
   position: absolute;
   inset-inline: 0;
   height: var(--guitar-string-thickness, 1px);
-  background: #fff;
+  background: var(--white);
   pointer-events: none;
 }
 
@@ -152,7 +152,7 @@
   height: var(--guitar-dot-size);
   transform: translateY(-50%);
   border-radius: 50%;
-  background: #000;
+  background: var(--black);
   pointer-events: none;
 }
 
@@ -182,7 +182,7 @@
 }
 
 .guitar-string[data-playing] .guitar-fret::before {
-  background: #0080ff;
+  background: var(--color1);
   opacity: 1;
 }
 
@@ -195,7 +195,7 @@
 .guitar-neck [hidden] { display: none !important; }
 
 #guitar-strings .guitar-fret-numbers,
-#guitar-strings .guitar-string-name { color: var(--grey1, #222); }
+#guitar-strings .guitar-string-name { color: var(--grey1); }
 .guitar-neck.bright-rulers .guitar-fret-numbers,
 .guitar-neck.bright-rulers .guitar-string-name { color: var(--white); }
 .guitar-neck:not(.show-rulers) { --ruler-width: 0px; }

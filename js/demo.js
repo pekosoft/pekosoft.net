@@ -855,7 +855,7 @@
         const phase = (time % betaCircleBarMs) / betaCircleBarMs;
         find('sector').forEach(node => {
           const active = Math.floor(phase * Number(node.dataset.betaSector));
-          attr(node, 'fill', Number(node.dataset.betaSegment) === active ? 'none' : '#fff');
+          attr(node, 'fill', Number(node.dataset.betaSegment) === active ? 'none' : 'var(--white)');
         });
         break;
       }
@@ -927,8 +927,8 @@
         const chord = time >= offset && time < offset + 150;
         find('piano-key').forEach((key, i) => {
           const active = chord || (contact && i === betaPianoKeys[step]);
-          attr(key, 'fill', active ? '#000' : '#fff');
-          attr(key, 'stroke', active ? '#fff' : 'none');
+          attr(key, 'fill', active ? 'var(--black)' : 'var(--white)');
+          attr(key, 'stroke', active ? 'var(--white)' : 'none');
         });
         break;
       }
@@ -1171,7 +1171,7 @@
           pendulum.setAttribute('transform', `rotate(${angle} 254.051 454)`);
           const currentBeat = Math.floor(sceneTime / beatDuration) % signatureBeats.length;
           signatureBeats.forEach((circle, index) => {
-            circle.setAttribute('fill', index === currentBeat ? 'none' : '#000');
+            circle.setAttribute('fill', index === currentBeat ? 'none' : 'var(--black)');
           });
         }
         if (slide.contains(platter)) {

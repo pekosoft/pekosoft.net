@@ -267,8 +267,10 @@ textarea {
   background-color: transparent;
 }
 
+input::placeholder,
 textarea::placeholder {
   color: var(--grey2);
+  opacity: 1;
 }
 
 input[type="checkbox"] {

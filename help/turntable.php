@@ -54,7 +54,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#more"></use></svg>
   <div class="justify">
     <h1>More <span class="object">button</span></h1>
-    Opens the Instrument menu for Diameters, Labels, Artwork and Holes.
+    Opens the Instrument menu for Record size, Labels, Artwork and Holes.
   </div>
 </div>
 
@@ -63,7 +63,7 @@
   </svg>
   <div class="justify">
     <h1>7&quot; <span class="object">button</span></h1>
-    Toggles diameter outline for 7&quot; records. <span class="default">Default: off.</span>
+    Selects a 7&quot; record. <span class="default">Default: off.</span>
   </div>
 </div>
 
@@ -72,7 +72,7 @@
   </svg>
   <div class="justify">
     <h1>10&quot; <span class="object">button</span></h1>
-    Toggles diameter outline for 10&quot; records. <span class="default">Default: off.</span>
+    Selects a 10&quot; record. <span class="default">Default: off.</span>
   </div>
 </div>
 
@@ -81,7 +81,7 @@
   </svg>
   <div class="justify">
     <h1>12&quot; <span class="object">button</span></h1>
-    Toggles diameter outline for 12&quot; records. <span class="default">Default: on.</span>
+    Selects a 12&quot; record. <span class="default">Default: on.</span>
   </div>
 </div>
 

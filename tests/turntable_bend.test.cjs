@@ -39,6 +39,7 @@ function createTurntable() {
     hapticMode: false,
     soundVolume: 20,
     toneType: 'sine',
+    recordSize: 12,
     holeMode: 'standard',
     jukeboxAdapterEnabled: false,
     showGuides: true,

@@ -50,7 +50,7 @@ test('the stationary housing and record share a centered stage and explicit defa
   const markup = read('tools/turntable.php');
   const css = read('css/turntable.css');
   const help = read('help/turntable.php');
-  assert.match(markup, /class="turntable-stage">\s*<svg id="turntable-body"[^>]*aria-hidden="true"[^>]*hidden[\s\S]*?<\/svg>\s*<div class="turntable-wrapper">/);
+  assert.match(markup, /class="turntable-stage">\s*<svg id="turntable-body"[^>]*aria-hidden="true"[^>]*hidden[\s\S]*?<\/svg>\s*<div class="turntable-wrapper" data-record-size="12">/);
   assert.match(markup, /id="instrument-turntable-button"[^>]*aria-pressed="false"[^>]*>[\s\S]*?<use href="\/icons.svg#turntable"\s*\/>[\s\S]*?<span class="button-text">Turntable<\/span>/);
   assert.match(css, /\.turntable-stage\s*\{[^}]*place-items:\s*center/);
   assert.match(css, /\.turntable-body\s*\{[^}]*background:\s*var\(--black\)[^}]*fill:\s*var\(--grey1\)[^}]*z-index:\s*2[^}]*pointer-events:\s*none/);

@@ -27,7 +27,7 @@
             M294 97a159 159 0 1 0 0 318a159 159 0 1 0 0-318Z
             M516.32 183.804v184.836h10.24v40.96h-30.72v-40.96h10.24V183.804c-23.007-2.577-40.96-21.868-40.96-45.564 0-25.449 20.631-46.08 46.08-46.08s46.08 20.631 46.08 46.08c0 23.696-17.953 42.986-40.96 45.564Z"/>
         </svg>
-        <div class="turntable-wrapper">
+        <div class="turntable-wrapper" data-record-size="12">
           <div class="turntable">
             <div class="rotation-line"></div>
             <canvas id="turntable-label-art" width="1" height="1" aria-hidden="true" hidden></canvas>
@@ -39,9 +39,6 @@
               </div>
               <div class="label-overlay label-small hidden"></div>
               <div class="label-overlay label-large hidden"></div>
-              <div class="diameter-ring ring-7 hidden"></div>
-              <div class="diameter-ring ring-10 hidden"></div>
-              <div class="diameter-ring ring-12 hidden"></div>
             </div>
           </div>
         </div>
@@ -49,23 +46,23 @@
 
       <div id="turntable-tool-menu-controls" class="module-panel-menu" hidden>
         <fieldset class="module-panel-menu-row">
-          <legend class="module-panel-menu-label" title="Diameters">Diameters:</legend>
+          <legend class="module-panel-menu-label" title="Record size">Record:</legend>
           <div class="module-panel-menu-buttons">
-            <button id="7in-button" class="square" title="Toggle 7 inch outline">
+            <button id="7in-button" class="square" title="Select 7 inch record" aria-pressed="false">
               <svg class="icons">
                 <use href="/icons.svg#vinyl_7" />
               </svg>
               <span class="button-text">7"</span>
             </button>
 
-            <button id="10in-button" class="square" title="Toggle 10 inch outline">
+            <button id="10in-button" class="square" title="Select 10 inch record" aria-pressed="false">
               <svg class="icons">
                 <use href="/icons.svg#vinyl_10" />
               </svg>
               <span class="button-text">10"</span>
             </button>
 
-            <button id="12in-button" class="square button-on" title="Toggle 12 inch outline">
+            <button id="12in-button" class="square button-on" title="Select 12 inch record" aria-pressed="true">
               <svg class="icons">
                 <use href="/icons.svg#vinyl_12" />
               </svg>

@@ -484,6 +484,7 @@ let scratchLastAngle = 0;
 let scratchLastMoveTime = 0;
 let scratchIdleMuteTimer = null;
 let scratchPointerId = null;
+let recordSize = 12;
 let holeMode = 'standard';
 let jukeboxAdapterEnabled = false;
 const TORQUE_ACCELERATION_RPM_PER_SEC = 60;
@@ -562,6 +563,24 @@ function setupTurntableToolMenuPanel() {
 
   iconPanel.appendChild(menuControls);
   menuControls.hidden = false;
+}
+
+function applyRecordSize(size) {
+  recordSize = [7, 10, 12].includes(size) ? size : 12;
+  platterWrapper.dataset.recordSize = String(recordSize);
+  for (const [button, inches] of [[btn7in, 7], [btn10in, 10], [btn12in, 12]]) {
+    const selected = inches === recordSize;
+    button.classList.toggle('button-on', selected);
+    button.setAttribute('aria-pressed', String(selected));
+  }
+}
+
+function restoreRecordSize(savedSize, legacy7, legacy10) {
+  const size = Number(savedSize);
+  if ([7, 10, 12].includes(size)) return size;
+  if (legacy7 === 'true') return 7;
+  if (legacy10 === 'true') return 10;
+  return 12;
 }
 
 function applyHoleMode(mode, adapterEnabled = false) {
@@ -1175,12 +1194,7 @@ resetButton.addEventListener('click', () => {
   currentSpeedButton = btn33;
   updateButtonHighlight();
 
-  document.querySelector('.record-diameters .ring-7').classList.add('hidden');
-  document.querySelector('.record-diameters .ring-10').classList.add('hidden');
-  document.querySelector('.record-diameters .ring-12').classList.remove('hidden');
-  btn7in.classList.remove('button-on');
-  btn10in.classList.remove('button-on');
-  btn12in.classList.add('button-on');
+  applyRecordSize(12);
 
   // Reset panel and timeline
   lastLogTime = 0;
@@ -1208,6 +1222,7 @@ resetButton.addEventListener('click', () => {
     'turntable.volume',
     'turntable.tone_type',
     'turntable.speed_btn',
+    'turntable.record_size',
     'turntable.ring7',
     'turntable.ring10',
     'turntable.ring12',
@@ -1265,23 +1280,12 @@ resetButton.addEventListener('click', () => {
   saveSettings();
 });
 
-btn7in.addEventListener('click', () => {
-  document.querySelector('.record-diameters .ring-7').classList.toggle('hidden');
-  btn7in.classList.toggle('button-on');
-  saveSettings();
-});
-
-btn10in.addEventListener('click', () => {
-  document.querySelector('.record-diameters .ring-10').classList.toggle('hidden');
-  btn10in.classList.toggle('button-on');
-  saveSettings();
-});
-
-btn12in.addEventListener('click', () => {
-  document.querySelector('.record-diameters .ring-12').classList.toggle('hidden');
-  btn12in.classList.toggle('button-on');
-  saveSettings();
-});
+for (const [button, inches] of [[btn7in, 7], [btn10in, 10], [btn12in, 12]]) {
+  button.addEventListener('click', () => {
+    applyRecordSize(inches);
+    saveSettings();
+  });
+}
 
 standardHoleButton?.addEventListener('click', () => {
   applyHoleMode(holeMode === 'standard' ? 'off' : 'standard');
@@ -1652,9 +1656,7 @@ function saveSettings() {
   localStorage.setItem('turntable.volume', String(soundVolume));
   localStorage.setItem('turntable.tone_type', toneType);
   localStorage.setItem('turntable.speed_btn', (original ? original.button : currentSpeedButton)?.id || '');
-  localStorage.setItem('turntable.ring7', !document.querySelector('.record-diameters .ring-7').classList.contains('hidden'));
-  localStorage.setItem('turntable.ring10', !document.querySelector('.record-diameters .ring-10').classList.contains('hidden'));
-  localStorage.setItem('turntable.ring12', !document.querySelector('.record-diameters .ring-12').classList.contains('hidden'));
+  localStorage.setItem('turntable.record_size', String(recordSize));
   localStorage.setItem('turntable.hole_mode', holeMode);
   localStorage.setItem('turntable.jukebox', String(holeMode === 'large'));
   localStorage.setItem('turntable.jukebox_adapter', String(jukeboxAdapterEnabled));
@@ -1737,17 +1739,11 @@ function loadSettings() {
   updateButtonHighlight();
   updateActualSpeed(currentSpeed);
 
-  const ring7 = localStorage.getItem('turntable.ring7') === 'true';
-  const ring10 = localStorage.getItem('turntable.ring10') === 'true';
-  const ring12 = localStorage.getItem('turntable.ring12') !== 'false';
-
-  document.querySelector('.record-diameters .ring-7').classList.toggle('hidden', !ring7);
-  document.querySelector('.record-diameters .ring-10').classList.toggle('hidden', !ring10);
-  document.querySelector('.record-diameters .ring-12').classList.toggle('hidden', !ring12);
-
-  btn7in.classList.toggle('button-on', ring7);
-  btn10in.classList.toggle('button-on', ring10);
-  btn12in.classList.toggle('button-on', ring12);
+  applyRecordSize(restoreRecordSize(
+    localStorage.getItem('turntable.record_size'),
+    localStorage.getItem('turntable.ring7'),
+    localStorage.getItem('turntable.ring10')
+  ));
 
   applyHoleMode(restoreHoleMode(savedHoleMode, savedJukebox), savedAdapter);
 

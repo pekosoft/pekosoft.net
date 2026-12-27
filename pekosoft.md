@@ -488,6 +488,13 @@ To recover from an incomplete deployment, run Deploy site manually on `main` wit
 - Failed reads of existing About metadata are logged and return the HTTP 500 page before normal page output.
 - Run the PHP compatibility regression tests with `node --test tests/php_compatibility.test.cjs` using PHP on `PATH`.
 
+## Numeric fields
+
+Native number arrows must be hidden at rest in Chromium and Firefox.
+Editable number fields can show their native arrows on hover or focus.
+Read-only and disabled fields must not show active spinner controls.
+Keep native number inputs, keyboard adjustment and existing knobs intact.
+
 ## Numeric Settings fields
 
 Numeric fields in Settings must not open a touch keyboard. Use

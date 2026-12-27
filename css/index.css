@@ -204,6 +204,18 @@ input[type="number"] {
   text-align: center;
 }
 
+/* Firefox exposes number spinners even at rest. Match Chromium's
+   unobtrusive controls while preserving native number-field behavior. */
+@supports selector(input::-moz-range-thumb) {
+  input[type="number"] {
+    appearance: textfield;
+  }
+
+  input[type="number"]:not([readonly], :disabled, .knob-value):is(:hover, :focus) {
+    appearance: auto;
+  }
+}
+
 select {
   padding: 4px;
   background-color: var(--field-background);

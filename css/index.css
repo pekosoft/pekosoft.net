@@ -358,6 +358,26 @@ input[type="range"]::-webkit-slider-runnable-track {
   border: 0;
 }
 
+/* Keep separate engine selectors so an unsupported pseudo-element cannot
+   invalidate the other browser's rule. */
+input[type="range"]::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 16px;
+  height: var(--size2);
+  background: transparent;
+  border: 1px solid var(--white);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+input[type="range"]::-moz-range-track {
+  width: 100%;
+  height: var(--size2);
+  cursor: pointer;
+  background: var(--grey1);
+  border: 0;
+}
+
 /* TABLE */
 
 :is(.updates-scroll, .table-scroll, .table-container, .scrollable, .reference-content-scroll):has(> table:not(.table-grid)) {
@@ -2750,13 +2770,29 @@ a:has(> svg.icons) {
 
 .range-input-wrapper {
   position: relative;
-  display: flex;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--controls-slider-gap, 8px);
   align-items: center;
   max-width: var(--maxwidth);
   margin: 8px auto 0;
-  padding: 0px;
+  padding: 0;
   text-align: center;
+}
+
+.range-input-wrapper > input[type="range"] {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+  margin: 0;
+}
+
+.range-input-wrapper > input[type="range"]::-webkit-slider-runnable-track {
+  background: transparent;
+}
+
+.range-input-wrapper > input[type="range"]::-moz-range-track {
+  background: transparent;
 }
 
 /* controls module borders and layout adjustments */
@@ -2943,7 +2979,7 @@ a:has(> svg.icons) {
 
 .controls-slider-block input[type="range"] {
   min-width: 0;
-  margin: 0 var(--controls-slider-gap);
+  margin: 0;
 }
 
 @media (min-width: 769px) {
@@ -3225,81 +3261,60 @@ nav.help-section-links > a {
 
 /* IDs */
 
-#tempo-slider,
-#speed-slider,
-#volume-slider,
-#beat-volume-slider,
-#tone-volume-slider,
-#progress-slider,
-.labeled-range {
-  flex: 1;
-  position: relative;
-  overflow: hidden;
-  z-index: 2;
-}
-
-#tempo-slider::after,
-#speed-slider::after,
-#volume-slider::after,
-#beat-volume-slider::after,
-#tone-volume-slider::after,
-#progress-slider::after,
-.labeled-range::after {
+/* Range inputs are replaced elements; Firefox does not render their ::after.
+   Draw the caption in the wrapper's middle grid cell, behind the native
+   transparent track and thumb, so pointer and keyboard actions stay native. */
+.range-input-wrapper::after {
+  content: var(--range-label, "");
   position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
+  grid-area: 1 / 2 / 2 / 3;
+  inset: 0;
+  align-content: center;
+  overflow: hidden;
+  background: var(--grey1);
   color: var(--black);
   font-size: 22px;
   font-weight: 900;
   font-family: Arial, sans-serif;
+  letter-spacing: 2px;
   pointer-events: none;
   text-align: center;
   white-space: nowrap;
   z-index: 1;
 }
 
-#tempo-slider::after {
-  content: "T E M P O";
-  letter-spacing: 2px;
+.range-input-wrapper:has(> #tempo-slider) {
+  --range-label: "T E M P O";
 }
 
-#speed-slider::after {
-  content: "S P E E D";
-  letter-spacing: 2px;
+.range-input-wrapper:has(> #speed-slider) {
+  --range-label: "S P E E D";
 }
 
-#volume-slider::after {
-  content: "V O L U M E";
-  letter-spacing: 2px;
+.range-input-wrapper:has(> #volume-slider) {
+  --range-label: "V O L U M E";
 }
 
-#beat-volume-slider::after {
-  content: "BEAT VOLUME";
+.range-input-wrapper:has(> #beat-volume-slider) {
+  --range-label: "BEAT VOLUME";
+}
+
+.range-input-wrapper:has(> #tone-volume-slider) {
+  --range-label: "TONE VOLUME";
+}
+
+.range-input-wrapper:has(> :is(#beat-volume-slider, #tone-volume-slider))::after {
   letter-spacing: 1px;
   word-spacing: 12px;
+  padding-inline: 6px;
 }
 
-#tone-volume-slider::after {
-  content: "TONE VOLUME";
-  letter-spacing: 1px;
-  word-spacing: 12px;
+.range-input-wrapper:has(> #progress-slider) {
+  --range-label: "P R O G R E S S";
 }
 
-#beat-volume-slider::after,
-#tone-volume-slider::after {
-  max-width: calc(100% - 12px);
-  overflow: hidden;
-}
-
-#progress-slider::after {
-  content: "P R O G R E S S";
-  letter-spacing: 2px;
-}
-
-.labeled-range::after {
+.range-input-wrapper[data-label]::after {
   content: attr(data-label);
-  letter-spacing: 2px;
 }
 
 /* Module Header */

@@ -237,11 +237,11 @@
           </div>
         </div>
         <div class="controls-slider-block">
-          <div class="range-input-wrapper">
+          <div class="range-input-wrapper" data-label="S W I N G">
             <button id="swing-decrease-button" class="square icon-only colored" title="Decrease swing" aria-label="Decrease swing">
               <svg class="icons" role="img"><use href="/icons.svg#chevron_left" /></svg>
             </button>
-            <input type="range" id="swing-slider" class="labeled-range" data-label="S W I N G" min="0" max="50" step="1" value="0" aria-label="Swing">
+            <input type="range" id="swing-slider" class="labeled-range" min="0" max="50" step="1" value="0" aria-label="Swing">
             <button id="swing-increase-button" class="square icon-only colored" title="Increase swing" aria-label="Increase swing">
               <svg class="icons" role="img"><use href="/icons.svg#chevron_right" /></svg>
             </button>

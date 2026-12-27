@@ -598,6 +598,10 @@ body[data-tool-storage="player"] #playlist-container .col-play button .icons {
   cursor: default;
 }
 
+#progress-slider:disabled::-moz-range-track {
+  cursor: default;
+}
+
 /* END OF FILE */
 
 /* Normal and maximized Instrument both clip zoom to the full picture area. */

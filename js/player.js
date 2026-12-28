@@ -5682,6 +5682,17 @@ function renderPlaylist() {
                 image.alt = 'Front cover';
                 coverCell.title = 'Embedded front cover';
                 coverCell.appendChild(image);
+            } else {
+                const placeholder = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                placeholder.setAttribute('class', 'playlist-cover-placeholder');
+                placeholder.setAttribute('viewBox', '0 0 512 512');
+                placeholder.setAttribute('role', 'img');
+                placeholder.setAttribute('aria-label', 'No front cover');
+                const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+                use.setAttribute('href', '/icons.svg#lp');
+                placeholder.appendChild(use);
+                coverCell.title = 'No front cover';
+                coverCell.appendChild(placeholder);
             }
         }
 

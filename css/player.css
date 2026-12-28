@@ -854,22 +854,25 @@ td.history-col-label {
 }
 
 .player-instrument-cover {
+  --cover-top-space: 4px;
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   min-height: 0;
   min-width: 0;
+  padding-top: var(--cover-top-space);
 }
 
 #instrument-cover-placeholder {
   display: grid;
   place-items: center;
-  width: min(100cqw, 100cqh);
-  height: min(100cqw, 100cqh);
+  width: min(100cqw, max(0px, calc(100cqh - var(--cover-top-space))));
+  height: min(100cqw, max(0px, calc(100cqh - var(--cover-top-space))));
 }
 
 #instrument-cover-placeholder svg {
-  width: 68%;
-  height: 68%;
+  width: 100%;
+  height: 100%;
   fill: var(--grey1);
 }
 
@@ -898,7 +901,8 @@ td.history-col-label {
   text-align: center;
 }
 
-.playlist-front-cover {
+.playlist-front-cover,
+.playlist-cover-placeholder {
   display: block;
   width: 28px;
   height: 28px;
@@ -911,11 +915,16 @@ td.history-col-label {
   content: none;
 }
 
-.playlist-data.table-grid > tbody > tr > td.col-cover:empty {
-  display: none;
+.playlist-cover-placeholder {
+  fill: var(--grey1);
 }
 
-.playlist-data.table-grid .playlist-front-cover {
+.playlist-data tbody tr:is(:hover, :focus-within, .table-row-selected) .playlist-cover-placeholder {
+  fill: var(--grey2);
+}
+
+.playlist-data.table-grid .playlist-front-cover,
+.playlist-data.table-grid .playlist-cover-placeholder {
   width: 144px;
   height: 144px;
 }

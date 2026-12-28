@@ -29,7 +29,8 @@ test('Beta and official Play cycles are disjoint and wrap to their own landing p
   const standardRoutes = official.context.getSitePlaySequence();
   assert.equal(beta.context.getSitePlaySequence().some(ref => standardRoutes.includes(ref)), false);
   assert.equal(beta.context.getNextSitePlayHref(), '/beta');
-  assert.equal(official.context.getNextSitePlayHref(), '/index.php');
+  assert.equal(official.context.getNextSitePlayHref(), '/stats');
+  assert.equal(fixture('official', '/stats').context.getNextSitePlayHref(), '/index.php');
   assert.ok(standardRoutes.includes('/contact'));
 });
 

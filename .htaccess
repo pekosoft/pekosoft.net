@@ -31,9 +31,9 @@ RewriteRule ^contact\.php$ /contact [R=308,L]
 RewriteCond %{THE_REQUEST} \s/+demo\.php[\s?] [NC]
 RewriteRule ^demo\.php$ /demo [R=301,L]
 
-RewriteCond %{THE_REQUEST} \s/+(about|help|history|updates)\.php[\s?] [NC]
-RewriteRule ^(about|help|history|updates)\.php$ /$1 [R=301,L]
-RewriteRule ^(beta|buy_us_coffee|contact|updates|about|help|history|dev|demo)/$ /$1 [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+(about|help|history|updates|stats)\.php[\s?] [NC]
+RewriteRule ^(about|help|history|updates|stats)\.php$ /$1 [R=301,L]
+RewriteRule ^(beta|buy_us_coffee|contact|updates|stats|about|help|history|dev|demo)/$ /$1 [R=301,L]
 
 RewriteCond %{REQUEST_FILENAME} -f
 RewriteCond %{THE_REQUEST} \s/+tools/([A-Za-z0-9_]+)\.php[\s?] [NC]
@@ -41,7 +41,7 @@ RewriteRule ^tools/([A-Za-z0-9_]+)\.php$ /$1 [R=301,L]
 
 # Root page routes
 RewriteCond %{DOCUMENT_ROOT}/$1.php -f
-RewriteRule ^(beta|buy_us_coffee|contact|updates|about|help|history|dev|demo)$ /$1.php [END]
+RewriteRule ^(beta|buy_us_coffee|contact|updates|stats|about|help|history|dev|demo)$ /$1.php [END]
 
 # Tool routes
 RewriteCond %{DOCUMENT_ROOT}/tools/$1.php -f

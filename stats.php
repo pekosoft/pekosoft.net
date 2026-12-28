@@ -1,0 +1,75 @@
+<?php
+$requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+if (!in_array($requestPath, ['/stats', '/stats.php'], true)) {
+  require($_SERVER['DOCUMENT_ROOT'] . '/404.php');
+  exit;
+}
+require __DIR__ . '/elements/stats_data.php';
+// The hosting account keeps reports outside the public document root.
+$months = readPekosoftStats(dirname(__DIR__) . '/tmp/awstats/ssl');
+$latest = $months[0] ?? null;
+$maxVisitors = $months ? max(1, ...array_column($months, 'unique')) : 1;
+function statsMonthLabel(string $month): string {
+  return date('M Y', strtotime($month . '-01'));
+}
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <?php
+  $release = 'stats';
+  $releaseName = 'Stats';
+  $releasePage = '';
+  $hideReleaseMenu = true;
+  require($_SERVER['DOCUMENT_ROOT'] . '/elements/head.php');
+  ?>
+  <link rel="stylesheet" href="/css/stats.css?v=<?= filemtime(__DIR__ . '/css/stats.css') ?>">
+  <meta name="description" content="Monthly Pekosoft website traffic statistics.">
+</head>
+<body>
+  <?php require($_SERVER['DOCUMENT_ROOT'] . '/elements/toc.php'); ?>
+  <main id="stats" class="standard">
+    <?php if ($latest): ?>
+      <section class="stats-module border" aria-labelledby="stats-summary-title">
+        <h2 id="stats-summary-title" class="colored stats-heading"><?= statsMonthLabel($latest['month']) ?><?= $latest['month'] === gmdate('Y-m') ? ' (so far)' : '' ?></h2>
+        <div class="stats-summary">
+          <?php foreach (['unique' => 'Visitors', 'visits' => 'Visits', 'pages' => 'Pages'] as $key => $label): ?>
+            <div class="stats-value"><span><?= $label ?></span><strong><?= number_format($latest[$key]) ?></strong></div>
+          <?php endforeach; ?>
+        </div>
+        <p class="stats-caption">Updated <?= htmlspecialchars($latest['updated'], ENT_QUOTES, 'UTF-8') ?> (server time)</p>
+      </section>
+      <section class="stats-module" aria-labelledby="stats-monthly-title">
+        <h2 id="stats-monthly-title" class="colored stats-heading">Monthly history</h2>
+        <div class="scrollable">
+          <table id="stats-table" class="over scrollable-table" aria-label="Monthly website traffic">
+            <thead><tr>
+              <th scope="col" class="stats-col-month" data-column-fill>Month</th>
+              <th scope="col" class="stats-col-value" title="Estimated unique visitors">Visitors</th>
+              <th scope="col" class="stats-col-value" title="Number of visits">Visits</th>
+              <th scope="col" class="stats-col-value" title="Page views">Pages</th>
+            </tr></thead>
+            <tbody>
+              <?php foreach ($months as $month): ?>
+                <tr>
+                  <td><?= statsMonthLabel($month['month']) ?></td>
+                  <td class="stats-visitor-cell"><span><?= number_format($month['unique']) ?></span><span class="stats-bar" aria-hidden="true" style="--stats-bar-width:<?= round($month['unique'] / $maxVisitors * 100, 2) ?>%"></span></td>
+                  <td><?= number_format($month['visits']) ?></td>
+                  <td><?= number_format($month['pages']) ?></td>
+                </tr>
+              <?php endforeach; ?>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    <?php else: ?>
+      <section class="stats-module border">
+        <h2 class="colored stats-heading">Monthly history</h2>
+        <p class="stats-caption">Statistics are not available right now.</p>
+      </section>
+    <?php endif; ?>
+    <p class="stats-caption border">HTTPS traffic estimates from AWStats. Automated traffic and testing may affect counts. No additional tracking or personal visitor data. Available reports from the current hosting configuration only.</p>
+  </main>
+  <?php require($_SERVER['DOCUMENT_ROOT'] . '/elements/footer.php'); ?>
+</body>
+</html>

@@ -150,6 +150,10 @@ $hasPlaylistModule = in_array('playlist', $availableModules, true);
           </svg>
           Updates
         </button>
+        <button class="toc-button" data-href="/stats" title="Stats" aria-label="Stats" data-help-release="index">
+          <svg class="icons" role="img"><use href="/icons.svg#bars"></use></svg>
+          Stats
+        </button>
       </div>
       <?php endif; ?>
 

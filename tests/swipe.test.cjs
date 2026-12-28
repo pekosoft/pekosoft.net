@@ -10,7 +10,7 @@ const root = path.join(__dirname, '..');
 const source = fs.readFileSync(path.join(root, 'js', 'swipe.js'), 'utf8');
 const officialLinks = [
   '/', '/metronome', '/bpm_calculator', '/tap_pad', '/turntable',
-  '/buy_us_coffee.php', '/contact', '#', '/updates'
+  '/buy_us_coffee.php', '/contact', '#', '/updates', '/stats'
 ];
 const betaLinks = ['/beta', '/audio_player', '/tuner', '/icons', '/contact', '/updates'];
 

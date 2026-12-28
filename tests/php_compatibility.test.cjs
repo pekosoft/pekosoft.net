@@ -343,7 +343,7 @@ test('demo presents the four official tools with only playback controls and clea
 
   const routing = fs.readFileSync(path.join(root, '.htaccess'), 'utf8');
   assert.match(routing, /RewriteRule \^demo\\\.php\$ \/demo \[R=301,L\]/);
-  assert.match(routing, /RewriteRule \^\(beta\|buy_us_coffee\|contact\|updates\|about\|help\|history\|dev\|demo\)\$ \/\$1\.php \[END\]/);
+  assert.match(routing, /RewriteRule \^\(beta\|buy_us_coffee\|contact\|updates\|stats\|about\|help\|history\|dev\|demo\)\$ \/\$1\.php \[END\]/);
 });
 
 test('demo Calculator scrolls its original double note after the individual notes and repeats seamlessly', () => {
@@ -463,7 +463,7 @@ test('TOC omits Demo and Share stays in Settings on official and beta pages', ()
     const toc = result.body.slice(result.body.indexOf('<div id="toc"'), result.body.indexOf('<div id="settings-menu-container"'));
     assert.doesNotMatch(toc, /data-href="\/demo"/, file);
     const beta = file === 'beta.php' || file.endsWith('audio_player.php');
-    for (const href of ['/buy_us_coffee', '/contact', '/updates']) {
+    for (const href of ['/buy_us_coffee', '/contact', '/updates', '/stats']) {
       assert.equal(toc.includes(`data-href="${href}"`), !beta, `${file}: ${href}`);
     }
     if (beta) {
@@ -501,6 +501,7 @@ test('TOC omits empty groups on standalone pages and preserves release and modul
     ['buy_us_coffee.php', '', false, false],
     ['contact.php', '', false, false],
     ['updates.php', '', false, false],
+    ['stats.php', '', false, false],
     ['help.php', 't=index', true, false],
     ['tools\\metronome.php', '', true, true]
   ]) {
@@ -515,7 +516,7 @@ test('TOC omits empty groups on standalone pages and preserves release and modul
     assert.equal(toc.includes('id="toc-module-items"'), hasModules, file);
     if (hasModules) assert.match(toc, /id="tool-toggle-toc-button"/, file);
     assert.doesNotMatch(toc, /data-href="\/demo"/, file);
-    for (const href of ['/buy_us_coffee', '/contact', '/updates']) {
+    for (const href of ['/buy_us_coffee', '/contact', '/updates', '/stats']) {
       assert.ok(toc.includes(`data-href="${href}"`), `${file}: ${href}`);
     }
   }
@@ -701,7 +702,7 @@ test('private route restriction leaves public pages, tool redirects and the Upda
   for (const url of ['elements/head.php', 'elements/toc.php', 'data', 'data/updates.json']) {
     assert.ok(privatePath.test(url), url);
   }
-  for (const url of ['', 'index.php', 'metronome', 'tools/metronome.php', 'help', 'updates', 'updates_data.php', 'icons.svg', 'css/main.css']) {
+  for (const url of ['', 'index.php', 'metronome', 'tools/metronome.php', 'help', 'updates', 'stats', 'updates_data.php', 'icons.svg', 'css/main.css']) {
     assert.ok(!privatePath.test(url), url);
   }
 });

@@ -237,6 +237,11 @@
   </div>
 </div>
 
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#bars"></use></svg>
+  <div class="justify"><h1>Stats <span class="object">button</span></h1>Opens monthly website traffic estimates from the hosting server's AWStats HTTPS reports. The table lists estimated unique visitors, visits and pages. The current month is incomplete. No additional tracking or personal visitor data is exposed.</div>
+</div>
+
 <div class="feature-row module">
   <svg class="standard-image-help">
     <use href="/icons.svg#view_grid"></use>

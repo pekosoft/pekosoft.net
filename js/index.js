@@ -1193,7 +1193,7 @@ function getCurrentHelpRelease() {
     return parameters.get('t')?.toLocaleLowerCase() || 'index';
   }
   // These site pages share General Help rather than owning a Help file.
-  if (['updates', 'buy_us_coffee', 'about', 'history'].includes(slug.toLocaleLowerCase())) return 'index';
+  if (['updates', 'stats', 'buy_us_coffee', 'about', 'history'].includes(slug.toLocaleLowerCase())) return 'index';
   return slug.toLocaleLowerCase();
 }
 
@@ -1445,7 +1445,8 @@ const OFFICIAL_SITE_PLAY_SEQUENCE = [
   '/about?t=turntable',
   '/buy_us_coffee',
   '/contact',
-  '/updates'
+  '/updates',
+  '/stats'
 ];
 
 const BETA_SITE_PLAY_SEQUENCE = [

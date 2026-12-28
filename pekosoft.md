@@ -1175,3 +1175,7 @@ Composite playback uses the displayed playlist's available source files aligned 
 ## Opening audio in Audio Player
 
 Use the shared audio handoff to open local audio from another tool without a download or upload. Piano and Drum Machine reuse their WAV renderers; Video Player sends its edited audio and markers when the audio track can be decoded. Audio Player opens the copy in the same tab, paused. Use a one-time fragment token and a short-lived, origin-local IndexedDB entry. Delete the entry when consumed or when the source cancels navigation. Native Speech voices do not expose audio for this action. Confirm before leaving a camera recording or an edited video. Use same-tab navigation for internal Pekosoft pages; external references can open separately.
+
+## Stats
+
+Stats is a standalone official site page after Updates in the TOC and official Play sequence. It reads only aggregated monthly HTTPS AWStats reports outside the document root for Pekosoft; no raw visitor data, IP addresses, third-party code, tracking or cookies are exposed. Missing or invalid reports are not presented as zero traffic. Current-month totals are incomplete, and the latest report timestamp is shown. Use the shared theme variables, table frames and responsive layout.

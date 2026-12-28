@@ -45,6 +45,7 @@ function harness({ saved = [], nativeFilter = true } = {}) {
     const storage = new Map(saved);
     const elements = new Map();
     const notices = [];
+    const recordingTimes = [];
     const files = [];
     const requests = [];
     const tracks = [];
@@ -120,10 +121,10 @@ function harness({ saved = [], nativeFilter = true } = {}) {
     vm.runInContext(source, vm.createContext({ window, File }));
     const controller = window.PekoVideoInstrument.setup({
         video, recordButton, onRecording: file => files.push(file), report: message => notices.push(message),
-        monitor: stream => monitorCalls.push(stream)
+        monitor: stream => monitorCalls.push(stream), onRecordingTime: value => recordingTimes.push(value)
     });
     return {
-        video, doc, recordButton, controller, window, elements, notices, files, requests, tracks, storage, monitorCalls,
+        video, doc, recordButton, controller, window, elements, notices, recordingTimes, files, requests, tracks, storage, monitorCalls,
         get paused() { return paused; }, get knobHandlers() { return knobs.get(elements.get('video-preview-zoom')); },
         knobs, bitmaps, context, pixels,
         advance() {
@@ -405,4 +406,29 @@ test('camera-only capture can omit the microphone and videos are not imported wh
     assert.equal(p.files.length, 0);
     assert.equal(p.tracks.every(track => track.stopped), true);
     assert.equal(p.video.hidden, false);
+});
+
+test('recording clock starts at zero, tracks elapsed time, and stops without leaking updates', async () => {
+    const p = harness();
+    await flush();
+    await p.recordButton.fire('click');
+    await flush();
+    assert.deepEqual(p.recordingTimes, [0]);
+    p.advance();
+    p.advance();
+    assert.deepEqual(p.recordingTimes, [0, 550, 1100]);
+    await p.recordButton.fire('click');
+    await flush();
+    assert.equal(p.recordingTimes.at(-1), null);
+    const count = p.recordingTimes.length;
+    p.advance();
+    assert.equal(p.recordingTimes.length, count);
+    await p.recordButton.fire('click');
+    await flush();
+    assert.equal(p.recordingTimes.at(-1), 0);
+    await p.window.fire('pagehide');
+    await flush();
+    assert.equal(p.recordingTimes.at(-1), null);
+    p.advance();
+    assert.equal(p.recordingTimes.at(-1), null);
 });

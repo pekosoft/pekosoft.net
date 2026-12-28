@@ -595,3 +595,43 @@ test('Playable new playlist rows do not get grey styling when loading is unset',
     setGrey(button, false);
     assert.deepEqual(calls, [['grey', false], ['grey', true], ['grey', false]]);
 });
+
+test('Video recording replaces playback time fields without allowing stale playback updates', () => {
+    const fields = () => ({ value: '', clientWidth: 100, style: {} });
+    const context = vm.createContext({
+        timerElement: fields(), durationDisplayElement: fields(),
+        selectionDisplayElement: fields(), remainingDisplayElement: fields(),
+        toolTimerDisplayElement: null, isVideoPlayer: true,
+        localStorage: { getItem: () => null },
+        window: { enableInputBackgrounds: true, addEventListener() {} },
+        document: { getElementById: () => null },
+        audioPlayer: { currentTime: 25.512, duration: 182.8 },
+        loadedAudioBuffer: null, hasActiveSelection: () => false
+    });
+    const timerCode = source.slice(source.indexOf('function startTimer()'), source.indexOf('// Meta helpers'));
+    vm.runInContext(timerCode, context);
+    context.setPlayerTimer(25512);
+    context.setDurationDisplay(182.8);
+    context.setRemainingDisplay(157.288);
+    context.updateSelectionDisplay();
+    context.showVideoRecordingTime(0);
+    assert.equal(context.timerElement.value, '00:00:000');
+    assert.equal(context.durationDisplayElement.value, '');
+    assert.equal(context.selectionDisplayElement.value, '');
+    assert.equal(context.remainingDisplayElement.value, '');
+    context.setPlayerTimer(25512);
+    context.setDurationDisplay(182.8);
+    context.setRemainingDisplay(157.288);
+    context.updateSelectionDisplay();
+    context.updateTimeFieldBars();
+    assert.equal(context.timerElement.value, '00:00:000');
+    assert.equal(context.durationDisplayElement.style.backgroundSize, '0px 4px');
+    context.showVideoRecordingTime(12345);
+    assert.equal(context.timerElement.value, '00:12:345');
+    assert.equal(context.remainingDisplayElement.value, '');
+    context.showVideoRecordingTime(null);
+    assert.equal(context.timerElement.value, '00:25:512');
+    assert.equal(context.durationDisplayElement.value, '03:02:800');
+    assert.equal(context.selectionDisplayElement.value, '00:00:000');
+    assert.match(context.remainingDisplayElement.value, /^02:37:28[78]$/);
+});

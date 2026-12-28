@@ -735,6 +735,7 @@ or backing. The overlay must not intercept picture gestures.
 Show measured or reported values only. Distinguish sampled
 video bitrate, average total file bitrate and the recorder's bitrate target.
 Keep Info out of picture-only fullscreen.
+During Video Player recording, Position counts elapsed capture time from zero using a monotonic clock. Clear Duration, Selection and Remain and their playback bars until recording ends. Restore playback fields before opening the finished recording; stop the clock on every stop, error or page exit.
 
 ## Reset scope policy
 

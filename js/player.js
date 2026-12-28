@@ -4041,6 +4041,7 @@ function formatTime(ms, showDecimals = true) {
 }
 
 let playerTimerMs = 0;
+let videoRecordingElapsedMs = null;
 let remainingTimerMs = 0;
 let instrumentDecimals = false;
 
@@ -4059,6 +4060,7 @@ function renderInstrumentTimer() {
 
 function setPlayerTimer(ms) {
     playerTimerMs = ms;
+    if (videoRecordingElapsedMs !== null) return;
     if (timerElement) timerElement.value = formatTime(ms);
     renderInstrumentTimer();
 }
@@ -4098,6 +4100,12 @@ function applyTimeFieldBar(input, ratio) {
 }
 
 function updateTimeFieldBars() {
+    if (videoRecordingElapsedMs !== null) {
+        for (const input of [timerElement, durationDisplayElement, selectionDisplayElement, remainingDisplayElement]) {
+            applyTimeFieldBar(input, 0);
+        }
+        return;
+    }
     const duration = audioPlayer.duration || loadedAudioBuffer?.duration || 0;
     const current = audioPlayer.currentTime || 0;
     const progressRatio = duration > 0 ? current / duration : 0;
@@ -4116,6 +4124,7 @@ function getActiveSelectionDurationSeconds() {
 }
 
 function updateSelectionDisplay() {
+    if (videoRecordingElapsedMs !== null) return;
     if (!selectionDisplayElement) return;
     const selectionDuration = getActiveSelectionDurationSeconds();
     selectionDisplayElement.value = selectionDuration > 0
@@ -4125,6 +4134,7 @@ function updateSelectionDisplay() {
 }
 
 function setDurationDisplay(seconds) {
+    if (videoRecordingElapsedMs !== null) return;
     if (!durationDisplayElement) return;
     if (!Number.isFinite(seconds) || seconds <= 0) {
         durationDisplayElement.value = '00:00:000';
@@ -4136,6 +4146,7 @@ function setDurationDisplay(seconds) {
 }
 
 function setRemainingDisplay(seconds) {
+    if (videoRecordingElapsedMs !== null) return;
     remainingTimerMs = Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds * 1000)) : 0;
     if (!isVideoPlayer && getInstrumentView() === 'remaining') renderInstrumentTimer();
     if (!remainingDisplayElement) return;
@@ -4146,6 +4157,25 @@ function setRemainingDisplay(seconds) {
     }
     remainingDisplayElement.value = formatTime(Math.floor(seconds * 1000));
     updateTimeFieldBars();
+}
+
+function showVideoRecordingTime(ms) {
+    const wasRecording = videoRecordingElapsedMs !== null;
+    videoRecordingElapsedMs = ms;
+    if (ms !== null) {
+        if (timerElement) timerElement.value = formatTime(ms);
+        if (!wasRecording) {
+            for (const input of [durationDisplayElement, selectionDisplayElement, remainingDisplayElement]) {
+                if (input) input.value = '';
+            }
+            updateTimeFieldBars();
+        }
+    } else if (wasRecording) {
+        setPlayerTimer(Math.floor((audioPlayer.currentTime || 0) * 1000));
+        setDurationDisplay(audioPlayer.duration || 0);
+        setRemainingDisplay((audioPlayer.duration || 0) - (audioPlayer.currentTime || 0));
+        updateSelectionDisplay();
+    }
 }
 
 function pad(number) { return number < 10 ? '0' + number : number; }
@@ -6704,6 +6734,7 @@ if (isVideoPlayer) {
                 cameraTakeFiles.add(file);
                 importPlaylistFiles([file], { historyLabel: "Record" });
             },
+            onRecordingTime: showVideoRecordingTime,
             report: reportVideoStatus, prepareMonitor: prepareCameraMonitor, monitor: setCameraMonitor,
             getSourceFile: () => currentPlaylistItem?.file,
             inspectPreviewFile: (file) => getVideoMedia().then(engine => engine.inspectVideoPreview(file))

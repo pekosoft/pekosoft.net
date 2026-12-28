@@ -114,7 +114,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#field" /></svg>
   <div class="justify">
     <h1>Position / Duration / Selection / Remain <span class="object">fields</span></h1>
-    Shows current time, total duration, selected duration and remaining time.
+    Shows current time, total duration, selected duration and remaining time. During recording, Position shows elapsed recording time and Duration, Selection and Remain are blank until recording ends.
   </div>
 </div>
 

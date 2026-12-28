@@ -495,7 +495,8 @@
     }
 
     function setup({ video, recordButton, onRecording, report = () => {},
-        prepareMonitor = () => {}, monitor = () => {}, getSourceFile = () => null, inspectPreviewFile }) {
+        prepareMonitor = () => {}, monitor = () => {}, getSourceFile = () => null, inspectPreviewFile,
+        onRecordingTime = () => {} }) {
         if (!video || !recordButton) throw new TypeError('Video and Record button are required.');
         const doc = video.ownerDocument;
         const preview = doc.getElementById('video-camera-preview');
@@ -679,10 +680,22 @@
             }
         }
 
+        function updateRecordingClock(take) {
+            if (recording !== take || take.finishing || closed) return;
+            onRecordingTime(Math.max(0, Math.floor(root.performance.now() - take.startedAt)));
+            take.clock = root.setTimeout(() => updateRecordingClock(take), 50);
+        }
+
+        function stopRecordingClock(take) {
+            if (take.clock != null) root.clearTimeout(take.clock);
+            take.clock = null;
+        }
+
         function finishRecording() {
             const take = recording;
             if (!take || take.finishing) return;
             take.finishing = true;
+            stopRecordingClock(take);
             syncButtons();
             if (take.recorder.state !== 'inactive') {
                 try { take.recorder.stop(); }
@@ -696,7 +709,9 @@
 
         async function finalize(take) {
             if (recording !== take) return;
+            stopRecordingClock(take);
             recording = null;
+            onRecordingTime(null);
             busyFinalizing = true;
             closeStream();
             try {
@@ -745,10 +760,16 @@
                     void finalize(take);
                 }, { once: true });
                 recorder.start(1000);
+                take.startedAt = root.performance.now();
+                updateRecordingClock(take);
                 syncButtons();
                 tell('Recording video.');
             } catch (error) {
-                if (recording === take) recording = null;
+                if (recording === take) {
+                    stopRecordingClock(take);
+                    recording = null;
+                    onRecordingTime(null);
+                }
                 closeStream();
                 tell('Could not record video in ' + choice.name + '. ' + (error.message || ''));
             }

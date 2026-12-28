@@ -43,7 +43,7 @@ test('Stats is linked from official navigation and General Help; includes stay o
   const burger = fs.readFileSync(path.join(root, 'elements/burger.php'), 'utf8');
   const help = fs.readFileSync(path.join(root, 'help/index.php'), 'utf8');
   const routes = fs.readFileSync(path.join(root, '.htaccess'), 'utf8');
-  assert.match(burger, /data-href="\/stats"[^>]*data-help-release="index"/);
+  assert.match(burger, /data-href="\/stats"[^>]*data-help-release="index"[\s\S]*?<use href="\/icons\.svg#cake_diagram"/);
   assert.match(help, /<h1>Stats <span class="object">button<\/span>/);
   assert.match(routes, /RewriteRule \^\(\?:elements\|data\)/);
 });

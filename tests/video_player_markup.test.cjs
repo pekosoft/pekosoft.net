@@ -168,8 +168,8 @@ test('Audio Player front cover and LP placeholder use identical fit, with a shar
   const styles = fs.readFileSync(path.join(root, 'css', 'player.css'), 'utf8');
   const player = fs.readFileSync(path.join(root, 'js', 'player.js'), 'utf8');
   const cover = /\.player-instrument-cover\s*\{([^}]+)\}/.exec(styles)[1];
-  assert.match(cover, /--cover-top-space:\s*4px/);
-  assert.match(cover, /padding-top:\s*var\(--cover-top-space\)/);
+  assert.match(cover, /--cover-padding:\s*16px/);
+  assert.match(cover, /padding:\s*var\(--cover-padding\)/);
   assert.match(styles, /#instrument-cover-placeholder svg\s*\{[^}]*width:\s*100%;[^}]*height:\s*100%;[^}]*fill:\s*var\(--grey1\)/);
   assert.match(styles, /\.playlist-front-cover,\s*\.playlist-cover-placeholder\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px/);
   assert.match(styles, /\.playlist-data\.table-grid \.playlist-front-cover,\s*\.playlist-data\.table-grid \.playlist-cover-placeholder\s*\{[^}]*width:\s*144px;[^}]*height:\s*144px/);

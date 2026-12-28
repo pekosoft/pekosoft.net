@@ -854,20 +854,20 @@ td.history-col-label {
 }
 
 .player-instrument-cover {
-  --cover-top-space: 4px;
+  --cover-padding: 16px;
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   min-height: 0;
   min-width: 0;
-  padding-top: var(--cover-top-space);
+  padding: var(--cover-padding);
 }
 
 #instrument-cover-placeholder {
   display: grid;
   place-items: center;
-  width: min(100cqw, max(0px, calc(100cqh - var(--cover-top-space))));
-  height: min(100cqw, max(0px, calc(100cqh - var(--cover-top-space))));
+  width: max(0px, calc(min(100cqw, 100cqh) - 2 * var(--cover-padding)));
+  height: max(0px, calc(min(100cqw, 100cqh) - 2 * var(--cover-padding)));
 }
 
 #instrument-cover-placeholder svg {

@@ -169,3 +169,21 @@ test("Copy uses the current tab text", async () => {
     assert.equal(copiedText.includes("// Circle Of Fifths - All Keys"), mode === "all");
   }
 });
+
+test('Keyboard-selectable chord sectors have an accessible label and selected state', () => {
+  const start = source.indexOf('    appendSector(');
+  const end = source.indexOf('    appendLabel(', start);
+  const attributes = new Map();
+  const path = { dataset: {}, setAttribute: (key, value) => attributes.set(key, value), addEventListener() {} };
+  const append = vm.runInNewContext('(function ' + source.slice(start, end).trim() + ')', {
+    document: { createElementNS: () => path }, SVG_NS: 'svg'
+  });
+  const group = { appendChild() {} };
+  const tool = { ringSectorPath: () => '', getSectorClass: () => 'circle-sector', getStateClasses: () => [], appendLabel() {}, selectedIndex: 0, selectedMode: 'major' };
+  append.call(tool, group, 0, 'major', 1, 2, 0, 1, 'C', 1, {});
+  assert.equal(attributes.get('aria-label'), 'C chord');
+  assert.equal(attributes.get('aria-pressed'), 'true');
+  append.call(tool, group, 1, 'minor', 1, 2, 0, 1, 'Em', 1, {});
+  assert.equal(attributes.get('aria-label'), 'Em chord');
+  assert.equal(attributes.get('aria-pressed'), 'false');
+});

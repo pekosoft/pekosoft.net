@@ -69,3 +69,28 @@ test('Playlist total includes all timed songs and counts untimed songs separatel
   assert.deepEqual(summarizeDurations([{durationSeconds:225},{durationSeconds:0},{durationSeconds:150}]), {total:375,untimed:1});
   assert.deepEqual(summarizeDurations([{durationSeconds:0}]), {total:0,untimed:1});
 });
+
+test('Playlist song transport describes the current action when playing and paused', () => {
+  const playlistSource = fs.readFileSync(require.resolve('../js/metronome_playlist.js'), 'utf8');
+  const start = playlistSource.indexOf('    function updateButtons()');
+  const end = playlistSource.indexOf('    function select(', start);
+  const attributes = new Map();
+  const icon = { setAttribute(name, value) { attributes.set('icon-' + name, value); } };
+  const button = { title: '', classList: { toggle() {} }, setAttribute(name, value) { attributes.set(name, value); }, querySelector() { return icon; } };
+  const song = { id: 'one' };
+  let active = true;
+  const ctx = vm.createContext({ selectedIndex: () => 0, failed: false, songs: [song], add: {}, control: () => ({}),
+    body: { rows: [{ dataset: { songId: 'one' }, querySelector: () => button }] }, playingSong: () => active });
+  vm.runInContext(playlistSource.slice(start, end), ctx);
+  ctx.updateButtons();
+  assert.equal(button.title, 'Pause song');
+  assert.equal(attributes.get('aria-label'), 'Pause song');
+  assert.equal(attributes.get('aria-pressed'), 'true');
+  assert.equal(attributes.get('icon-href'), '/icons.svg#pause');
+  active = false;
+  ctx.updateButtons();
+  assert.equal(button.title, 'Play song');
+  assert.equal(attributes.get('aria-label'), 'Play song');
+  assert.equal(attributes.get('aria-pressed'), 'false');
+  assert.equal(attributes.get('icon-href'), '/icons.svg#play');
+});

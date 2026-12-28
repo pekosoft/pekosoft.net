@@ -406,6 +406,9 @@
     }
 
     renderWheel() {
+      const focused = document.activeElement;
+      const focusedSector = this.svg.contains(focused) && focused?.matches("path.circle-sector")
+        ? { index: focused.dataset.index, mode: focused.dataset.mode } : null;
       this.svg.setAttribute("viewBox", this.showSignatures ? "-32 -32 704 704" : "0 0 640 640");
       this.majorGroup.replaceChildren();
       this.minorGroup.replaceChildren();
@@ -426,6 +429,9 @@
       });
 
       this.dimGroup.style.display = this.showDim ? "" : "none";
+      if (focusedSector && (focusedSector.mode !== "dim" || this.showDim)) {
+        this.svg.querySelector(`path.circle-sector[data-index="${focusedSector.index}"][data-mode="${focusedSector.mode}"]`)?.focus({ preventScroll: true });
+      }
       this.highlightPianoScale();
     }
 
@@ -436,6 +442,8 @@
       path.dataset.index = String(index);
       path.dataset.mode = mode;
       path.setAttribute("role", "button");
+      path.setAttribute("aria-label", `${label} chord`);
+      path.setAttribute("aria-pressed", String(index === this.selectedIndex && mode === this.selectedMode));
       path.setAttribute("tabindex", "0");
       path.addEventListener("pointerdown", (event) => this.selectSector(event, index, mode));
       path.addEventListener("keydown", (event) => {

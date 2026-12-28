@@ -662,6 +662,11 @@
   </div>
 </div>
 
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#burger"></use></svg>
+  <div class="justify"><h1>Table of contents <span class="object">button</span></h1>Opens or closes the Menu. Use the Menu to navigate between tools and pages or show and hide modules. Press Alt+T outside editing fields to toggle it.</div>
+</div>
+
 <div class="feature-row module">
   <svg class="standard-image-help">
     <use href="/icons.svg#settings"></use>

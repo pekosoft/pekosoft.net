@@ -1192,6 +1192,8 @@ function getCurrentHelpRelease() {
     const parameters = new URLSearchParams(window.location.search);
     return parameters.get('t')?.toLocaleLowerCase() || 'index';
   }
+  // These site pages share General Help rather than owning a Help file.
+  if (['updates', 'buy_us_coffee', 'about', 'history'].includes(slug.toLocaleLowerCase())) return 'index';
   return slug.toLocaleLowerCase();
 }
 

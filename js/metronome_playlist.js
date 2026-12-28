@@ -137,6 +137,11 @@
         const button = row.querySelector('[data-song-play]');
         button?.classList.toggle('button-on', active);
         button?.setAttribute('aria-pressed', String(active));
+        if (button) {
+          const label = active ? 'Pause song' : 'Play song';
+          button.title = label;
+          button.setAttribute('aria-label', label);
+        }
         button?.querySelector('use')?.setAttribute('href', '/icons.svg#' + (active ? 'pause' : 'play'));
       }
     }

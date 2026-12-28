@@ -17,14 +17,14 @@ $hasPlaylistModule = in_array('playlist', $availableModules, true);
 ?>
 <div id="burger-container">
 
-  <button id="toggle-menu-button" class="square" type="button" title="Menu" aria-label="Menu" aria-controls="toc" aria-expanded="false">
+  <button id="toggle-menu-button" class="square" type="button" title="Menu" aria-label="Menu" aria-controls="toc" data-help-release="index" data-help-entry="Table of contents" aria-expanded="false">
     <svg class="icons" role="img">
       <use href="/icons.svg#burger"></use>
     </svg>
   </button>
 
   <div id="toc" class="toc-container">
-    <button id="toggle-menu-close-button" class="square button-on" type="button" title="Close Menu" aria-label="Close Menu" aria-controls="toc" aria-expanded="true">
+    <button id="toggle-menu-close-button" class="square button-on" type="button" title="Close Menu" aria-label="Close Menu" aria-controls="toc" data-help-release="index" data-help-entry="Table of contents" aria-expanded="true">
       <svg class="icons" aria-hidden="true"><use href="/icons.svg#burger"></use></svg>
     </button>
     <div class="toc-content">
@@ -132,7 +132,7 @@ $hasPlaylistModule = in_array('playlist', $availableModules, true);
 
       <?php if (!$isBetaRelease): ?>
       <div class="toc-column">
-        <button class="toc-button" data-href="/buy_us_coffee" title="Buy Us Coffee" aria-label="Buy Us Coffee">
+        <button class="toc-button" data-href="/buy_us_coffee" title="Buy Us Coffee" aria-label="Buy Us Coffee" data-help-release="index">
           <svg class="icons" role="img">
             <use href="/icons.svg#qr"></use>
           </svg>
@@ -155,7 +155,7 @@ $hasPlaylistModule = in_array('playlist', $availableModules, true);
 
     </div>
     <div class="toc-close">
-      <button id="close-menu-bottom-button" class="square transparent" type="button" title="Close Menu" aria-label="Close Menu" aria-controls="toc">
+      <button id="close-menu-bottom-button" class="square transparent" type="button" title="Close Menu" aria-label="Close Menu" aria-controls="toc" data-help-release="index" data-help-entry="Table of contents">
         <svg class="icons" aria-hidden="true"><use href="/icons.svg#close"></use></svg>
       </button>
     </div>

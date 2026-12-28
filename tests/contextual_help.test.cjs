@@ -379,3 +379,18 @@ test('added local Help topics use exact stable entry names', () => {
     for (const expected of entries) assert.ok(headings.includes(expected), tool + ': ' + expected);
   }
 });
+
+test('Standalone site pages fall back to General Help', () => {
+  for (const page of ['/updates', '/buy_us_coffee', '/about?t=index', '/history?t=metronome']) {
+    const help = createHelp(page);
+    assert.equal(help.getStatusHelpHref(), '/help?t=index');
+    for (const [title, entry] of [['Close Menu', 'Table of contents'], ['Next updates', 'Updates']]) {
+      const control = createElement('button', { title, 'data-help-release': 'index', 'data-help-entry': entry });
+      const destination = '/help?t=index&e=' + entry.toLowerCase().replaceAll(' ', '+') + '&k=button';
+      help.dispatch('mouseover', control);
+      assert.equal(help.link.href, destination);
+      help.dispatch('click', control, { ctrlKey: true });
+      assert.equal(help.assigned.at(-1), destination);
+    }
+  }
+});

@@ -239,7 +239,7 @@
 
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#cake_diagram"></use></svg>
-  <div class="justify"><h1>Stats <span class="object">button</span></h1>Opens monthly website traffic estimates from the hosting server's AWStats HTTPS reports. The table lists estimated unique visitors, visits and pages. The current month is incomplete. Archived reports are included; separate reports for a hosting migration month are not added together because visitors may overlap. No additional tracking or personal visitor data is exposed.</div>
+  <div class="justify"><h1>Stats <span class="object">button</span></h1>Opens monthly website traffic estimates from the hosting server's AWStats HTTPS reports. Visitors estimates unique visitors during the month based on IP addresses. Visits counts sessions, including return visits from the same visitor. Pages counts page views, including repeated views. Hover or tap a metric to see its explanation in the Status bar. The current month is incomplete. Archived reports are included; separate reports for a hosting migration month are not added together because visitors may overlap. No additional tracking or personal visitor data is exposed.</div>
 </div>
 
 <div class="feature-row module">

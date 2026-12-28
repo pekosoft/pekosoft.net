@@ -10,6 +10,17 @@ $months = readPekosoftStats(dirname(__DIR__) . '/tmp/awstats/ssl');
 $latest = $months[0] ?? null;
 $hasSplit = count(array_filter($months, static fn($month) => isset($month['split']))) > 0;
 $metrics = ['unique' => 'Visitors', 'visits' => 'Visits', 'pages' => 'Pages'];
+$metricHelp = [
+  'unique' => ['Estimated unique visitors during the month, based on IP addresses.', 'Visitors: Estimated unique IPs.'],
+  'visits' => ['Number of sessions during the month. A returning visitor may create another visit.', 'Visits: Total sessions.'],
+  'pages' => ['Number of page views during the month, including repeated views.', 'Pages: Total page views.'],
+  'month' => ['Month covered by the AWStats report.', 'Month: Report period.'],
+];
+function statsHelpAttributes(array $help): string {
+  return 'title="' . htmlspecialchars($help[0], ENT_QUOTES, 'UTF-8')
+    . '" data-status-label="' . htmlspecialchars($help[1], ENT_QUOTES, 'UTF-8')
+    . '" data-help-release="index" data-help-entry="Stats" data-help-kind="button"';
+}
 $maxima = [];
 foreach ($metrics as $key => $label) {
   $maxima[$key] = $months ? max(1, ...array_column($months, $key)) : 1;
@@ -40,7 +51,7 @@ function statsMonthLabel(array $report): string {
         <h2 id="stats-summary-title" class="colored stats-heading"><?= statsMonthLabel($latest) ?><?= $latest['month'] === gmdate('Y-m') ? ' (so far)' : '' ?></h2>
         <div class="stats-summary">
           <?php foreach ($metrics as $key => $label): ?>
-            <div class="stats-value"><span><?= $label ?></span><strong><?= number_format($latest[$key]) ?></strong></div>
+            <div class="stats-value" tabindex="0" <?= statsHelpAttributes($metricHelp[$key]) ?>><span><?= $label ?></span><strong><?= number_format($latest[$key]) ?></strong></div>
           <?php endforeach; ?>
         </div>
         <p class="stats-caption">Updated <?= htmlspecialchars($latest['updated'], ENT_QUOTES, 'UTF-8') ?> (server time)</p>
@@ -50,17 +61,17 @@ function statsMonthLabel(array $report): string {
         <div class="scrollable">
           <table id="stats-table" class="over scrollable-table" aria-label="Monthly website traffic">
             <thead><tr>
-              <th scope="col" class="stats-col-month" data-column-fill>Month</th>
-              <th scope="col" class="stats-col-value" title="Estimated unique visitors">Visitors</th>
-              <th scope="col" class="stats-col-value" title="Number of visits">Visits</th>
-              <th scope="col" class="stats-col-value" title="Page views">Pages</th>
+              <th scope="col" class="stats-col-month" data-column-fill tabindex="0" <?= statsHelpAttributes($metricHelp['month']) ?>>Month</th>
+              <?php foreach ($metrics as $key => $label): ?>
+                <th scope="col" class="stats-col-value" tabindex="0" <?= statsHelpAttributes($metricHelp[$key]) ?>><?= $label ?></th>
+              <?php endforeach; ?>
             </tr></thead>
             <tbody>
               <?php foreach ($months as $month): ?>
                 <tr>
                   <td><?= statsMonthLabel($month) ?></td>
                   <?php foreach ($metrics as $key => $label): ?>
-                    <td class="stats-number-cell"><span><?= number_format($month[$key]) ?></span><span class="stats-bar" aria-hidden="true" style="--stats-bar-width:<?= round($month[$key] / $maxima[$key] * 100, 2) ?>%"></span></td>
+                    <td class="stats-number-cell" <?= statsHelpAttributes($metricHelp[$key]) ?>><span><?= number_format($month[$key]) ?></span><span class="stats-bar" aria-hidden="true" style="--stats-bar-width:<?= round($month[$key] / $maxima[$key] * 100, 2) ?>%"></span></td>
                   <?php endforeach; ?>
                 </tr>
               <?php endforeach; ?>

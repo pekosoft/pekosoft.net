@@ -1259,7 +1259,7 @@ function setupStatusBars() {
   const bars = document.querySelectorAll('[data-statusbar]');
   if (!bars.length) return;
 
-  const statusTargetSelector = 'button[title]:not([data-status-back]), a[title], label[title], input:not([type="file"]), select';
+  const statusTargetSelector = 'button[title]:not([data-status-back]), a[title], label[title], input:not([type="file"]), select, [data-status-label][title]';
 
   bars.forEach((bar) => {
     const textNode = bar.querySelector('[data-status-text]');

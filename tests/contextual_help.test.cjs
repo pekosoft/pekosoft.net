@@ -104,7 +104,7 @@ function createHelp(url) {
   `, { document, window, URLSearchParams, clearTimeout() {} });
   api.setupStatusBars();
   return {
-    ...api, link, helpIcon, location, assigned,
+    ...api, link, helpIcon, location, assigned, text,
     dispatch(type, target, properties = {}) {
       const event = {
         target, preventDefault() { this.prevented = true; },
@@ -392,5 +392,20 @@ test('Standalone site pages fall back to General Help', () => {
       help.dispatch('click', control, { ctrlKey: true });
       assert.equal(help.assigned.at(-1), destination);
     }
+  }
+});
+
+test('Explicit status labels support Stats table headings, cells and summary values', () => {
+  const help = createHelp('/stats');
+  const attrs = { title: 'Estimated unique visitors during the month.', 'data-status-label': 'Visitors: Estimated unique IPs.', 'data-help-entry': 'Stats', 'data-help-kind': 'button', 'data-help-release': 'index' };
+  for (const tag of ['th', 'td', 'div']) {
+    const control = createElement(tag, attrs, 'Visitors');
+    for (const event of ['mouseover', 'focusin', 'pointerdown']) {
+      help.dispatch(event, control);
+      assert.equal(help.text.textContent, attrs['data-status-label']);
+      assert.equal(help.link.href, '/help?t=index&e=stats&k=button');
+    }
+    help.dispatch('mouseout', control);
+    assert.equal(help.text.textContent, 'Ready');
   }
 });

@@ -795,7 +795,7 @@
 
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#bars"></use></svg>
-  <div class="justify"><h1>Bars <span class="object">option</span></h1>Toggles number-field background bars.</div>
+  <div class="justify"><h1>Bars <span class="object">option</span></h1>Toggles number-field background bars and monthly comparison bars on Stats.</div>
 </div>
 
 <div class="feature-row border">

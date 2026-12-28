@@ -8,7 +8,11 @@ require __DIR__ . '/elements/stats_data.php';
 // The hosting account keeps reports outside the public document root.
 $months = readPekosoftStats(dirname(__DIR__) . '/tmp/awstats/ssl');
 $latest = $months[0] ?? null;
-$maxVisitors = $months ? max(1, ...array_column($months, 'unique')) : 1;
+$metrics = ['unique' => 'Visitors', 'visits' => 'Visits', 'pages' => 'Pages'];
+$maxima = [];
+foreach ($metrics as $key => $label) {
+  $maxima[$key] = $months ? max(1, ...array_column($months, $key)) : 1;
+}
 function statsMonthLabel(string $month): string {
   return date('M Y', strtotime($month . '-01'));
 }
@@ -33,7 +37,7 @@ function statsMonthLabel(string $month): string {
       <section class="stats-module border" aria-labelledby="stats-summary-title">
         <h2 id="stats-summary-title" class="colored stats-heading"><?= statsMonthLabel($latest['month']) ?><?= $latest['month'] === gmdate('Y-m') ? ' (so far)' : '' ?></h2>
         <div class="stats-summary">
-          <?php foreach (['unique' => 'Visitors', 'visits' => 'Visits', 'pages' => 'Pages'] as $key => $label): ?>
+          <?php foreach ($metrics as $key => $label): ?>
             <div class="stats-value"><span><?= $label ?></span><strong><?= number_format($latest[$key]) ?></strong></div>
           <?php endforeach; ?>
         </div>
@@ -53,9 +57,9 @@ function statsMonthLabel(string $month): string {
               <?php foreach ($months as $month): ?>
                 <tr>
                   <td><?= statsMonthLabel($month['month']) ?></td>
-                  <td class="stats-visitor-cell"><span><?= number_format($month['unique']) ?></span><span class="stats-bar" aria-hidden="true" style="--stats-bar-width:<?= round($month['unique'] / $maxVisitors * 100, 2) ?>%"></span></td>
-                  <td><?= number_format($month['visits']) ?></td>
-                  <td><?= number_format($month['pages']) ?></td>
+                  <?php foreach ($metrics as $key => $label): ?>
+                    <td class="stats-number-cell"><span><?= number_format($month[$key]) ?></span><span class="stats-bar" aria-hidden="true" style="--stats-bar-width:<?= round($month[$key] / $maxima[$key] * 100, 2) ?>%"></span></td>
+                  <?php endforeach; ?>
                 </tr>
               <?php endforeach; ?>
             </tbody>

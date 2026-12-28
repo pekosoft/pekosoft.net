@@ -69,7 +69,7 @@
   min-width: 100px;
 }
 
-#stats-table .stats-visitor-cell {
+#stats-table .stats-number-cell {
   position: relative;
 }
 
@@ -81,4 +81,9 @@
   height: 4px;
   background: var(--color1);
   pointer-events: none;
+}
+
+/* The shared Settings checkbox also controls monthly comparison bars. */
+:root:has(#toggle-bars:not(:checked)) .stats-bar {
+  display: none;
 }

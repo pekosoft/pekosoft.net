@@ -210,6 +210,38 @@
     }
   }
 
+  // Offline programme measurement uses the same K filter and BS.1770 gates,
+  // without drawing the live meter or recalculating the gate on every hop.
+  async function measureIntegrated(buffer) {
+    if (!buffer || !weights[buffer.numberOfChannels] || buffer.sampleRate < 8000 ||
+        buffer.length < Math.round(buffer.sampleRate * 0.4)) return null;
+    const channels = Array.from({ length: buffer.numberOfChannels }, (_, i) => buffer.getChannelData(i));
+    const hops = [];
+    const blocks = [];
+    let hop = 0, energySum = 0, frameSum = 0, absoluteSum = 0;
+    const filter = new KEnergy(buffer.sampleRate, channels.length, (energy, frames) => {
+      hops.push({ energy, frames }); energySum += energy; frameSum += frames;
+      if (hops.length > momentaryHops) {
+        const old = hops.shift(); energySum -= old.energy; frameSum -= old.frames;
+      }
+      if (++hop % integratedStride === 0 && hops.length === momentaryHops) {
+        const power = energySum / frameSum;
+        if (power > absoluteGate) { blocks.push(power); absoluteSum += power; }
+      }
+    });
+    const chunk = Math.round(buffer.sampleRate * 2);
+    for (let start = 0; start < buffer.length; start += chunk) {
+      filter.push(channels.map(channel => channel.subarray(start, start + chunk)));
+      // Yield between chunks on long tracks so the controls remain responsive.
+      if (start + chunk < buffer.length) await new Promise(resolve => setTimeout(resolve, 0));
+    }
+    if (!blocks.length) return null;
+    const gate = Math.max(absoluteGate, absoluteSum / blocks.length / 10);
+    let sum = 0, count = 0;
+    for (const power of blocks) if (power > gate) { sum += power; count++; }
+    return count ? toLUFS(sum / count) : null;
+  }
+
   if (typeof AudioWorkletProcessor === 'function' && typeof registerProcessor === 'function') {
     class LoudnessProcessor extends AudioWorkletProcessor {
       constructor({ processorOptions }) {
@@ -239,7 +271,7 @@
   }
 
   if (typeof module === 'object' && module.exports) {
-    module.exports = { KEnergy, LoudnessWindows, LoudnessDistribution, coefficients };
+    module.exports = { KEnergy, LoudnessWindows, LoudnessDistribution, coefficients, measureIntegrated };
     return;
   }
 
@@ -358,5 +390,5 @@
     return { sync, reset, read: () => ({ status, ...values, distribution: windows.distribution.state }) };
   }
 
-  root.PekoLoudnessMeter = { createCapture };
+  root.PekoLoudnessMeter = { createCapture, measureIntegrated };
 })(globalThis);

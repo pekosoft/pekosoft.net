@@ -26,6 +26,20 @@
     const keys = headers.map(header => header.textContent.trim());
     const defaults = keys.filter((_, index) => headers[index].dataset.columnDefaultHidden !== undefined);
     const hidden = readHiddenColumns(storageKey, keys, defaults);
+    // A table can introduce additional optional columns without turning them on
+    // for users who already customized its older set of columns.
+    const revision = table.dataset.columnDefaultHiddenRevision;
+    if (revision) {
+      const revisionKey = storageKey + ':defaults';
+      try {
+        if (localStorage.getItem(revisionKey) !== revision) {
+          for (const key of defaults) hidden.add(key);
+          if (hidden.size < keys.length) localStorage.setItem(storageKey, JSON.stringify([...hidden]));
+          localStorage.setItem(revisionKey, revision);
+        }
+      } catch (_) {}
+    }
+
 
     const menu = document.createElement('div');
     menu.className = 'module-panel-menu table-column-menu';

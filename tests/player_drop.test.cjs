@@ -160,6 +160,7 @@ test('Audio Player stages a playlist entry before saving its file and patches on
     const events = [];
     const writes = [];
     const context = {
+        playlistDetails: null,
         playlistMedia: {
             async save(id, media, stillListed) {
                 events.push(['file', id, media.file, media.downloadable]);

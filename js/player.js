@@ -37,6 +37,7 @@ const playbackModeSelect = document.getElementById('playback-mode-select');
 const monitoringSelect = document.getElementById('monitoring-select');
 const playlistPlayback = isVideoPlayer ? null : window.AudioPlaylistPlayback;
 const playlistTempo = isVideoPlayer ? null : window.AudioPlaylistTempo;
+const playlistDetails = isVideoPlayer ? null : window.AudioPlaylistDetails;
 const toggleSound = document.getElementById('toggle-sound-button');
 const resetButton = document.getElementById('reset-button');
 const toggleInput = document.getElementById('toggle-input-button');
@@ -2065,18 +2066,10 @@ function renderInstrumentMetadata() {
     const composite = compositeSession || compositeRequest;
     const file = composite ? null : currentPlaylistItem?.file;
     const name = composite ? 'Composite' : file?.name || currentPlaylistItem?.name || 'No file loaded.';
-    let tags = null;
-    if (file && window.AudioFrontCover?.readTags) {
-        if (!trackTagCache.has(file)) {
-            trackTagCache.set(file, null);
-            window.AudioFrontCover.readTags(file).then(result => {
-                trackTagCache.set(file, result);
-                renderInstrumentMetadata();
-            });
-        }
-        tags = trackTagCache.get(file);
-    }
-    const value = [name, tags?.artist, tags?.title].filter(Boolean).join('\n');
+    const tags = file ? currentPlaylistItem?.trackDetails : null;
+    const overrides = file ? currentPlaylistItem?.trackOverrides : null;
+    if (file && !tags?.tagsRead) updatePlaylistTags(currentPlaylistItem);
+    const value = [name, overrides?.artist || tags?.artist, overrides?.title || tags?.title].filter(Boolean).join('\n');
     if (output.textContent !== value) output.textContent = value;
 }
 
@@ -3784,6 +3777,7 @@ if (!isVideoPlayer) recordButton.addEventListener('click', async () => {
                 };
                 const historyBefore = capturePlayerPlaylist();
                 getCustomPlaylist().push(item);
+                updatePlaylistTags(item);
                 currentPlaylistItem = item;
                 currentPlaylistIndex = playlist.indexOf(item);
                 beginPlayerWorkspace(item);
@@ -3799,6 +3793,7 @@ if (!isVideoPlayer) recordButton.addEventListener('click', async () => {
                 releaseRecordingInput();
                 if (selectedDeviceId === SYSTEM_AUDIO_INPUT) updateAudioInfo();
                 const showRecording = buffer => {
+                    updatePlaylistLoudness(item, buffer);
                     item.duration = buffer.duration;
                     item.channels = buffer.numberOfChannels;
                     Object.assign(item, createPlaylistWaveformPreview(buffer));
@@ -5198,7 +5193,7 @@ async function restorePlayerWorkspace() {
         }
         if (media?.file instanceof Blob) {
             Object.assign(item, media);
-            if (draft) queuePlaylistPreviewUpgrade(item);
+            queuePlaylistPreviewUpgrade(item);
         }
         if (!item.preset && !item.file && !draft) throw new Error('Playlist audio is missing.');
         const file = draft ? new File([draft.file], item.name, { type: draft.file.type }) : null;
@@ -5317,17 +5312,51 @@ function decodePlaylistWaveform(source) {
     return new OfflineAudioContext(2, 1, 44100).decodeAudioData(source);
 }
 
+function updatePlaylistTags(item) {
+    if (!playlistDetails || !item?.file || item.trackDetails?.tagsRead || item.tagsPending || item.preset) return;
+    item.tagsPending = true;
+    const file = item.file;
+    if (!trackTagCache.has(file)) trackTagCache.set(file, window.AudioFrontCover.readDetails(file));
+    trackTagCache.get(file).then(tags => {
+        if (item.file !== file) return;
+        item.trackDetails = { ...item.trackDetails, ...tags, tagsRead: true };
+        savePlaylistMetadata(item, ['trackDetails']);
+        if (playlist.includes(item)) renderPlaylist();
+    }).catch(error => console.warn('Could not read playlist tags:', error))
+        .finally(() => { item.tagsPending = false; });
+}
+
+let playlistLoudnessQueue = Promise.resolve();
+function updatePlaylistLoudness(item, decoded) {
+    if (!playlistDetails || item.preset || !decoded || item.trackDetails?.lufsRead || item.lufsPending) return;
+    item.lufsPending = true;
+    playlistLoudnessQueue = playlistLoudnessQueue.then(async () => {
+        if (!getCustomPlaylist().includes(item) || item.trackDetails?.lufsRead) return;
+        const lufs = await window.PekoLoudnessMeter.measureIntegrated(decoded);
+        item.trackDetails = { ...item.trackDetails, lufs, lufsRead: true };
+        savePlaylistMetadata(item, ['trackDetails']);
+        if (playlist.includes(item)) renderPlaylist();
+    }).catch(error => console.warn('Could not measure playlist loudness:', error))
+        .finally(() => { item.lufsPending = false; });
+    return playlistLoudnessQueue;
+}
+
 let playlistPreviewUpgrade = Promise.resolve();
 function queuePlaylistPreviewUpgrade(item) {
-    if (item.waveformBandMix || item.waveformPreviewPending || item.waveformBandUpgradeQueued) return;
+    updatePlaylistTags(item);
+    const needsLoudness = () => Boolean(playlistDetails && !item.trackDetails?.lufsRead && !item.lufsPending && !item.preset);
+    if ((item.waveformBandMix && !needsLoudness()) || item.waveformPreviewPending || item.waveformBandUpgradeQueued) return;
     item.waveformBandUpgradeQueued = true;
     playlistPreviewUpgrade = playlistPreviewUpgrade.then(async () => {
-        if (!getCustomPlaylist().includes(item) || !item.file || item.waveformBandMix) return;
+        if (!getCustomPlaylist().includes(item) || !item.file || (item.waveformBandMix && !needsLoudness())) return;
         const buffer = await decodePlaylistWaveform(await item.file.arrayBuffer());
-        if (!getCustomPlaylist().includes(item) || item.waveformBandMix) return;
-        Object.assign(item, createPlaylistWaveformPreview(buffer));
-        redrawPlaylistWaveforms();
-        savePlaylistMetadata(item, ['waveformPeaks', 'waveformBandMix']);
+        if (!getCustomPlaylist().includes(item)) return;
+        if (!item.waveformBandMix) {
+            Object.assign(item, createPlaylistWaveformPreview(buffer));
+            redrawPlaylistWaveforms();
+            savePlaylistMetadata(item, ['waveformPeaks', 'waveformBandMix']);
+        }
+        await updatePlaylistLoudness(item, buffer);
     }).catch(error => console.warn('Could not recolor a saved playlist preview:', error))
         .finally(() => { item.waveformBandUpgradeQueued = false; });
 }
@@ -5372,6 +5401,7 @@ function redrawPlaylistWaveforms() {
     });
 }
 
+let playlistWaveformQueue = Promise.resolve();
 function updatePlaylistItemWaveform(item) {
     if (!item?.file || item.waveformPreviewPending || Array.isArray(item.waveformPeaks)) return;
 
@@ -5380,54 +5410,71 @@ function updatePlaylistItemWaveform(item) {
 
     const renderWaveformProgress = () => renderPlaylist();
 
-    const reader = new FileReader();
-    reader.onprogress = (event) => {
-        if (!event.lengthComputable || event.total <= 0) return;
-        item.waveformLoadingProgress = Math.min(50, (event.loaded / event.total) * 50);
-        renderWaveformProgress();
-    };
-
-    reader.onload = async (event) => {
-        try {
-            const sourceBuffer = event?.target?.result;
-            if (!(sourceBuffer instanceof ArrayBuffer)) return;
-
-            const decodeBuffer = sourceBuffer.slice(0);
-            item.waveformLoadingProgress = 75;
-            renderWaveformProgress();
-            const decoded = await decodePlaylistWaveform(decodeBuffer);
-            item.waveformLoadingProgress = 90;
-            renderWaveformProgress();
-            Object.assign(item, createPlaylistWaveformPreview(decoded));
-            const fields = ['waveformPeaks', 'waveformBandMix', ...readTrackTempo(item, sourceBuffer, decoded)];
-            if (!Number.isFinite(item.duration) || item.duration <= 0) {
-                item.duration = decoded.duration;
-                fields.push('duration');
-            }
-            if (!Number.isFinite(item.channels) || item.channels <= 0) {
-                item.channels = decoded.numberOfChannels;
-                fields.push('channels');
-            }
-            renderPlaylist();
-            savePlaylistMetadata(item, fields);
-        } catch (error) {
-            item.waveformLoadingProgress = null;
-            renderWaveformProgress();
-            console.error('Error decoding playlist waveform preview:', error);
-        } finally {
+    // Keep batch imports from retaining a decoded buffer per track while
+    // calculating loudness; preserve normal progress and playback independently.
+    playlistWaveformQueue = playlistWaveformQueue.then(() => new Promise(resolve => {
+        if (!getCustomPlaylist().includes(item) || !item.file) {
             item.waveformPreviewPending = false;
             item.waveformLoadingProgress = null;
+            resolve();
+            return;
         }
-    };
+        const reader = new FileReader();
+        reader.onprogress = (event) => {
+            if (!event.lengthComputable || event.total <= 0) return;
+            item.waveformLoadingProgress = Math.min(50, (event.loaded / event.total) * 50);
+            renderWaveformProgress();
+        };
 
-    reader.onerror = (error) => {
+        reader.onload = async (event) => {
+            try {
+                const sourceBuffer = event?.target?.result;
+                if (!(sourceBuffer instanceof ArrayBuffer)) return;
+
+                const decodeBuffer = sourceBuffer.slice(0);
+                item.waveformLoadingProgress = 75;
+                renderWaveformProgress();
+                const decoded = await decodePlaylistWaveform(decodeBuffer);
+                item.waveformLoadingProgress = 90;
+                renderWaveformProgress();
+                Object.assign(item, createPlaylistWaveformPreview(decoded));
+                const fields = ['waveformPeaks', 'waveformBandMix', ...readTrackTempo(item, sourceBuffer, decoded)];
+                if (!Number.isFinite(item.duration) || item.duration <= 0) {
+                    item.duration = decoded.duration;
+                    fields.push('duration');
+                }
+                if (!Number.isFinite(item.channels) || item.channels <= 0) {
+                    item.channels = decoded.numberOfChannels;
+                    fields.push('channels');
+                }
+                renderPlaylist();
+                savePlaylistMetadata(item, fields);
+                await updatePlaylistLoudness(item, decoded);
+            } catch (error) {
+                item.waveformLoadingProgress = null;
+                renderWaveformProgress();
+                console.error('Error decoding playlist waveform preview:', error);
+            } finally {
+                item.waveformPreviewPending = false;
+                item.waveformLoadingProgress = null;
+                resolve();
+            }
+        };
+
+        reader.onerror = (error) => {
+            item.waveformPreviewPending = false;
+            item.waveformLoadingProgress = null;
+            renderWaveformProgress();
+            console.error('Error reading playlist file for waveform preview:', error);
+            resolve();
+        };
+        reader.onabort = reader.onerror;
+        reader.readAsArrayBuffer(item.file);
+    })).catch(error => {
         item.waveformPreviewPending = false;
         item.waveformLoadingProgress = null;
-        renderWaveformProgress();
-        console.error('Error reading playlist file for waveform preview:', error);
-    };
-
-    reader.readAsArrayBuffer(item.file);
+        console.warn('Playlist preview failed:', error);
+    });
 }
 
 function updatePlaylistItemDuration(item) {
@@ -5571,6 +5618,8 @@ function addToPlaylist(files, { renderedAudio = null, historyLabel = "Add files"
             };
             playlist.push(item);
             added.push(item);
+            updatePlaylistTags(item);
+            if (renderedAudio) updatePlaylistLoudness(item, renderedAudio);
             if (!isVideoPlayer && !renderedAudio) {
                 updatePlaylistItemDuration(item);
                 updatePlaylistItemWaveform(item);
@@ -5749,6 +5798,38 @@ function renderPlaylist() {
         row.appendChild(waveformCell);
         row.appendChild(durationCell);
         if (tempoCell) row.appendChild(tempoCell);
+        if (playlistDetails) {
+            for (const field of playlistDetails.fields) {
+                const cell = document.createElement('td');
+                cell.className = 'col-' + (field === 'sampleRate' ? 'sample-rate' : field);
+                const detail = playlistDetails.display(item, field);
+                cell.textContent = detail.text;
+                cell.title = detail.title;
+                if (!item.preset && playlistDetails.textFields.includes(field)) {
+                    // An editable cell works by click/tap or Enter, including an empty tag.
+                    cell.tabIndex = 0;
+                    cell.setAttribute('aria-label', playlistDetails.labels[field] + ': ' + (detail.text || 'not set') + '. Press Enter to edit.');
+                    cell.title += ' — click or Enter to edit';
+                    const edit = () => {
+                        const value = window.prompt(playlistDetails.labels[field] + ' (blank restores embedded value)', detail.text);
+                        if (value === null) return;
+                        item.trackOverrides ||= {};
+                        const trimmed = value.trim().slice(0, 4096);
+                        if (trimmed) item.trackOverrides[field] = trimmed;
+                        else delete item.trackOverrides[field];
+                        savePlaylistMetadata(item, ['trackOverrides']);
+                        renderPlaylist();
+                        playlistItems.querySelector(`tr[data-index="${playlist.indexOf(item)}"] .${cell.className}`)?.focus({ preventScroll: true });
+                    };
+                    cell.addEventListener('click', edit);
+                    cell.addEventListener('keydown', event => {
+                        if (event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); edit(); }
+                    });
+                }
+                row.appendChild(cell);
+            }
+        }
+
         row.appendChild(channelsCell);
         row.appendChild(sizeCell);
         row.appendChild(typeCell);
@@ -6054,6 +6135,8 @@ function playPlaylistItem(index, { autoplay = true, resume = null, transitionHea
         decodePlaylistWaveform(arrayBuffer.slice(0)).then(buffer => {
             if (currentPlaylistItem !== item || generatedAudioObjectUrl !== url) return;
             if (!resume?.file) {
+                updatePlaylistTags(item);
+                updatePlaylistLoudness(item, buffer);
                 item.duration = buffer.duration;
                 item.channels = buffer.numberOfChannels;
                 Object.assign(item, createPlaylistWaveformPreview(buffer));
@@ -6194,6 +6277,7 @@ function normalizePlaylistMetadata(item, index = 0) {
         duration: Number.isFinite(item.duration) ? item.duration : null,
         channels: Number.isFinite(item.channels) ? item.channels : null,
         ...(playlistTempo ? playlistTempo.fields(item) : {}),
+        ...(playlistDetails ? playlistDetails.normalize(item) : {}),
         waveformPeaks: Array.isArray(item.waveformPeaks) ? item.waveformPeaks : null,
         waveformBandMix: Array.isArray(item.waveformBandMix) ? item.waveformBandMix : null,
         ...(item.mediaState === 'pending' || item.mediaState === 'stored' ? { mediaState: item.mediaState } : {})
@@ -6259,6 +6343,10 @@ async function trackPlaylistMediaWrite(work, failureMessage) {
 
 function saveAddedPlaylistFiles(items) {
     if (!items.length) return;
+    if (playlistDetails) for (const item of items) {
+        updatePlaylistTags(item);
+        if (item.file && Array.isArray(item.waveformPeaks)) queuePlaylistPreviewUpgrade(item);
+    }
     if (!playlistMedia) {
         savePlaylistChanges(items.map(createPlaylistAddition));
         return;
@@ -6373,6 +6461,7 @@ function exportPlaylistAsJSON() {
         duration: item.duration,
         channels: item.channels,
         ...(playlistTempo ? playlistTempo.fields(item) : {}),
+        ...(playlistDetails ? playlistDetails.normalize(item) : {}),
         waveformPeaks: Array.isArray(item.waveformPeaks) ? item.waveformPeaks : null,
         waveformBandMix: Array.isArray(item.waveformBandMix) ? item.waveformBandMix : null
     }));

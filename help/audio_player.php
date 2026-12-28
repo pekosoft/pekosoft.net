@@ -677,6 +677,9 @@
     The Cover column and Grid view show embedded front covers from supported MP3, FLAC, WAV and M4A files. Artwork is read locally and never uploaded. Files without artwork have no cover.
     Modified and Added show the date and local time down to seconds.
     The optional BPM column shows the tempo for each track. A BPM you type or tap in Controls takes priority over a tempo embedded in the file. A tilde marks a local estimate. If there is no tempo value or reliable estimate, the cell is blank. Hover over the BPM to see its source. Clear the BPM field to remove your override. The column never uses the player’s background BPM as a track value.
+    <p>The optional Artist, Title, Album, Key, Year and Genre columns use embedded tags. Click or tap a cell, or focus it and press Enter to correct its value; leave the edit blank to restore the embedded tag. Missing information stays blank. The original audio file is never changed.</p>
+    <p>LUFS shows locally measured integrated loudness (BS.1770); silent, too-short or unsupported material remains blank. Sample rate shows the source file rate in Hz, not the playback context rate. Bitrate is in kbps: PCM uses the header rate; other formats show average file bitrate, including container and artwork overhead. Enable the columns in Playlist More. Values and overrides are stored locally and included in JSON exports; no external service is used.</p>
+
     <br><br>
     Drop one or more audio files from Windows Explorer or another file manager onto Playlist to append them to Custom and play the first added track, just like Open files. Existing tracks are kept. Unsupported files are reported and skipped. Files stay local and are not uploaded.
   </div>

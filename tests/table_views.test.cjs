@@ -631,3 +631,23 @@ test('Opted-in columns hide by default, remember showing all, and restore author
   assert.equal(headers[1].hidden,true);
   assert.equal(environment.storage.has('site.table-column-visibility.v1:metronome.playlist'),false);
 });
+
+test('new Audio Player optional defaults migrate old visibility once without changing saved choices', async () => {
+  const key = 'site.table-column-visibility.v1:player.playlist';
+  const environment = createEnvironment({[key]:'["Value"]'});
+  vm.runInContext(columnsSource,environment.context);
+  const {table,headers}=createTable();
+  table.dataset.columnMenu='player.playlist';
+  table.dataset.columnDefaultHiddenRevision='metadata-v1';
+  headers[2].dataset.columnDefaultHidden='';
+  const panel=new Element();
+  environment.window.setupTableColumnMenu({querySelector:()=>table},panel);
+  assert.equal(headers[1].hidden,true);
+  assert.equal(headers[2].hidden,true);
+  await panel.querySelectorAll('button')[2].click();
+  assert.equal(headers[2].hidden,false);
+  assert.equal(environment.storage.get(key+':defaults'),'metadata-v1');
+  const fresh=createTable();fresh.table.dataset.columnMenu='player.playlist';fresh.table.dataset.columnDefaultHiddenRevision='metadata-v1';fresh.headers[2].dataset.columnDefaultHidden='';
+  environment.window.setupTableColumnMenu({querySelector:()=>fresh.table},new Element());
+  assert.equal(fresh.headers[2].hidden,false);
+});

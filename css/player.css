@@ -919,3 +919,14 @@ td.history-col-label {
   width: 144px;
   height: 144px;
 }
+
+/* Optional Playlist metadata columns use existing table spacing and theme variables. */
+td.col-artist, td.col-title, td.col-album, td.col-genre {
+  text-align: left;
+}
+td.col-key, td.col-year, td.col-lufs, td.col-sample-rate, td.col-bitrate {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.playlist-data td[tabindex="0"] { cursor: pointer; }

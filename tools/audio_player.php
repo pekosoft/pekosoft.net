@@ -669,7 +669,7 @@
         </button>
       </div>
       <div class="playlist-table scrollable table-uses-module-frame">
-        <table data-play-after-index class="playlist-data" data-column-menu="<?php echo $toolStorage; ?>.playlist" data-view-key="<?php echo $toolStorage; ?>.playlist_table_view" data-view-button="playlist-view-button" data-grid-heading="Name">
+        <table data-play-after-index class="playlist-data" data-column-menu="<?php echo $toolStorage; ?>.playlist" data-view-key="<?php echo $toolStorage; ?>.playlist_table_view" data-view-button="playlist-view-button" data-grid-heading="Name" <?= $isVideoPlayer ? '' : 'data-column-default-hidden-revision="metadata-v1"' ?>>
           <thead>
             <tr>
               <th class="col-index" title="Track number" data-column-icon="hash" data-column-base-width="48" data-column-width-key="Number (index)" data-column-name="Number">#</th>
@@ -682,6 +682,15 @@
               <th class="col-duration" title="Track duration" data-column-icon="timer">Duration</th>
               <?php if (!$isVideoPlayer): ?>
               <th class="col-bpm" title="Track tempo in beats per minute" data-column-icon="bpm_calculator">BPM</th>
+              <th class="col-artist" title="Embedded or manually set artist" data-column-icon="person" data-column-base-width="156" data-column-default-hidden>Artist</th>
+              <th class="col-title" title="Embedded or manually set title" data-column-icon="text" data-column-base-width="168" data-column-default-hidden>Title</th>
+              <th class="col-album" title="Embedded or manually set album" data-column-icon="turntable" data-column-base-width="168" data-column-default-hidden>Album</th>
+              <th class="col-key" title="Embedded or manually set musical key" data-column-icon="keyboard" data-column-base-width="96" data-column-default-hidden>Key</th>
+              <th class="col-lufs" title="Integrated loudness (LUFS)" data-column-icon="loudness_meter" data-column-base-width="92" data-column-default-hidden>LUFS</th>
+              <th class="col-sample-rate" title="Source sample rate (Hz)" data-column-icon="waves" data-column-base-width="132" data-column-default-hidden>Sample rate</th>
+              <th class="col-bitrate" title="Source or average file bitrate (kbps)" data-column-icon="weight" data-column-base-width="100" data-column-default-hidden>Bitrate</th>
+              <th class="col-year" title="Embedded or manually set release year" data-column-icon="calendar" data-column-base-width="82" data-column-default-hidden>Year</th>
+              <th class="col-genre" title="Embedded or manually set genre" data-column-icon="1_4" data-column-base-width="130" data-column-default-hidden>Genre</th>
               <?php endif; ?>
               <th class="col-channels" title="Audio channels" data-column-icon="two" data-column-name="Channels">Ch</th>
               <th class="col-size" title="File size" data-column-icon="weight">Size</th>
@@ -695,7 +704,7 @@
           </tbody>
           <tfoot>
             <tr class="playlist-summary-row">
-              <td colspan="<?= $isVideoPlayer ? 11 : 13 ?>">
+              <td colspan="<?= $isVideoPlayer ? 11 : 22 ?>">
                 <span class="playlist-summary-item">Tracks: <span id="playlist-total-tracks">0</span></span>
                 <span class="playlist-summary-item">Total duration: <span id="playlist-total-duration">00:00:000</span></span>
                 <span class="playlist-summary-item">Total bytes: <span id="playlist-total-bytes">0</span></span>
@@ -850,6 +859,7 @@
   <?php if (!$isVideoPlayer): ?>
   <script src="/js/audio_playlist_playback.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/audio_playlist_playback.js'); ?>"></script>
   <script src="/js/audio_front_cover.js?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/audio_front_cover.js') ?>"></script>
+  <script src="/js/audio_playlist_details.js?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/audio_playlist_details.js') ?>"></script>
   <script src="/js/audio_playlist_tempo.js?v=<?= filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/audio_playlist_tempo.js') ?>"></script>
   <script src="/js/audio_selection_loop.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/audio_selection_loop.js'); ?>"></script>
   <?php endif; ?>

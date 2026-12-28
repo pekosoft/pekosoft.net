@@ -92,3 +92,39 @@ test('FLAC Vorbis, MP4 atoms and RIFF ID3 read only the requested tags', async (
     for (const file of [flac, mp4, wav]) assert.deepEqual(await readTags(file), { artist: 'Example', title: 'Winter' });
     assert.deepEqual(await readTags(new Blob([Buffer.alloc(40)])), { artist: '', title: '' });
 });
+
+test('extended local tags preserve Unicode, key, year and genre', async () => {
+    const { readDetails } = require('../js/audio_front_cover');
+    const mp3 = new Blob([tag([textFrame('TPE1','Åse'),textFrame('TIT2','Tone'),textFrame('TALB','Album'),
+        textFrame('TXXX','INITIALKEY\0Am'),textFrame('TYER','2026'),textFrame('TCON','(52)')]),
+        Buffer.from([255,251,148,0]),Buffer.alloc(200)]);
+    const info = await readDetails(mp3);
+    assert.deepEqual([info.artist,info.title,info.album,info.key,info.year,info.genre],['Åse','Tone','Album','Am','2026','Electronic']);
+    assert.equal(info.sampleRate,48000);
+    const fmt = Buffer.alloc(16); fmt.writeUInt16LE(1);fmt.writeUInt16LE(2,2);fmt.writeUInt32LE(96000,4);fmt.writeUInt32LE(576000,8);fmt.writeUInt16LE(6,12);fmt.writeUInt16LE(24,14);
+    const wav = new Blob([Buffer.from('RIFF'),le(0),Buffer.from('WAVEfmt '),le(16),fmt]);
+    const wave = await readDetails(wav);
+    assert.equal(wave.sampleRate,96000); assert.equal(wave.bitrate,4608);
+    assert.equal(wave.title,'');
+});
+
+test('FLAC stream information and Vorbis comments report original source rate', async () => {
+    const { readDetails } = require('../js/audio_front_cover');
+    const streamInfo = Buffer.alloc(34);
+    const rate = 88200;streamInfo[10]=rate>>12;streamInfo[11]=rate>>4&255;streamInfo[12]=(rate&15)<<4;
+    const values=['ARTIST=Example','ALBUM=Local','INITIALKEY=C#m','DATE=2025-04-07','GENRE=Lofi'];
+    const comments=values.map(x=>Buffer.concat([le(Buffer.byteLength(x)),Buffer.from(x)]));
+    const block=Buffer.concat([le(0),le(comments.length),...comments]);
+    const info=await readDetails(new Blob([Buffer.from('fLaC'),Buffer.from([0]),be(34,3),streamInfo,Buffer.from([132]),be(block.length,3),block]));
+    assert.equal(info.sampleRate,88200);assert.equal(info.album,'Local');assert.equal(info.key,'C#m');assert.equal(info.year,'2025');assert.equal(info.genre,'Lofi');
+});
+
+test('MP4 freeform key and sample entry rate read without decoding', async () => {
+    const { readDetails } = require('../js/audio_front_cover');
+    const entry=Buffer.alloc(28);entry.writeUInt32BE(44100*65536,24);
+    const free=box('----',box('name',Buffer.alloc(4),Buffer.from('INITIALKEY')),box('data',Buffer.alloc(8),Buffer.from('8A')));
+    const mp4=new Blob([box('ftyp',Buffer.from('M4A ')),box('moov',box('trak',box('mdia',box('minf',box('stbl',box('stsd',Buffer.alloc(8),box('mp4a',entry)))))),
+        box('udta',box('meta',Buffer.alloc(4),box('ilst',free))))]);
+    const info=await readDetails(mp4);
+    assert.equal(info.key,'8A');assert.equal(info.sampleRate,44100);
+});

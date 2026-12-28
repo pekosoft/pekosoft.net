@@ -3,6 +3,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
+  padding-inline: 0;
   gap: 16px;
   text-align: center;
 }

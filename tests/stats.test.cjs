@@ -65,3 +65,8 @@ test('Retains all valid historical months beyond three years', t => {
   assert.equal(data[0].month, '2024-12');
   assert.equal(data.at(-1).month, '2021-01');
 });
+
+test('Stats uses the shared page frame without an additional horizontal inset', () => {
+  const style = fs.readFileSync(path.join(root, 'css/stats.css'), 'utf8');
+  assert.match(style, /#stats\s*\{[^}]*padding-inline:\s*0;/);
+});

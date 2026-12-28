@@ -3,7 +3,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
-  padding-inline: 0;
+  padding: 0;
   gap: 16px;
   text-align: center;
 }
@@ -45,6 +45,11 @@
   font-size: clamp(20px, 4vw, 48px);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+
+/* The table already supplies the adjoining four-pixel divider. */
+#stats .scrollable + .stats-caption.border {
+  border-top-width: 0;
 }
 
 .stats-caption {

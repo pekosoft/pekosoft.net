@@ -375,7 +375,8 @@
 </symbol>
 
 <symbol id="cake_diagram" viewBox="0 0 512 512">
-<path d="M256 0A256 256 0 1 0 512 256L256 256Z"></path>
+  <path fill-rule="evenodd" d="M224 64A224 224 0 1 0 448 288H224ZM192 98.686A192 192 0 1 0 413.314 320H192Z" />
+  <path fill-rule="evenodd" d="M288 0A224 224 0 0 1 512 224H288ZM320 34.686A192 192 0 0 1 477.314 192H320Z" />
 </symbol>
 
 <symbol id="calendar" viewBox="0 0 512 512">

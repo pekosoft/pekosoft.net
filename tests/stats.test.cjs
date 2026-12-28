@@ -66,7 +66,19 @@ test('Retains all valid historical months beyond three years', t => {
   assert.equal(data.at(-1).month, '2021-01');
 });
 
-test('Stats uses the shared page frame without an additional horizontal inset', () => {
+test('Stats uses the shared page frame without additional outer padding', () => {
   const style = fs.readFileSync(path.join(root, 'css/stats.css'), 'utf8');
-  assert.match(style, /#stats\s*\{[^}]*padding-inline:\s*0;/);
+  assert.match(style, /#stats\s*\{[^}]*padding:\s*0;/);
+});
+
+test('The archive note shares the table bottom border rather than doubling it', () => {
+  const style = fs.readFileSync(path.join(root, 'css/stats.css'), 'utf8');
+  assert.match(style, /#stats \.scrollable \+ \.stats-caption\.border\s*\{[^}]*border-top-width:\s*0;/);
+});
+
+test('Cake diagram uses two outlined pieces in the standard icon viewBox', () => {
+  const sprite = fs.readFileSync(path.join(root, 'icons.svg'), 'utf8');
+  const cake = sprite.match(/<symbol id="cake_diagram" viewBox="0 0 512 512">([\s\S]*?)<\/symbol>/)[1];
+  assert.equal((cake.match(/fill-rule="evenodd"/g) || []).length, 2);
+  assert.doesNotMatch(cake, /(?:fill|stroke)="(?:#|rgb)/);
 });

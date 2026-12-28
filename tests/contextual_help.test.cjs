@@ -286,3 +286,52 @@ test('Ctrl+click and Ctrl+Enter still open the real control entry without trigge
     assert.deepEqual(help.assigned, ['/help?t=tap_pad&e=set&k=button']);
   }
 });
+
+test('module actions and More have separate, shared General Help destinations', () => {
+  const markup = fs.readFileSync(path.join(__dirname, '..', 'js', 'modules.js'), 'utf8');
+  for (const classname of ['module-icon-btn', 'module-minimize-btn', 'module-maximize-btn', 'module-fullscreen-btn', 'module-close-btn']) {
+    assert.match(markup, new RegExp('<button[^>]*' + classname + '[^>]*data-help-release="index"[^>]*data-help-entry="Module options"'));
+  }
+  assert.match(markup, /<button[^>]*module-more-btn[^>]*data-help-release="index"[^>]*data-help-entry="More"/);
+  const columns = fs.readFileSync(path.join(__dirname, '..', 'js', 'table_columns.js'), 'utf8');
+  assert.match(columns, /button\.dataset\.helpEntry = 'More'/);
+  const generalHelp = fs.readFileSync(path.join(__dirname, '..', 'help', 'index.php'), 'utf8');
+  assert.match(generalHelp, /<h1>Module options <span class="object">button<\/span><\/h1>/);
+  assert.match(generalHelp, /<h1>More <span class="object">button<\/span><\/h1>/);
+});
+
+test('Turntable RPM presets target the documented RPM buttons entry', () => {
+  const markup = fs.readFileSync(path.join(__dirname, '..', 'tools', 'turntable.php'), 'utf8');
+  for (const rpm of [8, 16, 22, 33, 45, 78]) {
+    assert.match(markup, new RegExp('<button[^>]*id="' + rpm + '-button"[^>]*data-help-entry="RPM"[^>]*data-help-kind="button"'));
+  }
+  const help = createHelp('/help?t=turntable&e=rpm&k=button');
+  const field = help.addHeading('RPM', 'field');
+  const preset = help.addHeading('RPM', 'buttons');
+  help.scrollToRequestedHelpEntry();
+  assert.equal(preset.scrolled, true);
+  assert.equal(field.scrolled, undefined);
+});
+
+test('Speech and Icons knobs use stable Help entries independently of their changing accessible values', () => {
+  const speech = fs.readFileSync(path.join(__dirname, '..', 'tools', 'speech.php'), 'utf8');
+  assert.match(speech, /id="speech-<\?= \$id \?>-knob"[^\n]*data-help-entry="<\?= \$label \?>" data-help-kind="field"/);
+  const icons = fs.readFileSync(path.join(__dirname, '..', 'tools', 'icons.php'), 'utf8');
+  assert.match(icons, /id="icons-grid-size-knob"[^>]*data-help-entry="Grid size"/);
+  assert.match(icons, /id="speed-knob"[^>]*data-help-entry="Playback speed"/);
+  const help = createHelp('/speech');
+  const knob = createElement('button', {class: 'knob-control', title: 'Speech speed', 'aria-label': 'Speed: 2×', 'data-help-entry': 'Speed', 'data-help-kind': 'field'});
+  assert.equal(help.getStatusHelpHref(help.getStatusDescriptor(knob)), '/help?t=speech&e=speed&k=field');
+});
+
+test('Video Player Help contains stable topics for its actual shared and camera controls', () => {
+  const markup = fs.readFileSync(path.join(__dirname, '..', 'help', 'video_player.php'), 'utf8');
+  const headings = [...markup.matchAll(/<h1(?: [^>]*)?>([^<]+)/g)]
+    .flatMap(([, heading]) => heading.trim().split('/').map(name => name.trim()));
+  for (const heading of [
+    'Sound', 'Reset', 'Curve', 'Response', 'BPM', 'Note', 'Position', 'Duration', 'Selection', 'Remain',
+    'Speed', 'Camera', 'Microphone', 'Record format', 'Export format', 'Volume',
+    'Guides', 'Rulers', 'Bright', 'Snap', 'Pan', 'Show markers', 'Show lines', 'Lock',
+    'Custom', 'Randomize', 'Clear', 'Auto', 'Load', 'Save', 'Meta', 'Wrap', 'Color'
+  ]) assert.ok(headings.includes(heading), heading);
+});

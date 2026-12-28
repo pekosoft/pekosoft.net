@@ -81,7 +81,7 @@
           <button class="knob-control" type="button" id="speech-voice-knob" title="English voice" role="slider" aria-label="Voice" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" data-help-entry="Voice" data-help-kind="menu" disabled></button><span title="English voice">Voice</span>
         </div>
         <?php foreach (['speed' => ['Speed', 'Speech speed'], 'pitch' => ['Pitch', 'Speech pitch']] as $id => [$label, $tooltip]): ?>
-          <div class="controls-knob"><button class="knob-control" type="button" id="speech-<?= $id ?>-knob" title="<?= $tooltip ?>" aria-label="<?= $label ?>"></button><span title="<?= $tooltip ?>"><?= $label ?></span></div>
+          <div class="controls-knob"><button class="knob-control" type="button" id="speech-<?= $id ?>-knob" title="<?= $tooltip ?>" aria-label="<?= $label ?>" data-help-entry="<?= $label ?>" data-help-kind="field"></button><span title="<?= $tooltip ?>"><?= $label ?></span></div>
         <?php endforeach; ?>
       </div>
       <p id="speech-online" class="speech-note" hidden>Online voices may send the text you play to the voice provider. Pekosoft doesn’t receive it.</p>

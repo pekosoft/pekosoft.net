@@ -63,6 +63,110 @@
 </div>
 
 <div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#sound" /></svg>
+  <div class="justify">
+    <h1>Sound <span class="object">button</span></h1>
+    Toggles speaker output. Playback and Meters continue while muted. Also controls live microphone monitoring; it does not change recorded sound.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#reset" /></svg>
+  <div class="justify">
+    <h1>Reset <span class="object">button</span></h1>
+    Resets tool settings and the local session, including Playlist and working edits. Export any edits you want to keep before resetting. Original files are not deleted.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#menu" /></svg>
+  <div class="justify">
+    <h1>Curve <span class="object">menu</span></h1>
+    Selects the curve used when Response is set to Fade.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#menu" /></svg>
+  <div class="justify">
+    <h1>Response <span class="object">menu</span></h1>
+    Selects instant or fade response for playback.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#field" /></svg>
+  <div class="justify">
+    <h1>BPM <span class="object">field</span></h1>
+    Sets the tempo used by the beats ruler and Snap grid, without changing playback speed.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#menu" /></svg>
+  <div class="justify">
+    <h1>Note <span class="object">menu</span></h1>
+    Selects beat division used by Snap.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#field" /></svg>
+  <div class="justify">
+    <h1>Position / Duration / Selection / Remain <span class="object">fields</span></h1>
+    Shows current time, total duration, selected duration and remaining time.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#knob" /></svg>
+  <div class="justify">
+    <h1>Speed <span class="object">knob</span></h1>
+    Sets video and audio playback speed from 50% to 150%. The matching field sets the exact value.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#menu" /></svg>
+  <div class="justify">
+    <h1>Camera <span class="object">menu</span></h1>
+    Selects the camera for preview and recording. Allow camera access when the browser asks.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#menu" /></svg>
+  <div class="justify">
+    <h1>Microphone <span class="object">menu</span></h1>
+    Selects microphone input for recording and live monitoring. Choose None to record without audio.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#menu" /></svg>
+  <div class="justify">
+    <h1>Record format <span class="object">menu</span></h1>
+    Selects the format for new camera recordings from the formats supported by the browser.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#menu" /></svg>
+  <div class="justify">
+    <h1>Export format <span class="object">menu</span></h1>
+    Selects the format for new exported video files. Available formats may differ from recording formats.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#slider" /></svg>
+  <div class="justify">
+    <h1>Volume <span class="object">slider</span></h1>
+    Sets playback and live microphone monitoring volume from 0 to 100, without changing recorded audio.
+  </div>
+</div>
+
+<div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#menu" /></svg>
   <div class="justify">
     <h1>Timer <span class="object">menu</span></h1>
@@ -175,6 +279,46 @@
 </div>
 
 <div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#guides" /></svg>
+  <div class="justify">
+    <h1>Guides <span class="object">button</span></h1>
+    Toggles channel reference guides in Timeline.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#ruler" /></svg>
+  <div class="justify">
+    <h1>Rulers <span class="object">button</span></h1>
+    Toggles the time, beats and dB rulers in Timeline.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#sun" /></svg>
+  <div class="justify">
+    <h1>Bright <span class="object">button</span></h1>
+    Switches Timeline guides and rulers between normal and bright contrast.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#snap" /></svg>
+  <div class="justify">
+    <h1>Snap <span class="object">button</span></h1>
+    Toggles beat snapping for ruler seek and waveform selection.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#slider" /></svg>
+  <div class="justify">
+    <h1>Pan <span class="object">button</span></h1>
+    Toggles the pan line in Timeline.
+  </div>
+</div>
+
+<div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#crosshair" /></svg>
   <div class="justify">
     <h1 data-help-entry="Timeline Crosshair">Crosshair <span class="object">button</span></h1>
@@ -230,11 +374,83 @@
   </div>
 </div>
 
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#bookmark" /></svg>
+  <div class="justify">
+    <h1>Show markers <span class="object">button</span></h1>
+    Toggles markers on the time ruler.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#guides" /></svg>
+  <div class="justify">
+    <h1>Show lines <span class="object">button</span></h1>
+    Toggles marker lines across the waveform.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#lock" /></svg>
+  <div class="justify">
+    <h1>Lock <span class="object">button</span></h1>
+    Prevents markers from being added, renamed or deleted.
+  </div>
+</div>
+
 <div class="feature-row module">
   <svg class="standard-image-help"><use href="/icons.svg#view_list" /></svg>
   <div class="justify">
     <h1>Playlist <span class="object">module</span></h1>
     Holds opened and recorded video files. Only one video can be edited at a time.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#view_list" /></svg>
+  <div class="justify">
+    <h1>Custom <span class="object">button</span></h1>
+    Shows imported and recorded videos in the local playlist. Playlist metadata can be saved, but video files must be reopened in a new session.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#random" /></svg>
+  <div class="justify">
+    <h1>Randomize <span class="object">button</span></h1>
+    Randomizes playlist order.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#delete" /></svg>
+  <div class="justify">
+    <h1>Clear <span class="object">button</span></h1>
+    Clears the playlist after confirmation. Original files are not deleted.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#asterisk" /></svg>
+  <div class="justify">
+    <h1>Auto <span class="object">button</span></h1>
+    Toggles automatic cleanup of unavailable playlist files.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#open" /></svg>
+  <div class="justify">
+    <h1>Load <span class="object">button</span></h1>
+    Imports playlist metadata from a JSON file.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#download" /></svg>
+  <div class="justify">
+    <h1>Save <span class="object">button</span></h1>
+    Exports playlist metadata as JSON, not the video files.
   </div>
 </div>
 
@@ -251,6 +467,30 @@
   <div class="justify">
     <h1>Panel <span class="object">module</span></h1>
     Shows metadata and Playlist information.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#tag" /></svg>
+  <div class="justify">
+    <h1>Meta <span class="object">button</span></h1>
+    Shows current video metadata in Panel.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#wrap_text" /></svg>
+  <div class="justify">
+    <h1>Wrap <span class="object">button</span></h1>
+    Toggles Panel text wrap.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#alpha" /></svg>
+  <div class="justify">
+    <h1>Color <span class="object">button</span></h1>
+    Toggles Panel syntax color highlighting.
   </div>
 </div>
 

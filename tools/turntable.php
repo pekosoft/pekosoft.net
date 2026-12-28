@@ -121,42 +121,42 @@
         </button>
 
         <!-- RPM Buttons -->
-        <button id="8-button" class="square" data-rpm="8" title="Set RPM to 8">
+        <button id="8-button" class="square" data-rpm="8" title="Set RPM to 8" data-help-entry="RPM" data-help-kind="button">
           <svg class="icons">
             <use href="/icons.svg#number_8" />
           </svg>
           <span class="button-text">8</span>
         </button>
 
-        <button id="16-button" class="square" data-rpm="16.667" title="Set RPM to 16 ⅔">
+        <button id="16-button" class="square" data-rpm="16.667" title="Set RPM to 16 ⅔" data-help-entry="RPM" data-help-kind="button">
           <svg class="icons">
             <use href="/icons.svg?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg'); ?>#number_16" />
           </svg>
           <span class="button-text">16 ⅔</span>
         </button>
 
-        <button id="22-button" class="square" data-rpm="22.5" title="Set RPM to 22.5">
+        <button id="22-button" class="square" data-rpm="22.5" title="Set RPM to 22.5" data-help-entry="RPM" data-help-kind="button">
           <svg class="icons">
             <use href="/icons.svg?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg'); ?>#number_22" />
           </svg>
           <span class="button-text">22.5</span>
         </button>
 
-        <button id="33-button" class="square" data-rpm="33.333" title="Set RPM to 33 ⅓">
+        <button id="33-button" class="square" data-rpm="33.333" title="Set RPM to 33 ⅓" data-help-entry="RPM" data-help-kind="button">
           <svg class="icons">
             <use href="/icons.svg?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg'); ?>#number_33" />
           </svg>
           <span class="button-text">33 ⅓</span>
         </button>
 
-        <button id="45-button" class="square" data-rpm="45" title="Set RPM to 45">
+        <button id="45-button" class="square" data-rpm="45" title="Set RPM to 45" data-help-entry="RPM" data-help-kind="button">
           <svg class="icons">
             <use href="/icons.svg?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg'); ?>#number_45" />
           </svg>
           <span class="button-text">45</span>
         </button>
 
-        <button id="78-button" class="square" data-rpm="78" title="Set RPM to 78">
+        <button id="78-button" class="square" data-rpm="78" title="Set RPM to 78" data-help-entry="RPM" data-help-kind="button">
           <svg class="icons">
             <use href="/icons.svg?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/icons.svg'); ?>#number_78" />
           </svg>

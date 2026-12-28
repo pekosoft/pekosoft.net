@@ -272,11 +272,19 @@
 </div>
 
 <div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#tool"></use></svg>
+  <div class="justify">
+    <h1>Module options <span class="object">button</span></h1>
+    Shows the module actions for minimizing, maximizing, entering fullscreen or closing it. Select Module options again to hide the actions. Minimize is unavailable in the two-column Layout, and locked modules cannot be closed.
+  </div>
+</div>
+
+<div class="feature-row border">
   <svg class="standard-image-help">
     <use href="/icons.svg#more"></use>
   </svg>
   <div class="justify">
-    <h1>More / Module options <span class="object">button</span></h1>
+    <h1>More <span class="object">button</span></h1>
     Shows or hides module-specific options. In a module with a table, use Columns to choose what appears. Column choices are saved separately for each table. Options stay open until More is activated again, including when interacting elsewhere or changing the module layout. Unavailable while the module is minimized.
   </div>
 </div>
@@ -324,6 +332,22 @@
   <div class="justify">
     <h1>History <span class="object">module</span></h1>
     Records edits in tools that support undo and redo. Select an entry to return to that state. This is separate from the History page, which lists versioned changes.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#arrow_up_down"></use></svg>
+  <div class="justify">
+    <h1 data-help-entry="History sort">Sort <span class="object">button</span></h1>
+    Changes the order of History entries between newest first and oldest first. Sorting does not change the current edit or undo order.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#view_table"></use></svg>
+  <div class="justify">
+    <h1 data-help-entry="History view">View <span class="object">button</span></h1>
+    Cycles through Table, Grid, JSON and JavaScript views of History. Changing the view does not alter the edit history.
   </div>
 </div>
 

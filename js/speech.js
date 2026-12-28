@@ -322,6 +322,7 @@
       const label = key[0].toUpperCase() + key.slice(1);
       knob.style.setProperty('--knob-angle', (-135 + (next - min) / (max - min) * 270) + 'deg');
       knob.setAttribute('aria-label', label + ': ' + next + '×');
+      knob.dataset.statusLabel = label + ': ' + next + '×.';
       if (persist) saveSettings();
     }
 

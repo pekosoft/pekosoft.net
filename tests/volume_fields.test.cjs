@@ -80,3 +80,15 @@ test('linked field uses existing slider input once and mirrors moves, restores a
   assert.equal(field.value, '80');
   assert.deepEqual(calls, [0, 100, 40]);
 });
+
+test('Audio Player and Video Player restore 1% as one percent, not unity', () => {
+  const player = read('js/player.js');
+  const restore = player.slice(player.indexOf('function getStoredVolumePercent()'), player.indexOf('function normalizeResponseMode'));
+  for (const key of ['player.volume', 'video_player.volume']) {
+    for (const [stored, expected] of [[null, 100], ['invalid', 100], ['0', 0], ['1', 1], ['2', 2], ['50', 50], ['100', 100]]) {
+      const localStorage = { getItem(name) { assert.equal(name, key); return stored; } };
+      const volume = vm.runInNewContext(restore + '\ngetStoredVolumePercent();', { STORAGE: {volume: key}, localStorage });
+      assert.equal(volume, expected, key + ': ' + stored);
+    }
+  }
+});

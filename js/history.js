@@ -293,19 +293,19 @@
         const isDescending = this.sortDirection === "desc";
         this.sortButton.classList.toggle("button-on", isDescending);
         this.sortButton.setAttribute("aria-pressed", isDescending ? "true" : "false");
-        this.sortButton.title = isDescending ? "SORT: Descending" : "SORT: Ascending";
+        this.sortButton.title = isDescending ? "Sort oldest first" : "Sort newest first";
       }
       if (this.viewButton) {
         const iconUse = this.viewButton.querySelector("use");
         const config = {
-          table: { icon: "view_table", title: "VIEW: Table" },
-          grid: { icon: "view_grid", title: "VIEW: Grid" },
-          json: { icon: "panel", title: "VIEW: JSON" },
-          javascript: { icon: "js", title: "VIEW: JavaScript" }
+          table: { icon: "view_table", title: "Switch to Grid view" },
+          grid: { icon: "view_grid", title: "Switch to JSON view" },
+          json: { icon: "panel", title: "Switch to JavaScript view" },
+          javascript: { icon: "js", title: "Switch to Table view" }
         }[this.viewMode];
         if (iconUse) iconUse.setAttribute("href", `/icons.svg#${config.icon}`);
         this.viewButton.title = config.title;
-        this.viewButton.setAttribute("aria-label", `${config.title}. Change History view.`);
+        this.viewButton.setAttribute("aria-label", "Change History view");
         this.viewButton.classList.toggle("button-on", this.viewMode !== "table");
         this.viewButton.setAttribute("aria-pressed", this.viewMode !== "table" ? "true" : "false");
       }

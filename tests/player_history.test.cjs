@@ -43,3 +43,25 @@ test('playlist history restores the original File and order without deleting new
     assert.deepEqual(Array.from(restore([c,newTrack],[a,b,c],[b,c])),[a,c,newTrack]);
     assert.deepEqual(Array.from(restore([c,a,b,newTrack],[a,b,c],[c,a,b])),[a,b,c,newTrack]);
 });
+
+test('History Sort and View titles describe their next action without changing data', () => {
+    const window = {};
+    vm.runInNewContext(historySource, { window, console });
+    const button = () => ({
+        classList: { toggle() {} },
+        addEventListener() {},
+        setAttribute() {},
+        querySelector() { return null; }
+    });
+    const sortButton = button(), viewButton = button();
+    const history = new window.PekosoftHistory({ sortButton, viewButton });
+    assert.equal(sortButton.title, 'Sort oldest first');
+    history.toggleSort();
+    assert.equal(sortButton.title, 'Sort newest first');
+    for (const title of ['Switch to Grid view','Switch to JSON view','Switch to JavaScript view','Switch to Table view']) {
+        assert.equal(viewButton.title, title);
+        history.toggleView();
+    }
+    assert.equal(history.position, 0);
+    assert.equal(history.entries.length, 0);
+});

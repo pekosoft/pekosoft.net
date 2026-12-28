@@ -2363,8 +2363,7 @@ function getStoredVolumePercent() {
     if (!Number.isFinite(savedVolume)) {
         return 100;
     }
-    // Migrate older 0-1 stored values to sitewide 0-100 controls.
-    return savedVolume <= 1 ? savedVolume * 100 : savedVolume;
+    return savedVolume;
 }
 
 function normalizeResponseMode(value) {

@@ -47,7 +47,7 @@
       button.title = 'Toggle ' + name + ' column';
       button.setAttribute('aria-label', name);
       button.dataset.helpRelease = 'index';
-      button.dataset.helpEntry = 'More / Module options';
+      button.dataset.helpEntry = 'More';
 
       const icon = document.createElementNS(svgNamespace, 'svg');
       icon.setAttribute('class', 'icons');

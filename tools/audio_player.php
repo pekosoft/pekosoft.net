@@ -774,11 +774,11 @@
       <textarea id="player-history-code" class="module-history-code" aria-label="Player history code" readonly hidden></textarea>
     </div>
     <div class="module-footer wrapper colored">
-      <button id="history-sort-button" class="square" title="SORT: Descending" aria-label="Sort history" aria-pressed="true">
+      <button id="history-sort-button" class="square" title="Sort oldest first" aria-label="Sort history" aria-pressed="true" data-help-release="index" data-help-entry="History sort">
         <svg class="icons" role="img"><use href="/icons.svg#arrow_up_down" /></svg>
         <span class="button-text">Sort</span>
       </button>
-      <button id="history-view-button" class="square" title="VIEW: Table" aria-label="VIEW: Table. Change History view." aria-pressed="false">
+      <button id="history-view-button" class="square" title="Switch to Grid view" aria-label="Change History view" aria-pressed="false" data-help-release="index" data-help-entry="History view">
         <svg class="icons" role="img"><use href="/icons.svg#view_table" /></svg>
         <span class="button-text">View</span>
       </button>

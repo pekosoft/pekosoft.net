@@ -351,27 +351,27 @@ function createModuleHeader(id) {
   header.className = "module-header";
   header.innerHTML = `
     <div class="module-header-left">
-      <button class="module-icon-btn square icon-only" title="Module options" aria-label="Module options" aria-expanded="false">
+      <button class="module-icon-btn square icon-only" title="Module options" aria-label="Module options" aria-expanded="false" data-help-release="index" data-help-entry="Module options">
         <svg class="icons" aria-hidden="true"><use href="/icons.svg#${cfg.icon}" /></svg>
       </button>
       <span class="module-title">${cfg.title}</span>
       <div class="module-header-actions" hidden>
-        <button class="module-minimize-btn square icon-only" title="Minimize">
+        <button class="module-minimize-btn square icon-only" title="Minimize" data-help-release="index" data-help-entry="Module options">
           <svg class="icons"><use href="/icons.svg#triangle_down" /></svg>
         </button>
-        <button class="module-maximize-btn square icon-only" title="Maximize">
+        <button class="module-maximize-btn square icon-only" title="Maximize" data-help-release="index" data-help-entry="Module options">
           <svg class="icons"><use href="/icons.svg#maximize" /></svg>
         </button>
-        <button class="module-fullscreen-btn square icon-only" title="Fullscreen">
+        <button class="module-fullscreen-btn square icon-only" title="Fullscreen" data-help-release="index" data-help-entry="Module options">
           <svg class="icons"><use href="/icons.svg#full_screen" /></svg>
         </button>
-        <button class="module-close-btn square icon-only" title="Close">
+        <button class="module-close-btn square icon-only" title="Close" data-help-release="index" data-help-entry="Module options">
           <svg class="icons"><use href="/icons.svg#close" /></svg>
         </button>
       </div>
     </div>
     <div class="module-header-right">
-      <button class="module-more-btn square icon-only" title="More" aria-expanded="false">
+      <button class="module-more-btn square icon-only" title="More" aria-expanded="false" data-help-release="index" data-help-entry="More">
         <svg class="icons"><use href="/icons.svg#more" /></svg>
       </button>
     </div>`;

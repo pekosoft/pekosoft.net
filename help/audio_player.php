@@ -259,7 +259,7 @@
   </svg>
   <div class="justify">
     <h1>Curve <span class="object">menu</span></h1>
-    Selects fade curve for Fade In and Fade Out.
+    Selects the fade curve used by Fade In, Fade Out and the Fade playback response.
   </div>
 </div>
 

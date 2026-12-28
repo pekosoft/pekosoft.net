@@ -8,13 +8,15 @@ require __DIR__ . '/elements/stats_data.php';
 // The hosting account keeps reports outside the public document root.
 $months = readPekosoftStats(dirname(__DIR__) . '/tmp/awstats/ssl');
 $latest = $months[0] ?? null;
+$hasSplit = count(array_filter($months, static fn($month) => isset($month['split']))) > 0;
 $metrics = ['unique' => 'Visitors', 'visits' => 'Visits', 'pages' => 'Pages'];
 $maxima = [];
 foreach ($metrics as $key => $label) {
   $maxima[$key] = $months ? max(1, ...array_column($months, $key)) : 1;
 }
-function statsMonthLabel(string $month): string {
-  return date('M Y', strtotime($month . '-01'));
+function statsMonthLabel(array $report): string {
+  $label = date('M Y', strtotime($report['month'] . '-01'));
+  return $label . (($report['split'] ?? '') === 'archive' ? '*' : (($report['split'] ?? '') === 'current' ? '†' : ''));
 }
 ?>
 <!DOCTYPE html>
@@ -35,7 +37,7 @@ function statsMonthLabel(string $month): string {
   <main id="stats" class="standard">
     <?php if ($latest): ?>
       <section class="stats-module border" aria-labelledby="stats-summary-title">
-        <h2 id="stats-summary-title" class="colored stats-heading"><?= statsMonthLabel($latest['month']) ?><?= $latest['month'] === gmdate('Y-m') ? ' (so far)' : '' ?></h2>
+        <h2 id="stats-summary-title" class="colored stats-heading"><?= statsMonthLabel($latest) ?><?= $latest['month'] === gmdate('Y-m') ? ' (so far)' : '' ?></h2>
         <div class="stats-summary">
           <?php foreach ($metrics as $key => $label): ?>
             <div class="stats-value"><span><?= $label ?></span><strong><?= number_format($latest[$key]) ?></strong></div>
@@ -56,7 +58,7 @@ function statsMonthLabel(string $month): string {
             <tbody>
               <?php foreach ($months as $month): ?>
                 <tr>
-                  <td><?= statsMonthLabel($month['month']) ?></td>
+                  <td><?= statsMonthLabel($month) ?></td>
                   <?php foreach ($metrics as $key => $label): ?>
                     <td class="stats-number-cell"><span><?= number_format($month[$key]) ?></span><span class="stats-bar" aria-hidden="true" style="--stats-bar-width:<?= round($month[$key] / $maxima[$key] * 100, 2) ?>%"></span></td>
                   <?php endforeach; ?>
@@ -65,6 +67,9 @@ function statsMonthLabel(string $month): string {
             </tbody>
           </table>
         </div>
+        <?php if ($hasSplit): ?>
+          <p class="stats-caption border">* Archived report. † Current report. Separate reports for a migration month are shown without combining their counts because visitors may overlap.</p>
+        <?php endif; ?>
       </section>
     <?php else: ?>
       <section class="stats-module border">
@@ -72,7 +77,7 @@ function statsMonthLabel(string $month): string {
         <p class="stats-caption">Statistics are not available right now.</p>
       </section>
     <?php endif; ?>
-    <p class="stats-caption border">HTTPS traffic estimates from AWStats. Automated traffic and testing may affect counts. No additional tracking or personal visitor data. Available reports from the current hosting configuration only.</p>
+    <p class="stats-caption border">HTTPS traffic estimates from AWStats. Automated traffic and testing may affect counts. No additional tracking or personal visitor data. Includes available archived and current hosting reports.</p>
   </main>
   <?php require($_SERVER['DOCUMENT_ROOT'] . '/elements/footer.php'); ?>
 </body>

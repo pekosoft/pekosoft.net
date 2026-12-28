@@ -18,16 +18,20 @@ function report(month, unique, visits, pages) {
 function read(directory) {
   return JSON.parse(execFileSync('php', ['-r', 'require $argv[1]; echo json_encode(readPekosoftStats($argv[2]));', path.join(root, 'elements/stats_data.php'), directory], { encoding: 'utf8' }));
 }
-test('Reads the canonical HTTPS monthly aggregate reports, newest first, without returning visitor details', t => {
+test('Reads canonical current and archived HTTPS reports without combining a migration month or exposing visitor details', t => {
   const directory = fixture(t);
   fs.writeFileSync(path.join(directory, 'awstats122025.pekosoft.net.peko.net.txt'), report('202512', 757, 1129, 27985));
   fs.writeFileSync(path.join(directory, 'awstats112025.pekosoft.net.peko.net.txt'), report('202511', 549, 837, 5423));
   fs.writeFileSync(path.join(directory, 'awstats122025.other.net.txt'), report('202512', 99, 100, 500));
   fs.writeFileSync(path.join(directory, 'awstats122025.pekosoft.net.flamencopeko.net.txt'), report('202512', 9, 10, 50));
+  fs.writeFileSync(path.join(directory, 'awstats102023.pekosoft.net.flamencopeko.net.txt'), report('202310', 12, 13, 60));
+  fs.writeFileSync(path.join(directory, 'awstats112025.pekosoft.net.flamencopeko.net.txt'), 'invalid');
   const data = read(directory);
   assert.deepEqual(data, [
-    { month: '2025-12', unique: 757, visits: 1129, pages: 27985, updated: '2025-12-28 13:52' },
-    { month: '2025-11', unique: 549, visits: 837, pages: 5423, updated: '2025-11-28 13:52' }
+    { month: '2025-12', unique: 757, visits: 1129, pages: 27985, updated: '2025-12-28 13:52', split: 'current' },
+    { month: '2025-12', unique: 9, visits: 10, pages: 50, updated: '2025-12-28 13:52', split: 'archive' },
+    { month: '2025-11', unique: 549, visits: 837, pages: 5423, updated: '2025-11-28 13:52' },
+    { month: '2023-10', unique: 12, visits: 13, pages: 60, updated: '2023-10-28 13:52' }
   ]);
   assert.doesNotMatch(JSON.stringify(data), /192\.0\.2\.15|BEGIN_VISITOR/);
 });
@@ -46,4 +50,18 @@ test('Stats is linked from official navigation and General Help; includes stay o
   assert.match(burger, /data-href="\/stats"[^>]*data-help-release="index"[\s\S]*?<use href="\/icons\.svg#cake_diagram"/);
   assert.match(help, /<h1>Stats <span class="object">button<\/span>/);
   assert.match(routes, /RewriteRule \^\(\?:elements\|data\)/);
+});
+
+test('Retains all valid historical months beyond three years', t => {
+  const directory = fixture(t);
+  for (let year = 2021; year <= 2024; year++) {
+    for (let month = 1; month <= 12; month++) {
+      const mm = String(month).padStart(2, '0');
+      fs.writeFileSync(path.join(directory, `awstats${mm}${year}.pekosoft.net.flamencopeko.net.txt`), report(`${year}${mm}`, 12, 13, 60));
+    }
+  }
+  const data = read(directory);
+  assert.equal(data.length, 48);
+  assert.equal(data[0].month, '2024-12');
+  assert.equal(data.at(-1).month, '2021-01');
 });

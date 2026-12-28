@@ -54,20 +54,31 @@ function readPekosoftStats(string $directory): array
 {
     $directory = @realpath($directory);
     if (!$directory || !is_dir($directory)) return [];
-    $files = @glob($directory . '/awstats*.pekosoft.net.peko.net.txt') ?: [];
+    $sources = ['current' => 'peko.net', 'archive' => 'flamencopeko.net'];
     $months = [];
-    foreach ($files as $file) {
-        if (!preg_match('/^awstats(0[1-9]|1[0-2])(20\d{2})\.pekosoft\.net\.peko\.net\.txt$/D', basename($file), $match)) continue;
-        if (is_link($file) || !is_file($file)) continue;
-        $month = $match[2] . '-' . $match[1];
-        if ($month > gmdate('Y-m')) continue;
-        $months[$month] = $file;
+    foreach ($sources as $source => $domain) {
+        $files = @glob($directory . '/awstats*.pekosoft.net.' . $domain . '.txt') ?: [];
+        foreach ($files as $file) {
+            $pattern = '/^awstats(0[1-9]|1[0-2])(20\d{2})\.pekosoft\.net\.' . preg_quote($domain, '/') . '\.txt$/D';
+            if (!preg_match($pattern, basename($file), $match)) continue;
+            if (is_link($file) || !is_file($file)) continue;
+            $month = $match[2] . '-' . $match[1];
+            if ($month > gmdate('Y-m')) continue;
+            $row = readPekosoftStatsMonth($file, $month);
+            if ($row !== null) $months[$month][$source] = $row;
+        }
     }
     krsort($months, SORT_STRING);
     $result = [];
-    foreach (array_slice($months, 0, 36, true) as $month => $file) {
-        $row = readPekosoftStatsMonth($file, $month);
-        if ($row !== null) $result[] = $row;
+    foreach ($months as $reports) {
+        // Keep both reports when the hosting configuration changed mid-month.
+        // Unique visitors cannot safely be summed across separate reports.
+        foreach ($sources as $source => $domain) {
+            if (!isset($reports[$source])) continue;
+            $row = $reports[$source];
+            if (count($reports) > 1) $row['split'] = $source;
+            $result[] = $row;
+        }
     }
     return $result;
 }

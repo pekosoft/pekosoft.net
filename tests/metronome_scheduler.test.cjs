@@ -87,3 +87,11 @@ test('Lookahead does not schedule a click at or beyond the duration boundary and
   at(.49);assert.equal(clicks.length,2);
   at(.51);assert.equal(advanced,1);assert.equal(timers.size,0);
 });
+
+test('Gap keeps the scheduler alive without scheduling clicks', () => {
+  const {at,ctx,clicks,timers}=fixture(120);
+  let gap=false;
+  ctx.metronomePlaylistTransport={deadline:()=>1,advanceIfDue(now){if(now>=1)gap=true;return false;},isGap:()=>gap};
+  at(0);at(.45);at(1);at(2);at(3.9);
+  assert.equal(clicks.length,2); assert.equal(timers.size,1);
+});

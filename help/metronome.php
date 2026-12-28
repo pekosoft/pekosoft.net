@@ -341,12 +341,12 @@
 
 <div class="feature-row module">
   <svg class="standard-image-help"><use href="/icons.svg#view_list"></use></svg>
-  <div class="justify"><h1>Playlist <span class="object">module</span></h1>Keep an ordered list of songs for rehearsal or performance. Each song stores its BPM, time signature, beat sound, Accent setting and muted beats. Title, BPM, Signature and Duration are shown first. Use More to show the other columns. Select a row to recall the rhythm without starting playback when stopped. Selecting another song during playback starts the new rhythm on beat one. Edit the title and duration directly in the list. Timed songs advance to the next song when their duration expires. The last timed song stops at the end. Leave Duration blank for manual advance. Pause retains elapsed time and Stop resets it. Songs are stored locally in this browser. The last selected song is restored without starting playback when the page is reopened.</div>
+  <div class="justify"><h1>Playlist <span class="object">module</span></h1>Keep an ordered list of songs for rehearsal or performance. Each song stores its BPM, time signature, beat sound, Accent setting and muted beats. Title, BPM, Signature and Duration are shown first. Use More to show the other columns. Select a row to recall the rhythm without starting playback when stopped. Selecting another song during playback starts the new rhythm on beat one. Edit the title and duration directly in the list. Timed songs advance to the next song when their duration expires, with a three-second pause when Gap is on. The last timed song stops at the end. Leave Duration blank for manual advance. Pause retains elapsed time and Stop resets it. Songs are stored locally in this browser. The last selected song is restored without starting playback when the page is reopened.</div>
 </div>
 
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#clock"></use></svg>
-  <div class="justify"><h1>Duration <span class="object">field</span></h1>Enter minutes and seconds, such as 3:45, or a whole number of seconds. Leave the field blank to play until manually changing songs. The duration follows actual playback time, excluding pauses. <span class="default">Default: manual.</span></div>
+  <div class="justify"><h1>Duration <span class="object">field</span></h1>Enter minutes and seconds, such as 3:45, or a whole number of seconds. Leave the field blank to play until manually changing songs. The duration follows actual playback time, excluding pauses and gaps. The Playlist total duration includes enabled automatic gaps. <span class="default">Default: manual.</span></div>
 </div>
 
 <div class="feature-row border">
@@ -367,6 +367,11 @@
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#skip_right"></use></svg>
   <div class="justify"><h1>Next <span class="object">button</span></h1>Loads the next song in the Playlist.</div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#1_4_rest"></use></svg>
+  <div class="justify"><h1>Gap <span class="object">button</span></h1>Inserts three seconds of silence between automatically advancing songs. Turn off for immediate transitions. Manual changes skip the gap; there is no gap after the final song. Pause preserves remaining gap time; Stop cancels it. <span class="default">Default: on.</span></div>
 </div>
 
 <div class="feature-row border">

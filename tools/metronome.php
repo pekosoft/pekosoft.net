@@ -340,7 +340,7 @@
             <tr>
               <td colspan="10">
                 <span class="recording-playlist-summary">Songs: <span id="metronome-playlist-count">0</span></span>
-                <span class="recording-playlist-summary">Total duration: <span id="metronome-playlist-duration">0:00</span><span id="metronome-playlist-untimed"></span></span>
+                <span class="recording-playlist-summary" title="Total timed duration including enabled automatic gaps">Total duration: <span id="metronome-playlist-duration">0:00</span><span id="metronome-playlist-untimed"></span></span>
               </td>
             </tr>
           </tfoot>
@@ -352,6 +352,7 @@
         ['view','View','view_table','Table view. Switch to Grid view.','aria-pressed="false" data-help-release="index" data-help-entry="Table view"'],
         ['previous','Previous','skip_left','Load previous song','disabled'],
         ['next','Next','skip_right','Load next song','disabled'],
+        ['gap','Gap','1_4_rest','Toggle three-second gap between songs','aria-pressed="true" data-help-entry="Gap"'],
         ['up','Move up','arrow_up','Move selected song up','disabled'],
         ['down','Move down','arrow_down','Move selected song down','disabled'],
         ['update','Update','check','Update selected song from current rhythm','disabled'],
@@ -359,7 +360,7 @@
         ['open','Open','open','Open saved Playlist','data-help-entry="Open Playlist"'],
         ['save','Save','download','Save Playlist','disabled data-help-entry="Save Playlist"']
       ] as [$id,$label,$icon,$title,$attributes]): ?>
-        <button id="playlist-<?= $id ?>-button" class="square" type="button" title="<?= $title ?>" <?= $attributes ?>>
+        <button id="playlist-<?= $id ?>-button" class="square<?= $id === 'gap' ? ' button-on' : '' ?>" type="button" title="<?= $title ?>" <?= $attributes ?>>
           <svg class="icons" aria-hidden="true"><use href="/icons.svg#<?= $icon ?>" /></svg>
           <span class="button-text"><?= $label ?></span>
         </button>

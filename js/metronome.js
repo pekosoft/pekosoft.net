@@ -670,7 +670,17 @@ function animatePendulum() {
   pendulumFrame = window.requestAnimationFrame(animatePendulum);
 }
 
-function tick(time, interval, bpm) {
+// Silent timed transitions retain the transport but freeze the instrument.
+function beginMetronomePlaylistGap() {
+  signatureBeatEvents = [];
+  signatureBeatActiveIndex = -1;
+  pendulumBeatTime = null;
+  clearBlink();
+  pendulum.style.transform = 'rotate(0deg)';
+  updateBaseSignatureCircles();
+}
+
+function tick(time, interval, bpm, boundary = Infinity) {
   const signature = getSignatureValue();
   beatCount = beatHistory.length + 1;
   beatInBar = (beatInBar + 1) % signature.beatsPerBar;
@@ -678,6 +688,10 @@ function tick(time, interval, bpm) {
   scheduleSignatureBeat(time, beatInBar, interval);
   if (!isBeatMuted(beatInBar)) {
     scheduledClick = { time, voice: playClick(time, accentOn && beatInBar === 0) };
+    // A beat starting just before a timed boundary must not spill into the gap.
+    if (scheduledClick.voice?.stopTime > boundary) {
+      scheduledClick.voice.volumeNode?.gain.setValueAtTime(0, boundary);
+    }
   }
 
   const durationMs = lastTickTime !== null ? (time - lastTickTime) * 1000 : 0;
@@ -726,6 +740,10 @@ function playMetronome() {
     const interval = 60 / bpm;
     const now = audioContext.currentTime;
     if (globalThis.metronomePlaylistTransport?.advanceIfDue(now)) return;
+    if (globalThis.metronomePlaylistTransport?.isGap?.()) {
+      metronomeTimer = setTimeout(playMetronome, 25);
+      return;
+    }
     const boundary = globalThis.metronomePlaylistTransport?.deadline() ?? Infinity;
     const earliest = now + METRONOME_MIN_LEAD;
     if (nextTickTime === 0) {
@@ -746,7 +764,7 @@ function playMetronome() {
     if (nextTickTime < now + METRONOME_LOOKAHEAD && Math.max(nextTickTime, earliest) < boundary) {
       const time = Math.max(nextTickTime, earliest);
       nextTickTime += interval;
-      tick(time, interval, bpm);
+      tick(time, interval, bpm, boundary);
     }
   }
   metronomeTimer = setTimeout(playMetronome, 25);

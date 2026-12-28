@@ -94,3 +94,48 @@ test('Playlist song transport describes the current action when playing and paus
   assert.equal(attributes.get('aria-pressed'), 'false');
   assert.equal(attributes.get('icon-href'), '/icons.svg#play');
 });
+
+test('Timed totals include only enabled gaps after songs that advance automatically', () => {
+  const songs = [{durationSeconds:60}, {durationSeconds:0}, {durationSeconds:90}, {durationSeconds:30}];
+  assert.deepEqual(summarizeDurations(songs, true), {total:186, untimed:1});
+  assert.deepEqual(summarizeDurations(songs, false), {total:180, untimed:1});
+  assert.deepEqual(summarizeDurations([{durationSeconds:20}], true), {total:20, untimed:0});
+});
+
+function gapFixture(gapOn = true) {
+  const playlistSource = fs.readFileSync(require.resolve('../js/metronome_playlist.js'), 'utf8');
+  const songs = [{id:'one',durationSeconds:2},{id:'two',durationSeconds:3}];
+  const songClock = new SongDurationClock(), gapClock = new SongDurationClock();
+  let index = 0, now = 0, completed = 0, gapStarts = 0;
+  const ctx = vm.createContext({ songs, songClock, gapClock, gapOn, GAP_SECONDS:3,
+    waitingForNext: () => gapClock.id !== null, clearGap: () => gapClock.reset(),
+    get selected() { return songs[index].id; }, selectedIndex: () => index, selectedSong: () => songs[index],
+    select(id) { index=songs.findIndex(song=>song.id===id); songClock.reset(id); songClock.start(id,now); },
+    beginMetronomePlaylistGap() { gapStarts++; },
+    stopMetronome() { completed++; }, updateButtons() {}, show() {} });
+  vm.runInContext(playlistSource.slice(playlistSource.indexOf('    globalThis.metronomePlaylistTransport = {'),playlistSource.indexOf('    function clearSongs()')),ctx);
+  const t=ctx.metronomePlaylistTransport;
+  return {t,ctx, at(value){ now=value; return t.advanceIfDue(value); },
+    stats(){return {index,completed,gapStarts};}};
+}
+test('Gap begins at the song boundary, pauses, resumes remaining time and never follows the last song', () => {
+  const {t,at,stats}=gapFixture();
+  t.start(10);
+  assert.equal(at(11.99),false); assert.equal(t.isGap(),false);
+  assert.equal(at(12.05),false); assert.equal(t.isGap(),true);
+  assert.deepEqual(stats(),{index:0,completed:0,gapStarts:1});
+  t.pause(13); t.start(20);
+  assert.equal(at(21.99),false); assert.equal(at(22),true);
+  assert.equal(t.isGap(),false); assert.equal(stats().index,1);
+  assert.equal(at(24.99),false); assert.equal(at(25),true);
+  assert.deepEqual(stats(),{index:1,completed:1,gapStarts:1});
+});
+
+test('Gap off advances immediately, disabling during a gap skips it, and Stop cancels it', () => {
+  const a=gapFixture(false); a.t.start(0);
+  assert.equal(a.at(2),true); assert.deepEqual(a.stats(),{index:1,completed:0,gapStarts:0});
+  const b=gapFixture(true); b.t.start(0); b.at(2); b.ctx.gapOn=false;
+  assert.equal(b.at(2.1),true); assert.equal(b.stats().index,1);
+  const c=gapFixture(true); c.t.start(0); c.at(2); c.t.reset();
+  assert.equal(c.t.isGap(),false); c.t.start(10); assert.equal(c.at(11),false); assert.equal(c.stats().index,0);
+});

@@ -6,6 +6,8 @@
   const beats = ['click', 'kick', 'hat', 'sticks', 'sine', 'square', 'sawtooth', 'triangle', 'piano'];
 
   const MAX_DURATION = 24 * 60 * 60;
+  const GAP_SECONDS = 3;
+  const GAP_KEY = "metronome.playlist_gap";
 
   function parseDuration(value) {
     const input = String(value ?? '').trim();
@@ -24,9 +26,10 @@
     return minutes + ':' + remainder;
   }
 
-  function summarizeDurations(songs) {
+  function summarizeDurations(songs, gapOn = false) {
     return {
-      total: songs.reduce((sum, song) => sum + song.durationSeconds, 0),
+      total: songs.reduce((sum, song, i) => sum + song.durationSeconds +
+        (gapOn && song.durationSeconds && i < songs.length - 1 ? GAP_SECONDS : 0), 0),
       untimed: songs.filter(song => !song.durationSeconds).length
     };
   }
@@ -84,6 +87,15 @@
     const show = message => window.PekoStatus?.show(message);
     let songs = [], selected = null, failed = false;
     const songClock = new SongDurationClock();
+    const gapClock = new SongDurationClock();
+    let gapOn = true;
+    try { gapOn = localStorage.getItem(GAP_KEY) !== 'false'; } catch {}
+    const waitingForNext = () => gapClock.id !== null;
+    function clearGap() { gapClock.reset(); }
+    function updateGapButton() {
+      control('gap').classList.toggle('button-on', gapOn);
+      control('gap').setAttribute('aria-pressed', String(gapOn));
+    }
     const store = new window.RecordingPlaylistStore('metronome.playlist', normalizeSong,
       () => show('Could not save or read the Metronome Playlist.'));
     try {
@@ -109,7 +121,7 @@
     function playingSong(song) { return isPlaying && matchesRhythm(song); }
 
     function updatePlaylistSummary() {
-      const { total, untimed } = summarizeDurations(songs);
+      const { total, untimed } = summarizeDurations(songs, gapOn);
       get('metronome-playlist-count').textContent = String(songs.length);
       get('metronome-playlist-duration').textContent = formatDuration(total) || '0:00';
       get('metronome-playlist-untimed').textContent = untimed ? ` (${untimed} untimed)` : '';
@@ -149,6 +161,7 @@
     function select(id, load = true, play = isPlaying) {
       const song = songs.find(item => item.id === id);
       if (!song) return;
+      clearGap();
       selected = id;
       songClock.reset(id);
       store.saveSelection({ id });
@@ -165,7 +178,10 @@
       if (failed) return false;
       const success = store.save(next, { preserveOrder });
       songs = next;
-      if (!songs.some(song => song.id === selected)) { selected = null; songClock.reset(); }
+      if (!songs.some(song => song.id === selected)) {
+        if (waitingForNext() && isPlaying) stopMetronome();
+        clearGap(); selected = null; songClock.reset();
+      }
       store.saveSelection({ id: selected });
       if (rerender) render();
       else { updatePlaylistSummary(); updateButtons(); updatePlaylistPanel(); }
@@ -311,6 +327,7 @@
       const entry = normalizeSong({ ...captureMetronomeRhythm(),
         name: 'Song ' + (songs.length + 1), id: window.RecordingPlaylistStore.newId() });
       if (!entry) return;
+      clearGap();
       selected = entry.id;
       songClock.reset(entry.id);
       if (isPlaying) songClock.start(entry.id, audioContext.currentTime);
@@ -335,13 +352,34 @@
     }
 
     globalThis.metronomePlaylistTransport = {
-      start(now) { songClock.start(selected, now); },
-      pause(now) { songClock.pause(now); },
-      reset() { songClock.reset(selected); },
+      start(now) {
+        if (waitingForNext()) gapClock.start('gap', now);
+        else songClock.start(selected, now);
+      },
+      pause(now) {
+        if (waitingForNext()) gapClock.pause(now);
+        else songClock.pause(now);
+      },
+      reset() { clearGap(); songClock.reset(selected); },
+      isGap: waitingForNext,
       deadline() { return songClock.deadline(selectedSong()?.durationSeconds); },
       advanceIfDue(now) {
-        if (now < this.deadline()) return false;
+        const inGap = waitingForNext();
         const next = songs[selectedIndex() + 1];
+        if (inGap) {
+          if (gapOn && next && now < gapClock.deadline(GAP_SECONDS)) return false;
+        } else {
+          const deadline = this.deadline();
+          if (now < deadline) return false;
+          if (gapOn && next) {
+            songClock.pause(deadline);
+            gapClock.start('gap', deadline);
+            beginMetronomePlaylistGap();
+            show('Gap: 3 seconds.');
+            if (now < gapClock.deadline(GAP_SECONDS)) return false;
+          }
+        }
+        clearGap();
         if (next) select(next.id, true, true);
         else {
           stopMetronome();
@@ -353,10 +391,10 @@
       },
       summary() {
         if (!songs.length) return 'No songs in Playlist.';
-        const { total, untimed } = summarizeDurations(songs);
+        const { total, untimed } = summarizeDurations(songs, gapOn);
         const list = songs.map((song, index) =>
           `${song.id === selected ? '>' : ' '} ${index + 1}. ${song.name} | BPM: ${song.bpm.toFixed(3)} | Signature: ${song.signature} | Duration: ${formatDuration(song.durationSeconds) || 'Manual'}`);
-        return [`Songs: ${songs.length} | Timed duration: ${formatDuration(total) || '0:00'}${untimed ? ` | Untimed: ${untimed}` : ''}`, '', ...list].join('\n');
+        return [`Songs: ${songs.length} | Timed duration: ${formatDuration(total) || '0:00'}${untimed ? ` | Untimed: ${untimed}` : ''} | Gap: ${gapOn ? '3 seconds' : 'Off'}`, '', ...list].join('\n');
       }
     };
 
@@ -365,6 +403,13 @@
     }
 
     add.addEventListener('click', addSong);
+    control('gap').addEventListener('click', () => {
+      gapOn = !gapOn;
+      try { localStorage.setItem(GAP_KEY, String(gapOn)); } catch {}
+      updateGapButton();
+      updatePlaylistSummary();
+      updatePlaylistPanel();
+    });
     control('previous').addEventListener('click', () => adjacent(-1));
     control('next').addEventListener('click', () => adjacent(1));
     control('up').addEventListener('click', () => move(-1));
@@ -415,16 +460,23 @@
       if (songs.length) clearSongs();
       selected = null;
       localStorage.removeItem(store.selectionKey);
+      localStorage.removeItem(GAP_KEY);
+      gapOn = true;
+      updateGapButton();
     }, true);
 
     if (!failed) store.watch(() => body.contains(document.activeElement) && document.activeElement?.tagName === 'INPUT', entries => {
       songs = entries;
-      if (!selectedSong()) { selected = null; songClock.reset(); }
+      if (!selectedSong()) {
+        if (waitingForNext() && isPlaying) stopMetronome();
+        clearGap(); selected = null; songClock.reset();
+      }
       render();
     });
     new MutationObserver(updateButtons).observe(tempoButton, { attributes: true, attributeFilter: ['class'] });
     for (const field of [bpmInput, signatureSelect, beatSoundSelect]) field.addEventListener('input', updateButtons);
     toggleAccentButton.addEventListener('click', updateButtons);
+    updateGapButton();
     render();
     if (selectedSong()) select(selected, true, false);
   });

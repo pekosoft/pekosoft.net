@@ -69,12 +69,12 @@ function harness({ saved = [], nativeFilter = true } = {}) {
         requestFullscreen() { doc.fullscreenElement = this; return doc.fire('fullscreenchange'); }
     });
     const recordButton = node();
-    for (const id of ['video-camera', 'video-microphone', 'video-record-format', 'video-preview-camera', 'video-preview-zoom', 'video-preview-brightness', 'video-preview-grayscale',
+    for (const id of ['video-camera', 'video-microphone', 'video-record-format', 'video-preview-camera', 'video-preview-zoom', 'video-preview-brightness', 'video-preview-contrast', 'video-preview-contrast-value', 'video-preview-grayscale',
         'video-preview-download', 'video-preview-copy', 'video-preview-info-overlay', 'video-status']) {
         elements.set(id, node());
     }
     elements.set('video-camera-preview', node({
-        ownerDocument: doc, hidden: true, paused: true,
+        ownerDocument: doc, hidden: true, paused: true, readyState: 2, videoWidth: 640, videoHeight: 480,
         async play() { this.paused = false; await this.fire('playing'); },
         pause() { this.paused = true; void this.fire('pause'); },
         requestFullscreen() { doc.fullscreenElement = this; return doc.fire('fullscreenchange'); }
@@ -260,6 +260,43 @@ test('saved Brightness loads and works on bitmap canvases without CSS filter sup
     assert.equal(control.attributes['aria-valuetext'], '150%');
     await p.elements.get('video-preview-download').fire('click');
     assert.deepEqual([...p.pixels], [60, 120, 150, 255]);
+});
+
+test('Contrast is independent, persistent and composed for playback, live preview and bitmap capture', async () => {
+    const p = harness();
+    const control = p.elements.get('video-preview-contrast');
+    const field = p.elements.get('video-preview-contrast-value');
+    const knob = p.knobs.get(control);
+    const filter = () => p.video.parentElement.style['--video-preview-filter'];
+    assert.equal(filter(), 'none');
+    assert.equal(control.attributes['aria-valuetext'], '100%');
+    field.value = '125';
+    await field.fire('change');
+    assert.equal(filter(), 'contrast(1.25)');
+    assert.equal(p.storage.get('video_player.preview_contrast'), '1.25');
+    p.knobs.get(p.elements.get('video-preview-brightness')).drag(1, 10);
+    await p.elements.get('video-preview-grayscale').fire('click');
+    assert.equal(filter(), 'grayscale(1) brightness(1.1) contrast(1.25)');
+    await p.elements.get('video-preview-download').fire('click');
+    assert.equal(p.context.filter, filter());
+    await p.elements.get('video-preview-camera').fire('click');
+    await flush();
+    await p.elements.get('video-preview-copy').fire('click');
+    assert.equal(p.context.filter, filter());
+    assert.equal(p.bitmaps.length, 2);
+    assert.equal(p.bitmaps[1].width, 640);
+    knob.home();
+    assert.equal(control.attributes['aria-valuetext'], '0%');
+    knob.end();
+    assert.equal(control.attributes['aria-valuetext'], '200%');
+    knob.reset();
+    assert.equal(filter(), 'grayscale(1) brightness(1.1)');
+});
+test('saved Contrast works on bitmap canvases without native filters', async () => {
+    const p = harness({ saved: [['video_player.preview_contrast', '1.5']], nativeFilter: false });
+    assert.equal(p.elements.get('video-preview-contrast').attributes['aria-valuetext'], '150%');
+    await p.elements.get('video-preview-download').fire('click');
+    assert.deepEqual([...p.pixels], [0, 56, 86, 255]);
 });
 
 test('touch and mouse drags pan within picture edges without pausing or opening fullscreen', async () => {

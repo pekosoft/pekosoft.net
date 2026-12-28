@@ -10,6 +10,9 @@
     const MIN_BRIGHTNESS = 0.01;
     const DEFAULT_BRIGHTNESS = 1;
     const MAX_BRIGHTNESS = 2;
+    const MIN_CONTRAST = 0;
+    const DEFAULT_CONTRAST = 1;
+    const MAX_CONTRAST = 2;
     const ZOOM_KEY = 'video_player.preview_zoom';
     const FORMATS = [
         { key: 'webm', name: 'WebM', type: 'video/webm', choices: [
@@ -250,12 +253,13 @@
     const stopTracks = stream => stream?.getTracks().forEach(track => track.stop());
     const baseType = type => (type || '').split(';')[0].trim().toLowerCase();
 
-    function pictureFilter(grayscale, brightness) {
-        return [grayscale ? 'grayscale(1)' : '', brightness === DEFAULT_BRIGHTNESS ? '' : `brightness(${brightness})`]
+    function pictureFilter(grayscale, brightness, contrast) {
+        return [grayscale ? 'grayscale(1)' : '', brightness === DEFAULT_BRIGHTNESS ? '' : `brightness(${brightness})`,
+            contrast === DEFAULT_CONTRAST ? '' : `contrast(${contrast})`]
             .filter(Boolean).join(' ') || 'none';
     }
 
-    function previewFrame(video, grayscale, brightness) {
+    function previewFrame(video, grayscale, brightness, contrast) {
         if (!video || video.readyState < 2 || !video.videoWidth || !video.videoHeight) {
             throw new Error('No video frame is available.');
         }
@@ -264,20 +268,17 @@
         canvas.height = video.videoHeight;
         const context = canvas.getContext('2d');
         if (!context) throw new Error('This browser cannot capture a video frame.');
-        const filter = pictureFilter(grayscale, brightness);
+        const filter = pictureFilter(grayscale, brightness, contrast);
         const nativeFilter = typeof context.filter === 'string';
         if (nativeFilter && filter !== 'none') context.filter = filter;
         context.drawImage(video, 0, 0);
         if (!nativeFilter && filter !== 'none') {
             const frame = context.getImageData(0, 0, canvas.width, canvas.height);
             for (let i = 0; i < frame.data.length; i += 4) {
-                if (grayscale) {
-                    const gray = frame.data[i] * 0.2126 + frame.data[i + 1] * 0.7152 + frame.data[i + 2] * 0.0722;
-                    frame.data[i] = frame.data[i + 1] = frame.data[i + 2] = gray * brightness;
-                } else {
-                    frame.data[i] *= brightness;
-                    frame.data[i + 1] *= brightness;
-                    frame.data[i + 2] *= brightness;
+                const gray = frame.data[i] * 0.2126 + frame.data[i + 1] * 0.7152 + frame.data[i + 2] * 0.0722;
+                for (let channel = 0; channel < 3; channel++) {
+                    const bright = Math.min(255, (grayscale ? gray : frame.data[i + channel]) * brightness);
+                    frame.data[i + channel] = (bright - 127.5) * contrast + 127.5;
                 }
             }
             context.putImageData(frame, 0, 0);
@@ -291,6 +292,8 @@
         const copy = doc.getElementById('video-preview-copy');
         const brightnessKnob = doc.getElementById('video-preview-brightness');
         const brightnessField = doc.getElementById('video-preview-brightness-value');
+        const contrastKnob = doc.getElementById('video-preview-contrast');
+        const contrastField = doc.getElementById('video-preview-contrast-value');
         const grayscaleButton = doc.getElementById('video-preview-grayscale');
         const infoButton = doc.getElementById('video-preview-info');
         const overlay = doc.getElementById('video-preview-info-overlay');
@@ -299,6 +302,7 @@
         const viewport = video.parentElement;
         const inspected = new WeakMap();
         let brightness = DEFAULT_BRIGHTNESS;
+        let contrast = DEFAULT_CONTRAST;
         let grayscale = loadSaved('preview_grayscale') === 'true';
         let info = loadSaved('preview_info') === 'true';
         let timer = null;
@@ -393,43 +397,48 @@
         }
 
         function syncPictureFilter() {
-            viewport.style.setProperty('--video-preview-filter', pictureFilter(grayscale, brightness));
+            viewport.style.setProperty('--video-preview-filter', pictureFilter(grayscale, brightness, contrast));
             setToggle(grayscaleButton, grayscale);
         }
 
-        function setBrightness(value, persist = true) {
-            brightness = Number.isFinite(value) ? Math.max(MIN_BRIGHTNESS, Math.min(MAX_BRIGHTNESS, value)) : DEFAULT_BRIGHTNESS;
-            const percent = Number((brightness * 100).toFixed(3));
-            if (brightnessField) brightnessField.value = String(Math.round(brightness * 100));
-            const offset = brightness - DEFAULT_BRIGHTNESS;
-            const span = offset < 0 ? DEFAULT_BRIGHTNESS - MIN_BRIGHTNESS : MAX_BRIGHTNESS - DEFAULT_BRIGHTNESS;
-            brightnessKnob.style.setProperty('--knob-angle', `${offset / span * 135}deg`);
-            brightnessKnob.setAttribute('role', 'slider');
-            brightnessKnob.setAttribute('aria-valuemin', String(MIN_BRIGHTNESS * 100));
-            brightnessKnob.setAttribute('aria-valuemax', String(MAX_BRIGHTNESS * 100));
-            brightnessKnob.setAttribute('aria-valuenow', String(percent));
-            brightnessKnob.setAttribute('aria-valuetext', `${percent}%`);
-            if (persist) saveChoice('preview_brightness', brightness);
-            syncPictureFilter();
-        }
-
-        if (brightnessKnob) {
-            setBrightness(Number.parseFloat(loadSaved('preview_brightness')), false);
-            brightnessField?.addEventListener('change', () => {
-                const value = Number.parseFloat(brightnessField.value);
-                setBrightness(Number.isFinite(value) ? value / 100 : brightness);
+        function bindPictureKnob(knob, field, key, min, neutral, max, get, assign) {
+            if (!knob) return;
+            function set(value, persist = true) {
+                value = Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : neutral;
+                assign(value);
+                const percent = Number((value * 100).toFixed(3));
+                if (field) field.value = String(Math.round(value * 100));
+                const offset = value - neutral;
+                const span = offset < 0 ? neutral - min : max - neutral;
+                knob.style.setProperty('--knob-angle', `${offset / span * 135}deg`);
+                knob.setAttribute('role', 'slider');
+                knob.setAttribute('aria-valuemin', String(min * 100));
+                knob.setAttribute('aria-valuemax', String(max * 100));
+                knob.setAttribute('aria-valuenow', String(percent));
+                knob.setAttribute('aria-valuetext', `${percent}%`);
+                if (persist) saveChoice(key, value);
+                syncPictureFilter();
+            }
+            set(Number.parseFloat(loadSaved(key)), false);
+            field?.addEventListener('change', () => {
+                const value = Number.parseFloat(field.value);
+                set(Number.isFinite(value) ? value / 100 : get());
             });
-            const connect = () => root.bindKnobControl?.(brightnessKnob, {
-                get: () => brightness,
-                nudge: direction => setBrightness(brightness + direction * 0.01),
-                drag: (startingValue, delta) => setBrightness(startingValue + delta / 100),
-                home: () => setBrightness(MIN_BRIGHTNESS),
-                end: () => setBrightness(MAX_BRIGHTNESS),
-                reset: () => setBrightness(DEFAULT_BRIGHTNESS)
+            const connect = () => root.bindKnobControl?.(knob, {
+                get,
+                nudge: direction => set(get() + direction * 0.01),
+                drag: (startingValue, delta) => set(startingValue + delta / 100),
+                home: () => set(min),
+                end: () => set(max),
+                reset: () => set(neutral)
             });
             if (typeof root.bindKnobControl === 'function') connect();
             else doc.addEventListener('DOMContentLoaded', connect, { once: true });
         }
+        bindPictureKnob(brightnessKnob, brightnessField, 'preview_brightness',
+            MIN_BRIGHTNESS, DEFAULT_BRIGHTNESS, MAX_BRIGHTNESS, () => brightness, value => { brightness = value; });
+        bindPictureKnob(contrastKnob, contrastField, 'preview_contrast',
+            MIN_CONTRAST, DEFAULT_CONTRAST, MAX_CONTRAST, () => contrast, value => { contrast = value; });
 
         function stopUpdates() {
             if (timer !== null) root.clearInterval(timer);
@@ -463,12 +472,12 @@
                 const { file, track, name } = source(picture);
                 const stem = (file ? name.replace(/\.[^.]+$/, '') : name).replace(/[^\p{L}\p{N}_-]+/gu, '-').slice(0, 80) || 'video';
                 const suffix = track ? new Date().toISOString().replace(/[:.]/g, '-') : picture.currentTime.toFixed(3);
-                root.triggerDownloadFromCanvas(previewFrame(picture, grayscale, brightness), `${stem}-${suffix}.png`);
+                root.triggerDownloadFromCanvas(previewFrame(picture, grayscale, brightness, contrast), `${stem}-${suffix}.png`);
             } catch (error) { report('Could not download bitmap. ' + error.message); }
         });
         copy?.addEventListener('click', async () => {
             try {
-                await root.copyBitmapToClipboard(previewFrame(activeVideo(), grayscale, brightness));
+                await root.copyBitmapToClipboard(previewFrame(activeVideo(), grayscale, brightness, contrast));
                 report('Bitmap copied.');
             } catch (error) { report('Could not copy bitmap. ' + error.message); }
         });

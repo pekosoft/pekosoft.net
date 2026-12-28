@@ -521,7 +521,7 @@ Both adjust the same local level. Settings Volume still applies to final
 speaker output and does not move the tool sliders or change Meters.
 
 Numeric knobs in Audio Player and Video Player (Bass, Treble, Balance, Speed,
-Zoom and Brightness) have a matching label/value pair in the Controls fields
+Zoom, Brightness and Contrast) have a matching label/value pair in the Controls fields
 section, like Drum Machine's voice knobs. The field and knob share one setter,
 so typing, dragging, double-click reset and saved values stay in sync.
 
@@ -728,8 +728,8 @@ Fit recenters the picture. A drag must not pause playback or toggle fullscreen.
 Fullscreen and video export do not use preview zoom or position.
 
 Instrument's Download bitmap and Copy bitmap capture the current full frame
-at its native resolution, including Grayscale but without Zoom, pan or Info.
-Grayscale and Info are preview preferences and never affect the recording or
+at its native resolution, including Grayscale, Brightness and Contrast but without Zoom, pan or Info.
+Grayscale, Brightness, Contrast and Info are preview preferences and never affect the recording or
 video export. Info inherits site typography and uses white text with no shadow
 or backing. The overlay must not intercept picture gestures.
 Show measured or reported values only. Distinguish sampled

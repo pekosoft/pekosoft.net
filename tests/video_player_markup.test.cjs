@@ -27,7 +27,7 @@ test('Audio Player keeps the original media markup, route and scripts', () => {
   assert.match(audio, /id="audio-file" accept="audio\/\*"/);
   assert.match(audio, /data-view-key="player\.playlist_table_view"/);
   assert.match(audio, /id="recording-format-select"[\s\S]*?WAV \(PCM\)/);
-  assert.doesNotMatch(audio, /<body[^>]+data-video-player|id="video-preview-(?:zoom|brightness)"|<script src="\/js\/video_/);
+  assert.doesNotMatch(audio, /<body[^>]+data-video-player|id="video-preview-(?:zoom|brightness|contrast)"|<script src="\/js\/video_/);
   assert.match(audio, /<script src="\/js\/player\.js\?v=\d+"/);
 });
 
@@ -65,7 +65,7 @@ test('Video Player shares Player modules, with video and independent camera prev
   const instrument = video.slice(video.indexOf('id="tool-container"'), video.indexOf('<!-- CONTROLS -->'));
   assert.match(instrument, /<video id="audio-player" playsinline/);
   assert.match(instrument, /<video id="video-camera-preview" playsinline muted hidden/);
-  assert.doesNotMatch(instrument, /id="video-preview-(?:zoom|brightness)"/);
+  assert.doesNotMatch(instrument, /id="video-preview-(?:zoom|brightness|contrast)"/);
   const controls = video.slice(video.indexOf('<!-- CONTROLS -->'), video.indexOf('<!-- TIMELINE -->'));
   for (const knob of ['bass', 'treble', 'balance']) {
     assert.match(controls, new RegExp(`id="${knob}-knob" class="knob-control"`));
@@ -108,6 +108,7 @@ test('Menu, Help, About and History identify both Players with their own pages',
   assert.match(help, /data-help-entry="Zoom preview"/);
   assert.match(help, /<h1>Bass \/ Treble \/ Balance <span class="object">knobs<\/span><\/h1>/);
   assert.match(help, /data-help-entry="Brightness">Brightness <span class="object">knob/);
+  assert.match(help, /data-help-entry="Contrast">Contrast <span class="object">knob/);
   for (const label of ['Download bitmap', 'Copy bitmap', 'Grayscale', 'Info']) {
     assert.ok(help.includes(`<h1>${label} <span class="object">button</span></h1>`), label);
   }
@@ -147,7 +148,7 @@ test('both Players offer an independent Crosshair toggle in Timeline and context
 });
 
 test('both Players pair each numeric knob with a value field in Controls', () => {
-  for (const [tool, extra] of [['audio_player', []], ['video_player', ['video-preview-zoom', 'video-preview-brightness']]]) {
+  for (const [tool, extra] of [['audio_player', []], ['video_player', ['video-preview-zoom', 'video-preview-brightness', 'video-preview-contrast']]]) {
     const html = render(`tools/${tool}.php`, `/${tool}`);
     const controls = html.slice(html.indexOf('<!-- CONTROLS -->'), html.indexOf('<!-- TIMELINE -->'));
     for (const id of ['bass', 'treble', 'balance', 'speed', ...extra]) {

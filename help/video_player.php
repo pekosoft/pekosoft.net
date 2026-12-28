@@ -207,6 +207,14 @@
 </div>
 
 <div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#color_depth" /></svg>
+  <div class="justify">
+    <h1 data-help-entry="Contrast">Contrast <span class="object">knob</span></h1>
+    Reduces or increases tonal separation in video and live camera previews, including fullscreen and bitmap captures. Ranges from 0% (uniform mid-gray) to 200%, also set in the Contrast field. Does not change exported video or camera recordings. <span class="default">Default: 100% (original contrast).</span>
+  </div>
+</div>
+
+<div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#eject" /></svg>
   <div class="justify">
     <h1>Open <span class="object">button</span></h1>

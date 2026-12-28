@@ -364,6 +364,10 @@
           <input type="number" id="video-preview-brightness-value" value="100" min="1" max="200" step="1" data-help-entry="Brightness" data-help-kind="knob">
         </div>
         <div class="pair">
+          <label for="video-preview-contrast-value" title="Picture contrast in percent" data-help-entry="Contrast" data-help-kind="knob">Contrast:</label>
+          <input type="number" id="video-preview-contrast-value" value="100" min="0" max="200" step="1" data-help-entry="Contrast" data-help-kind="knob">
+        </div>
+        <div class="pair">
           <label for="video-camera" title="Recording camera">Camera:</label>
           <select id="video-camera"><option value="">Default camera</option></select>
         </div>
@@ -434,6 +438,10 @@
         <div class="controls-knob">
           <button id="video-preview-brightness" class="knob-control" type="button" title="Picture brightness" aria-label="Brightness" data-help-entry="Brightness"></button>
           <span title="Picture brightness">Brightness</span>
+        </div>
+        <div class="controls-knob">
+          <button id="video-preview-contrast" class="knob-control" type="button" title="Picture contrast" aria-label="Contrast" data-help-entry="Contrast"></button>
+          <span title="Picture contrast">Contrast</span>
         </div>
         <?php endif; ?>
       </div>

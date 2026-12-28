@@ -418,7 +418,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#view_list" /></svg>
   <div class="justify">
     <h1>Custom <span class="object">button</span></h1>
-    Shows imported and recorded videos in the local playlist. Playlist metadata can be saved, but video files must be reopened in a new session.
+    Shows imported and recorded videos in the local playlist. New files and completed recordings stay playable across tool changes and reloads in the same browser profile when storage is available. Clearing site data removes these copies. Older entries marked File not loaded must be opened again. Export edits you want to keep before leaving; the playlist stores the source video, not unexported Timeline edits.
   </div>
 </div>
 

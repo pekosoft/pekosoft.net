@@ -3533,11 +3533,11 @@ if (barsToggle) {
 // Reset button
 resetButton.addEventListener('click', async () => {
     if (playlistMedia && (getCustomPlaylist().length || readPlayerWorkspace()?.revision)) {
-        if (!confirm('Reset Audio Player and remove its local playlist copies? Download any edits you want to keep first.')) return;
+        if (!confirm(`Reset ${isVideoPlayer ? 'Video' : 'Audio'} Player and remove its local playlist copies? Download any edits you want to keep first.`)) return;
         try {
             await playlistMedia.clear();
         } catch (error) {
-            console.error('Could not clear Audio Player files:', error);
+            console.error('Could not clear Player files:', error);
             alert('Reset could not remove the local playlist files. Please try again.');
             return;
         }
@@ -3940,7 +3940,7 @@ function canOpenVideoAudio() {
 function hasWorkingVideo() {
     return Boolean(undoBufferStack.length || redoBufferStack.length || markerChangesPending
         || (typeof playerHistory !== 'undefined' && playerHistory?.entries.some(entry => entry.before.kind === 'edit'))
-        || getCustomPlaylist().some(item => cameraTakeFiles.has(item.file)));
+        || getCustomPlaylist().some(item => cameraTakeFiles.has(item.file) && item.mediaState !== 'stored'));
 }
 
 openInAudioPlayerButton?.addEventListener('click', () => {
@@ -5079,7 +5079,7 @@ const playlistStore = new window.RecordingPlaylistStore(STORAGE_PLAYLIST, normal
 const STORAGE_PLAYLIST_VIEW = isVideoPlayer ? 'video_player.playlist_view' : 'player.playlist_view';
 const STORAGE_PLAYLIST_AUTO_CLEAN = isVideoPlayer ? 'video_player.playlist_auto_clean' : 'player.playlist_auto_clean';
 const PLAYLIST_WAVEFORM_SAMPLE_COUNT = 96;
-const playlistMedia = isVideoPlayer ? null : window.AudioPlaylistMedia;
+const playlistMedia = isVideoPlayer ? window.VideoPlaylistMedia : window.AudioPlaylistMedia;
 let playlistMediaWrites = 0;
 let playlistMediaError = '';
 let workspaceOwner = null;
@@ -6313,7 +6313,7 @@ function savePlaylistChanges(changes) {
     if (saved && playlistMedia) {
         const removed = changes.filter(change => change.value === null).map(change => change.id);
         if (removed.length) {
-            trackPlaylistMediaWrite(() => playlistMedia.remove(removed), 'Could not free a browser copy. Reopen Audio Player to retry cleanup.');
+            trackPlaylistMediaWrite(() => playlistMedia.remove(removed), 'Could not free a browser copy. Reopen the Player to retry cleanup.');
         }
     }
     return saved;
@@ -6339,7 +6339,7 @@ async function trackPlaylistMediaWrite(work, failureMessage) {
     try {
         return await work();
     } catch (error) {
-        console.warn('Audio Player file storage failed:', error);
+        console.warn('Player file storage failed:', error);
         playlistMediaError = failureMessage;
         return undefined;
     } finally {
@@ -6400,10 +6400,10 @@ function restorePlaylistFiles(items) {
             item.downloadable = media.downloadable;
             item.markers = media.markers;
             item.markersModified = media.markersModified;
-            queuePlaylistPreviewUpgrade(item);
+            if (!isVideoPlayer) queuePlaylistPreviewUpgrade(item);
         }).catch(error => {
-            console.warn('Unable to restore local playlist audio:', error);
-            playlistMediaError = 'Saved playlist audio could not be read in this browser.';
+            console.warn('Unable to restore local playlist media:', error);
+            playlistMediaError = 'Saved playlist files could not be read in this browser.';
             updatePlaylistMediaStatus();
         }).finally(() => {
             item.mediaLoading = false;

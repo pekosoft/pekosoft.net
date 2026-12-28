@@ -88,6 +88,26 @@ test('Global Reset confirms and then clears archived Audio Player files', async 
   assert.deepEqual(events.slice(-3), ['background-cleared', 'audio-cleared', 'reload']);
 });
 
+test('Global Reset confirms and clears Video Player archives without touching unrelated stores', async () => {
+  const { context, localStorage, events } = createResetEnvironment();
+  localStorage.setItem('video_player.playlist_records', 'saved video');
+  let confirmed = false;
+  context.window = {
+    location: context.location,
+    confirm() { return confirmed; },
+    AudioPlaylistMedia: { async clear() { events.push('audio-cleared'); } },
+    VideoPlaylistMedia: { async clear() { events.push('video-cleared'); } }
+  };
+  await context.resetSettings();
+  assert.equal(localStorage.getItem('video_player.playlist_records'), 'saved video');
+  confirmed = true;
+  const pending = context.resetSettings();
+  context.finishBackgroundRemoval();
+  await pending;
+  assert.deepEqual(events.slice(-3), ['background-cleared', 'video-cleared', 'reload']);
+  assert.equal(localStorage.getItem('video_player.playlist_records'), null);
+});
+
 test('selected background photos gain an overlay and removal restores the supplied background', () => {
   const classes = new Set();
   const properties = new Map();

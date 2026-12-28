@@ -1137,8 +1137,8 @@ take, keep the earlier conflicting edit as a separate copy. Drum Machine History
 
 Audio Player and Video Player use separate saved lists with the same storage
 helper. A preview updates only its own entry and cannot restore a removed
-track. Reordering does not remove entries added by another tab. Live file
-attachments and playback stay local to the tab.
+track. Reordering does not remove entries added by another tab. Saved file
+attachments stay local to the browser; playback stays local to the tab.
 
 
 ## Speech
@@ -1162,13 +1162,13 @@ Decimals in Instrument defaults to off and is saved locally. When off, the elaps
 
 Audio Player Instrument uses the shared top tab section for Time, Remaining, Title and Front cover. Save the selected view locally and migrate the previous Cover toggle. Remaining shows the remaining duration of the current audio with a minus sign. Title shows only the filename and embedded artist and title tags, using the same text size as the time displays. Front cover prefers the front picture over generic artwork. Tracks without supported artwork and Composite playback use a full-size LP placeholder with the same 16px padding on all sides as cover art. Bright applies to Time, Remaining and Title. Decimals applies only to the time displays. Display thumbnails or the matching LP placeholder in the compact Playlist Cover column and larger cover images or placeholders in Grid view without increasing table row height. Use theme grey1 (grey2 on highlighted rows for contrast), with no additional background. Read artwork directly from the source file in the browser and release image URLs when files are removed. Restore from the existing local file copies, not artwork or audio uploads.
 
-## Audio Player playlist files
+## Audio and Video Player playlist files
 
-Keep Audio Player imported files, finished recordings and explicit Add snapshots in origin-local IndexedDB by playlist entry ID. Keep metadata and ordering in the shared playlist journal. Never upload the audio or retain uncommitted waveform edits automatically. Warn if storage fails, and keep the file usable for the current tab. Removing or clearing playlist entries releases their browser copies. Older metadata-only rows cannot restore files. Video Player remains session-only.
+Keep Audio Player and Video Player imported files and finished recordings, plus Audio Player explicit Add snapshots, in separate origin-local IndexedDB databases by playlist entry ID. Keep metadata and ordering in the shared playlist journal. Never upload the media. Video Timeline edits remain session-only until exported. Warn if storage fails, and keep the file usable for the current tab. Removing or clearing playlist entries releases their browser copies. Older metadata-only rows cannot restore files.
 
 Audio Player Playback offers One, All, Random, Transitions, Preview and Composite. Loop is a separate saved toggle that repeats the selected mode without changing it or starting playback. Only One uses a Timeline selection as its loop boundary. Random visits each playable entry once per pass, and other playlist modes wrap only with Loop enabled. Migrate previous Loop One and Loop All settings without losing repetition. Transitions audition the end and start of adjoining tracks without fades.
 
-Audio Player and Video Player share a session History module for Timeline edits, markers and Playlist mutations. Undo and Redo in Timeline and History move through the same entries. Retain removed File objects in memory for undo, restore Audio Player copies to IndexedDB, and preserve unrelated shared Playlist entries. History restores edited media without changing source files or starting playback. Bound the history and describe audio snapshots in code views without exporting actual audio.
+Audio Player and Video Player share a session History module for Timeline edits, markers and Playlist mutations. Undo and Redo in Timeline and History move through the same entries. Retain removed File objects in memory for undo, restore Audio and Video Player copies to their respective IndexedDB stores, and preserve unrelated shared Playlist entries. History restores edited media without changing source files or starting playback. Bound the history and describe audio snapshots in code views without exporting actual audio.
 
 Composite playback uses the displayed playlist's available source files aligned at sample zero. The temporary stereo mix stops at the longest source, shares one transport and preserves relative levels. It must not overwrite the original playlist files or the saved single-track working copy. Changing playlist membership invalidates the mix.
 

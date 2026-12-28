@@ -860,10 +860,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Reset settings to defaults
   async function resetSettings() {
-    const playlistMedia = globalThis.window?.AudioPlaylistMedia;
-    const hasAudioPlaylist = playlistMedia && Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i))
-      .some(key => key?.startsWith("player.playlist"));
-    if (hasAudioPlaylist && !window.confirm("Reset Pekosoft and remove Audio Player’s local playlist copies? Download any edits you want to keep first.")) return;
+    const audioMedia = globalThis.window?.AudioPlaylistMedia;
+    const videoMedia = globalThis.window?.VideoPlaylistMedia;
+    const keys = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i));
+    const hasAudioPlaylist = audioMedia && keys.some(key => key?.startsWith("player.playlist"));
+    const hasVideoPlaylist = videoMedia && keys.some(key => key?.startsWith("video_player.playlist"));
+    if ((hasAudioPlaylist || hasVideoPlaylist) && !window.confirm("Reset Pekosoft and remove local Audio and Video Player playlist copies? Download any edits you want to keep first.")) return;
 
     const stopButton = document.getElementById("stop-button");
 
@@ -874,7 +876,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (typeof localStorage.clear === "function") localStorage.clear();
     await clearBackgroundImageSetting();
-    if (hasAudioPlaylist) await playlistMedia.clear();
+    if (hasAudioPlaylist) await audioMedia.clear();
+    if (hasVideoPlaylist) await videoMedia.clear();
     if (typeof localStorage.clear === "function") localStorage.clear();
 
     const pageLocation = typeof window !== "undefined" ? window.location : location;

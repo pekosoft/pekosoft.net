@@ -454,6 +454,11 @@
   </div>
 </div>
 
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#sun"></use></svg>
+  <div class="justify"><h1 data-help-entry="Timeline bright">Bright <span class="object">button</span></h1>Increases the contrast of Timeline guides and rulers without changing their visibility.</div>
+</div>
+
 <div class="feature-row module">
   <svg class="standard-image-help">
     <use href="/icons.svg#view_list"></use>

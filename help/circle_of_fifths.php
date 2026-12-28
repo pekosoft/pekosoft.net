@@ -146,6 +146,11 @@
 </div>
 
 <div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#field"></use></svg>
+  <div class="justify"><h1>Key / Relative / Signature <span class="object">fields</span></h1>Shows the selected major key, its relative minor key and the key signature.</div>
+</div>
+
+<div class="feature-row border">
   <svg class="standard-image-help">
     <use href="/icons.svg#slider"></use>
   </svg>
@@ -163,6 +168,16 @@
     <h1>Volume <span class="object">slider</span></h1>
     Sets master output level from 0 to 100. Internal limiter safeguards against clipping distortion.
   </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#piano"></use></svg>
+  <div class="justify"><h1>Diatonic <span class="object">button</span></h1>Plays the seven diatonic triads in scale order for the selected key.</div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#record"></use></svg>
+  <div class="justify"><h1 data-help-entry="Play diminished triad">Dim <span class="object">button</span></h1>Plays the diminished triad of the selected key.</div>
 </div>
 
 <div class="feature-row border">
@@ -223,6 +238,11 @@
     <h1>Copy <span class="object">button</span></h1>
     Copies the Timeline as a PNG image to clipboard.
   </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#sun"></use></svg>
+  <div class="justify"><h1 data-help-entry="Timeline bright">Bright <span class="object">button</span></h1>Increases the contrast of Timeline guides and rulers without changing their visibility.</div>
 </div>
 
 <div class="feature-row module">

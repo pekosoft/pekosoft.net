@@ -229,11 +229,11 @@
       <div class="controls-sliders">
         <div class="controls-slider-block point-tempo-slider-block">
           <div class="range-input-wrapper" data-label="T E M P O">
-            <button id="point-tempo-decrease-button" type="button" class="square icon-only colored" title="Decrease point tempo" aria-label="Decrease point tempo" disabled>
+            <button id="point-tempo-decrease-button" data-help-entry="Point tempo" type="button" class="square icon-only colored" title="Decrease point tempo" aria-label="Decrease point tempo" disabled>
               <svg class="icons" role="img"><use href="/icons.svg#chevron_left" /></svg>
             </button>
-            <input type="range" id="point-tempo-slider" class="labeled-range" min="0" max="280" step="1" value="120" title="Selected point tempo" aria-label="Tempo" disabled>
-            <button id="point-tempo-increase-button" type="button" class="square icon-only colored" title="Increase point tempo" aria-label="Increase point tempo" disabled>
+            <input type="range" id="point-tempo-slider" class="labeled-range" min="0" max="280" step="1" value="120" aria-label="Tempo" data-help-entry="Point tempo" disabled>
+            <button id="point-tempo-increase-button" data-help-entry="Point tempo" type="button" class="square icon-only colored" title="Increase point tempo" aria-label="Increase point tempo" disabled>
               <svg class="icons" role="img"><use href="/icons.svg#chevron_right" /></svg>
             </button>
           </div>
@@ -293,7 +293,7 @@
         <svg class="icons" aria-hidden="true"><use href="/icons.svg#ruler" /></svg>
         <span class="button-text">Rulers</span>
       </button>
-      <button id="timeline-bright-button" class="square" title="Toggle brightness">
+      <button id="timeline-bright-button" data-help-entry="Timeline bright" class="square" title="Toggle brightness">
         <svg class="icons" role="img"><use href="/icons.svg#sun" /></svg>
         <span class="button-text">Bright</span>
       </button>

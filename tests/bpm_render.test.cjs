@@ -228,7 +228,8 @@ test('Instrument rows use accessible icon controls without changing selection or
   vm.createContext(context);
   vm.runInContext(source.slice(source.indexOf('function renderRow('), source.indexOf('function getMultiplier(')), context);
   context.renderRow('8/1', 0, 1, 'base');
-  assert.match(row.innerHTML, /type="radio"[^>]*aria-label="Select note"/);
+  assert.match(row.innerHTML, /type="radio"[^>]*aria-label="Select 8\/1 straight note"/);
+  assert.doesNotMatch(row.innerHTML.match(/<input type="radio"[^>]*>/)[0], /\btitle=/);
   assert.match(row.innerHTML, /role="img" aria-label="Note"/);
   assert.match(row.innerHTML, /role="img" aria-label="Rest"/);
   for (const icon of ['play', 'close']) {

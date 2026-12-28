@@ -335,3 +335,47 @@ test('Video Player Help contains stable topics for its actual shared and camera 
     'Custom', 'Randomize', 'Clear', 'Auto', 'Load', 'Save', 'Meta', 'Wrap', 'Color'
   ]) assert.ok(headings.includes(heading), heading);
 });
+
+test('shared Panel buttons have explicit General Help topics', () => {
+  const script = fs.readFileSync(path.join(__dirname, '..', 'js', 'modules.js'), 'utf8');
+  const markup = fs.readFileSync(path.join(__dirname, '..', 'help', 'index.php'), 'utf8');
+  for (const [name, entry] of [['speech', 'Speech'], ['download', 'Download'], ['wrap', 'Panel wrap'], ['color', 'Panel color']]) {
+    assert.ok(script.includes(`${name}Button.dataset.helpRelease = "index";`));
+    assert.ok(script.includes(`${name}Button.dataset.helpEntry = "${entry}";`));
+    assert.ok(markup.includes(`data-help-entry="${entry}"`) || markup.includes(`<h1>${entry} <span`));
+  }
+});
+
+test('point tempo and Synthesizer fields keep tooltips off inputs and stable contextual Help', () => {
+  const root = path.join(__dirname, '..');
+  const curve = fs.readFileSync(path.join(root, 'tools', 'bpm_curve.php'), 'utf8');
+  const slider = curve.match(/<input[^>]*id="point-tempo-slider"[^>]*>/)[0];
+  assert.doesNotMatch(slider, /\btitle=/);
+  assert.match(slider, /data-help-entry="Point tempo"/);
+  const curveScript = fs.readFileSync(path.join(root, 'js', 'bpm_curve.js'), 'utf8');
+  assert.match(curveScript, /slider\.dataset\.statusLabel = point/);
+  const synth = fs.readFileSync(path.join(root, 'tools', 'synthesizer.php'), 'utf8');
+  for (const match of synth.matchAll(/<(?:input|select)\b[^>]*>/gs)) assert.doesNotMatch(match[0], /\btitle="/);
+  const synthScript = fs.readFileSync(path.join(root, 'js', 'synthesizer.js'), 'utf8');
+  assert.doesNotMatch(synthScript, /\binput\.title\s*=/);
+  assert.match(synthScript, /input\.dataset\.helpEntry = helpEntry/);
+  assert.match(synthScript, /label\.title = tooltip/);
+});
+
+test('added local Help topics use exact stable entry names', () => {
+  const root = path.join(__dirname, '..', 'help');
+  for (const [tool, entries] of Object.entries({
+    audio_calculator: ['Levels'], bpm_calculator: ['Select note', 'Note values'],
+    bpm_curve: ['Point tempo', 'Beat volume', 'Tone volume', 'Timeline bright'],
+    circle_of_fifths: ['Key','Relative','Signature','Diatonic','Play diminished triad','Timeline bright'],
+    drum_machine: ['Timeline bright'], guitar: ['Tuning'], piano: ['Tempo','Timeline bright'],
+    notepad: ['Reset'], synthesizer: ['Component','Playback rate','Detune','Buffer loop','Loop start','Loop end','Start time','Stop time',
+      'Component parameter','Reset component','Reset sound','Loop','Sound','Pitch','Length','Attack','Release','Brightness','Volume',
+      'Playback volume','Guides','Rulers','Bright','Multicolor','Export','Copy']
+  })) {
+    const content = fs.readFileSync(path.join(root, tool + '.php'), 'utf8');
+    const headings = [...content.matchAll(/<h1(?: data-help-entry="([^"]+)")?>([^<]+)/g)]
+      .flatMap(([, alias, heading]) => (alias || heading).trim().split('/').map(name => name.trim()));
+    for (const expected of entries) assert.ok(headings.includes(expected), tool + ': ' + expected);
+  }
+});

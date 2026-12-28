@@ -45,13 +45,13 @@
   <div id="tool-container" class="container" data-controls-knob-layout>
     <div class="module-body controls border synth-source-controls">
       <div class="controls-values wrapper">
-        <div class="pair"><label for="synth-source-group" title="Sound component">Component:</label><select id="synth-source-group" title="Sound component"></select></div>
+        <div class="pair"><label for="synth-source-group" title="Sound component">Component:</label><select id="synth-source-group"></select></div>
       </div>
       <div id="synth-source-fields" class="controls-values wrapper"></div>
       <div id="synth-source-knobs" class="controls-knobs wrapper"></div>
     </div>
     <div class="module-footer wrapper colored">
-      <button id="synth-reset-component" class="square" type="button" title="Reset component" aria-label="Reset component"><svg class="icons" aria-hidden="true"><use href="/icons.svg#reset"/></svg><span class="button-text">Reset</span></button>
+      <button id="synth-reset-component" data-help-entry="Reset component" class="square" type="button" title="Reset component" aria-label="Reset component"><svg class="icons" aria-hidden="true"><use href="/icons.svg#reset"/></svg><span class="button-text">Reset</span></button>
     </div>
   </div>
 
@@ -72,7 +72,7 @@
         </button>
         <button class="square" type="button" data-synth-step="-1" title="Previous sound" aria-label="Previous sound"><svg class="icons" aria-hidden="true"><use href="/icons.svg#skip_prev"/></svg><span class="button-text">Prev</span></button>
         <button class="square" type="button" data-synth-step="1" title="Next sound" aria-label="Next sound"><svg class="icons" aria-hidden="true"><use href="/icons.svg#skip_next"/></svg><span class="button-text">Next</span></button>
-        <button id="synth-reset" class="square" type="button" title="Reset sound parameters">
+        <button id="synth-reset" data-help-entry="Reset sound" class="square" type="button" title="Reset sound parameters">
           <svg class="icons" aria-hidden="true"><use href="/icons.svg#reset"/></svg><span class="button-text">Reset</span>
         </button>
       </div>
@@ -81,16 +81,16 @@
           <div class="pair">
             <label for="synth-<?= $id ?>" title="<?= $title ?>"><?= $label ?>:</label>
             <input id="synth-<?= $id ?>" data-synth-param="<?= $id ?>" data-unit="<?= $unit ?>" type="number"
-              min="<?= $min ?>" max="<?= $max ?>" step="<?= $step ?>" value="<?= $value ?>" title="<?= $title ?>">
+              min="<?= $min ?>" max="<?= $max ?>" step="<?= $step ?>" value="<?= $value ?>">
           </div>
         <?php endforeach; ?>
       </div>
       <div class="controls-sliders">
         <div class="controls-slider-block">
           <div class="range-input-wrapper">
-            <button id="synth-volume-down" class="square icon-only colored" type="button" title="Decrease playback volume" aria-label="Decrease playback volume"><svg class="icons" aria-hidden="true"><use href="/icons.svg#chevron_left"/></svg></button>
-            <input type="range" id="volume-slider" min="0" max="100" value="100" aria-label="Playback volume" title="Playback volume">
-            <button id="synth-volume-up" class="square icon-only colored" type="button" title="Increase playback volume" aria-label="Increase playback volume"><svg class="icons" aria-hidden="true"><use href="/icons.svg#chevron_right"/></svg></button>
+            <button id="synth-volume-down" data-help-entry="Playback volume" class="square icon-only colored" type="button" title="Decrease playback volume" aria-label="Decrease playback volume"><svg class="icons" aria-hidden="true"><use href="/icons.svg#chevron_left"/></svg></button>
+            <input type="range" id="volume-slider" min="0" max="100" value="100" aria-label="Playback volume" data-help-entry="Playback volume">
+            <button id="synth-volume-up" data-help-entry="Playback volume" class="square icon-only colored" type="button" title="Increase playback volume" aria-label="Increase playback volume"><svg class="icons" aria-hidden="true"><use href="/icons.svg#chevron_right"/></svg></button>
           </div>
         </div>
       </div>
@@ -165,7 +165,7 @@
       </div>
     </div>
     <div class="module-footer wrapper colored">
-      <button id="synth-playlist-view" class="square" type="button" title="Table view. Switch to Grid view." aria-pressed="false"><svg class="icons" aria-hidden="true"><use href="/icons.svg#view_table"/></svg><span class="button-text">View</span></button>
+      <button id="synth-playlist-view" data-help-release="index" data-help-entry="Table view" class="square" type="button" title="Table view. Switch to Grid view." aria-pressed="false"><svg class="icons" aria-hidden="true"><use href="/icons.svg#view_table"/></svg><span class="button-text">View</span></button>
       <button id="synth-export-playlist" class="square" type="button" title="Export playlist" aria-label="Export playlist"><svg class="icons" aria-hidden="true"><use href="/icons.svg#download"/></svg><span class="button-text">Export</span></button>
     </div>
   </div>

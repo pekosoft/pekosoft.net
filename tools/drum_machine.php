@@ -301,7 +301,7 @@
         <svg class="icons" aria-hidden="true"><use href="/icons.svg#ruler" /></svg>
         <span class="button-text">Rulers</span>
       </button>
-      <button id="timeline-bright-button" title="Toggle brightness">
+      <button id="timeline-bright-button" data-help-entry="Timeline bright" title="Toggle brightness">
         <svg class="icons" role="img"><use href="/icons.svg#sun" /></svg>
         <span class="button-text">Bright</span>
       </button>

@@ -643,19 +643,19 @@ function renderRow(note, i, multiplier, type) {
     row.id = rowKey;
 
     row.innerHTML = `
-      ${state.columns.select ? `<td class="select-field"><input type="radio" name="rowSelect" value="${rowId}" title="Select note" aria-label="Select note" ${state.selected === rowId ? 'checked' : ''}></td>` : ''}
+      ${state.columns.select ? `<td class="select-field"><input type="radio" name="rowSelect" value="${rowId}" aria-label="Select ${valueLabel} note" data-help-entry="Select note" data-status-label="Select ${valueLabel} note." ${state.selected === rowId ? 'checked' : ''}></td>` : ''}
       ${state.columns.play ? `<td class="play-field"><button class="square transparent icon-only play-toggle-button" type="button" title="Play note" aria-label="Play" data-row-id="${rowId}" data-ms="${ms.toFixed(3)}"><svg class="icons icons-small" aria-hidden="true"><use href="/icons.svg#play" /></svg></button></td>` : ''}
       ${state.columns.note ? `<td class="note-field"><svg class="icons" role="img" aria-label="Note"><use href="/icons.svg#${noteData.symbols[i]}" /></svg></td>` : ''}
       ${state.columns.value ? `<td class="left value-field">${valueLabel}</td>` : ''}
-      ${state.columns.ms ? `<td class="right ms-field"><input type="number" class="ms-input" step="0.001" data-i="${i}" data-multiplier="${multiplier}" value="${ms.toFixed(3)}"></td>` : ''}
-      ${state.columns.hz ? `<td class="right hz-field"><input type="number" class="hz-input" step="0.001" data-i="${i}" data-multiplier="${multiplier}" value="${hz.toFixed(3)}"></td>` : ''}
-      ${state.columns.cm ? `<td class="right cm-field"><input type="number" class="cm-input" step="0.001" data-i="${i}" data-multiplier="${multiplier}" value="${wavelength.toFixed(3)}"></td>` : ''}
-      ${state.columns.inches ? `<td class="right inches-field"><input type="number" class="inches-input" step="0.001" data-i="${i}" data-multiplier="${multiplier}" value="${(wavelength/2.54).toFixed(3)}"></td>` : ''}
+      ${state.columns.ms ? `<td class="right ms-field"><input type="number" class="ms-input" aria-label="${valueLabel}: Duration (ms)" data-help-entry="Note values" step="0.001" data-i="${i}" data-multiplier="${multiplier}" value="${ms.toFixed(3)}"></td>` : ''}
+      ${state.columns.hz ? `<td class="right hz-field"><input type="number" class="hz-input" aria-label="${valueLabel}: Frequency (Hz)" data-help-entry="Note values" step="0.001" data-i="${i}" data-multiplier="${multiplier}" value="${hz.toFixed(3)}"></td>` : ''}
+      ${state.columns.cm ? `<td class="right cm-field"><input type="number" class="cm-input" aria-label="${valueLabel}: Wavelength (cm)" data-help-entry="Note values" step="0.001" data-i="${i}" data-multiplier="${multiplier}" value="${wavelength.toFixed(3)}"></td>` : ''}
+      ${state.columns.inches ? `<td class="right inches-field"><input type="number" class="inches-input" aria-label="${valueLabel}: Wavelength (inches)" data-help-entry="Note values" step="0.001" data-i="${i}" data-multiplier="${multiplier}" value="${(wavelength/2.54).toFixed(3)}"></td>` : ''}
       ${state.columns.usa ? `<td class="left usa-field" title="${noteData.usa[i]}"><a href="https://en.wikipedia.org/wiki/${noteData.wiki[i]}" target="_blank" rel="noopener noreferrer">${noteData.usa[i]}</a></td>` : ''}
       ${state.columns.uk ? `<td class="left uk-field" title="${noteData.uk[i]}"><span class="table-card-original">${noteData.uk[i]}</span></td>` : ''}
-      ${state.columns.bpm ? `<td class="right bpm-field"><input type="number" class="row-bpm-input" step="0.001" data-i="${i}" data-multiplier="${multiplier}" value="${(60000 / ms).toFixed(3)}"></td>` : ''}
-      ${state.columns.diff ? `<td class="right diff-field"><input type="number" class="diff-input" step="0.001" readonly data-i="${i}" data-multiplier="${multiplier}" value="${((60000 / ms) - state.bpm).toFixed(3)}"></td>` : ''}
-      ${state.columns.percent ? `<td class="right percent-field"><input type="number" class="percent-input" step="0.001" readonly data-i="${i}" data-multiplier="${multiplier}" value="${(Math.pow(2, 5 - i) * multiplier * 100).toFixed(3)}"></td>` : ''}
+      ${state.columns.bpm ? `<td class="right bpm-field"><input type="number" class="row-bpm-input" aria-label="${valueLabel}: BPM" data-help-entry="Note values" step="0.001" data-i="${i}" data-multiplier="${multiplier}" value="${(60000 / ms).toFixed(3)}"></td>` : ''}
+      ${state.columns.diff ? `<td class="right diff-field"><input type="number" class="diff-input" aria-label="${valueLabel}: BPM difference" data-help-entry="Note values" step="0.001" readonly data-i="${i}" data-multiplier="${multiplier}" value="${((60000 / ms) - state.bpm).toFixed(3)}"></td>` : ''}
+      ${state.columns.percent ? `<td class="right percent-field"><input type="number" class="percent-input" aria-label="${valueLabel}: Percent of quarter note" data-help-entry="Note values" step="0.001" readonly data-i="${i}" data-multiplier="${multiplier}" value="${(Math.pow(2, 5 - i) * multiplier * 100).toFixed(3)}"></td>` : ''}
       ${state.columns.rest ? `<td class="rest-field"><svg class="icons" role="img" aria-label="Rest"><use href="/icons.svg#${noteData.restSymbols[i]}" /></svg></td>` : ''}
       ${state.columns.close ? `<td class="close-field"><button class="square transparent icon-only" type="button" title="Close row" aria-label="Close" id="row-close-${rowId}"><svg class="icons icons-small" aria-hidden="true"><use href="/icons.svg#close" /></svg></button></td>` : ''}
     `;

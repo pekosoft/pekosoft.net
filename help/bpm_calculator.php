@@ -251,6 +251,16 @@
   </div>
 </div>
 
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#radio_button"></use></svg>
+  <div class="justify"><h1>Select note <span class="object">field</span></h1>Selects the note duration for playback. The selection also sets Note and Type in Controls.</div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#field"></use></svg>
+  <div class="justify"><h1>Note values <span class="object">fields</span></h1>Shows each note’s duration, frequency, wavelength, corresponding BPM and derived values. Edit a duration, frequency, wavelength or BPM to recalculate the tempo. Difference and Percent are read-only.</div>
+</div>
+
 <div class="feature-row border"><svg class="standard-image-help">
     <use href="/icons.svg#radio_button"></use>
   </svg>

@@ -975,8 +975,7 @@ class BPMCurve {
     slider.value = String(bpm);
     slider.disabled = !point;
     slider.setAttribute('aria-valuetext', point ? `${bpm} BPM` : 'Select one point to edit its tempo');
-    const title = point ? `Selected point tempo: ${bpm} BPM` : 'Select one point to edit its tempo';
-    slider.title = title;
+    slider.dataset.statusLabel = point ? `Tempo: ${bpm} BPM.` : 'Tempo: Select one point to edit its tempo.';
     this.pointTempoDecreaseButton.disabled = !point || point.bpm <= this.minBpm;
     this.pointTempoIncreaseButton.disabled = !point || point.bpm >= this.maxBpm;
     this.pointTempoDecreaseButton.classList.toggle('grey', this.pointTempoDecreaseButton.disabled);

@@ -37,7 +37,7 @@
           <svg class="icons" aria-hidden="true"><use href="/icons.svg#full_screen" /></svg>
         </button>
         <input type="checkbox" name="screen-saver" id="screen-saver" hidden>
-        <button type="button" data-setting-toggle="screen-saver" data-help-entry="Screen saver" data-help-release="index" data-help-kind="option" title="Starts the screen saver" aria-label="Screen saver" class="square">
+        <button type="button" data-setting-toggle="screen-saver" data-help-entry="Screen saver" data-help-release="index" data-help-kind="option" title="Start the screen saver" aria-label="Screen saver" class="square">
           <svg class="icons" aria-hidden="true"><use href="/icons.svg#display" /></svg>
         </button>
         <button id="share-settings-button" type="button" class="square" title="Share" aria-label="Share" data-help-release="index">

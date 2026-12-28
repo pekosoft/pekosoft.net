@@ -204,6 +204,11 @@
 </div>
 
 <div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#field"></use></svg>
+  <div class="justify"><h1>Levels <span class="object">field</span></h1>Shows the number of possible PCM amplitude levels for the selected bit depth, calculated as 2 raised to that bit depth.</div>
+</div>
+
+<div class="feature-row border">
   <svg class="standard-image-help">
     <use href="/icons.svg#field"></use>
   </svg>

@@ -155,7 +155,7 @@
         <svg class="icons" role="img"><use href="/icons.svg#piano" /></svg>
         <span class="button-text">Diatonic</span>
       </button>
-      <button id="play-dim-button" class="square" title="Play diminished triad">
+      <button id="play-dim-button" data-help-entry="Play diminished triad" class="square" title="Play diminished triad">
         <svg class="icons" role="img"><use href="/icons.svg#record" /></svg>
         <span class="button-text">Dim</span>
       </button>
@@ -175,7 +175,7 @@
         <svg class="icons" role="img"><use href="/icons.svg#ruler" /></svg>
         <span class="button-text">Rulers</span>
       </button>
-      <button id="timeline-bright-button" class="square" title="Toggle brightness">
+      <button id="timeline-bright-button" data-help-entry="Timeline bright" class="square" title="Toggle brightness">
         <svg class="icons" role="img"><use href="/icons.svg#sun" /></svg>
         <span class="button-text">Bright</span>
       </button>

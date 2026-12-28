@@ -1059,6 +1059,8 @@ function setupPanelWrapToggle() {
       });
     }
     speechButton.setAttribute("aria-pressed", "false");
+    speechButton.dataset.helpRelease = "index";
+    speechButton.dataset.helpEntry = "Speech";
     placePanelFooterButton(speechButton);
 
     let downloadButton = footer.querySelector(".panel-download-button");
@@ -1102,6 +1104,8 @@ function setupPanelWrapToggle() {
         URL.revokeObjectURL(url);
       });
     }
+    downloadButton.dataset.helpRelease = "index";
+    downloadButton.dataset.helpEntry = "Download";
     placePanelFooterButton(downloadButton);
 
     let wrapButton = footer.querySelector(".panel-wrap-button");
@@ -1126,6 +1130,8 @@ function setupPanelWrapToggle() {
       });
     }
     wrapButton.classList.toggle("button-on", isWrapOn);
+    wrapButton.dataset.helpRelease = "index";
+    wrapButton.dataset.helpEntry = "Panel wrap";
     placePanelFooterButton(wrapButton);
 
     let colorButton = footer.querySelector(".panel-syntax-color-button");
@@ -1149,6 +1155,8 @@ function setupPanelWrapToggle() {
       });
     }
     colorButton.classList.toggle("button-on", isSyntaxColorOn);
+    colorButton.dataset.helpRelease = "index";
+    colorButton.dataset.helpEntry = "Panel color";
     placePanelFooterButton(colorButton);
   });
 

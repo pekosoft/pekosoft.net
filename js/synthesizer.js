@@ -266,7 +266,10 @@
         label.textContent = control.name + ':';
         const tooltip = control.name + (control.unit ? ' (' + control.unit + ')' : '');
         label.title = tooltip;
-        input.title = tooltip;
+        const helpEntry = ['Playback rate', 'Detune', 'Buffer loop', 'Loop start', 'Loop end', 'Start time', 'Stop time'].includes(control.name)
+          ? control.name : 'Component parameter';
+        input.dataset.helpEntry = helpEntry;
+        label.dataset.helpEntry = helpEntry;
         if (control.choices) {
           const options = [...new Set([...control.choices, control.original])];
           for (const name of options) input.add(new Option(name, name));
@@ -295,6 +298,7 @@
         knob.setAttribute('aria-label', control.name);
         knob.setAttribute('aria-controls', input.id);
         knob.dataset.generatorIndex = index;
+        knob.dataset.helpEntry = helpEntry;
         knob.title = tooltip;
         caption.title = tooltip;
         const parts = control.name.split(' · ');

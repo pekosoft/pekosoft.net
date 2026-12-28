@@ -143,7 +143,7 @@
     if (existing || document.getElementById('screen-saver')) return existing;
     if (!document.getElementById('toggle-mode-button')) return null;
 
-    const button = createButton('screen-saver-button', 'Screen saver', 'Starts the screen saver', 'display');
+    const button = createButton('screen-saver-button', 'Screen saver', 'Start the screen saver', 'display');
     const label = document.createElement('span');
     label.textContent = 'Screen saver';
     button.append(label);

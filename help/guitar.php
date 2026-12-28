@@ -95,6 +95,11 @@
 </div>
 
 <div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#menu"></use></svg>
+  <div class="justify"><h1>Tuning <span class="object">menu</span></h1>Changes the six open-string pitches. Choose Standard, Drop D, DADGAD, Open D, Open G or Half step down.</div>
+</div>
+
+<div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#plus"></use></svg>
   <div class="justify">
     <h1>Add to Playlist <span class="object">button</span></h1>

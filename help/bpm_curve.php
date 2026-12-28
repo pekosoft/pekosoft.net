@@ -414,6 +414,21 @@
   </div>
 </div>
 
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#slider"></use></svg>
+  <div class="justify"><h1 data-help-entry="Point tempo">Tempo <span class="object">slider</span></h1>Adjusts the BPM of the selected curve point. Select a single point to enable it. The arrow buttons adjust the same value.</div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#slider"></use></svg>
+  <div class="justify"><h1>Beat volume <span class="object">field / slider</span></h1>Sets the beat sound volume independently of the tone.</div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#slider"></use></svg>
+  <div class="justify"><h1>Tone volume <span class="object">field / slider</span></h1>Sets the tone volume independently of the beat.</div>
+</div>
+
 <div class="feature-row module">
   <svg class="standard-image-help"><use href="/icons.svg#timeline" /></svg>
   <div class="justify"><h1>Timeline <span class="object">module</span></h1>Shows tempo over time as bars whose height represents BPM.</div>
@@ -422,6 +437,11 @@
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#ruler" /></svg>
   <div class="justify"><h1 data-help-entry="Timeline rulers">Rulers <span class="object">button</span></h1>Shows or hides the time and BPM scales without changing Guides or Instrument. <span class="default">Default: on.</span></div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#sun"></use></svg>
+  <div class="justify"><h1 data-help-entry="Timeline bright">Bright <span class="object">button</span></h1>Increases the contrast of Timeline guides and rulers without changing their visibility.</div>
 </div>
 
 <div class="feature-row module">

@@ -99,11 +99,11 @@
       <div class="controls-sliders">
         <div class="controls-slider-block">
           <div class="range-input-wrapper">
-            <button id="tempo-decrease-button" class="square icon-only colored" title="Decrease BPM" aria-label="Decrease BPM" data-help-entry="BPM">
+            <button id="tempo-decrease-button" data-help-entry="Tempo" class="square icon-only colored" title="Decrease BPM" aria-label="Decrease BPM">
               <svg class="icons" role="img"><use href="/icons.svg#chevron_left" /></svg>
             </button>
-            <input type="range" id="tempo-slider" min="30" max="320" step="1" value="120" aria-label="Tempo">
-            <button id="tempo-increase-button" class="square icon-only colored" title="Increase BPM" aria-label="Increase BPM" data-help-entry="BPM">
+            <input type="range" id="tempo-slider" data-help-entry="Tempo" min="30" max="320" step="1" value="120" aria-label="Tempo">
+            <button id="tempo-increase-button" data-help-entry="Tempo" class="square icon-only colored" title="Increase BPM" aria-label="Increase BPM">
               <svg class="icons" role="img"><use href="/icons.svg#chevron_right" /></svg>
             </button>
           </div>
@@ -163,7 +163,7 @@
         <svg class="icons" role="img"><use href="/icons.svg#ruler" /></svg>
         <span class="button-text">Rulers</span>
       </button>
-      <button id="timeline-bright-button" title="Toggle brightness">
+      <button id="timeline-bright-button" data-help-entry="Timeline bright" title="Toggle brightness">
         <svg class="icons" role="img"><use href="/icons.svg#sun" /></svg>
         <span class="button-text">Bright</span>
       </button>

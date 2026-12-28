@@ -572,6 +572,16 @@
   <div class="justify"><h1>Download <span class="object">button</span></h1>Downloads current Panel text as a text file.</div>
 </div>
 
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#wrap_text"></use></svg>
+  <div class="justify"><h1 data-help-entry="Panel wrap">Wrap <span class="object">button</span></h1>Toggles line wrapping in Panel.</div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#alpha"></use></svg>
+  <div class="justify"><h1 data-help-entry="Panel color">Color <span class="object">button</span></h1>Toggles syntax highlighting in Panel.</div>
+</div>
+
 <div class="feature-row module">
   <svg class="standard-image-help">
     <use href="/icons.svg#view_grid"></use>

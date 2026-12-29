@@ -186,7 +186,7 @@ function createLayout(savedStates, options = {}) {
   return { context, storage, writes, containers };
 }
 
-test('More closes only on its own button and survives outside, module and fullscreen actions', async () => {
+test('More closes from its header or bottom Close button and survives outside, module and fullscreen actions', async () => {
   function element() {
     const classes = new Set();
     return {
@@ -209,16 +209,22 @@ test('More closes only on its own button and survives outside, module and fullsc
   container.contains = target => target === container;
   const iconPanel = element();
   iconPanel.hidden = true;
+  const bottomCloseButton = element();
+  const bottomClose = { querySelector: () => bottomCloseButton };
+  iconPanel.append = child => { iconPanel.control = child; };
   const controls = Object.fromEntries(
     ['actions', 'titleEl', 'iconBtn', 'moreBtn', 'minimizeBtn', 'maximizeBtn', 'fullscreenBtn', 'closeBtn', 'header']
       .map(name => [name, element()])
   );
+  let focusReturned = false;
+  controls.moreBtn.focus = () => {focusReturned = true;};
   const documentHandlers = {};
   const context = vm.createContext({
     ...controls, container, iconPanel, id: 'controls',
     Node: class {},
     document: {
       fullscreenElement: null,
+      createElement: () => bottomClose,
       addEventListener(name, callback) { documentHandlers[name] = callback; },
       async exitFullscreen() { this.fullscreenElement = null; }
     },
@@ -258,6 +264,13 @@ test('More closes only on its own button and survives outside, module and fullsc
   assert.equal(iconPanel.hidden, true);
   assert.equal(controls.moreBtn.attributes['aria-expanded'], 'false');
   assert.equal(controls.moreBtn.classList.contains('button-on'), false);
+  controls.moreBtn.handlers.click();
+  assertOpen();
+  assert.equal(iconPanel.control, bottomClose);
+  bottomCloseButton.handlers.click();
+  assert.equal(iconPanel.hidden, true);
+  assert.equal(controls.moreBtn.attributes['aria-expanded'], 'false');
+  assert.equal(focusReturned, true);
 });
 
 test('Layout reset preserves an open More mode', () => {

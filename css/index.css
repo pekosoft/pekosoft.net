@@ -3445,11 +3445,27 @@ body.module-order-dragging .module-maximized .module-header {
   background: var(--black);
 }
 
+.module-icon-panel:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+}
+
+.module-more-close {
+  order: 99;
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: auto;
+}
+
 .module-icon-panel[hidden] {
   display: none;
 }
 
 .module-panel-menu {
+  flex: 1 1 auto;
+  min-height: 0;
   --module-panel-menu-label-width: min(48%, clamp(max(120px, calc(var(--font-size) * 5.5)), calc((100% - 12px) / 4), 180px));
   --module-panel-menu-divider: 4px;
   display: flex;

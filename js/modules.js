@@ -56,7 +56,8 @@ function syncModuleMoreButtonState(container) {
   if (!moreBtn) return;
 
   const iconPanel = container.querySelector(".module-icon-panel");
-  const disabled = container.classList.contains("module-minimized") || !iconPanel?.childElementCount;
+  const contentCount = (iconPanel?.childElementCount || 0) - Number(Boolean(iconPanel?.querySelector?.(":scope > .module-more-close")));
+  const disabled = container.classList.contains("module-minimized") || contentCount <= 0;
   moreBtn.disabled = disabled;
   moreBtn.classList.toggle("grey", disabled);
   moreBtn.setAttribute("aria-disabled", String(disabled));
@@ -514,9 +515,20 @@ function setupModuleHeader(id) {
     moreBtn.setAttribute("aria-expanded", "false");
   }
 
+  const moreClose = document.createElement("div");
+  moreClose.className = "module-more-close";
+  moreClose.innerHTML = `<button class="square transparent icon-only" type="button" title="Close More menu" aria-label="Close More menu" aria-controls="${iconPanel.id}" data-help-release="index" data-help-entry="More">
+    <svg class="icons" aria-hidden="true"><use href="/icons.svg#close" /></svg>
+  </button>`;
+  moreClose.querySelector("button").addEventListener("click", () => {
+    collapseIconPanel();
+    moreBtn.focus();
+  });
+
   function expandIconPanel() {
     if (container.classList.contains("module-minimized")) return;
     updateIconPanelInset();
+    iconPanel.append(moreClose);
     iconPanel.hidden = false;
     container.classList.add("module-icon-panel-open");
     moreBtn.classList.add("button-on");

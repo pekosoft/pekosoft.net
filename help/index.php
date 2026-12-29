@@ -290,7 +290,7 @@
   </svg>
   <div class="justify">
     <h1>More <span class="object">button</span></h1>
-    Shows or hides module-specific options. In a module with a table, use Columns to choose what appears. Column choices are saved separately for each table. Options stay open until More is activated again, including when interacting elsewhere or changing the module layout. Unavailable while the module is minimized.
+    Shows or hides module-specific options. In a module with a table, use Columns to choose what appears. Column choices are saved separately for each table. Options stay open until More or the centered bottom Close button is activated, including when interacting elsewhere or changing the module layout. Unavailable while the module is minimized.
   </div>
 </div>
 

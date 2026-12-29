@@ -232,7 +232,8 @@
       ["N", "#target-next-button", "Next note", ["Instrument|Next"]],
       ["I", "#listen-button", "Toggle microphone input", ["Instrument|Listen"]],
       ["G", "#guides-button", "Toggle guides", ["Timeline|Guides"]],
-      ["H", "#timeline-bright-button", "Toggle brightness", []]
+      ["Q", "#rulers-button", "Toggle rulers", ["Timeline|Timeline rulers"]],
+      ["H", "#timeline-bright-button", "Toggle brightness", ["Timeline|Timeline bright"]]
     ]
   },
   "turntable": {

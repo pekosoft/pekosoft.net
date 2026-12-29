@@ -1,6 +1,10 @@
 // Module Drag And Reorder
 // pekosoft.net/js/drag.js
 
+function isModuleDragDisabled(container) {
+  return container.classList.contains("module-maximized") || document.fullscreenElement === container;
+}
+
 function setupModuleDrag(container, header, id) {
   const interactiveSelector = "button, a, input, select, textarea, label";
   const touchHoldDelayMs = 260;
@@ -26,9 +30,7 @@ function setupModuleDrag(container, header, id) {
   let pendingTargetKey = null;
   let twoColumnDragSlots = null;
 
-  const isDragDisabled = () => {
-    return container.classList.contains("module-maximized");
-  };
+  const isDragDisabled = () => isModuleDragDisabled(container);
 
   const updateHeaderCursor = () => {
     header.style.cursor = isDragDisabled() ? "default" : "move";
@@ -36,8 +38,6 @@ function setupModuleDrag(container, header, id) {
 
   updateHeaderCursor();
 
-  const cursorObserver = new MutationObserver(updateHeaderCursor);
-  cursorObserver.observe(container, { attributes: true, attributeFilter: ["class"] });
 
   const getContainersInDomOrder = () => {
     return moduleIds
@@ -512,6 +512,23 @@ function setupModuleDrag(container, header, id) {
     document.addEventListener("touchcancel", endHandler, true);
   };
 
+  const updateDragMode = () => {
+    if (isDragDisabled() && isPointerDown) {
+      // Entering a locked layout during a gesture must not commit a reorder.
+      if (isDragging) {
+        isDragging = false;
+        container.classList.remove("module-dragging");
+        document.body.classList.remove("module-order-dragging");
+      }
+      cancelPendingDragAttempt();
+    }
+    updateHeaderCursor();
+  };
+
+  const cursorObserver = new MutationObserver(updateDragMode);
+  cursorObserver.observe(container, { attributes: true, attributeFilter: ["class"] });
+  document.addEventListener("fullscreenchange", updateDragMode);
+
   header.addEventListener("pointerdown", startPointerDrag);
   header.addEventListener("touchstart", startTouchDrag, { passive: true });
 }
@@ -550,7 +567,7 @@ function setupTocModuleDrag(group) {
   const rows = () => Array.from(group.children).filter((button) => button.id.endsWith(suffix));
   const canMove = (button) => {
     const module = document.getElementById(getId(button) + "-container");
-    return module && !isLockedModule(module) && !module.classList.contains("module-maximized");
+    return module && !isLockedModule(module) && !isModuleDragDisabled(module);
   };
 
   function moveEntry(button, target, after) {

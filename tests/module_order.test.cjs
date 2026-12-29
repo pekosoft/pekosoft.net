@@ -45,3 +45,21 @@ test('every module type hides its content when minimized, including Markers', ()
     assert.match(rules, new RegExp(`body > #${id}-container\\.module-minimized > \\*:not\\(\\.module-header\\)`), id);
   }
 });
+
+test('module dragging is blocked only for maximized or module-fullscreen layout', () => {
+  const document = { fullscreenElement: null };
+  const context = vm.createContext({ document });
+  vm.runInContext(read('drag.js'), context);
+  let maximized = false;
+  const module = { classList: { contains: name => name === 'module-maximized' && maximized } };
+  assert.equal(context.isModuleDragDisabled(module), false);
+  document.fullscreenElement = module;
+  assert.equal(context.isModuleDragDisabled(module), true);
+  document.fullscreenElement = { id: 'page-fullscreen' };
+  assert.equal(context.isModuleDragDisabled(module), false);
+  maximized = true;
+  assert.equal(context.isModuleDragDisabled(module), true);
+  document.fullscreenElement = null;
+  maximized = false;
+  assert.equal(context.isModuleDragDisabled(module), false);
+});

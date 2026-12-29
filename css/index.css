@@ -3370,7 +3370,9 @@ body.module-order-dragging .module-header {
 }
 
 .module-maximized .module-header,
-body.module-order-dragging .module-maximized .module-header {
+.container:fullscreen > .module-header,
+body.module-order-dragging .module-maximized .module-header,
+body.module-order-dragging .container:fullscreen > .module-header {
   cursor: default;
 }
 

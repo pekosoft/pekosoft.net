@@ -1806,17 +1806,17 @@ class BPMCurve {
       fragment.appendChild(element);
     };
     if (this.isGuidesVisible) {
-      // Match the shared ruler tick coordinates exactly and extend the time
-      // guides through the editing handle margin to the bottom border.
+      // Match the shared ruler ticks and extend guides through the editing
+      // handle margins to the Instrument edges, whether rulers are on or off.
       for (const [x1, y1, x2, y2] of this.svgTimeline.getTickExtensionLines({
         width, height, horizontal: timeTicks, vertical: bpmTicks
       })) {
         if (x1 === x2) {
           const x = left + x1 / scale.x;
-          line(x, hasRulers ? top - insetY : top, x, hasRulers ? this.svgHeight : bottom);
+          line(x, hasRulers ? top - insetY : 0, x, this.svgHeight);
         } else {
           const y = top + y1 / scale.y;
-          line(hasRulers ? left - insetX : left, y, hasRulers ? right + insetX : right, y);
+          line(hasRulers ? left - insetX : 0, y, hasRulers ? right + insetX : this.svgWidth, y);
         }
       }
     }

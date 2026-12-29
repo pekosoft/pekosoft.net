@@ -83,6 +83,7 @@
       this.minorGroup = document.getElementById("minor-ring");
       this.dimGroup = document.getElementById("dim-ring");
       this.spokesGroup = document.getElementById("spokes");
+      this.guideCanvas = document.getElementById("circle-guide-canvas");
       this.radialGuidesGroup = document.getElementById("circle-radial-guides");
       this.instrumentGuidesButton = document.getElementById("instrument-guides-button");
       this.angularRulerGroup = document.getElementById("circle-angular-ruler");
@@ -181,6 +182,11 @@
       this.bindEvents();
       this.renderPiano();
       this.renderWheel();
+      if (this.guideCanvas && typeof ResizeObserver === "function") {
+        this.guideResizeObserver = new ResizeObserver(() => this.renderRadialGuides());
+        this.guideResizeObserver.observe(this.guideCanvas);
+        this.guideResizeObserver.observe(this.svg);
+      }
       this.updateControls();
       this.updatePanel();
       this.resizeTimeline();
@@ -395,6 +401,7 @@
         });
       });
       window.addEventListener("resize", () => {
+        this.renderRadialGuides();
         this.resizeTimeline();
         this.drawTimeline();
       });
@@ -509,6 +516,23 @@
       return this.instrumentRulers ? (this.showSignatures ? 80 : 50) : (this.showSignatures ? 32 : 0);
     }
 
+    getRadialGuideRadius() {
+      const half = WHEEL_CENTER + this.getRulerPadding();
+      const canvas = this.guideCanvas?.getBoundingClientRect();
+      const wheel = this.svg?.getBoundingClientRect();
+      const scale = wheel && Math.min(wheel.width, wheel.height) / (2 * half);
+      if (!canvas?.width || !canvas.height || !scale) return Math.SQRT2 * half + 1;
+      // Map the full Instrument viewport into the wheel's coordinate system.
+      // The wheel keeps its centered square size; the background can be wider
+      // or taller, including in a maximized or resized module.
+      const width = canvas.width / scale, height = canvas.height / scale;
+      const x = WHEEL_CENTER - (wheel.left + wheel.width / 2 - canvas.left) / scale;
+      const y = WHEEL_CENTER - (wheel.top + wheel.height / 2 - canvas.top) / scale;
+      this.guideCanvas.setAttribute("viewBox", [x, y, width, height].join(" "));
+      return Math.hypot(Math.max(Math.abs(x - WHEEL_CENTER), Math.abs(x + width - WHEEL_CENTER)),
+        Math.max(Math.abs(y - WHEEL_CENTER), Math.abs(y + height - WHEEL_CENTER))) + 1;
+    }
+
     renderRadialGuides() {
       if (!this.radialGuidesGroup) return;
       const group = this.radialGuidesGroup;
@@ -516,9 +540,9 @@
       group.classList.toggle("bright-guides", this.instrumentBright);
       group.replaceChildren();
       if (!this.instrumentGuides) return;
-      // Extend each sector boundary to the edge of the square viewport.
-      // The wheel overlays the guides and the fixed angular scale stays separate.
-      const radius = Math.SQRT2 * (WHEEL_CENTER + this.getRulerPadding()) + 1;
+      // Fixed background guides extend beyond every edge of the Instrument,
+      // so the viewport itself clips them precisely even while resizing.
+      const radius = this.getRadialGuideRadius();
       const step = FULL_CIRCLE / KEYS.length;
       for (let slot = 0; slot < KEYS.length; slot++) {
         const angle = -Math.PI / 2 - step / 2 + slot * step;
@@ -535,9 +559,9 @@
     renderAngularRuler() {
       if (!this.angularRulerGroup) return;
       const rulerPadding = this.getRulerPadding();
-      this.renderRadialGuides();
       const size = WHEEL_CENTER * 2 + rulerPadding * 2;
       this.svg.setAttribute("viewBox", [-rulerPadding, -rulerPadding, size, size].join(" "));
+      this.renderRadialGuides();
       this.angularRulerGroup.setAttribute("display", this.instrumentRulers ? "inline" : "none");
       this.angularRulerGroup.classList.toggle("bright-guides", this.instrumentBright);
       this.angularRulerGroup.replaceChildren();
@@ -574,7 +598,7 @@
 
     setWheelRotationAngle(angle) {
       this.wheelRotationAngle = angle;
-      for (const group of [this.majorGroup, this.minorGroup, this.dimGroup, this.spokesGroup, this.radialGuidesGroup]) {
+      for (const group of [this.majorGroup, this.minorGroup, this.dimGroup, this.spokesGroup]) {
         if (!group) continue;
         if (angle) group.setAttribute("transform", "rotate(" + angle + " 320 320)");
         else group.removeAttribute("transform");

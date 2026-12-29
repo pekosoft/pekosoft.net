@@ -18,9 +18,11 @@
 
   <div id="tool-container" class="container">
     <div class="module-body circle-fifths-view circular-instrument border">
+      <svg id="circle-guide-canvas" viewBox="0 0 640 640" preserveAspectRatio="none" aria-hidden="true">
+        <g id="circle-radial-guides" display="none"></g>
+      </svg>
       <div class="circle-wheel-wrap no-swipe">
         <svg id="circle-wheel" class="circle-wheel" viewBox="0 0 640 640" preserveAspectRatio="xMidYMid meet" aria-label="Circle of fifths">
-          <g id="circle-radial-guides" aria-hidden="true" display="none"></g>
           <g id="circle-angular-ruler" aria-hidden="true" display="none"></g>
           <g id="major-ring"></g>
           <g id="minor-ring"></g>

@@ -8,14 +8,27 @@
   min-height: 0;
   height: 100%;
   padding: 4px;
+  position: relative;
+  overflow: hidden;
 }
 
 #tool-container .module-header + .module-icon-panel + .circle-fifths-view {
   margin-top: 0;
 }
 
+#tool-container > .module-body.circle-fifths-view > #circle-guide-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  pointer-events: none;
+  overflow: hidden;
+}
+
 .circle-wheel-wrap {
   position: relative;
+  z-index: 1;
   width: 100%;
   aspect-ratio: 1 / 1;
   user-select: none;

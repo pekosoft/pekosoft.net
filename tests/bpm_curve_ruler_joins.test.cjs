@@ -44,6 +44,27 @@ for (const dpr of [1, 1.25, 2]) {
       assert.ok(Math.abs(Number(bottom.attributes.y) + Number(bottom.attributes.height) - curve.svgHeight) < 1e-9);
       const corner = nodes.find(n => n.attributes['data-curve-axis'] === 'corner');
       assert.equal(corner.children.find(n => n.name === 'text').textContent, 'BPM');
+      // With rulers hidden, all grid lines extend to both viewport edges.
+      curve.isInstrumentRulersVisible = false;
+      curve.padding = { left: 9 / scale.x, right: 9 / scale.x, top: 9 / scale.y, bottom: 9 / scale.y };
+      curve.renderGrid();
+      const plainNodes = curve.gridLayer.children[0].children;
+      assert.ok(!plainNodes.some(n => n.attributes['data-curve-axis']));
+      const plainLines = plainNodes.filter(n => n.name === 'line').map(n => n.attributes);
+      assert.ok(plainLines.length > 4);
+      for (const line of plainLines) {
+        if (line.x1 === line.x2) {
+          assert.equal(Number(line.y1), 0);
+          assert.equal(Number(line.y2), curve.svgHeight);
+        } else {
+          assert.equal(Number(line.x1), 0);
+          assert.equal(Number(line.x2), curve.svgWidth);
+          assert.equal(line.y1, line.y2);
+        }
+      }
+      curve.isGuidesVisible = false;
+      curve.renderGrid();
+      assert.ok(!curve.gridLayer.children[0].children.some(n => n.name === 'line'));
     });
   }
 }

@@ -72,7 +72,7 @@ test('radial guides follow all twelve chord boundaries and extend to the viewpor
     const group = { children: [], visible: null, bright: false, setAttribute(k,v) { this[k] = v; },
       classList: { toggle() {} }, replaceChildren() { this.children = []; }, appendChild(n) { this.children.push(n); } };
     const instance = { radialGuidesGroup: group, instrumentGuides: true, instrumentBright: true,
-      getRulerPadding: () => padding, polar: (x,y,r,a) => ({x:x+r*Math.cos(a), y:y+r*Math.sin(a)}) };
+      getRadialGuideRadius: () => Math.SQRT2 * (320 + padding) + 1, polar: (x,y,r,a) => ({x:x+r*Math.cos(a), y:y+r*Math.sin(a)}) };
     drawGuides.call(instance);
     assert.equal(group.children.length, 12);
     for (const [slot, {attrs}] of group.children.entries()) {
@@ -87,4 +87,25 @@ test('radial guides follow all twelve chord boundaries and extend to the viewpor
     assert.equal(group.display, 'none');
     assert.equal(group.children.length, 0);
   }
+});
+
+test('radial guide canvas spans rectangular module bounds and remains stationary during rotation', () => {
+  const begin = source.indexOf('    getRadialGuideRadius() {');
+  const finish = source.indexOf('    renderRadialGuides()', begin);
+  const radius = vm.runInNewContext(`(function ${source.slice(begin, finish).trim()})`, { WHEEL_CENTER: 320 });
+  for (const [width, height] of [[1200, 400], [400, 1000], [400, 400]]) {
+    let view;
+    const size = Math.min(width, height) - 16;
+    const guideCanvas = { getBoundingClientRect: () => ({ left: 20, top: 30, width, height }),
+      setAttribute(key, value) { assert.equal(key, 'viewBox'); view = value.split(' ').map(Number); } };
+    const svg = { getBoundingClientRect: () => ({ left: 20 + (width - size) / 2, top: 30 + (height - size) / 2, width: size, height: size }) };
+    const r = radius.call({ guideCanvas, svg, getRulerPadding: () => 50 });
+    const [x,y,w,h] = view;
+    assert.ok(Math.abs(x + w / 2 - 320) < 1e-9);
+    assert.ok(Math.abs(y + h / 2 - 320) < 1e-9);
+    assert.ok(Math.abs(w/h - width/height) < 1e-9);
+    assert.ok(r > Math.hypot(w/2, h/2));
+  }
+  const rotatingGroups = source.slice(source.indexOf('    setWheelRotationAngle('), source.indexOf('    stopWheelAnimation()'));
+  assert.doesNotMatch(rotatingGroups, /radialGuidesGroup|angularRulerGroup/);
 });

@@ -1112,7 +1112,7 @@ Pekosoft is free and ad-free. Donations are welcome through the bitcoin-only add
 - **BPM Curve** - For creating tempo curves.
 - **Circle Of Fifths** - For exploring harmony.
 
-BPM Curve Instrument uses the shared ruler style for top time, left BPM and right Hz, with readable round tick increments and independent Rulers, Guides and Bright. Circle Of Fifths Instrument offers an angular ruler with 5-degree ticks and 30-degree labels, optional radial Guides extending the chord dividers to the viewport edge, Bright, and an independent Animation toggle for shortest-path rotation with upright chord labels. The wheel and its ruler retain distinct settings from the Timeline.
+BPM Curve Instrument uses the shared ruler style for top time, left BPM and right Hz, with readable round tick increments and independent Rulers, Guides and Bright. Circle Of Fifths Instrument offers an angular ruler with 5-degree ticks and 30-degree labels, optional fixed radial Guides extending the chord dividers to the full Instrument edge, Bright, and an independent Animation toggle for shortest-path rotation with upright chord labels. The wheel and its ruler retain distinct settings from the Timeline.
 - **Clock** - For viewing local time and date.
 - **Drum Machine** - For making beats.
 - **Guitar** - For playing guitar.

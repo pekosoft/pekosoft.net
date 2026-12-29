@@ -76,6 +76,8 @@
       ["X", "#stop-button", "Stop playback", ["Controls|Stop"]],
       ["D", "#play-triad-button", "Play selected triad", ["Controls|Triad"]],
       ["G", "#timeline-guides-button", "Toggle guides", ["Timeline|Guides"]],
+      ["Q", "#instrument-rulers-button", "Toggle rulers", ["Instrument|Instrument rulers"]],
+      ["H", "#instrument-bright-button", "Toggle brightness", ["Instrument|Instrument bright"]],
       ["Q", "#timeline-rulers-button", "Toggle rulers", ["Timeline|Rulers"]],
       ["H", "#timeline-bright-button", "Toggle brightness", []]
     ]

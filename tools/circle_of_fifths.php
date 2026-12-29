@@ -37,11 +37,11 @@
     </div>
 
     <div class="module-footer wrapper colored">
-      <button id="instrument-rulers-button" class="square" type="button" title="Toggle angular ruler" aria-pressed="false" data-help-entry="Instrument rulers">
+      <button id="instrument-rulers-button" class="square" type="button" title="Toggle rulers" aria-pressed="false" data-help-entry="Instrument rulers">
         <svg class="icons" aria-hidden="true"><use href="/icons.svg#ruler" /></svg>
         <span class="button-text">Rulers</span>
       </button>
-      <button id="instrument-bright-button" class="square" type="button" title="Toggle ruler brightness" aria-pressed="false" data-help-entry="Instrument bright">
+      <button id="instrument-bright-button" class="square" type="button" title="Toggle brightness" aria-pressed="false" data-help-entry="Instrument bright">
         <svg class="icons" aria-hidden="true"><use href="/icons.svg#sun" /></svg>
         <span class="button-text">Bright</span>
       </button>

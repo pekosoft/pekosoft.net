@@ -4,6 +4,15 @@
 const cssVars = getComputedStyle(document.documentElement);
 const colorPrimary = cssVars.getPropertyValue('--color1').trim();
 
+function getPianoA4Hz() {
+  const saved = parseFloat(localStorage.getItem('global.a4_hz'));
+  return Number.isFinite(saved) && saved > 0 ? saved : 440;
+}
+
+function pianoNoteFrequency(midi) {
+  return getPianoA4Hz() * Math.pow(2, (midi - 69) / 12);
+}
+
 function clampVolume(value) {
   return Math.max(0, Math.min(100, Number(value) || 0));
 }
@@ -140,6 +149,26 @@ class Piano {
     this.initRecordingGuide();
     this.initPlaylist();
     this.updateActionButtonStates();
+    window.addEventListener('pekosoft:global-defaults-change', (event) => {
+      if (['a4_hz', 'all'].includes(event.detail?.changed)) this.updateTuning();
+    });
+    window.addEventListener('storage', (event) => {
+      if (event.key === 'global.a4_hz' || event.key === null) this.updateTuning();
+    });
+  }
+
+  updateTuning() {
+    const now = this.audioContext.currentTime;
+    this.keys.forEach(key => {
+      key.freq = pianoNoteFrequency(key.midi);
+      const oscillator = this.activeOscillators.get(key.note);
+      if (oscillator) {
+        oscillator.frequency.cancelScheduledValues(now);
+        oscillator.frequency.setTargetAtTime(key.freq, now, 0.01);
+      }
+    });
+    const lastKey = this.keysByNote.get(this.lastNotePlayed);
+    if (lastKey) document.getElementById('hzDisplay').value = lastKey.freq.toFixed(3);
   }
 
   loadSettings() {
@@ -348,7 +377,7 @@ class Piano {
     for (let midi = 21; midi <= 108; midi++) {
       const noteName = noteNames[midi % 12];
       const octaveNumber = Math.floor(midi / 12) - 1;
-      const frequency = 440 * Math.pow(2, (midi - 69) / 12);
+      const frequency = pianoNoteFrequency(midi);
       const octaveKey = String(octaveNumber);
       const octaveDisplayNumber = octaveNumber;
 
@@ -363,7 +392,7 @@ class Piano {
 
       octaveGroups.get(octaveKey).push({
         note: `${noteName}${octaveNumber}`,
-        freq: Number(frequency.toFixed(3)),
+        freq: frequency,
         type,
         x,
         octave: octaveDisplayNumber,

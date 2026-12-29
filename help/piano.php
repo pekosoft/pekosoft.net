@@ -223,7 +223,7 @@
   </svg>
   <div class="justify">
     <h1>HZ <span class="object">field</span></h1>
-    Shows the frequency in hertz for the last played note.
+    Shows the frequency in hertz for the last played note. Playing notes and exporting recordings use the global A4 frequency in Settings.
   </div>
 </div>
 

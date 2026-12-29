@@ -148,3 +148,28 @@ test('Recording announcements preserve active count-in and follow transport stat
   piano.updateRecordingStatus();
   assert.equal(piano.recordingStatus.textContent, 'Ready');
 });
+
+test('Piano follows global A4 for all key frequencies, including a held note on retuning', () => {
+  const { piano, storage, context } = createPiano({ 'global.a4_hz': '432' });
+  piano.keys = piano.createPianoKeys(50, 35);
+  piano.keysByNote = new Map(piano.keys.map(key => [key.note, key]));
+  assert.equal(piano.keysByNote.get('A4').freq, 432);
+  assert.equal(piano.keysByNote.get('A5').freq, 864);
+  assert.equal(piano.keysByNote.get('C4').freq.toFixed(3), '256.869');
+  const scheduled = [];
+  const display = {};
+  context.document.getElementById = () => display;
+  piano.lastNotePlayed = 'A4';
+  piano.activeOscillators.set('A4', { frequency: {
+    cancelScheduledValues: time => scheduled.push(['cancel', time]),
+    setTargetAtTime: (hz, time) => scheduled.push(['target', hz, time])
+  } });
+  storage.set('global.a4_hz', '444');
+  piano.updateTuning();
+  assert.equal(display.value, '444.000');
+  assert.equal(piano.keysByNote.get('A4').freq, 444);
+  assert.deepEqual(scheduled, [['cancel', 10], ['target', 444, 10]]);
+  storage.delete('global.a4_hz');
+  piano.updateTuning();
+  assert.equal(display.value, '440.000');
+});

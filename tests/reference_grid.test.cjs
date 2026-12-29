@@ -777,3 +777,25 @@ test('cable icons identify their respective connectors instead of one generic pl
   const ids = symbols.map(match => match[1]);
   assert.deepEqual(ids, [...ids].sort());
 });
+
+test('Reference Notes frequency, wavelength and previews follow global A4, including updates', () => {
+  const { context, state, table, storage } = createRenderer('notes', { 'global.a4_hz': '432' });
+  const a4 = () => table.rows.find(row => row[0].text === 'A4');
+  assert.equal(a4()[4].text, '432.000');
+  assert.equal(a4()[5].text, (34300 / 432).toFixed(3));
+  assert.match(a4()[7].html, /data-play-hz="432\.000"/);
+  // Updating while another mode is selected also refreshes Notes on return.
+  state.activeMode = 'chords';
+  storage.set('global.a4_hz', '444');
+  context.updateReferenceTuning();
+  assert.equal(a4()[4].text, '444.000');
+  const steps = [];
+  context.window.playTransientSound = options => { steps.push(options); };
+  context.playScalePattern({ currentTime: 0 }, '2-2-1-2-2-2-1');
+  context.playChordPattern({ currentTime: 0 }, '0-4-7');
+  assert.equal(steps.length, 11);
+  assert.ok(steps.every(step => step.baseFrequencyHz === 444 * Math.pow(2, -9 / 12)));
+  storage.delete('global.a4_hz');
+  context.updateReferenceTuning();
+  assert.equal(a4()[4].text, '440.000');
+});

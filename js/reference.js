@@ -262,10 +262,10 @@ function playBpmTempo(audioContext, bpmValue) {
 }
 
 function playNoteTone(audioContext, hzValue) {
-  const frequency = Number.isFinite(hzValue) && hzValue > 0 ? hzValue : 440;
+  const frequency = Number.isFinite(hzValue) && hzValue > 0 ? hzValue : midiToFrequency(69);
 
   if (typeof window.createSustainedToneVoice !== 'function' || typeof window.releaseSustainedToneVoice !== 'function') {
-    return scheduleTransientSequence(audioContext, [{ tone: 'piano', gain: 0.3, pitchRatio: frequency / 440, durationSec: 0.45, baseFrequencyHz: 440 }]);
+    return scheduleTransientSequence(audioContext, [{ tone: 'piano', gain: 0.3, pitchRatio: 1, durationSec: 0.45, baseFrequencyHz: frequency }]);
   }
 
   const voice = window.createSustainedToneVoice({
@@ -309,7 +309,7 @@ function playScalePattern(audioContext, intervalsText) {
     semitoneOffsets.push(sum);
   });
 
-  const tonicHz = 261.6256;
+  const tonicHz = midiToFrequency(60);
   const noteStepSec = 0.15;
   const steps = semitoneOffsets.map((semi, index) => ({
     offsetSec: index * noteStepSec,
@@ -327,7 +327,7 @@ function playChordPattern(audioContext, semitonesText) {
   const semitoneOffsets = parseDashSeparatedNumbers(semitonesText);
   if (!semitoneOffsets.length) return;
 
-  const rootHz = 261.6256;
+  const rootHz = midiToFrequency(60);
   const steps = semitoneOffsets.map((semi) => ({
     offsetSec: 0,
     tone: 'piano',
@@ -374,7 +374,7 @@ function playReferencePreviewSound(buttonElement) {
   }
 
   if (modeKey === 'notes') {
-    playbackSec = playNoteTone(audioContext, parseFloat(buttonElement.dataset.playHz || '440'));
+    playbackSec = playNoteTone(audioContext, parseFloat(buttonElement.dataset.playHz));
     schedulePlaybackFinish(playbackSec, buttonElement);
     return;
   }
@@ -401,7 +401,9 @@ function getWikiLink(num) {
 }
 
 function midiToFrequency(midi) {
-  return 440 * Math.pow(2, (midi - 69) / 12);
+  const saved = parseFloat(localStorage.getItem('global.a4_hz'));
+  const a4Hz = Number.isFinite(saved) && saved > 0 ? saved : 440;
+  return a4Hz * Math.pow(2, (midi - 69) / 12);
 }
 
 function midiToNoteName(midi) {
@@ -1410,6 +1412,14 @@ function toggleColumn(index) {
   saveSettings();
 }
 
+function updateReferenceTuning() {
+  if (['notes', 'scales', 'chords'].includes(playbackState.activePlayButton?.dataset.playMode)) {
+    clearPlaybackState();
+  }
+  TABLES.notes.rows = makeNotesRows();
+  if (state.activeMode === 'notes') renderView();
+}
+
 modeButtons.bpm.addEventListener('click', () => setMode('bpm'));
 modeButtons.tempi.addEventListener('click', () => setMode('tempi'));
 modeButtons.notes.addEventListener('click', () => setMode('notes'));
@@ -1443,6 +1453,13 @@ tableScrollContainer.addEventListener('click', (event) => {
       // ignore clipboard permission failures
     });
   }
+});
+
+window.addEventListener('pekosoft:global-defaults-change', (event) => {
+  if (['a4_hz', 'all'].includes(event.detail?.changed)) updateReferenceTuning();
+});
+window.addEventListener('storage', (event) => {
+  if (event.key === 'global.a4_hz' || event.key === null) updateReferenceTuning();
 });
 
 loadSettings();

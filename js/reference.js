@@ -505,7 +505,8 @@ function makeTempiRows() {
 }
 
 function makeNotesRows() {
-  const speedOfSoundCmPerSec = 34300;
+  const savedSOS = parseFloat(localStorage.getItem('global.speed_of_sound'));
+  const speedOfSoundCmPerSec = (Number.isFinite(savedSOS) && savedSOS > 0 ? savedSOS : 343) * 100;
   const rows = [];
 
   for (let midi = 21; midi <= 108; midi++) {
@@ -1412,8 +1413,12 @@ function toggleColumn(index) {
   saveSettings();
 }
 
-function updateReferenceTuning() {
-  if (['notes', 'scales', 'chords'].includes(playbackState.activePlayButton?.dataset.playMode)) {
+function updateReferenceTuning(pitchChanged = true) {
+  const playingMode = playbackState.activePlayButton?.dataset.playMode;
+  // SOS affects wavelength only. Stop a preview only if its pitch changes
+  // or its Notes row/card will be replaced, not unrelated scale/chord sounds.
+  if ((pitchChanged && ['notes', 'scales', 'chords'].includes(playingMode))
+      || (state.activeMode === 'notes' && playingMode === 'notes')) {
     clearPlaybackState();
   }
   TABLES.notes.rows = makeNotesRows();
@@ -1456,10 +1461,11 @@ tableScrollContainer.addEventListener('click', (event) => {
 });
 
 window.addEventListener('pekosoft:global-defaults-change', (event) => {
-  if (['a4_hz', 'all'].includes(event.detail?.changed)) updateReferenceTuning();
+  const changed = event.detail?.changed;
+  if (['a4_hz', 'speed_of_sound', 'all'].includes(changed)) updateReferenceTuning(changed !== 'speed_of_sound');
 });
 window.addEventListener('storage', (event) => {
-  if (event.key === 'global.a4_hz' || event.key === null) updateReferenceTuning();
+  if (['global.a4_hz', 'global.speed_of_sound', null].includes(event.key)) updateReferenceTuning(event.key !== 'global.speed_of_sound');
 });
 
 loadSettings();

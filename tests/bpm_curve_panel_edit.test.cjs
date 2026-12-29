@@ -82,3 +82,62 @@ test('Extremely long editable curves retain their data but grid beat sampling st
   assert.ok(Math.abs(beats[1]-stride*.5)<1e-6);
   assert.throws(()=>Curve.validateCurve([{time:0,bpm:120,curve:'linear'},{time:1e100,bpm:120,curve:'linear'}],1e100),/time range/);
 });
+
+test('Values exports exact numbers, keeps standard decimals without rounding and opens unchanged without mutation',()=>{
+  let undos=0, renders=0, stops=0;
+  const curve=Object.assign(Object.create(Curve.prototype),{
+    points:[
+      {id:1,time:0,bpm:100.1234567,curve:'linear'},
+      {id:2,time:3.123456789,bpm:220.3456789,curve:'logarithmic'},
+      {id:3,time:9.234567891,bpm:140.7654321,curve:'sinusoid'}
+    ],
+    durationSeconds:9.234567891,playPosition:0,pointIdSeed:4,referenceHz:440,defaultHz:440,
+    minBpm:0,maxBpm:280,defaultCurve:'sinusoid',curveSelect:{value:'linear'},
+    isAllPointsSelected:false,selectedPointId:null,areEndsLinked:false,
+    recordUndoState(){undos++},stopPlayback(){stops++},render(){renders++}
+  });
+  const text=curve.valuesText();
+  assert.match(text,/Bpm: 100\.1234567\n/);
+  assert.match(text,/Position: 0\.000s/);
+  assert.match(text,/Duration: 9\.234567891s/);
+  const before=plain(curve.editableCurveData());
+  const fields=Curve.parseValuesText(text);
+  curve.applyValues(fields,curve.valuesOpenBaseline(fields));
+  assert.deepEqual(plain(curve.editableCurveData()),before);
+  assert.equal(undos,0);assert.equal(renders,0);assert.equal(stops,0);
+
+  // Unchanged text produced by the older rounded Values exporter is safe, too.
+  const legacy=Curve.parseValuesText('Bpm: 100\nBeats: 22.00\nPoints: 3\nPosition: 0.00s\nHz: 367.12\nDuration: 9.23s\nCurve: linear');
+  const legacyHz=Number(curve.getCurrentCurveHz().toFixed(2));
+  legacy.hz=legacyHz;
+  curve.applyValues(legacy,curve.valuesOpenBaseline(legacy));
+  assert.deepEqual(plain(curve.editableCurveData()),before);
+  assert.equal(undos,0);
+});
+
+test('Opening a saved Values at a different playhead does not insert an interpolated point or recalculate a matching reference Hz',()=>{
+  let undos=0, renders=0, stops=0;
+  const curve=Object.assign(Object.create(Curve.prototype),{
+    points:[
+      {id:1,time:0,bpm:100.1234567,curve:'linear'},
+      {id:2,time:10,bpm:120.3456789,curve:'linear'}
+    ],
+    durationSeconds:10,playPosition:3.123456789,pointIdSeed:3,referenceHz:440.1234567,defaultHz:440,
+    minBpm:0,maxBpm:280,defaultCurve:'sinusoid',curveSelect:{value:'linear'},
+    isAllPointsSelected:false,selectedPointId:null,areEndsLinked:false,
+    recordUndoState(){undos++},stopPlayback(){stops++},render(){renders++},syncCurveSelectToSelection(){}
+  });
+  const fields=Curve.parseValuesText(curve.valuesText());
+  const before=plain(curve.editableCurveData());
+  curve.playPosition=8;
+  curve.applyValues(fields,curve.valuesOpenBaseline(fields));
+  assert.equal(curve.playPosition,3.123456789);
+  assert.deepEqual(plain(curve.editableCurveData()),before);
+  assert.equal(undos,1);assert.equal(renders,1);assert.equal(stops,1);
+  // Explicit tempo edits are not mistaken for unchanged derived readings.
+  const edited={...fields,bpm:111.5};
+  curve.applyValues(edited,curve.valuesOpenBaseline(edited));
+  assert.equal(curve.points.length,3);
+  assert.equal(curve.points[1].bpm,111.5);
+  assert.equal(undos,2);
+});

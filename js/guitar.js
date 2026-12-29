@@ -208,7 +208,12 @@
     localStorage.setItem('guitar.strumSpeed', speed.value);
     scheduleNextString();
   });
-  function setToggle(button, key, className, enabled) {
+  function getInstrumentToggle(key) {
+    const saved = localStorage.getItem('guitar.' + key);
+    if (saved !== null) return saved === 'true';
+    return localStorage.getItem(key === 'rulers' ? 'global.rulers' : 'global.bright_guides') === 'true';
+  }
+  function setToggle(button, key, className, enabled, persist = true) {
     button.classList.toggle('button-on', enabled);
     button.setAttribute('aria-pressed', String(enabled));
     grid.classList.toggle(className, enabled);
@@ -220,15 +225,25 @@
         label.style.setProperty('color', color, 'important');
       });
     }
-    localStorage.setItem('guitar.' + key, String(enabled));
+    if (persist) localStorage.setItem('guitar.' + key, String(enabled));
     if (key === 'rotate' || key === 'rulers') updateRotation();
   }
   for (const [button, key, className] of [[swipe, 'swipe', 'swipe-enabled'], [leftHanded, 'leftHanded', 'left-handed'], [rulers, 'rulers', 'show-rulers'], [bright, 'bright', 'bright-rulers'], [rotate, 'rotate', 'rotated']]) {
-    setToggle(button, key, className, (localStorage.getItem('guitar.' + key) ?? String(key === 'rotate')) === 'true');
+    const inheritsGlobal = key === 'rulers' || key === 'bright';
+    setToggle(button, key, className, inheritsGlobal ? getInstrumentToggle(key)
+      : (localStorage.getItem('guitar.' + key) ?? String(key === 'rotate')) === 'true', !inheritsGlobal);
     button.addEventListener('click', event => {
       if (!event.ctrlKey && !event.metaKey) setToggle(button, key, className, !grid.classList.contains(className));
     });
   }
+  const syncInstrumentRulers = () => setToggle(rulers, 'rulers', 'show-rulers', getInstrumentToggle('rulers'), false);
+  const syncInstrumentBright = () => setToggle(bright, 'bright', 'bright-rulers', getInstrumentToggle('bright'), false);
+  window.addEventListener('pekosoft:rulers-global-change', syncInstrumentRulers);
+  window.addEventListener('pekosoft:bright-guides-global-change', syncInstrumentBright);
+  window.addEventListener('storage', (event) => {
+    if (event.key === 'guitar.rulers' || event.key === 'global.rulers' || event.key === null) syncInstrumentRulers();
+    if (event.key === 'guitar.bright' || event.key === 'global.bright_guides' || event.key === null) syncInstrumentBright();
+  });
   for (const [menu, key, fallback] of guitarSettings) {
     const stored = localStorage.getItem('guitar.' + key);
     menu.value = [...menu.options].some(option => option.value === stored) ? stored : fallback;
@@ -1108,8 +1123,10 @@
     window.syncControlMenuKnob?.(speed);
     setToggle(swipe, 'swipe', 'swipe-enabled', false);
     setToggle(leftHanded, 'leftHanded', 'left-handed', false);
-    setToggle(rulers, 'rulers', 'show-rulers', false);
-    setToggle(bright, 'bright', 'bright-rulers', false);
+    localStorage.removeItem('guitar.rulers');
+    localStorage.removeItem('guitar.bright');
+    syncInstrumentRulers();
+    syncInstrumentBright();
     setToggle(rotate, 'rotate', 'rotated', true);
     volume.value = '100';
     window.syncLinkedRangeField?.(volume);

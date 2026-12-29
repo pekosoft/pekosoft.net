@@ -128,7 +128,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#field"></use></svg>
   <div class="justify">
     <h1>BPM <span class="object">field</span></h1>
-    Sets the pace for Count-in and Metronome from 30 to 320 BPM (beats per minute). It does not change the timing of recorded notes. <span class="default">Default: 120 BPM.</span>
+    Sets the pace for Count-in and Metronome from 30 to 320 BPM (beats per minute). It does not change the timing of recorded notes. The global BPM in Settings initializes the working tempo and updates the guide; changes during Count-in or recording take effect after the take ends. Selecting a saved recording recalls its BPM without changing the saved take. <span class="default">Default: global BPM (120 BPM initially).</span>
   </div>
 </div>
 

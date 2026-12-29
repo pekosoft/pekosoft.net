@@ -27,6 +27,11 @@ function normalizeBpm(value) {
   return Number.isFinite(value) ? Math.max(30, Math.min(320, Math.round(value))) : defaultBpm;
 }
 
+function getPianoDefaultBpm(fallback = defaultBpm) {
+  const saved = parseFloat(localStorage.getItem('global.default_bpm'));
+  return normalizeBpm(Number.isFinite(saved) ? saved : fallback);
+}
+
 function formatDuration(milliseconds) {
   return [Math.floor(milliseconds / 60000), Math.floor(milliseconds / 1000) % 60, milliseconds % 1000]
     .map((part, index) => String(part).padStart(index === 2 ? 3 : 2, '0')).join(':');
@@ -70,7 +75,8 @@ class Piano {
     this.hapticEnabled = settings.hapticEnabled || false;
     this.volume = Number.isFinite(settings.volume) ? settings.volume : 100;
     this.isSoundEnabled = settings.isSoundEnabled !== undefined ? settings.isSoundEnabled : true;
-    this.bpm = normalizeBpm(settings.bpm);
+    this.bpm = getPianoDefaultBpm(settings.bpm);
+    this.pendingGlobalBpm = null;
     this.countIn = countInOptions.includes(settings.countIn) ? settings.countIn : defaultCountIn;
     this.metronomeOn = settings.metronomeOn === true;
     this.updateMasterGain();
@@ -114,7 +120,11 @@ class Piano {
     this.recordingNotesHeld = new Set();
     this.recordings = [];
     this.selectedRecordingIndex = -1;
-    this.restorePlaylist();
+    this.restorePlaylist(normalizeBpm(settings.bpm));
+    // A retained Playlist selection keeps its own tempo, including intentional
+    // guide edits in this session; an unselected draft follows the global default.
+    const selectedRecording = this.recordings[this.selectedRecordingIndex];
+    if (selectedRecording) this.bpm = normalizeBpm(settings.bpm ?? selectedRecording.bpm);
 
     // Add new property for formatted text
     this.formattedRecording = '';
@@ -151,9 +161,13 @@ class Piano {
     this.updateActionButtonStates();
     window.addEventListener('pekosoft:global-defaults-change', (event) => {
       if (['a4_hz', 'all'].includes(event.detail?.changed)) this.updateTuning();
+      if (['bpm', 'all'].includes(event.detail?.changed)) {
+        this.applyGlobalBpm(Number.isFinite(event.detail.bpm) ? event.detail.bpm : getPianoDefaultBpm());
+      }
     });
     window.addEventListener('storage', (event) => {
       if (event.key === 'global.a4_hz' || event.key === null) this.updateTuning();
+      if (event.key === 'global.default_bpm' || event.key === null) this.applyGlobalBpm(getPianoDefaultBpm());
     });
   }
 
@@ -263,7 +277,8 @@ class Piano {
     this.recordingNotesHeld.clear();
     this.stopPlayback();
     this.releasePlaybackNotes();
-    this.bpm = defaultBpm;
+    this.bpm = getPianoDefaultBpm();
+    this.pendingGlobalBpm = null;
     this.countIn = defaultCountIn;
     this.metronomeOn = false;
     this.selectedRecordingIndex = -1;
@@ -927,6 +942,7 @@ class Piano {
       if (this.countInEndTime !== null) {
         this.countInEndTime = null;
         this.stopGuide();
+        this.applyPendingGlobalBpm();
         this.syncRecordingControls();
       } else if (this.isRecording) {
         this.stopRecording();
@@ -1097,6 +1113,29 @@ class Piano {
     return this.isRecording || this.countInEndTime !== null;
   }
 
+  setGuideBpm(value) {
+    if (this.recordingArmed) return;
+    this.bpm = normalizeBpm(value);
+    if (this.isPlaying && this.metronomeOn) this.syncGuideToTransport();
+    this.saveSettings();
+    this.syncRecordingControls();
+  }
+
+  applyGlobalBpm(value) {
+    if (!Number.isFinite(value)) return;
+    // Freeze the active count-in/take at its original BPM; apply a changed
+    // default to the working guide only after the recording is saved/cancelled.
+    if (this.recordingArmed) this.pendingGlobalBpm = normalizeBpm(value);
+    else this.setGuideBpm(value);
+  }
+
+  applyPendingGlobalBpm() {
+    if (!Number.isFinite(this.pendingGlobalBpm)) return;
+    const bpm = this.pendingGlobalBpm;
+    this.pendingGlobalBpm = null;
+    this.setGuideBpm(bpm);
+  }
+
   initRecordingGuide() {
     this.bpmInput = document.getElementById('bpm-input');
     this.tempoSlider = document.getElementById('tempo-slider');
@@ -1105,15 +1144,8 @@ class Piano {
     this.countInSelect = document.getElementById('count-in-select');
     this.metronomeButton = document.getElementById('metronome-button');
     this.recordingStatus = document.getElementById('piano-recording-status');
-    const updateBpm = value => {
-      if (this.recordingArmed) return;
-      this.bpm = normalizeBpm(value);
-      if (this.isPlaying && this.metronomeOn) this.syncGuideToTransport();
-      this.saveSettings();
-      this.syncRecordingControls();
-    };
-    this.bpmInput.addEventListener('change', () => updateBpm(this.bpmInput.valueAsNumber));
-    this.tempoSlider.addEventListener('input', () => updateBpm(this.tempoSlider.valueAsNumber));
+    this.bpmInput.addEventListener('change', () => this.setGuideBpm(this.bpmInput.valueAsNumber));
+    this.tempoSlider.addEventListener('input', () => this.setGuideBpm(this.tempoSlider.valueAsNumber));
     window.bindPekosoftRangeButtons(this.tempoSlider, this.tempoDecrease, this.tempoIncrease);
     this.countInSelect.addEventListener('change', () => {
       const bars = Number(this.countInSelect.value);
@@ -1293,6 +1325,7 @@ class Piano {
     } else {
       this.restoreWorkingNotes();
     }
+    this.applyPendingGlobalBpm();
     this.syncRecordingControls();
     this.updateRecordingText();
   }
@@ -1367,7 +1400,7 @@ class Piano {
     };
   }
 
-  restorePlaylist() {
+  restorePlaylist(legacyBpm = this.bpm) {
     this.playlistStore = new window.RecordingPlaylistStore(playlistKey,
       (recording, index) => this.normalizeRecording(recording, index), error => {
         console.warn('Unable to save Piano Playlist:', error);
@@ -1383,7 +1416,7 @@ class Piano {
       if (!saved.hasPlaylist && !selection) {
         const draft = localStorage.getItem(draftKey);
         const previous = this.normalizeRecording({
-          id: 'legacy_draft', name: 'Recording 1', bpm: this.bpm, tone: this.toneType,
+          id: 'legacy_draft', name: 'Recording 1', bpm: legacyBpm, tone: this.toneType,
           notes: JSON.parse(draft || 'null')
         });
         if (previous) {

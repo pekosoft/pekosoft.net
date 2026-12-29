@@ -40,7 +40,8 @@ function createTabs() {
           tab.changes.push({ id, enabled: next });
           const key = id === 'tool-guides-button' ? `meters.${slug}.guides`
             : id === 'instrument-guides-button' ? `${slug}.instrument_guides` : `${slug}.show_guides`;
-          localStorage.setItem(key, String(next));
+          if (id === 'synth-guides') localStorage.setItem('synthesizer.timeline', JSON.stringify({ guides: next }));
+          else localStorage.setItem(key, String(next));
           documentListeners.get('click')?.forEach(listener => listener({ target: this }));
         }
       };
@@ -265,4 +266,41 @@ test('Circle Instrument guides default off and explicit global display changes c
   browser.values.set(ruler, 'true');
   tab.window.PekoRulers.setGlobal(false);
   assert.equal(browser.values.has(ruler), false);
+});
+
+
+test('Synthesizer Timeline Guides use the shared registry and clear nested local overrides', () => {
+  const browser = createTabs();
+  const settings = browser.createTab('player', ['guides-button']);
+  settings.window.PekoGuides.setGlobal(false);
+  const synth = browser.createTab('synthesizer', ['synth-guides']);
+  const key = 'synthesizer.timeline_guides';
+  const button = synth.moduleButtons[0];
+  assert.equal(synth.window.PekoGuides.getModuleState(key, true), false);
+  synth.window.PekoGuides.setGlobal(false);
+  browser.settle();
+  assert.equal(button.classList.contains('button-on'), false);
+  button.click();
+  assert.equal(JSON.parse(browser.values.get('global.guides.modules'))[key], true);
+  assert.equal(JSON.parse(browser.values.get('synthesizer.timeline')).guides, true);
+  assert.equal(synth.inputs.get('guides').checked, true);
+  synth.window.PekoGuides.setGlobal(false);
+  browser.settle();
+  assert.equal(button.classList.contains('button-on'), false);
+  synth.window.PekoGuides.setGlobal(true);
+  browser.settle();
+  assert.equal(button.classList.contains('button-on'), true);
+  assert.equal(JSON.parse(browser.values.get('global.guides.modules'))[key], true);
+});
+
+test('explicit global Guides and Rulers clear Synthesizer overrides from other pages', () => {
+  const browser = createTabs();
+  const settings = browser.createTab('tap_pad');
+  browser.values.set('synthesizer.timeline', JSON.stringify({ guides: false, unrelated: true }));
+  browser.values.set('synthesizer.rulers', 'false');
+  settings.window.PekoGuides.setGlobal(true);
+  assert.deepEqual(JSON.parse(browser.values.get('synthesizer.timeline')), { unrelated: true });
+  assert.equal(settings.window.PekoGuides.getModuleState('synthesizer.timeline_guides', false), true);
+  settings.window.PekoRulers.setGlobal(true);
+  assert.equal(browser.values.has('synthesizer.rulers'), false);
 });

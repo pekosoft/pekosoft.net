@@ -21,6 +21,7 @@
     "drum_machine.timeline_guides",
     "player.show_guides",
     "piano.timeline_guides",
+    "synthesizer.timeline_guides",
     "tuner.show_guides",
     "visualizer.show_guides",
     "meters.audio_calculator.guides",
@@ -51,22 +52,26 @@
     "metronome.rulers",
     "piano.rulers",
     "guitar.timeline_rulers",
+    "guitar.rulers",
+    "icons.preview_rulers",
     "drum_machine.rulers",
     "player.rulers",
     "tap_pad.rulers",
     "turntable.rulers",
     "turntable.instrument_rulers",
-    "tuner.rulers"
+    "tuner.rulers",
+    "synthesizer.rulers"
   ];
   const nestedStateFields = {
     "bpm_calculator.state": ["showGuides"],
     "bpm_curve.state": ["guides", "timelineGuides"],
     "circle_of_fifths.settings": ["guidesOn"],
     "drum_machine.state": ["timelineGuides"],
-    "piano.settings": ["timelineGuides"]
+    "piano.settings": ["timelineGuides"],
+    "synthesizer.timeline": ["guides"]
   };
 
-  const buttonIds = new Set(["guides-button", "timeline-guides-button", "tool-guides-button", "instrument-guides-button"]);
+  const buttonIds = new Set(["guides-button", "timeline-guides-button", "tool-guides-button", "instrument-guides-button", "synth-guides"]);
   let applyingGlobalGuides = false;
 
   function readBoolean(value, fallback) {
@@ -123,6 +128,7 @@
 
   function getButtonKey(button) {
     const slug = document.body?.dataset?.toolStorage || getPageSlug();
+    if (button.id === "synth-guides") return "synthesizer.timeline_guides";
     if (button.id === "instrument-guides-button") return `${slug}.instrument_guides`;
     if (button.id === "tool-guides-button") return `meters.${slug}.guides`;
     if (button.id === "timeline-guides-button") {
@@ -240,7 +246,7 @@
     for (let index = localStorage.length - 1; index >= 0; index -= 1) {
       const key = localStorage.key(index);
       if (/^meters\..+\.bright$/.test(key || "") || key?.endsWith(".timeline_bright")
-          || key === "icons.preview_bright" || key === "tap_pad.bright" || key?.endsWith(".instrument_bright")) {
+          || key === "icons.preview_bright" || key === "guitar.bright" || key === "tap_pad.bright" || key?.endsWith(".instrument_bright")) {
         localStorage.removeItem(key);
       }
     }
@@ -322,7 +328,7 @@
   };
 
   document.addEventListener("click", (event) => {
-    if (event.target.closest?.("#guides-button, #timeline-guides-button, #tool-guides-button, #instrument-guides-button")) {
+    if (event.target.closest?.("#guides-button, #timeline-guides-button, #tool-guides-button, #instrument-guides-button, #synth-guides")) {
       syncPageRegistry();
     }
   });

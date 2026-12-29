@@ -490,13 +490,13 @@
   </svg>
   <div class="justify">
     <h1>Values <span class="object">button</span></h1>
-    Shows editable BPM, Position, Hz, Duration and Curve fields. Only changed input fields are applied. BPM follows the selected point, all selected points, or the current position when no point is selected. Duration scales existing point times; Hz uses the current tempo like Controls. Beats and Points are calculated outputs and are always recomputed, not used as input.
+    Shows editable BPM, Position, Hz, Duration and Curve fields. Only changed input fields are applied. Editable numbers retain full precision; three decimal places are used when exact. BPM follows the selected point, all selected points, or the current position when no point is selected. Duration scales existing point times; Hz uses the current tempo like Controls. Beats and Points are calculated outputs and are always recomputed, not used as input.
   </div>
 </div>
 
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#open"></use></svg>
-  <div class="justify"><h1>Open panel <span class="object">button</span></h1>Opens Curve or Values text and applies it to the plotted curve, or opens an editable JSON curve. Curve lists replace the points; Values files apply their editable fields to the current curve. Invalid files do not replace anything.</div>
+  <div class="justify"><h1>Open panel <span class="object">button</span></h1>Opens Curve or Values text and applies it to the plotted curve, or opens an editable JSON curve. Curve lists replace the points; Values files apply changed editable fields to the current curve. Reopening unchanged Values preserves exact point times, BPM and reference frequency without adding points. Invalid files do not replace anything.</div>
 </div>
 
 <div class="feature-row border">

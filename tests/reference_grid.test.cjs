@@ -799,3 +799,29 @@ test('Reference Notes frequency, wavelength and previews follow global A4, inclu
   context.updateReferenceTuning();
   assert.equal(a4()[4].text, '440.000');
 });
+
+test('Reference Notes uses global SOS in table and grid without changing tuning', () => {
+  const { context, state, table, storage, cards, elements } = createRenderer('notes', {
+    'global.speed_of_sound': '330', 'global.a4_hz': '440'
+  });
+  const a4 = () => table.rows.find(row => row[0].text === 'A4');
+  assert.equal(a4()[4].text, '440.000');
+  assert.equal(a4()[5].text, '75.000');
+  assert.match(a4()[7].html, /data-play-hz="440\.000"/);
+  state.view = 'table';
+  storage.set('global.speed_of_sound', '350');
+  context.updateReferenceTuning(false);
+  assert.equal(a4()[5].text, (35000 / 440).toFixed(3));
+  const row = elements.get('resultTable').children.find(row => row.children[0].textContent === 'A4');
+  assert.ok(row.children.some(cell => cell.textContent === (35000 / 440).toFixed(3)));
+  state.view = 'grid';
+  storage.set('global.a4_hz', '432');
+  context.updateReferenceTuning();
+  assert.equal(a4()[4].text, '432.000');
+  assert.equal(a4()[5].text, (35000 / 432).toFixed(3));
+  const card = cards.children.find(card => descendants(card).some(node => node.className === 'reference-card-title' && node.textContent === 'A4'));
+  assert.ok(descendants(card).some(node => node.textContent === (35000 / 432).toFixed(3)));
+  storage.set('global.speed_of_sound', 'invalid');
+  context.updateReferenceTuning(false);
+  assert.equal(a4()[5].text, (34300 / 432).toFixed(3));
+});

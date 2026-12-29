@@ -1533,11 +1533,18 @@ function applyPreviewBright() {
   button?.setAttribute("aria-pressed", String(enabled));
 }
 
+function getPreviewRulers() {
+  const saved = localStorage.getItem(previewRulersStorageKey);
+  return saved === null
+    ? localStorage.getItem("global.rulers") === "true"
+    : saved === "true";
+}
+
 function applyPreviewToggles() {
   applyPreviewBright();
   const showGrid = localStorage.getItem(previewGridStorageKey) === "true";
   const showRadius = localStorage.getItem(previewRadiusStorageKey) === "true";
-  const showRulers = localStorage.getItem(previewRulersStorageKey) === "true";
+  const showRulers = getPreviewRulers();
 
   if (previewStage) {
     previewStage.classList.toggle("preview-grid-on", showGrid);
@@ -1551,14 +1558,17 @@ function applyPreviewToggles() {
 
   if (gridButton) {
     gridButton.classList.toggle("button-on", showGrid);
+    gridButton.setAttribute("aria-pressed", String(showGrid));
   }
 
   if (radiusButton) {
     radiusButton.classList.toggle("button-on", showRadius);
+    radiusButton.setAttribute("aria-pressed", String(showRadius));
   }
 
   if (rulersButton) {
     rulersButton.classList.toggle("button-on", showRulers);
+    rulersButton.setAttribute("aria-pressed", String(showRulers));
   }
 }
 
@@ -1694,9 +1704,13 @@ document.getElementById("preview-bright-button")?.addEventListener("click", () =
 });
 
 window.addEventListener("pekosoft:bright-guides-global-change", applyPreviewBright);
+window.addEventListener("pekosoft:rulers-global-change", applyPreviewToggles);
 window.addEventListener("storage", (event) => {
   if (event.key === "icons.preview_bright" || event.key === "global.bright_guides" || event.key === null) {
     applyPreviewBright();
+  }
+  if (event.key === previewRulersStorageKey || event.key === "global.rulers" || event.key === null) {
+    applyPreviewToggles();
   }
 });
 
@@ -1732,6 +1746,8 @@ resetButton.addEventListener("click", () => {
   setPlaySpeed(defaultPlaySpeed);
   setPlayDirection(1);
   syncSpeedKnobAngle();
+  [previewRulersStorageKey, previewGridStorageKey, previewRadiusStorageKey, "icons.preview_bright"].forEach(key => localStorage.removeItem(key));
+  applyPreviewToggles();
   if (searchField) {
     searchField.value = "";
     localStorage.removeItem(searchStorageKey);
@@ -2094,7 +2110,7 @@ if (radiusButton) {
 
 if (rulersButton) {
   rulersButton.addEventListener("click", () => {
-    const nextState = !(localStorage.getItem(previewRulersStorageKey) === "true");
+    const nextState = !getPreviewRulers();
     localStorage.setItem(previewRulersStorageKey, nextState ? "true" : "false");
     applyPreviewToggles();
   });

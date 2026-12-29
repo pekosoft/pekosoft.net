@@ -32,7 +32,7 @@
   </svg>
   <div class="justify">
     <h1>Rulers <span class="object">button</span></h1>
-    Toggles the preview rulers. <span class="default">Default: on.</span>
+    Toggles the preview rulers. Follows an explicit Settings Rulers choice unless overridden locally. <span class="default">Default: off.</span>
   </div>
 </div>
 
@@ -41,7 +41,7 @@
   </svg>
   <div class="justify">
     <h1>Grid <span class="object">button</span></h1>
-    Toggles the preview grid. <span class="default">Default: on.</span>
+    Toggles the preview grid. <span class="default">Default: off.</span>
   </div>
 </div>
 
@@ -50,7 +50,7 @@
   </svg>
   <div class="justify">
     <h1>Radius <span class="object">button</span></h1>
-    Toggles the preview radius guides. <span class="default">Default: on.</span>
+    Toggles the preview radius guides. <span class="default">Default: off.</span>
   </div>
 </div>
 
@@ -209,7 +209,7 @@
   </svg>
   <div class="justify">
     <h1>Reset <span class="object">button</span></h1>
-    Resets session data and tool-specific settings.
+    Resets session data and tool-specific settings. Clears preview Rulers, Bright, Grid and Radius overrides. Rulers and Bright then follow Settings.
   </div>
 </div>
 

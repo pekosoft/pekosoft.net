@@ -124,16 +124,16 @@
 
 <div class="feature-row module">
   <svg class="standard-image-help"><use href="/icons.svg#timeline"></use></svg>
-  <div class="justify"><h1>Timeline <span class="object">module</span></h1>Shows the final mix, followed by the individual oscillator, noise filter output or string-harmonic waveforms measured before they are mixed. Click a track to edit its component in Instrument. The playhead follows every track. The footer controls the center guide, time and amplitude rulers and guide brightness. Multicolor switches both Timeline and Playlist waveforms between blue and Pekosoft’s bass-to-treble colors. Global Bright updates Timeline, and Global Multicolor updates both waveform views.</div>
+  <div class="justify"><h1>Timeline <span class="object">module</span></h1>Shows the final mix, followed by the individual oscillator, noise filter output or string-harmonic waveforms measured before they are mixed. Click a track to edit its component in Instrument. The playhead follows every track. The footer controls the center guide, time and amplitude rulers and guide brightness. Multicolor switches both Timeline and Playlist waveforms between blue and Pekosoft’s bass-to-treble colors. Global Guides, Rulers and Bright update Timeline, and Global Multicolor updates both waveform views.</div>
 </div>
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#guides"></use></svg>
-  <div class="justify"><h1>Guides <span class="object">button</span></h1>Toggles the center guide in Timeline.</div>
+  <div class="justify"><h1>Guides <span class="object">button</span></h1>Toggles the center guide in Timeline. The local choice is saved until changed or overridden by Global Guides.</div>
 </div>
 
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#ruler"></use></svg>
-  <div class="justify"><h1>Rulers <span class="object">button</span></h1>Toggles time and amplitude rulers in Timeline.</div>
+  <div class="justify"><h1>Rulers <span class="object">button</span></h1>Toggles time and amplitude rulers in Timeline. The local choice is saved until changed or overridden by Global Rulers.</div>
 </div>
 
 <div class="feature-row border">

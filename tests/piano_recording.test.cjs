@@ -173,3 +173,59 @@ test('Piano follows global A4 for all key frequencies, including a held note on 
   piano.updateTuning();
   assert.equal(display.value, '440.000');
 });
+
+test('Working Piano BPM follows the global default, including limits and fallback', () => {
+  const { context, storage } = createPiano({ 'global.default_bpm': '75' });
+  assert.equal(context.getPianoDefaultBpm(120), 75);
+  storage.set('global.default_bpm', '1000');
+  assert.equal(context.getPianoDefaultBpm(120), 320);
+  storage.set('global.default_bpm', '5');
+  assert.equal(context.getPianoDefaultBpm(120), 30);
+  storage.delete('global.default_bpm');
+  assert.equal(context.getPianoDefaultBpm(96), 96);
+  assert.equal(context.getPianoDefaultBpm(), 120);
+});
+
+test('Changing global BPM during Count-in and recording preserves timing and take metadata', () => {
+  const { piano, storage } = createPiano({ 'global.default_bpm': '75' });
+  piano.restorePlaylist();
+  piano.applyGlobalBpm(75);
+  assert.equal(piano.bpm, 75);
+  piano.startRecording();
+  const expectedStart = 10.03 + 4 * 60 / 75;
+  assert.equal(piano.countInEndTime, expectedStart);
+  piano.applyGlobalBpm(90);
+  assert.equal(piano.bpm, 75);
+  assert.equal(piano.countInEndTime, expectedStart);
+  piano.audioContext.currentTime = expectedStart + 0.01;
+  piano.advanceCountIn(piano.audioContext.currentTime);
+  piano.recordingNotesHeld.add('C4');
+  piano.captureNote('C4', 'start');
+  piano.audioContext.currentTime += 0.2;
+  piano.stopRecording();
+  assert.equal(piano.bpm, 90);
+  assert.equal(piano.recordings[0].bpm, 75);
+  assert.deepEqual(plain(piano.recordings[0].notes), [
+    { note: 'C4', type: 'start', timestamp: 10 },
+    { note: 'C4', type: 'stop', timestamp: 210 }
+  ]);
+  assert.equal(JSON.parse(storage.get('piano.settings')).bpm, 90);
+});
+
+test('Global guide tempo updates during playback never shift recorded note timestamps', () => {
+  const { piano } = createPiano();
+  piano.recordedNotes = savedNotes.map(note => ({ ...note }));
+  piano.recordings = [{ id: 'existing', bpm: 120, notes: savedNotes }];
+  piano.selectedRecordingIndex = 0;
+  piano.isPlaying = true;
+  piano.metronomeOn = true;
+  piano.playStartTime = piano.playGuideOrigin = 5;
+  let resynced = false;
+  piano.syncGuideToTransport = () => { resynced = true; };
+  piano.applyGlobalBpm(96);
+  assert.ok(resynced);
+  assert.equal(piano.bpm, 96);
+  assert.equal(piano.playStartTime, 5);
+  assert.equal(piano.recordings[0].bpm, 120);
+  assert.deepEqual(plain(piano.recordedNotes), savedNotes);
+});

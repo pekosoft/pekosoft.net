@@ -2114,16 +2114,59 @@ class BPMCurve {
       BPMCurve.curveNumber(point.bpm) + ' bpm [' + (point.curve || this.defaultCurve) + ']').join('\n');
   }
 
+  static editableValueNumber(value) {
+    // Keep the standard three decimal places whenever doing so loses no data.
+    const rounded = value.toFixed(3);
+    return Number(rounded) === value ? rounded : String(value);
+  }
+
   valuesText() {
+    const exact = BPMCurve.editableValueNumber;
     return [
-      'Bpm: ' + Math.round(this.sampleBpmAt(this.playPosition)),
-      'Beats: ' + this.integrateBeats().toFixed(2),
+      'Bpm: ' + exact(this.sampleBpmAt(this.playPosition)),
+      'Beats: ' + this.integrateBeats().toFixed(3),
       'Points: ' + this.points.length,
-      'Position: ' + this.playPosition.toFixed(2) + 's',
-      'Hz: ' + this.getCurrentCurveHz().toFixed(2).replace(/\.00$/, ''),
-      'Duration: ' + this.getDuration().toFixed(2) + 's',
+      'Position: ' + exact(this.playPosition) + 's',
+      'Hz: ' + exact(this.getCurrentCurveHz()),
+      'Duration: ' + exact(this.getDuration()) + 's',
       'Curve: ' + this.curveSelect.value
     ].join('\n');
+  }
+
+  valuesOpenBaseline(fields) {
+    const oldDuration = this.getDuration();
+    const oldPosition = this.playPosition;
+
+    // Older Values files stored rounded fields. If the complete old summary
+    // still matches the current curve, reopening it must not quantize data.
+    const legacy = {
+      duration: Number(oldDuration.toFixed(2)),
+      position: Number(oldPosition.toFixed(2)),
+      bpm: Math.round(this.sampleBpmAt(oldPosition)),
+      hz: Number(this.getCurrentCurveHz().toFixed(2)),
+      curve: this.curveSelect.value
+    };
+    if (Object.keys(legacy).every(key => Object.hasOwn(fields, key) && fields[key] === legacy[key])) {
+      return fields;
+    }
+
+    const duration = fields.duration ?? oldDuration;
+    const position = fields.position ?? (duration === oldDuration ? oldPosition : oldPosition * duration / oldDuration);
+    // A duration change scales all existing point times. Compare the imported
+    // BPM with the equivalent pre-scale time, not the current moving playhead.
+    const sourcePosition = duration === oldDuration ? position : position * oldDuration / duration;
+    const bpm = this.sampleBpmAt(sourcePosition);
+    const targetBpm = fields.bpm ?? bpm;
+    // Compare against the frequency after the prospective BPM change, so an
+    // unchanged reference frequency is never reconstructed by division.
+    const hz = this.clamp(this.getHz() * (targetBpm / 120), 20, 20000);
+    let curve = this.curveSelect.value;
+    if (position !== oldPosition && !this.isAllPointsSelected) {
+      const points = this.getSortedPoints();
+      const target = points.findLast(point => point.time <= sourcePosition) || points[0];
+      curve = target?.curve || this.defaultCurve;
+    }
+    return {duration: oldDuration, position: oldPosition, bpm, hz, curve};
   }
 
   renderSummary() {
@@ -2194,7 +2237,7 @@ class BPMCurve {
     if (!Object.keys(updates).length) return;
     const oldDuration = this.getDuration();
     const duration = updates.duration ?? oldDuration;
-    const newPosition = updates.position ?? (this.playPosition * duration / oldDuration);
+    const newPosition = updates.position ?? (duration === oldDuration ? this.playPosition : this.playPosition * duration / oldDuration);
     if (duration > Number.MAX_SAFE_INTEGER / 1000 || !Number.isFinite(newPosition) || newPosition > duration) {
       throw new Error('Position must fit within Duration.');
     }
@@ -2284,7 +2327,8 @@ class BPMCurve {
         this.replaceCurveData(BPMCurve.parseCurveText(text));
         if (!instrument) view = 'curve';
       } else if (!instrument) {
-        this.applyValues(BPMCurve.parseValuesText(text));
+        const fields = BPMCurve.parseValuesText(text);
+        this.applyValues(fields, this.valuesOpenBaseline(fields));
         view = 'values';
       } else {
         throw new Error('Open an editable JSON or Curve point list.');

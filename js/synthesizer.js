@@ -30,7 +30,8 @@
   const display = (() => {
     let stored = {};
     try { stored = JSON.parse(localStorage.getItem(displayKey)) ?? {}; } catch { /* Use defaults. */ }
-    return { guides: stored.guides ?? true, rulers: stored.rulers ?? true,
+    return { guides: typeof stored.guides === 'boolean' ? stored.guides
+      : (window.PekoGuides?.getModuleState('synthesizer.timeline_guides', window.PekoGuides.getGlobal()) ?? true),
       bright: window.PekoBrightGuides?.getTimelineBright() ?? false, multicolor: getMulticolor() };
   })();
   const saved = (() => { try { return JSON.parse(localStorage.getItem(storageKey)) || {}; } catch { return {}; } })();
@@ -55,7 +56,7 @@
     horizontalRuler: byId('synth-time-ruler'),
     button: byId('synth-rulers'),
     storageKey: 'synthesizer.rulers',
-    defaultVisible: display.rulers,
+    defaultVisible: true,
     onVisibilityChange: () => { rulerKey = null; draw(); }
   });
 
@@ -792,10 +793,11 @@
   syncDisplayButton(guidesButton, display.guides);
   guidesButton.addEventListener('click', () => {
     display.guides = !display.guides;
-    try { localStorage.setItem(displayKey, JSON.stringify({ guides: display.guides, rulers: display.rulers })); } catch { /* Storage unavailable. */ }
+    try { localStorage.setItem(displayKey, JSON.stringify({ guides: display.guides })); } catch { /* Storage unavailable. */ }
     syncDisplayButton(guidesButton, display.guides);
     redrawTimeline();
   });
+  window.PekoGuides?.syncPageRegistry();
 
   function applyMulticolor(enabled) {
     display.multicolor = enabled;

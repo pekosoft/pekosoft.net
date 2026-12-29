@@ -42,6 +42,7 @@
   ];
   const rulerStorageKeys = [
     "circle_of_fifths.rulers",
+    "circle_of_fifths.instrument_rulers",
     "audio_calculator.rulers",
     "audio_calculator.instrument_rulers",
     "bpm_calculator.rulers",
@@ -181,7 +182,7 @@
     const registry = getRegistry();
     if (!Object.keys(registry).length) {
       storageKeys.forEach((key) => {
-        registry[key] = ["metronome.instrument_guides", "turntable.instrument_guides"].includes(key) ? false : getGlobal();
+        registry[key] = ["metronome.instrument_guides", "turntable.instrument_guides", "circle_of_fifths.instrument_guides"].includes(key) ? false : getGlobal();
       });
     }
     guideButtons().forEach((button) => {

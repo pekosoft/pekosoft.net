@@ -249,3 +249,20 @@ test('Turntable Instrument guides default off and follow a later sitewide choice
     assert.equal(browser.values.has(override), false);
   }
 });
+
+test('Circle Instrument guides default off and explicit global display changes clear local overrides', () => {
+  const browser = createTabs();
+  const tab = browser.createTab('player', ['guides-button']);
+  tab.window.PekoGuides.syncPageRegistry();
+  const circle = browser.createTab('circle_of_fifths');
+  const guide = 'circle_of_fifths.instrument_guides';
+  assert.equal(circle.window.PekoGuides.getModuleState(guide, false), false);
+  tab.window.PekoGuides.setGlobal(true);
+  assert.equal(circle.window.PekoGuides.getModuleState(guide, false), true);
+  browser.values.set(guide, 'false');
+  assert.equal(circle.window.PekoGuides.getModuleState(guide, false), false);
+  const ruler = 'circle_of_fifths.instrument_rulers';
+  browser.values.set(ruler, 'true');
+  tab.window.PekoRulers.setGlobal(false);
+  assert.equal(browser.values.has(ruler), false);
+});

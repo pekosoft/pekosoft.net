@@ -21,13 +21,13 @@
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#guides"></use></svg>
   <div class="justify"><h1>Instrument guides <span class="object">button</span></h1>
-    Shows 12 radial guides from the exact center to the edge of the Instrument. Guides are independent of the angular ruler and remain fixed while the wheel rotates.
+    Shows 12 radial guides from the exact center to the edge of the Instrument. Guides are independent of the angular ruler and remain fixed while the wheel rotates. <span class="default">Default: off.</span>
   </div>
 </div>
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#ruler"></use></svg>
   <div class="justify"><h1>Instrument rulers <span class="object">button</span></h1>
-    Shows the angular scale around the wheel, with 30-degree chord sectors and 5-degree tick marks. The scale stays fixed when the wheel rotates.
+    Shows the angular scale around the wheel, with 30-degree chord sectors and 5-degree tick marks. The scale stays fixed when the wheel rotates. <span class="default">Default: off.</span>
   </div>
 </div>
 <div class="feature-row border">

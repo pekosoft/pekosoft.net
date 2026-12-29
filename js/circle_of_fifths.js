@@ -139,9 +139,9 @@
       this.showSignatures = false;
       this.showArrows = true;
       this.guidesOn = true;
-      this.instrumentGuides = window.PekoGuides?.getModuleState("circle_of_fifths.instrument_guides", window.PekoGuides.getGlobal()) ?? true;
+      this.instrumentGuides = window.PekoGuides?.getModuleState("circle_of_fifths.instrument_guides", false) ?? false;
       this.instrumentRulers = localStorage.getItem("circle_of_fifths.instrument_rulers") === null
-        ? (window.PekoRulers?.getGlobal() ?? true)
+        ? localStorage.getItem("global.rulers") === "true"
         : localStorage.getItem("circle_of_fifths.instrument_rulers") === "true";
       this.instrumentBright = localStorage.getItem("circle_of_fifths.instrument_bright") === null
         ? (window.PekoBrightGuides?.getGlobal() || false)
@@ -442,12 +442,12 @@
       this.showSignatures = false;
       this.guidesOn = true;
       this.showArrows = true;
-      this.instrumentGuides = window.PekoGuides?.getGlobal() ?? true;
-      localStorage.removeItem("circle_of_fifths.instrument_guides");
-      this.instrumentRulers = window.PekoRulers?.getGlobal() ?? true;
+      this.instrumentGuides = false;
+      localStorage.setItem("circle_of_fifths.instrument_guides", "false");
+      this.instrumentRulers = false;
       this.instrumentBright = window.PekoBrightGuides?.getGlobal() || false;
       this.animateRotation = !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-      localStorage.removeItem("circle_of_fifths.instrument_rulers");
+      localStorage.setItem("circle_of_fifths.instrument_rulers", "false");
       localStorage.removeItem("circle_of_fifths.instrument_bright");
       this.stopWheelAnimation();
       this.lastRenderedRotation = null;

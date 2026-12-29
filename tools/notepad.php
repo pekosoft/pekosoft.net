@@ -72,11 +72,26 @@
         <span class="button-text">Paste</span>
       </button>
 
+      <button type="button" id="notepad-dictate-button" class="square" title="Start dictation using the microphone" aria-pressed="false" data-help-entry="Dictate">
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#mic" /></svg>
+        <span class="button-text">Dictate</span>
+      </button>
+
       <button id="notepad-speech-button" class="square grey" title="Speak text" disabled aria-disabled="true">
         <svg class="icons">
           <use href="/icons.svg#speech" />
         </svg>
         <span class="button-text">Speech</span>
+      </button>
+
+      <button type="button" id="panel-wrap-button" class="square panel-wrap-button" title="Toggle text wrap" aria-pressed="false" data-help-entry="Wrap">
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#wrap_text" /></svg>
+        <span class="button-text">Wrap</span>
+      </button>
+
+      <button type="button" id="notepad-fixed-width-button" class="square" title="Toggle fixed width font" aria-pressed="false" data-help-entry="Fixed width">
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#text" /></svg>
+        <span class="button-text">Fixed width</span>
       </button>
 
       <button id="notepad-download-button" class="square grey" title="Download text" disabled aria-disabled="true">
@@ -105,6 +120,7 @@
 
   <script src="/js/modules.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/modules.js'); ?>"></script>
   <script src="/js/drag.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/drag.js'); ?>"></script>
+  <script src="/js/text_dictation.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/text_dictation.js'); ?>"></script>
   <script src="/js/<?php echo $release; ?>.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/' . $release . '.js'); ?>"></script>
 
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/elements/beta_footer.php"); ?>

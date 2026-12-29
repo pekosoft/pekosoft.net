@@ -112,6 +112,11 @@
       status.hidden = !message;
     }
 
+    const dictation = window.PekoDictation?.bind(get('dictate'), editor, {
+      beforeStart: () => stop(),
+      status: say
+    });
+
     function confirmAction(message) {
       say('');
       window.PekoStatus?.show(message);
@@ -478,6 +483,7 @@
       if (!voice) return say('That voice isn’t available. Select an English voice and try again.');
       if (!text.trim()) return;
       if (!soundOn() || getOutput() === 0) return say('Turn on Sound and raise global Volume to hear speech.');
+      dictation?.abort();
       stop();
       if (synth.paused) synth.resume();
       progress = source;
@@ -540,6 +546,7 @@
       }
       selected = opened = entry.id;
       nameField.value = entry.name;
+      dictation?.abort();
       editor.value = entry.text;
       discardStaleHighlight();
       editor.setSelectionRange(0, 0);
@@ -662,6 +669,7 @@
       catch { say('Use your keyboard or the text editor’s Copy command.'); }
     });
     get('clear').addEventListener('click', () => {
+      dictation?.abort();
       editor.value = '';
       discardStaleHighlight();
       editor.focus();
@@ -710,6 +718,7 @@
     get('stop').addEventListener('click', () => stop());
     get('reset').addEventListener('click', async () => {
       if (!window.confirm('Reset Speech and clear its text and saved Playlist? This cannot be undone.')) return;
+      dictation?.abort();
       setDisabled('reset', true);
       const clear = () => {
         for (const storage of [localStorage, sessionStorage]) {

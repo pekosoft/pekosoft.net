@@ -55,6 +55,27 @@
 </div>
 
 <div class="feature-row border"><svg class="standard-image-help">
+    <use href="/icons.svg#mic"></use>
+  </svg>
+  <div class="justify">
+    <h1>Dictate <span class="object">button</span></h1>
+    Starts microphone dictation in the browser’s language. Press again to stop. Completed phrases are inserted at the cursor without deleting any text. Requires browser speech recognition and microphone permission. The browser may use an online recognition service. Pekosoft doesn’t receive microphone audio.
+  </div>
+</div>
+
+<div class="feature-row border"><svg class="standard-image-help">
+    <use href="/icons.svg#wrap_text"></use>
+  </svg>
+  <div class="justify"><h1>Wrap <span class="object">button</span></h1>Wraps long lines within Instrument without changing the text.</div>
+</div>
+
+<div class="feature-row border"><svg class="standard-image-help">
+    <use href="/icons.svg#text"></use>
+  </svg>
+  <div class="justify"><h1>Fixed width <span class="object">button</span></h1>Switches between Consolas (fixed width) and Arial (proportional).</div>
+</div>
+
+<div class="feature-row border"><svg class="standard-image-help">
     <use href="/icons.svg#speech"></use>
   </svg>
   <div class="justify">

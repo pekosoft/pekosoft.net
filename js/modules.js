@@ -675,6 +675,7 @@ const panelWrapControlKeys = [
   "drum_machine:panel-wrap-button",
   "icons:panel-wrap-button",
   "metronome:panel-wrap-button",
+  "notepad:panel-wrap-button",
   "piano:panel-wrap-button",
   "player:panel-wrap-button",
   "video_player:panel-wrap-button",

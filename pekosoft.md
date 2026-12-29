@@ -1144,6 +1144,12 @@ track. Reordering does not remove entries added by another tab. Saved file
 attachments stay local to the browser; playback stays local to the tab.
 
 
+## Notepad
+
+Notepad and Speech Instrument footers offer Dictate using the existing microphone icon. Dictation starts only on explicit user action, uses the browser speech recognition service in the browser’s language, inserts only finalized phrases at the cursor without replacing existing text, and stops on request or navigation. Never send microphone audio to Pekosoft; the browser may use its own online recognition provider. Disable the control when recognition is unavailable. Notepad records dictation changes in Undo/Redo and browser-local note storage. Speech does not automatically play dictated text or add a playlist entry.
+
+Notepad Instrument Wrap follows the shared Panel Wrap settings and allows horizontal scrolling when off. Fixed width switches between Consolas and Arial, defaults to off, and is persisted locally. Neither toggle changes the note.
+
 ## Speech
 
 Speech uses the browser's available English voices, with regional variants and local versus online labels. The editor and playlist do not transmit text to Pekosoft. An online browser voice can send the spoken text to its provider. The playlist uses the shared local playlist store. Native Web Speech output does not expose an audio buffer or stream to page code; do not treat the speaker output as a Web Audio source, enable export on codec support alone, or substitute a different voice. Keep Meters, download, format selection and Audio Player handoff out of Speech while browser voice audio is unavailable.

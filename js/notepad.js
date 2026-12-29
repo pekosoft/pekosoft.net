@@ -41,6 +41,8 @@ document.addEventListener('DOMContentLoaded', function () {
   const selectAllButton = document.getElementById('notepad-select-all-button');
   const selectNoneButton = document.getElementById('notepad-select-none-button');
   const textarea = document.getElementById('Textarea');
+  const wrapButton = document.getElementById('panel-wrap-button');
+  const fixedWidthButton = document.getElementById('notepad-fixed-width-button');
   const STORAGE_KEY = 'notepad.text';
   const MAX_HISTORY_ENTRIES = 100;
   let currentUtterance = null;
@@ -123,7 +125,53 @@ document.addEventListener('DOMContentLoaded', function () {
     restoreTextSnapshot(redoStack.pop());
   }
 
+  const dictation = window.PekoDictation?.bind(document.getElementById('notepad-dictate-button'), textarea, {
+    beforeStart: stopSpeech,
+    status: message => window.PekoStatus?.show(message)
+  });
+
+  function setWrap(enabled) {
+    textarea.wrap = enabled ? 'soft' : 'off';
+    textarea.style.whiteSpace = enabled ? 'pre-wrap' : 'pre';
+    textarea.style.overflowX = enabled ? 'hidden' : 'auto';
+    wrapButton.classList.toggle('button-on', enabled);
+    wrapButton.setAttribute('aria-pressed', String(enabled));
+  }
+  function setFixedWidth(enabled) {
+    textarea.classList.toggle('fixed-width', enabled);
+    fixedWidthButton.classList.toggle('button-on', enabled);
+    fixedWidthButton.setAttribute('aria-pressed', String(enabled));
+  }
+  setWrap((localStorage.getItem('notepad.panel_wrap') ?? localStorage.getItem('global.wrap')) === 'true');
+  setFixedWidth(localStorage.getItem('notepad.fixed_width') === 'true');
+  wrapButton.addEventListener('click', () => {
+    const enabled = wrapButton.getAttribute('aria-pressed') !== 'true';
+    localStorage.setItem('notepad.panel_wrap', String(enabled));
+    setWrap(enabled);
+    window.PekoWrap?.syncFromTools();
+  });
+  fixedWidthButton.addEventListener('click', () => {
+    const enabled = fixedWidthButton.getAttribute('aria-pressed') !== 'true';
+    localStorage.setItem('notepad.fixed_width', String(enabled));
+    setFixedWidth(enabled);
+  });
+  window.addEventListener('pekosoft:wrap-global-change', event => setWrap(Boolean(event.detail?.enabled)));
+  window.addEventListener('storage', event => {
+    if (event.key === 'global.wrap' || event.key === 'notepad.panel_wrap' || event.key === null) {
+      setWrap((localStorage.getItem('notepad.panel_wrap') ?? localStorage.getItem('global.wrap')) === 'true');
+    }
+    if (event.key === 'notepad.fixed_width' || event.key === null) {
+      setFixedWidth(localStorage.getItem('notepad.fixed_width') === 'true');
+    }
+  });
+
   function resetNotepad() {
+    dictation?.abort();
+    localStorage.removeItem('notepad.panel_wrap');
+    localStorage.removeItem('notepad.fixed_width');
+    setWrap(localStorage.getItem('global.wrap') === 'true');
+    setFixedWidth(false);
+    window.PekoWrap?.syncFromTools();
     textarea.value = '';
     textarea.setSelectionRange(0, 0);
     undoStack.length = 0;
@@ -276,6 +324,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   if (clearButton) {
     clearButton.addEventListener('click', function () {
+      dictation?.abort();
       replaceSelectedOrAllText('');
     });
   }
@@ -286,6 +335,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (isSpeaking) {
         stopSpeech();
       } else {
+        dictation?.abort();
         startSpeech();
       }
     });

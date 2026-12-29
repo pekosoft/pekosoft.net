@@ -8,3 +8,7 @@
 	font-family: Arial, sans-serif;
 	font-size: var(--font-size);
 }
+
+#Textarea.fixed-width {
+	font-family: Consolas, monospace;
+}

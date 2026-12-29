@@ -5,6 +5,7 @@ $features = [
   ['paste', 'Paste', 'button', 'Inserts clipboard text at the cursor or replaces the selection. If clipboard access is blocked, paste directly into Instrument.'],
   ['copy', 'Copy', 'button', 'Copies the selection or the whole editor when no text is selected.'],
   ['delete', 'Clear', 'button', 'Clears the editor without removing saved playlist entries.'],
+  ['mic', 'Dictate', 'button', 'Starts microphone dictation in the browser’s language. Press again to stop. Completed phrases are inserted at the cursor without deleting any text or starting playback. Requires browser speech recognition and microphone permission. The browser may use an online recognition service. Pekosoft doesn’t receive microphone audio.'],
   ['alpha', 'Multicolor', 'button', 'Highlights the text already spoken in Instrument. Updates by word when the voice reports word positions, or after each completed passage otherwise.'],
   ['controls', 'Controls', 'module', 'Choose a voice and adjust how the text is read.'],
   ['speech', 'Voice', 'menu', 'Lists English voices available to the browser. Choose a voice using the menu or the Voice knob. Changing Voice during playback takes effect at the next word boundary or after the current passage. On-device voices process text locally. Online voices may send the text you play to the voice provider. Pekosoft doesn’t receive it.'],

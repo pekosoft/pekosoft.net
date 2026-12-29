@@ -29,6 +29,7 @@
           <g id="dim-ring"></g>
           <g id="spokes"></g>
           <circle id="center-disc" cx="320" cy="320" r="102"></circle>
+          <g id="circle-inner-guides" aria-hidden="true" display="none"></g>
           <g class="center-arrow-controls" aria-label="Center arrows">
             <polygon id="arrow-up" class="center-triangle" points="320,248 304,266 336,266" role="button" tabindex="0" aria-label="Focus major mode"></polygon>
             <polygon id="arrow-left" class="center-triangle" points="248,320 266,304 266,336" role="button" tabindex="0" aria-label="Previous key"></polygon>

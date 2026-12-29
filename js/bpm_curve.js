@@ -2021,8 +2021,8 @@ class BPMCurve {
     const x = this.padding.left + (this.playPosition / duration) * innerWidth;
     this.playhead.setAttribute('x1', x.toFixed(2));
     this.playhead.setAttribute('x2', x.toFixed(2));
-    this.playhead.setAttribute('y1', this.padding.top.toFixed(2));
-    this.playhead.setAttribute('y2', (this.svgHeight - this.padding.bottom).toFixed(2));
+    this.playhead.setAttribute('y1', (this.isInstrumentRulersVisible ? this.padding.top : 0).toFixed(2));
+    this.playhead.setAttribute('y2', this.svgHeight.toFixed(2));
     this.playhead.classList.add('visible');
   }
 

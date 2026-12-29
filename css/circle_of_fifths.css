@@ -44,6 +44,7 @@
 }
 
 #circle-radial-guides,
+#circle-inner-guides,
 #circle-angular-ruler {
   color: var(--grey1);
   pointer-events: none;
@@ -51,11 +52,13 @@
 }
 
 #circle-radial-guides.bright-guides,
+#circle-inner-guides.bright-guides,
 #circle-angular-ruler.bright-guides {
   color: var(--white);
 }
 
 #circle-radial-guides line,
+#circle-inner-guides line,
 #circle-angular-ruler :is(line, circle) {
   fill: none;
   stroke: currentColor;

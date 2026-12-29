@@ -68,3 +68,20 @@ for (const dpr of [1, 1.25, 2]) {
     });
   }
 }
+
+test('Instrument playhead reaches bottom without changing playback X', () => {
+  const Curve = vm.runInNewContext(fs.readFileSync(require.resolve('../js/bpm_curve.js'), 'utf8') + '\nBPMCurve', { window: { addEventListener() {} } });
+  for (const rulers of [true,false]) {
+    const attrs = {};
+    const curve = Object.assign(Object.create(Curve.prototype), {
+      svgWidth: 960, svgHeight: 520, padding: { left: 48, right: 68, top: 24, bottom: 9 },
+      isInstrumentRulersVisible: rulers, playPosition: 2.5, getDuration: () => 10,
+      playhead: { setAttribute(k,v) { attrs[k] = Number(v); }, classList: { add() {} } }
+    });
+    curve.renderPlayhead();
+    assert.equal(attrs.x1, 48 + (960-48-68)*.25);
+    assert.equal(attrs.x1, attrs.x2);
+    assert.equal(attrs.y1, rulers ? 24 : 0);
+    assert.equal(attrs.y2, 520);
+  }
+});

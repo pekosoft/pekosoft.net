@@ -21,7 +21,7 @@
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#guides"></use></svg>
   <div class="justify"><h1>Instrument guides <span class="object">button</span></h1>
-    Extends the 12 chord sector dividers to the edge of the Instrument. Guides are independent of the angular ruler and remain fixed while the wheel rotates.
+    Shows 12 radial guides from the exact center to the edge of the Instrument. Guides are independent of the angular ruler and remain fixed while the wheel rotates.
   </div>
 </div>
 <div class="feature-row border">

@@ -85,6 +85,7 @@
       this.spokesGroup = document.getElementById("spokes");
       this.guideCanvas = document.getElementById("circle-guide-canvas");
       this.radialGuidesGroup = document.getElementById("circle-radial-guides");
+      this.innerGuidesGroup = document.getElementById("circle-inner-guides");
       this.instrumentGuidesButton = document.getElementById("instrument-guides-button");
       this.angularRulerGroup = document.getElementById("circle-angular-ruler");
       this.instrumentRulersButton = document.getElementById("instrument-rulers-button");
@@ -534,25 +535,31 @@
     }
 
     renderRadialGuides() {
-      if (!this.radialGuidesGroup) return;
-      const group = this.radialGuidesGroup;
-      group.setAttribute("display", this.instrumentGuides ? "inline" : "none");
-      group.classList.toggle("bright-guides", this.instrumentBright);
-      group.replaceChildren();
+      if (!this.radialGuidesGroup || !this.innerGuidesGroup) return;
+      for (const group of [this.radialGuidesGroup, this.innerGuidesGroup]) {
+        group.setAttribute("display", this.instrumentGuides ? "inline" : "none");
+        group.classList.toggle("bright-guides", this.instrumentBright);
+        group.replaceChildren();
+      }
       if (!this.instrumentGuides) return;
-      // Fixed background guides extend beyond every edge of the Instrument,
-      // so the viewport itself clips them precisely even while resizing.
+      // The outer segment spans the whole Instrument; the inner segment
+      // reaches the exact center above the chord rings and below the arrows.
       const radius = this.getRadialGuideRadius();
       const step = FULL_CIRCLE / KEYS.length;
-      for (let slot = 0; slot < KEYS.length; slot++) {
-        const angle = -Math.PI / 2 - step / 2 + slot * step;
-        const end = this.polar(WHEEL_CENTER, WHEEL_CENTER, radius, angle);
+      const append = (group, angle, fromRadius, toRadius) => {
+        const start = this.polar(WHEEL_CENTER, WHEEL_CENTER, fromRadius, angle);
+        const end = this.polar(WHEEL_CENTER, WHEEL_CENTER, toRadius, angle);
         const line = document.createElementNS(SVG_NS, "line");
-        line.setAttribute("x1", String(WHEEL_CENTER));
-        line.setAttribute("y1", String(WHEEL_CENTER));
+        line.setAttribute("x1", start.x.toFixed(2));
+        line.setAttribute("y1", start.y.toFixed(2));
         line.setAttribute("x2", end.x.toFixed(2));
         line.setAttribute("y2", end.y.toFixed(2));
         group.appendChild(line);
+      };
+      for (let slot = 0; slot < KEYS.length; slot++) {
+        const angle = -Math.PI / 2 - step / 2 + slot * step;
+        append(this.radialGuidesGroup, angle, WHEEL_OUTER_RADIUS - 1, radius);
+        append(this.innerGuidesGroup, angle, 0, WHEEL_OUTER_RADIUS + 1);
       }
     }
 

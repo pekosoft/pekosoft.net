@@ -124,6 +124,9 @@ class BPMCurve {
     this.isBeatsVisible = localStorage.getItem('bpm_curve.beats') === 'true';
     this.isValuesVisible = true;
     this.isAllPointsSelected = false;
+    this.panelDirty = false;
+    this.panelBaseline = '';
+    this.panelCurveSignature = '';
     this.panelView = localStorage.getItem('bpm_curve.panel_view') === 'curve' ? 'curve' : 'values';
     this.isGuidesVisible = localStorage.getItem('bpm_curve.guides') === null
       ? localStorage.getItem('global.guides') !== 'false'
@@ -313,6 +316,7 @@ class BPMCurve {
       this.saveCurveAsPng();
     });
     this.copyButton.addEventListener('click', () => this.copySummary());
+    this.bindPanelEditing();
     this.guidesButton?.addEventListener('click', () => {
       this.isGuidesVisible = !this.isGuidesVisible;
       localStorage.setItem('bpm_curve.guides', this.isGuidesVisible ? 'true' : 'false');
@@ -1114,10 +1118,13 @@ class BPMCurve {
   setPanelView(view) {
     const nextView = view === 'curve' ? 'curve' : 'values';
     if (this.panelView === nextView) return;
+    if (this.panelDirty && !this.confirmReplacingDraft()) return;
+    this.panelDirty = false;
+    this.setPanelStatus('');
     this.panelView = nextView;
     localStorage.setItem('bpm_curve.panel_view', this.panelView);
     this.syncButtonStates();
-    this.renderSummary();
+    this.refreshPanelText();
   }
 
   loadState() {
@@ -1230,6 +1237,10 @@ class BPMCurve {
   }
 
   resetCurve() {
+    if (this.panelDirty && !this.confirmReplacingDraft()) return;
+    this.panelDirty = false;
+    this.syncPanelEditButtons();
+    this.setPanelStatus('');
     this.stopPlayback();
     this.durationSeconds = this.defaultDuration;
     this.durationInput.value = String(this.defaultDuration);
@@ -1699,7 +1710,7 @@ class BPMCurve {
     return beats;
   }
 
-  getBeatTimes() {
+  getBeatTimes(beatStride = 1) {
     const duration = this.getDuration();
     const beatTimes = [0];
     const samples = Math.max(256, Math.min(2048, Math.round(duration * 80)));
@@ -1707,7 +1718,7 @@ class BPMCurve {
     let previousTime = 0;
     let previousBpm = this.sampleBpmAt(0);
     let accumulatedBeats = 0;
-    let nextBeat = 1;
+    let nextBeat = beatStride;
 
     for (let index = 1; index <= samples; index++) {
       const currentTime = step * index;
@@ -1719,7 +1730,7 @@ class BPMCurve {
         const ratio = segmentBeats > 0 ? (nextBeat - accumulatedBeats) / segmentBeats : 0;
         const beatTime = previousTime + ((currentTime - previousTime) * this.clamp(ratio, 0, 1));
         beatTimes.push(beatTime);
-        nextBeat += 1;
+        nextBeat += beatStride;
       }
 
       accumulatedBeats = segmentEndBeats;
@@ -1871,7 +1882,10 @@ class BPMCurve {
         fragment.appendChild(beatLine);
       };
       drawBeatLine(0);
-      this.getBeatTimes().forEach(drawBeatLine);
+      // Keep visual guides bounded for long imported or manually entered curves.
+      // Playback and audio export still use the actual beat times.
+      const beatStride = Math.max(1, Math.ceil(duration * this.maxBpm / 60 / 4096));
+      this.getBeatTimes(beatStride).forEach(drawBeatLine);
     }
 
     this.gridLayer.replaceChildren(fragment);
@@ -1984,34 +1998,343 @@ class BPMCurve {
     }
   }
 
+  static curveNumber(value) {
+    // The editable representation must round-trip every stored point losslessly.
+    return String(value);
+  }
+
+  static parseNumber(text, label, min, max = Infinity) {
+    const value = String(text).trim();
+    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value)) {
+      throw new Error(label + ' must be a number.');
+    }
+    const number = Number(value);
+    if (!Number.isFinite(number) || number < min || number > max) {
+      throw new Error(label + ' is outside its allowed range.');
+    }
+    return number;
+  }
+
+  static curveMode(value) {
+    const mode = String(value).trim().toLowerCase();
+    if (!['linear', 'exponential', 'logarithmic', 'sinusoid'].includes(mode)) {
+      throw new Error('Unknown curve type: ' + value);
+    }
+    return mode;
+  }
+
+  static validateCurve(points, duration) {
+    if (!Array.isArray(points) || points.length < 2 || points.length > 1024) {
+      throw new Error('A curve needs 2–1024 points.');
+    }
+    if (!Number.isFinite(duration) || duration < 1 || duration > Number.MAX_SAFE_INTEGER / 1000) {
+      throw new Error('Duration must be at least one second and within the supported time range.');
+    }
+    let previous = -Infinity;
+    const validated = points.map((point, index) => {
+      if (!point || typeof point.time !== 'number' || typeof point.bpm !== 'number'
+        || !Number.isFinite(point.time) || !Number.isFinite(point.bpm)
+        || point.time < 0 || point.time > duration || point.bpm < 0 || point.bpm > 280
+        || point.time < previous) {
+        throw new Error('Invalid time or BPM at point ' + (index + 1) + '.');
+      }
+      previous = point.time;
+      return {time: point.time, bpm: point.bpm, curve: BPMCurve.curveMode(point.curve)};
+    });
+    if (validated[0].time !== 0 || validated.at(-1).time !== duration) {
+      throw new Error('The first point must start at 0s and the final point must match Duration.');
+    }
+    return validated;
+  }
+
+  static parseCurveText(text) {
+    const rows = String(text).trim().split(/\r?\n/).filter(line => line.trim());
+    const points = rows.map((line, index) => {
+      // Keep the familiar Beat: 1, 0s: 120 bpm [linear] format.
+      const match = line.match(/^\s*(?:Beat|Point)\s*:\s*\d+\s*,\s*(\S+?)\s*s\s*:\s*(\S+?)\s*bpm\s*\[([^\]]+)\]\s*$/i);
+      if (!match) throw new Error('Invalid point on line ' + (index + 1) + '.');
+      return {
+        time: BPMCurve.parseNumber(match[1], 'Time', 0),
+        bpm: BPMCurve.parseNumber(match[2], 'BPM', 0, 280),
+        curve: BPMCurve.curveMode(match[3])
+      };
+    });
+    const duration = points.at(-1)?.time;
+    return {duration, points: BPMCurve.validateCurve(points, duration)};
+  }
+
+  static parseValuesText(text) {
+    const fields = {};
+    for (const line of String(text).trim().split(/\r?\n/)) {
+      if (!line.trim()) continue;
+      // Accept the redundant duration heading used by earlier versions.
+      if (/^\s*Curve:\s*duration:/i.test(line)) continue;
+      const match = line.match(/^\s*(Bpm|Beats|Points|Position|Hz|Duration|Curve)\s*:\s*(.*?)\s*$/i);
+      if (!match) throw new Error('Unknown Values line: ' + line);
+      const key = match[1].toLowerCase();
+      // These two fields are outputs, never instructions to modify the curve.
+      if (key === 'beats' || key === 'points') continue;
+      if (Object.hasOwn(fields, key)) throw new Error('Duplicate ' + match[1] + ' field.');
+      if (key === 'curve') fields[key] = BPMCurve.curveMode(match[2]);
+      else {
+        const value = ['duration','position'].includes(key) ? match[2].replace(/\s*s$/i, '') : match[2];
+        const limits = { bpm: [0,280], hz: [20,20000], duration: [1,Infinity], position: [0,Infinity] };
+        fields[key] = BPMCurve.parseNumber(value, match[1], ...limits[key]);
+      }
+    }
+    if (!Object.keys(fields).length) throw new Error('No editable Values fields found.');
+    return fields;
+  }
+
+  static parseCurveFile(text) {
+    const data = JSON.parse(text);
+    if (!data || data.format !== 'pekosoft.bpm_curve' || data.version !== 1
+      || typeof data.referenceHz !== 'number' || !Number.isFinite(data.referenceHz)
+      || data.referenceHz < 20 || data.referenceHz > 20000 || typeof data.linkEnds !== 'boolean') {
+      throw new Error('This is not a supported BPM Curve file.');
+    }
+    const points = BPMCurve.validateCurve(data.points, data.duration);
+    if (data.linkEnds && points[0].bpm !== points.at(-1).bpm) {
+      throw new Error('Linked endpoint tempos must match.');
+    }
+    return {duration: data.duration, referenceHz: data.referenceHz, linkEnds: data.linkEnds, points};
+  }
+
+  editableCurveData() {
+    return {
+      format: 'pekosoft.bpm_curve', version: 1, duration: this.getDuration(),
+      referenceHz: this.getHz(), linkEnds: this.areEndsLinked,
+      points: this.getSortedPoints().map(({time,bpm,curve}) => ({time,bpm,curve:curve || this.defaultCurve}))
+    };
+  }
+
+  curveText() {
+    return this.getSortedPoints().map((point, index) =>
+      'Beat: ' + (index + 1) + ', ' + BPMCurve.curveNumber(point.time) + 's: ' +
+      BPMCurve.curveNumber(point.bpm) + ' bpm [' + (point.curve || this.defaultCurve) + ']').join('\n');
+  }
+
+  valuesText() {
+    return [
+      'Bpm: ' + Math.round(this.sampleBpmAt(this.playPosition)),
+      'Beats: ' + this.integrateBeats().toFixed(2),
+      'Points: ' + this.points.length,
+      'Position: ' + this.playPosition.toFixed(2) + 's',
+      'Hz: ' + this.getCurrentCurveHz().toFixed(2).replace(/\.00$/, ''),
+      'Duration: ' + this.getDuration().toFixed(2) + 's',
+      'Curve: ' + this.curveSelect.value
+    ].join('\n');
+  }
+
   renderSummary() {
     const duration = this.getDuration();
-    const beats = this.integrateBeats();
-
-    const valuesLines = [
-      `Curve: duration: ${duration.toFixed(2)}s`,
-      `Bpm: ${Math.round(this.sampleBpmAt(this.playPosition))}`,
-      `Beats: ${beats.toFixed(2)}`,
-      `Points: ${this.points.length}`,
-      `Position: ${this.playPosition.toFixed(2)}s`,
-      `Hz: ${this.getCurrentCurveHz().toFixed(2).replace(/\.00$/, '')}`,
-      `Duration: ${duration.toFixed(2)}s`,
-      `Curve: ${this.curveSelect.value}`
-    ];
-
-    const curveLines = [];
-    this.getSortedPoints().forEach((point, index) => {
-      curveLines.push(`Beat: ${index + 1}, ${point.time.toFixed(2)}s: ${Math.round(point.bpm)} bpm [${point.curve || this.defaultCurve}]`);
-    });
-
-    if (this.panelView === 'curve') {
-      this.infoText.value = curveLines.join('\n');
-    } else {
-      this.infoText.value = valuesLines.join('\n');
+    if (!this.panelDirty && document.activeElement !== this.infoText) {
+      const next = this.panelView === 'curve' ? this.curveText() : this.valuesText();
+      if (this.infoText.value !== next) this.infoText.value = next;
+      this.panelBaseline = next;
+      this.panelCurveSignature = JSON.stringify(this.editableCurveData());
     }
+    if (this.statusText) this.statusText.textContent = 'Duration: ' + duration.toFixed(2) + 's';
+  }
 
-    if (this.statusText) {
-      this.statusText.textContent = `Duration: ${duration.toFixed(2)}s`;
+  setPanelStatus(message, invalid = false) {
+    const status = document.getElementById('curve-panel-status');
+    if (status) {
+      status.textContent = message;
+      status.hidden = !message;
+    }
+    this.infoText?.setAttribute('aria-invalid', String(invalid));
+    if (message) window.PekoStatus?.show(message);
+  }
+
+  syncPanelEditButtons() {
+    for (const id of ['panel-apply-button','panel-revert-button']) {
+      const button = document.getElementById(id);
+      if (!button) continue;
+      button.disabled = !this.panelDirty;
+      button.classList.toggle('grey', button.disabled);
+      button.setAttribute('aria-disabled', String(button.disabled));
+    }
+  }
+
+  confirmReplacingDraft() {
+    return !this.panelDirty || window.confirm('Discard unapplied Panel text changes?');
+  }
+
+  refreshPanelText() {
+    this.panelDirty = false;
+    const next = this.panelView === 'curve' ? this.curveText() : this.valuesText();
+    this.infoText.value = next;
+    this.panelBaseline = next;
+    this.panelCurveSignature = JSON.stringify(this.editableCurveData());
+    this.syncPanelEditButtons();
+    this.setPanelStatus('');
+  }
+
+  replaceCurveData(data) {
+    // Validate completely before touching playback or the current project.
+    const points = BPMCurve.validateCurve(data.points, data.duration);
+    this.recordUndoState();
+    this.stopPlayback();
+    this.durationSeconds = data.duration;
+    this.pointIdSeed = 1;
+    this.points = points.map(point => this.createPoint(point.time, point.bpm, point.curve));
+    this.playPosition = this.clamp(this.playPosition, 0, data.duration);
+    this.selectedPointId = null;
+    this.isAllPointsSelected = false;
+    if (Number.isFinite(data.referenceHz)) this.referenceHz = data.referenceHz;
+    this.areEndsLinked = typeof data.linkEnds === 'boolean' ? data.linkEnds
+      : this.areEndsLinked && points[0].bpm === points.at(-1).bpm;
+    this.syncCurveSelectToSelection();
+    this.render();
+  }
+
+  applyValues(fields, baseline = {}) {
+    const updates = Object.fromEntries(Object.entries(fields).filter(([key, value]) => value !== baseline[key]));
+    if (!Object.keys(updates).length) return;
+    const oldDuration = this.getDuration();
+    const duration = updates.duration ?? oldDuration;
+    const newPosition = updates.position ?? (this.playPosition * duration / oldDuration);
+    if (duration > Number.MAX_SAFE_INTEGER / 1000 || !Number.isFinite(newPosition) || newPosition > duration) {
+      throw new Error('Position must fit within Duration.');
+    }
+    this.recordUndoState();
+    this.stopPlayback();
+    this.durationSeconds = duration;
+    if (duration !== oldDuration) {
+      const scale = duration / oldDuration;
+      this.points.forEach(point => { point.time = this.clamp(point.time * scale, 0, duration); });
+      this.points.at(-1).time = duration;
+    }
+    this.playPosition = newPosition;
+    if (Object.hasOwn(updates, 'position') && !this.isAllPointsSelected) this.selectedPointId = null;
+    if (Object.hasOwn(updates, 'bpm')) {
+      const bpm = updates.bpm;
+      if (this.isAllPointsSelected) this.points.forEach(point => { point.bpm = bpm; });
+      else {
+        let point = this.getSelectedPoint() || this.points.find(point => Math.abs(point.time - this.playPosition) <= 0.02);
+        if (!point) {
+          point = this.createPoint(this.playPosition, bpm, this.curveSelect.value);
+          this.points.push(point);
+          this.points.sort((a, b) => a.time - b.time);
+        }
+        this.setPointBpm(point, bpm);
+        this.selectedPointId = point.id;
+        this.playPosition = point.time;
+      }
+    }
+    if (Object.hasOwn(updates, 'curve')) {
+      if (this.isAllPointsSelected) this.points.forEach(point => { point.curve = updates.curve; });
+      else {
+        const point = this.getCurveTargetPoint();
+        if (point) point.curve = updates.curve;
+      }
+    }
+    if (Object.hasOwn(updates, 'hz')) {
+      const bpm = this.sampleBpmAt(this.playPosition);
+      this.referenceHz = this.clamp(bpm > 0 ? updates.hz * 120 / bpm : updates.hz, 20, 20000);
+    }
+    this.syncCurveSelectToSelection();
+    this.render();
+  }
+
+  applyPanelText() {
+    if (!this.panelDirty) return true;
+    try {
+      const text = this.infoText.value;
+      const data = this.panelView === 'curve' ? BPMCurve.parseCurveText(text) : BPMCurve.parseValuesText(text);
+      if (this.panelCurveSignature !== JSON.stringify(this.editableCurveData())
+          && !window.confirm('The curve changed while editing. Apply your Panel text anyway?')) return false;
+      if (this.panelView === 'curve') this.replaceCurveData(data);
+      else this.applyValues(data, BPMCurve.parseValuesText(this.panelBaseline));
+      this.refreshPanelText();
+      this.setPanelStatus('Panel applied.');
+      return true;
+    } catch (error) {
+      this.setPanelStatus(error.message || 'Invalid Panel text.', true);
+      return false;
+    }
+  }
+
+  downloadEditableData(text, kind, extension, mime) {
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const filename = 'pekosoft_bpm_curve_' + kind + '_' + timestamp + '.' + extension;
+    const blob = new Blob([text], {type: mime});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = window.ensurePekosoftFilename?.(filename) || filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async openEditableFile(input, instrument = false) {
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file || !this.confirmReplacingDraft()) return;
+    try {
+      if (file.size > 1024 * 1024) throw new Error('Curve files must be smaller than 1 MB.');
+      const text = (await file.text()).replace(/^\uFEFF/, '').trim();
+      let view = this.panelView;
+      if (text.startsWith('{')) {
+        this.replaceCurveData(BPMCurve.parseCurveFile(text));
+      } else if (/^(?:Beat|Point)\s*:\s*\d+\s*,/i.test(text)) {
+        this.replaceCurveData(BPMCurve.parseCurveText(text));
+        if (!instrument) view = 'curve';
+      } else if (!instrument) {
+        this.applyValues(BPMCurve.parseValuesText(text));
+        view = 'values';
+      } else {
+        throw new Error('Open an editable JSON or Curve point list.');
+      }
+      this.panelView = view;
+      localStorage.setItem('bpm_curve.panel_view', view);
+      this.syncButtonStates();
+      this.refreshPanelText();
+      this.setPanelStatus('Curve data opened.');
+    } catch (error) {
+      this.setPanelStatus(error.message || 'Could not open the curve file.', true);
+    }
+  }
+
+  bindPanelEditing() {
+    const get = id => document.getElementById(id);
+    this.infoText.addEventListener('input', () => {
+      this.panelDirty = this.infoText.value !== this.panelBaseline;
+      this.setPanelStatus(this.panelDirty ? 'Unapplied changes. Press Apply or Ctrl+Enter.' : '');
+      this.syncPanelEditButtons();
+    });
+    this.infoText.addEventListener('keydown', event => {
+      if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+        event.preventDefault();
+        this.applyPanelText();
+      }
+      if (event.key === 'Escape' && this.panelDirty) {
+        event.preventDefault();
+        this.refreshPanelText();
+      }
+    });
+    this.infoText.addEventListener('blur', () => {
+      if (!this.panelDirty) this.renderSummary();
+    });
+    get('panel-apply-button')?.addEventListener('click', () => this.applyPanelText());
+    get('panel-revert-button')?.addEventListener('click', () => this.refreshPanelText());
+    const panelSave = get('panel-download-button');
+    if (panelSave) {
+      panelSave.dataset.helpRelease = 'bpm_curve';
+      panelSave.dataset.helpEntry = 'Save panel';
+      panelSave.addEventListener('click', () => this.downloadEditableData(this.infoText.value, this.panelView, 'txt', 'text/plain;charset=utf-8'));
+    }
+    get('save-curve-button')?.addEventListener('click', () =>
+      this.downloadEditableData(JSON.stringify(this.editableCurveData(), null, 2), 'plot', 'json', 'application/json'));
+    for (const [buttonId,inputId,instrument] of [
+      ['open-curve-button','curve-file-input',true], ['panel-open-button','panel-file-input',false]
+    ]) {
+      const input = get(inputId);
+      get(buttonId)?.addEventListener('click', () => input?.click());
+      input?.addEventListener('change', () => this.openEditableFile(input, instrument));
     }
   }
 

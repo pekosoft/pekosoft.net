@@ -63,9 +63,18 @@
         <svg class="icons" role="img"><use href="/icons.svg#value" /></svg>
         <span class="button-text">Values</span>
       </button>
-      <button id="save-svg-button" class="square" title="Save curve as PNG">
-        <svg class="icons" role="img"><use href="/icons.svg#photo" /></svg>
+      <button id="open-curve-button" class="square" type="button" title="Open editable curve" data-help-entry="Open curve">
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#open" /></svg>
+        <span class="button-text">Open</span>
+      </button>
+      <button id="save-curve-button" class="square" type="button" title="Save editable curve" data-help-entry="Save curve">
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#download" /></svg>
         <span class="button-text">Save</span>
+      </button>
+      <input id="curve-file-input" type="file" accept="application/json,.json,text/plain,.txt" hidden>
+      <button id="save-svg-button" data-help-entry="Save PNG" class="square" title="Save curve as PNG">
+        <svg class="icons" role="img"><use href="/icons.svg#photo" /></svg>
+        <span class="button-text">Save PNG</span>
       </button>
       <button id="copy-svg-button" class="square" title="Copy curve as PNG">
         <svg class="icons" role="img"><use href="/icons.svg#copy" /></svg>
@@ -312,9 +321,27 @@
           <span class="button-text">Values</span>
         </button>
       </div>
-      <textarea class="info-text"></textarea>
+      <textarea class="info-text" aria-label="Editable curve or values" aria-describedby="curve-panel-status"></textarea>
+      <p id="curve-panel-status" role="status" aria-live="polite" hidden></p>
     </div>
     <div class="module-footer wrapper colored">
+      <button id="panel-open-button" class="square" type="button" title="Open curve or values text" data-help-entry="Open panel">
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#open" /></svg>
+        <span class="button-text">Open</span>
+      </button>
+      <button id="panel-download-button" class="square panel-download-button" type="button" title="Save panel text" data-help-entry="Save panel">
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#download" /></svg>
+        <span class="button-text">Save</span>
+      </button>
+      <button id="panel-apply-button" class="square grey" type="button" title="Apply edited text to the curve" data-help-entry="Apply" disabled aria-disabled="true">
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#check" /></svg>
+        <span class="button-text">Apply</span>
+      </button>
+      <button id="panel-revert-button" class="square grey" type="button" title="Discard unapplied text changes" data-help-entry="Revert text" disabled aria-disabled="true">
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#reset" /></svg>
+        <span class="button-text">Revert</span>
+      </button>
+      <input id="panel-file-input" type="file" accept="text/plain,.txt,application/json,.json" hidden>
       <button id="copy-button" class="square" title="Copy curve data">
         <svg class="icons" role="img"><use href="/icons.svg#copy" /></svg>
         <span class="button-text">Copy</span>

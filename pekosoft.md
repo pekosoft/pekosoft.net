@@ -1112,6 +1112,8 @@ Pekosoft is free and ad-free. Donations are welcome through the bitcoin-only add
 - **BPM Curve** - For creating tempo curves.
 - **Circle Of Fifths** - For exploring harmony.
 
+BPM Curve Panel Curve and Values are editable, with explicit Apply (Ctrl+Enter) and Revert (Escape). Preserve drafts during playback and redraws, validate before modifying the graph, and apply valid changes as one Undo step with local persistence. Curve lists retain exact point times, BPM and per-segment interpolation; first time is zero, last time defines Duration. Values applies editable BPM, Position, Hz, Duration and Curve fields; Beats and Points are derived and recomputed. Panel Open/Save uses editable text (Values apply to the existing curve); Instrument Open/Save uses lossless versioned JSON, with PNG Save/Copy retained separately. Imported curves open without autoplay, and unequal endpoint BPM disables existing Link ends rather than rewriting the imported curve.
+
 BPM Curve Instrument uses the shared ruler style for top time, left BPM and right Hz, with readable round tick increments and independent Rulers, Guides and Bright. Circle Of Fifths Instrument offers an angular ruler with 5-degree ticks and 30-degree labels, optional fixed radial Guides extending the chord dividers to the full Instrument edge, Bright, and an independent Animation toggle for shortest-path rotation with upright chord labels. The wheel and its ruler retain distinct settings from the Timeline.
 - **Clock** - For viewing local time and date.
 - **Drum Machine** - For making beats.

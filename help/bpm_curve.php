@@ -59,12 +59,22 @@
 </div>
 
 <div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#open"></use></svg>
+  <div class="justify"><h1>Open curve <span class="object">button</span></h1>Opens an editable BPM Curve JSON file or Curve point list. Validates the entire file before replacing the plotted curve. Undo restores the prior curve.</div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#download"></use></svg>
+  <div class="justify"><h1>Save curve <span class="object">button</span></h1>Saves editable JSON with the exact time, BPM and interpolation of every point, Duration, reference frequency and Link ends. This is separate from the PNG image.</div>
+</div>
+
+<div class="feature-row border">
   <svg class="standard-image-help">
     <use href="/icons.svg#photo"></use>
   </svg>
   <div class="justify">
-    <h1>Save <span class="object">button</span></h1>
-    Saves the curve as a PNG file.
+    <h1>Save PNG <span class="object">button</span></h1>
+    Saves the curve as a PNG image. Use Save instead for an editable curve.
   </div>
 </div>
 
@@ -450,7 +460,7 @@
   </svg>
   <div class="justify">
     <h1>Panel <span class="object">module</span></h1>
-    The Panel module shows the curve summary and the point list. Curve and Values modes are in the tabs section above the Panel text.
+    Curve and Values are editable text views. Edit either, then use Apply or Ctrl+Enter to change the plotted curve. Unapplied edits remain intact during playback and redraws. Invalid text is retained without altering the curve.
   </div>
 </div>
 
@@ -470,7 +480,7 @@
   </svg>
   <div class="justify">
     <h1>Curve <span class="object">button</span></h1>
-    Shows curve summary output in Panel.
+    Lists every point in chronological order: point number, elapsed seconds, BPM and interpolation. Edit, add or remove lines and press Apply. The first point starts at 0 seconds; the final point defines Duration (at least 1 second). BPM must be 0–280. Unequal endpoint tempos turn Link ends off instead of changing an imported value.
   </div>
 </div>
 
@@ -480,8 +490,28 @@
   </svg>
   <div class="justify">
     <h1>Values <span class="object">button</span></h1>
-    Shows point value output in Panel.
+    Shows editable BPM, Position, Hz, Duration and Curve fields. Only changed input fields are applied. BPM follows the selected point, all selected points, or the current position when no point is selected. Duration scales existing point times; Hz uses the current tempo like Controls. Beats and Points are calculated outputs and are always recomputed, not used as input.
   </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#open"></use></svg>
+  <div class="justify"><h1>Open panel <span class="object">button</span></h1>Opens Curve or Values text and applies it to the plotted curve, or opens an editable JSON curve. Curve lists replace the points; Values files apply their editable fields to the current curve. Invalid files do not replace anything.</div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#download"></use></svg>
+  <div class="justify"><h1>Save panel <span class="object">button</span></h1>Saves the current editable text view, including any unapplied edits. Use Curve mode or Instrument Save for a complete point-by-point curve.</div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#check"></use></svg>
+  <div class="justify"><h1>Apply <span class="object">button</span></h1>Validates edited Panel text, pauses playback, applies it as a single Undo step, redraws Instrument and Timeline, and saves the result locally. Ctrl+Enter also applies.</div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#reset"></use></svg>
+  <div class="justify"><h1>Revert text <span class="object">button</span></h1>Discards unapplied text and restores the current curve or values. Escape also reverts text. Undo restores changes that have already been applied.</div>
 </div>
 
 <div class="feature-row border"><svg class="standard-image-help">

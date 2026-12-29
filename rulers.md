@@ -35,6 +35,8 @@ All ruler and guide lines must use the same explicit SVG contract:
 - Follow the shared [guides text selection convention](pekosoft.md#guides-text-selection-convention). It applies to Meters and Player's separate ruler layout as well as the standard Timeline layout.
 - Keep Phasescope's `Correlation: ` label and value start anchored independently of the displayed value's width. Reserve a fixed signed-value width for the centered readout so undefined correlation (`-`) and live updates do not move the label.
 
+Tuner Timeline uses the shared corner, vertical cents ruler (-50 to +50), and elapsed-seconds ruler. Timestamp every detected measurement with the actual monotonic sampling clock plus its time origin. Preserve elapsed spacing and leave gaps unconnected. Earlier untimed history remains visible without invented time marks until a timestamped measurement is captured. Preserve signed endpoint labels and keep the +50 label below its edge rather than clipping it.
+
 Drum Machine Timeline labels its four voice lanes and shows time in seconds before the current moment, like Piano. Turning Rulers off gives the entire layout to the plot. Guides controls both the horizontal lane lines and the vertical time lines, even with the rulers hidden. Draw Drum Machine guides in the plot canvas so its bitmap exports retain the guides without the outer rulers.
 
 ## Turntable Instrument

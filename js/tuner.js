@@ -39,6 +39,7 @@ const tunerTimelineContainer = document.getElementById('timeline-container');
 const tunerSvgUtils = window.PekoSvgUtils;
 const tunerSvgTimeline = window.PekoSvgTimeline;
 let disconnectTunerTimelineResize = null;
+let tunerTimelineRulers = null;
 
 const tunerText = document.getElementById('tuner-text');
 const copyButton = document.getElementById('copy-button');
@@ -122,8 +123,9 @@ const TARGET_NOTE_DURATION_MS = 10000;
 
 const TUNER_TIMELINE_WIDTH = 4096;
 const TUNER_TIMELINE_MIN_HEIGHT = 256;
-const TIMELINE_STEP = 10;
-const TIMELINE_MAX_POINTS = Math.floor((TUNER_TIMELINE_WIDTH - 48) / TIMELINE_STEP);
+const TIMELINE_SAMPLE_MIN_MS = 120;
+const TIMELINE_MAX_POINTS = 404;
+const TIMELINE_MIN_DURATION_SECONDS = 50;
 
 function getA4Hz() {
   const savedA4 = parseFloat(localStorage.getItem('global.a4_hz'));
@@ -383,107 +385,121 @@ function updateListenButton() {
 
 function getTunerTimelineHeight() {
   if (!tunerTimelineSvg) return TUNER_TIMELINE_MIN_HEIGHT;
-  return tunerSvgTimeline?.resolveHeight?.({
-    svg: tunerTimelineSvg,
-    minHeight: TUNER_TIMELINE_MIN_HEIGHT
-  }) || TUNER_TIMELINE_MIN_HEIGHT;
+  return document.getElementById('tuner-timeline-scroll')?.clientHeight || TUNER_TIMELINE_MIN_HEIGHT;
 }
 
-function drawGuides(timelineHeight) {
-  if (!state.showGuides) return;
-  if (!tunerTimelineSvg || !tunerSvgUtils) return;
+function centsToTimelineY(cents, height) {
+  // Keep the extreme values visible, including the entire 1 px trace.
+  return Math.max(0.5, Math.min(height - 0.5, height * (50 - clamp(cents, -50, 50)) / 100));
+}
 
-  const baseLineColor = getCssVariable('--grey1');
-  const baseLabelColor = getCssVariable('--grey2');
-  const lineColor = window.PekoBrightGuides?.getTimelineGuideColor(baseLineColor) || baseLineColor;
-  const labelColor = window.PekoBrightGuides?.getTimelineGuideColor(baseLabelColor) || baseLabelColor;
+function getTimelineGeometry(entries, width, height) {
+  const timed = entries.filter(entry => Number.isFinite(entry.timestampMs)).sort((a, b) => a.timestampMs - b.timestampMs);
+  // Earlier versions stored only cents. Keep that history visible until a
+  // timestamped measurement arrives; do not label an invented time scale.
+  const legacy = !timed.length && entries.length > 0;
+  const samples = legacy ? entries : timed;
+  const origin = timed[0]?.timestampMs ?? 0;
+  const elapsedSeconds = ((timed.at(-1)?.timestampMs ?? origin) - origin) / 1000;
+  const minDuration = TIMELINE_MIN_DURATION_SECONDS;
+  const duration = Math.max(minDuration, Math.ceil(elapsedSeconds / 5) * 5);
+  const stepSize = 10 ** Math.floor(Math.log10(Math.max(1, duration / 50)));
+  const step = [stepSize, 2 * stepSize, 5 * stepSize, 10 * stepSize]
+    .find(value => duration / value <= 50) ?? 1;
+  const timeTicks = [];
+  if (!legacy) {
+    for (let second = 0; second <= duration; second += step) {
+      const end = second === duration;
+      timeTicks.push({
+        position: second === 0 ? 0.01 : width * second / duration,
+        label: second + 's',
+        labelPosition: end ? 'before' : 'after',
+        drawLine: second !== 0 && !end
+      });
+    }
+  }
+  const centsTicks = [50, 25, 0, -25, -50].map(cents => ({
+    position: height * (50 - cents) / 100,
+    label: cents > 0 ? '+' + cents : String(cents),
+    labelPosition: cents === 50 ? 'below' : 'above',
+    drawLine: cents !== 50 && cents !== -50
+  }));
+  const points = samples.map((entry, index) => ({
+    x: Math.max(0.5, Math.min(width - 0.5, legacy
+      ? width * index / TIMELINE_MAX_POINTS
+      : width * (entry.timestampMs - origin) / (duration * 1000))),
+    y: centsToTimelineY(entry.cents, height),
+    // A gap should not look like continuous pitch measurement.
+    move: index === 0 || (!legacy && entry.timestampMs - samples[index - 1].timestampMs > 1000)
+  }));
+  return { timeTicks, centsTicks, points, legacy };
+}
+
+function redrawTimeline() {
+  if (!tunerTimelineSvg || !tunerSvgUtils || !tunerSvgTimeline) return;
+  const height = getTunerTimelineHeight();
+  const width = TUNER_TIMELINE_WIDTH;
+  const bright = window.PekoBrightGuides?.getTimelineBright() ?? false;
+  const color = getCssVariable(bright ? '--white' : '--grey1');
+  const rulersVisible = tunerTimelineRulers?.getVisible();
+  const {timeTicks, centsTicks, points, legacy} = getTimelineGeometry(state.timeline, width, height);
+  tunerSvgTimeline.setViewBox({ svg: tunerTimelineSvg, width, height });
+  tunerTimelineSvg.replaceChildren();
+  tunerTimelineRulers?.render({
+    width, height, color, bright, cornerTitle: 'Cents',
+    drawVertical: (svg, dimensions) => tunerSvgTimeline.drawVerticalRuler(svg, {
+      ...dimensions, color, ticks: centsTicks
+    }),
+    drawHorizontal: (svg, dimensions) => tunerSvgTimeline.drawHorizontalRuler(svg, {
+      ...dimensions, color, ticks: timeTicks
+    })
+  });
+
   const guidesLayer = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   guidesLayer.setAttribute('class', 'tuner-timeline-guides');
   tunerTimelineSvg.appendChild(guidesLayer);
 
-  if (window.PekoBrightGuides?.getTimelineBright()) {
-    [[0.5, 0.5, TUNER_TIMELINE_WIDTH - 0.5, 0.5], [TUNER_TIMELINE_WIDTH - 0.5, 0.5, TUNER_TIMELINE_WIDTH - 0.5, timelineHeight - 0.5], [TUNER_TIMELINE_WIDTH - 0.5, timelineHeight - 0.5, 0.5, timelineHeight - 0.5], [0.5, timelineHeight - 0.5, 0.5, 0.5]].forEach(([x1, y1, x2, y2]) => {
-      guidesLayer.appendChild(tunerSvgUtils.createLine({ x1, y1, x2, y2, color: lineColor }));
+  if (state.showGuides) {
+    tunerSvgTimeline.drawTickExtensions(guidesLayer, {
+      width, height, color, horizontal: timeTicks, vertical: centsTicks
     });
   }
-
-  const lines = [
-    { cents: -50, label: '-50' },
-    { cents: -25, label: '-25' },
-    { cents: 0, label: '0' },
-    { cents: 25, label: '+25' },
-    { cents: 50, label: '+50' }
-  ];
-
-  lines.forEach((line) => {
-    const y = centsToTimelineY(line.cents, timelineHeight);
-    guidesLayer.appendChild(tunerSvgUtils.createLine({
-      x1: 0,
-      y1: y,
-      x2: TUNER_TIMELINE_WIDTH,
-      y2: y,
-      color: lineColor
-    }));
-    guidesLayer.appendChild(tunerSvgUtils.createText({
-      x: 44,
-      y: y - 4,
-      text: line.label,
-      color: labelColor,
-      size: 12,
-      anchor: 'end'
-    }));
-  });
-}
-
-function centsToTimelineY(cents, timelineHeight) {
-  const clamped = clamp(cents, -50, 50);
-  const ratio = (clamped + 50) / 100;
-  return timelineHeight - Math.round(ratio * timelineHeight);
-}
-
-function redrawTimeline() {
-  if (!tunerTimelineSvg || !tunerSvgUtils) return;
-  const timelineHeight = getTunerTimelineHeight();
-  tunerSvgTimeline?.setViewBox?.({
-    svg: tunerTimelineSvg,
-    width: TUNER_TIMELINE_WIDTH,
-    height: timelineHeight
-  });
-  tunerTimelineSvg.innerHTML = '';
-
-  drawGuides(timelineHeight);
-
-  if (state.timeline.length < 1) {
-    return;
+  if (bright) {
+    const inset = tunerSvgTimeline.getGuideStrokeWidth() / 2;
+    const left = inset, top = inset, right = width - inset, bottom = height - inset;
+    const edges = [[right, top, right, bottom], [left, bottom, right, bottom]];
+    if (!rulersVisible) edges.push([left, top, right, top], [left, top, left, bottom]);
+    edges.forEach(([x1, y1, x2, y2]) => guidesLayer.appendChild(tunerSvgUtils.createLine({
+      x1, y1, x2, y2, color, snap: false, width: inset * 2
+    })));
   }
-
-  const points = [];
-
-  for (let i = 0; i < state.timeline.length; i++) {
-    const entry = state.timeline[i];
-    const x = 48 + i * TIMELINE_STEP;
-    const y = centsToTimelineY(entry.cents, timelineHeight);
-    points.push(`${Math.round(x)} ${Math.round(y)}`);
+  if (legacy && rulersVisible) {
+    const ruler = document.getElementById('tuner-timeline-horizontal-ruler');
+    ruler?.appendChild(tunerSvgUtils.createText({
+      x: 8, y: 16, text: 'Untimed history', color, size: 12, anchor: 'start'
+    }));
   }
-
+  if (!points.length) return;
+  // Give isolated measurements a visible short trace, without bridging gaps.
+  const d = points.map((point, index) => {
+    const pair = point.x.toFixed(2) + ' ' + point.y.toFixed(2);
+    const isolated = point.move && (!points[index + 1] || points[index + 1].move);
+    return isolated ? 'M ' + pair + ' l 1 0' : (point.move ? 'M ' : 'L ') + pair;
+  }).join(' ');
   tunerTimelineSvg.appendChild(tunerSvgUtils.createPath({
-    d: `M ${points.join(' L ')}`,
-    stroke: getCssVariable('--color1'),
-    fill: 'none',
-    width: 1
+    d, stroke: getCssVariable('--color1'), fill: 'none', width: 1
   }));
 }
 
 function addTimelinePoint(cents, nowMs) {
-  if (!Number.isFinite(cents)) return;
-  if (nowMs - state.lastTimelineTs < 120) return;
+  if (!Number.isFinite(cents) || !Number.isFinite(nowMs)) return;
+  if (state.lastTimelineTs && nowMs - state.lastTimelineTs < TIMELINE_SAMPLE_MIN_MS) return;
   state.lastTimelineTs = nowMs;
-
-  state.timeline.push({ cents: clamp(cents, -50, 50) });
-  if (state.timeline.length > TIMELINE_MAX_POINTS) {
-    state.timeline.shift();
-  }
-
+  // Combine the monotonic sampling clock with its time origin so timing
+  // survives reloads and does not depend on the detection cadence.
+  const timestampMs = performance.timeOrigin + nowMs;
+  state.timeline.push({ cents: clamp(cents, -50, 50), timestampMs });
+  if (state.timeline.length > TIMELINE_MAX_POINTS) state.timeline.shift();
   redrawTimeline();
 }
 
@@ -508,6 +524,7 @@ function logDetection(nowMs) {
   const ss = String(now.getSeconds()).padStart(2, '0');
   const mmm = String(now.getMilliseconds()).padStart(3, '0');
 
+  localStorage.setItem(STORAGE.timeline, JSON.stringify(state.timeline));
   appendPanelLine(`[${hh}:${mm}:${ss}.${mmm}] Note: ${state.detectedNote} | HZ: ${formatHz(state.smoothedHz)} | Target: ${state.targetNote} | Cents: ${formatCents(state.cents)}`);
 }
 
@@ -789,6 +806,7 @@ function stopListening() {
   state.listening = false;
   updateListenButton();
   cleanupMicGraph();
+  localStorage.setItem(STORAGE.timeline, JSON.stringify(state.timeline));
   setStatus('Mic off');
 }
 
@@ -968,7 +986,10 @@ function loadSettings() {
         state.timeline = timelineData
           .filter((entry) => entry && Number.isFinite(entry.cents))
           .slice(-TIMELINE_MAX_POINTS)
-          .map((entry) => ({ cents: clamp(entry.cents, -50, 50) }));
+          .map((entry) => ({
+            cents: clamp(entry.cents, -50, 50),
+            ...(Number.isFinite(entry.timestampMs) ? { timestampMs: entry.timestampMs } : {})
+          }));
       }
     } catch (error) {
       state.timeline = [];
@@ -1034,6 +1055,8 @@ function resetAll() {
   state.showGuides = localStorage.getItem('global.guides') !== 'false';
   state.timeline = [];
   state.lastTimelineTs = 0;
+  localStorage.removeItem('tuner.rulers');
+  tunerTimelineRulers?.setVisible(window.PekoRulers?.getGlobal?.() ?? true, false);
   state.lastPanelTs = 0;
 
   chromaticOctaveInput.value = '4';
@@ -1186,6 +1209,12 @@ bindHoldAction(volumeDecreaseButton, () => {
   saveSettings();
 });
 
+window.addEventListener('pekosoft:guides-global-change', event => {
+  state.showGuides = Boolean(event.detail?.enabled);
+  updateGuidesButton();
+  redrawTimeline();
+});
+
 guidesButton.addEventListener('click', () => {
   state.showGuides = !state.showGuides;
   updateGuidesButton();
@@ -1214,6 +1243,16 @@ window.addEventListener('beforeunload', () => {
   }
 });
 
+tunerTimelineRulers = tunerSvgTimeline?.createRulerLayout?.({
+  container: tunerTimelineContainer,
+  scrollElement: document.getElementById('tuner-timeline-scroll'),
+  cornerRuler: document.getElementById('tuner-timeline-ruler-corner'),
+  verticalRuler: document.getElementById('tuner-timeline-vertical-ruler'),
+  horizontalRuler: document.getElementById('tuner-timeline-horizontal-ruler'),
+  button: document.getElementById('rulers-button'),
+  storageKey: 'tuner.rulers',
+  onVisibilityChange: redrawTimeline
+});
 loadSettings();
 
 window.addEventListener('pekosoft:global-defaults-change', (event) => {

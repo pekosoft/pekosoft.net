@@ -197,8 +197,13 @@
 
   <div id="timeline-container" class="container">
     <div class="module-body canvas-container border">
-      <div class="timeline-scroll scrollable">
-        <svg id="tuner-timeline-svg" class="timeline-svg" viewBox="0 0 4096 256" preserveAspectRatio="none" role="img" aria-label="Tuner timeline"></svg>
+      <div class="timeline-ruler-layout">
+        <div class="timeline-ruler-corner" aria-hidden="true"><svg id="tuner-timeline-ruler-corner" preserveAspectRatio="none"></svg></div>
+        <div class="timeline-horizontal-ruler" aria-hidden="true"><svg id="tuner-timeline-horizontal-ruler" preserveAspectRatio="none"></svg></div>
+        <div class="timeline-vertical-ruler" aria-hidden="true"><svg id="tuner-timeline-vertical-ruler" preserveAspectRatio="none"></svg></div>
+        <div class="timeline-scroll scrollable" id="tuner-timeline-scroll">
+          <svg id="tuner-timeline-svg" class="timeline-svg" viewBox="0 0 4096 256" preserveAspectRatio="none" role="img" aria-label="Tuner timeline"></svg>
+        </div>
       </div>
     </div>
     <div class="module-footer wrapper colored">
@@ -208,7 +213,11 @@
         </svg>
         <span class="button-text">Guides</span>
       </button>
-      <button id="timeline-bright-button" data-shared-timeline-bright class="square" title="Toggle brightness">
+      <button id="rulers-button" class="square" type="button" title="Toggle rulers" aria-pressed="true" data-help-entry="Timeline rulers">
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#ruler" /></svg>
+        <span class="button-text">Rulers</span>
+      </button>
+      <button id="timeline-bright-button" data-shared-timeline-bright data-help-entry="Timeline bright" class="square" title="Toggle brightness">
         <svg class="icons">
           <use href="/icons.svg#sun" />
         </svg>

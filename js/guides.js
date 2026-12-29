@@ -55,7 +55,8 @@
     "player.rulers",
     "tap_pad.rulers",
     "turntable.rulers",
-    "turntable.instrument_rulers"
+    "turntable.instrument_rulers",
+    "tuner.rulers"
   ];
   const nestedStateFields = {
     "bpm_calculator.state": ["showGuides"],

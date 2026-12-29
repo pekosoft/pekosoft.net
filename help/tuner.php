@@ -204,7 +204,7 @@
   </svg>
   <div class="justify">
     <h1>Timeline <span class="object">module</span></h1>
-    Displays cents deviation history over time. Helps visualize drift around target pitch.
+    Displays cents deviation history over elapsed seconds, based on actual detection timestamps. Gaps without a detected note are not connected. Older saved history without timestamps is labeled Untimed history until new measurements arrive.
   </div>
 </div>
 
@@ -214,8 +214,18 @@
   </svg>
   <div class="justify">
     <h1>Guides <span class="object">button</span></h1>
-    Toggles timeline reference lines at cents values (-50, -25, 0, +25, +50). This local button overrides the Settings Guides option for Timeline only. <span class="default">Default: on.</span>
+    Toggles the reference lines at elapsed-time and cents ruler marks. This local button overrides the Settings Guides option for Timeline only. <span class="default">Default: on.</span>
   </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#ruler"></use></svg>
+  <div class="justify"><h1>Timeline rulers <span class="object">button</span></h1>Shows or hides the left cents ruler and top elapsed-time ruler. Rulers stay visible independently of Guides. Hiding them gives the plot the entire area.</div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#sun"></use></svg>
+  <div class="justify"><h1>Timeline bright <span class="object">button</span></h1>Increases the contrast of Timeline rulers and guide lines without changing the measurement data.</div>
 </div>
 
 <div class="feature-row module">

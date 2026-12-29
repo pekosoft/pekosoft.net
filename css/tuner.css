@@ -98,7 +98,8 @@
   color: var(--white);
 }
 
-#timeline-container.module-maximized #tuner-timeline-svg {
+#tuner-timeline-svg {
+  min-height: 0;
   height: 100%;
 }
 

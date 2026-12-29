@@ -106,7 +106,7 @@ applyBlinkButtonUI();
 applyBrightButtonUI();
 applyTapPlaybackButtonUI();
 applySetDefaultBpmButtonUI();
-if (btnGuides) btnGuides.classList.toggle('button-on', showGuides);
+applyGuidesButtonUI();
 if (volumeSlider) volumeSlider.value = String(soundVolume);
 globalThis.syncLinkedRangeField?.(volumeSlider);
 
@@ -215,10 +215,16 @@ if (followButton) {
   makeKeyboardActivatable(followButton, () => followButton.click());
 }
 
+function applyGuidesButtonUI() {
+  if (!btnGuides) return;
+  btnGuides.classList.toggle('button-on', showGuides);
+  btnGuides.setAttribute('aria-pressed', String(showGuides));
+}
+
 if (btnGuides) {
   btnGuides.addEventListener("click", () => {
     showGuides = !showGuides;
-    btnGuides.classList.toggle('button-on', showGuides);
+    applyGuidesButtonUI();
     localStorage.setItem('tap_pad.show_guides', showGuides);
     redrawTimeline();
   });
@@ -356,7 +362,7 @@ document.getElementById("reset-button").addEventListener("click", () => {
   showTargetLine = TARGET_LINE_DEFAULT_ENABLED;
   showTimelinePlayhead = true;
   followTimeline = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  showGuides = localStorage.getItem('global.guides') !== 'false';
+  showGuides = window.PekoGuides?.getGlobal?.() ?? (localStorage.getItem('global.guides') !== 'false');
   hapticMode = false;
   blinkMode = false;
   isSoundOn = true;
@@ -379,11 +385,12 @@ document.getElementById("reset-button").addEventListener("click", () => {
   applyLineButtonsUI();
   timelineFollow?.setEnabled(followTimeline);
   timelineFollow?.reset();
-  tapTimelineRulers?.setVisible(true, false);
+  tapTimelineRulers?.setVisible(window.PekoRulers?.getGlobal?.() ?? (localStorage.getItem('global.rulers') !== 'false'), false);
   applyTimelineControlButtons();
   applyBlinkButtonUI();
   applyBrightButtonUI();
-  btnGuides.classList.remove('button-on');
+  applyGuidesButtonUI();
+  window.PekoGuides?.syncPageRegistry?.();
   btnHaptic.classList.remove('button-on');
   applySoundButtonUI();
   if (volumeSlider) volumeSlider.value = String(soundVolume);

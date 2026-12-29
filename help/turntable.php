@@ -294,7 +294,7 @@
   </svg>
   <div class="justify">
     <h1>Reset <span class="object">button</span></h1>
-    Resets session data and tool-specific settings without changing Settings preferences.
+    Resets session data and tool-specific settings without changing Settings preferences. Restores the global default RPM and Rulers setting; leaves the platter stopped.
   </div>
 </div>
 

@@ -298,7 +298,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#guides" /></svg>
   <div class="justify">
     <h1>Guides <span class="object">button</span></h1>
-    Toggles channel reference guides in Timeline.
+    Toggles channel reference guides in Timeline. Video Player saves this choice independently of Audio Player and Meters, until changed locally or overridden by Settings Guides.
   </div>
 </div>
 
@@ -306,7 +306,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#ruler" /></svg>
   <div class="justify">
     <h1>Rulers <span class="object">button</span></h1>
-    Toggles the time, beats and dB rulers in Timeline.
+    Toggles the time, beats and dB rulers in Timeline. Video Player saves this choice independently of Audio Player and Meters, until changed locally or overridden by Settings Rulers.
   </div>
 </div>
 

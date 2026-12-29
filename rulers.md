@@ -68,7 +68,7 @@ Audio Player and Video Player share a passive Timeline overlay styled like Meter
 ## State Model
 
 - Settings `Rulers` is the global default (`global.rulers`). Changing it clears per-tool ruler overrides and broadcasts `pekosoft:rulers-global-change`.
-- A local Rulers toggle creates a per-tool override.
+- A local Rulers toggle creates a per-tool override. Tap Pad and BPM Calculator Reset remove their Rulers override, apply the live global Rulers default and synchronize Guides with the live global default, including their button and persisted state. Reference-line controls keep their own reset defaults.
 - Timeline Bright is independent of Rulers. With rulers visible, the Bright frame spans the composed ruler-plus-plot layout. With rulers hidden, it spans the plot.
 - Playhead and Follow remain independent persistent controls.
 

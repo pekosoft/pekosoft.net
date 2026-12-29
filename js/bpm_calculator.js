@@ -51,7 +51,6 @@ const svgUtils = window.PekoSvgUtils;
 const timelineUtils = window.PekoSvgTimeline;
 const BPM_TIMELINE_WIDTH = 4096;
 const BPM_MIN_TIMELINE_HEIGHT = 256;
-const globalGuidesDefault = localStorage.getItem('global.guides') !== 'false';
 const reducedMotionDefault = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let disconnectTimelineResize = null;
 let timelineFollow = null;
@@ -210,7 +209,7 @@ function createDefaultState() {
     isSoundOn: true,
     isLoopOn: false,
     showPlayhead: true,
-    showGuides: globalGuidesDefault,
+    showGuides: window.PekoGuides?.getGlobal?.() ?? (localStorage.getItem('global.guides') !== 'false'),
     followTimeline: !reducedMotionDefault,
     soundVolume: 100,
     toneType: 'sine',
@@ -1289,6 +1288,8 @@ resetButton.addEventListener('click', () => {
   state = createDefaultState();
   timelineFollow?.setEnabled(state.followTimeline);
   timelineFollow?.reset();
+  localStorage.removeItem('bpm_calculator.rulers');
+  bpmTimelineRulers?.setVisible(window.PekoRulers?.getGlobal?.() ?? (localStorage.getItem('global.rulers') !== 'false'), false);
 
   if (volumeSlider) {
     volumeSlider.value = String(state.soundVolume);
@@ -1311,6 +1312,7 @@ resetButton.addEventListener('click', () => {
   updateLoopButton();
   updatePlayheadButton();
   updateGuidesButton();
+  window.PekoGuides?.syncPageRegistry?.();
   updateFollowButton();
   localStorage.removeItem('meters.bpm_calculator.meter');
   localStorage.removeItem('meters.bpm_calculator.speed');
@@ -2014,6 +2016,7 @@ function updatePlayheadButton() {
 function updateGuidesButton() {
   if (guidesButton) {
     guidesButton.classList.toggle('button-on', state.showGuides);
+    guidesButton.setAttribute('aria-pressed', String(state.showGuides));
   }
 }
 

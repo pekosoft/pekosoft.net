@@ -209,7 +209,7 @@
   </svg>
   <div class="justify">
     <h1>Reset <span class="object">button</span></h1>
-    Resets session data and tool-specific settings. Clears preview Rulers, Bright, Grid and Radius overrides. Rulers and Bright then follow Settings.
+    Resets session data and tool-specific settings. Restores the preview Grid size to 16 px and clears preview Rulers, Bright, Grid and Radius overrides. Rulers and Bright then follow Settings.
   </div>
 </div>
 

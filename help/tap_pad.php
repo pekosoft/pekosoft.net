@@ -122,7 +122,7 @@
   </svg>
   <div class="justify">
     <h1>Reset <span class="object">button</span></h1>
-    Resets session data and tool-specific settings without changing Settings preferences.
+    Resets session data and tool-specific settings without changing Settings preferences. Timeline Guides and Rulers return to the current global Settings defaults; Current, Average and Target retain their own reset defaults.
   </div>
 </div>
 

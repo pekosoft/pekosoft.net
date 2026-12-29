@@ -210,7 +210,7 @@
   </svg>
   <div class="justify">
     <h1>Reset <span class="object">button</span></h1>
-    Resets session data, tool-specific settings and table column widths.
+    Resets session data, tool-specific settings and table column widths. Timeline Guides and Rulers return to the current global Settings defaults.
   </div>
 </div>
 

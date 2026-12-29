@@ -768,6 +768,11 @@ function clearButtonHighlight() {
   );
 }
 
+function getGlobalRPM() {
+  const rpm = parseFloat(localStorage.getItem('global.default_rpm'));
+  return Number.isFinite(rpm) && rpm >= minRPM && rpm <= maxRPM ? rpm : null;
+}
+
 function getSpeedButtonForRPM(rpm) {
   if (!Number.isFinite(rpm)) return null;
   return speedButtons.find(btn => Math.abs(parseFloat(btn.dataset.rpm) - rpm) < 0.01) || null;
@@ -1224,13 +1229,13 @@ resetButton.addEventListener('click', () => {
     volumeSlider.value = String(soundVolume);
     globalThis.syncLinkedRangeField?.(volumeSlider);
   }
-  targetSpeed = 33.333;
+  targetSpeed = getGlobalRPM() ?? 33.333;
   updateStateFromRPM(targetSpeed);
   currentSpeed = 0;
   updateActualSpeed(0);
   freezePlatter();
   setPlatterAngle(0);
-  currentSpeedButton = btn33;
+  currentSpeedButton = getSpeedButtonForRPM(targetSpeed);
   updateButtonHighlight();
 
   applyRecordSize(12);
@@ -1284,7 +1289,7 @@ resetButton.addEventListener('click', () => {
     'turntable.label_s',
     'turntable.label_l'
   ].forEach(key => localStorage.removeItem(key));
-  turntableTimelineRulers?.setVisible(true, false);
+  turntableTimelineRulers?.setVisible(window.PekoRulers.getGlobal(), false);
   localStorage.setItem('turntable.instrument_guides', 'false');
   setTurntableBody(false, false);
   updateInstrumentGuides();
@@ -1680,8 +1685,8 @@ function loadSettings() {
   const savedTimelinePlayhead = localStorage.getItem('turntable.timeline_playhead');
   const savedTimelineFollow = localStorage.getItem('turntable.timeline_follow');
 
-  const globalRPM = parseFloat(localStorage.getItem('global.default_rpm'));
-  const hasGlobalRPM = !isNaN(globalRPM);
+  const globalRPM = getGlobalRPM();
+  const hasGlobalRPM = globalRPM !== null;
   let appliedRPM = null;
   if (hasGlobalRPM) {
     targetSpeed = globalRPM;

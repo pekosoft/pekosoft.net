@@ -1746,6 +1746,7 @@ resetButton.addEventListener("click", () => {
   setPlaySpeed(defaultPlaySpeed);
   setPlayDirection(1);
   syncSpeedKnobAngle();
+  setPreviewGridSize(defaultGridSize);
   [previewRulersStorageKey, previewGridStorageKey, previewRadiusStorageKey, "icons.preview_bright"].forEach(key => localStorage.removeItem(key));
   applyPreviewToggles();
   if (searchField) {

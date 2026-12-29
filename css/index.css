@@ -3451,6 +3451,8 @@ body.module-order-dragging .module-maximized .module-header {
 }
 
 .module-more-close {
+  box-sizing: border-box;
+  height: 48px;
   order: 99;
   flex: 0 0 auto;
   display: flex;

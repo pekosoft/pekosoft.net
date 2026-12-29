@@ -261,3 +261,22 @@ test('embedded ruler bands can omit axes while retaining ticks and labels', () =
   assert.equal(verticalRuler.children.filter(n => n.name === 'line').length, 1);
   assert.equal(verticalLines(verticalRuler).length, 0);
 });
+
+test('centered categorical labels and short ticks retain the shared 12px ruler typography', () => {
+  const { horizontalRuler, timelineUtils } = createRulers();
+  const options = {
+    width: 120, height: 24, sideBorders: true, drawAxis: false, color: '#fff',
+    ticks: [20, 40, 60, 80, 100].map(position => ({ position })),
+    labels: [{ position: 30, label: '44.1', priority: 2 }, { position: 50, label: '48' }, { position: 90, label: '96' }],
+    tickLength: 6, labelBaseline: 14
+  };
+  timelineUtils.drawHorizontalRuler(horizontalRuler, options);
+  const ticks = horizontalRuler.children.filter(n => n.name === 'line');
+  const labels = horizontalRuler.children.filter(n => n.name === 'text');
+  assert.equal(ticks.length, 5);
+  assert.ok(ticks.every(n => Number(n.attributes.y1) - Number(n.attributes.y2) === 6));
+  assert.ok(labels.some(n => n.textContent === '44.1' && Number(n.attributes.x) === 30));
+  assert.ok(labels.every(n => n.attributes['font-size'] === '12' && n.attributes['text-anchor'] === 'middle'));
+  timelineUtils.drawHorizontalRuler(horizontalRuler, { ...options, axisPosition: 'top', labelBaseline: 19 });
+  assert.ok(horizontalRuler.children.filter(n => n.name === 'line').every(n => Number(n.attributes.y2) - Number(n.attributes.y1) === 6));
+});

@@ -34,11 +34,6 @@
   --instrument-reference-color: var(--white);
 }
 
-.grid-label {
-  fill: var(--instrument-reference-color);
-  font-size: var(--font-size);
-}
-
 .hover-cell {
   fill: var(--grey1);
   pointer-events: none;

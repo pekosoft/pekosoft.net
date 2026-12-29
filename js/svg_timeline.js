@@ -362,8 +362,8 @@
 
   function drawHorizontalRuler(svg, options) {
     if (!svg) return;
-    const { width, height, ticks = [], color, bright = false, axisPosition = 'bottom', sideBorders = false, leftBorder = true,
-      labelBaseline, drawAxis = true } = options || {};
+    const { width, height, ticks = [], labels = [], color, bright = false, axisPosition = 'bottom', sideBorders = false, leftBorder = true,
+      labelBaseline, drawAxis = true, tickLength = height } = options || {};
     const inset = sideBorders ? 0.5 : 0;
     const axisAtTop = axisPosition === 'top';
     const axisY = axisAtTop ? inset : Math.max(0, height - inset);
@@ -391,8 +391,8 @@
     }));
 
     const candidates = [];
-    const tickPositions = ticks.filter(tick => tick.position > 0 && tick.drawLine !== false)
-      .map(tick => horizontalTickX(tick.position, width));
+    const tickPositions = tickLength > 8 ? ticks.filter(tick => tick.position > 0 && tick.drawLine !== false)
+      .map(tick => horizontalTickX(tick.position, width)) : [];
     const drawnTicks = new Set();
     ticks.forEach(({ position, label, labelPosition = 'after', drawLine = true }) => {
       if (Number(position) <= 0) return;
@@ -403,7 +403,7 @@
           x1: x,
           y1: axisY,
           x2: x,
-          y2: axisAtTop ? height : 0,
+          y2: axisAtTop ? Math.min(height, axisY + tickLength) : Math.max(0, axisY - tickLength),
           stroke: color
         }));
       }
@@ -427,6 +427,16 @@
           'text-anchor': useBefore ? 'end' : 'start'
         }, label)
       });
+    });
+    labels.forEach(({ position, label, priority = 1 }) => {
+      if (label === undefined || label === null || label === '') return;
+      const half = measureRulerText(label) / 2;
+      const start = position - half, end = position + half;
+      if (!rulerSpanFits(start, end, 0, width, tickPositions)) return;
+      candidates.push({ start, end, priority, element: createRulerElement('text', {
+        x: position, y: labelBaseline === undefined ? (axisAtTop ? 12 : Math.max(10, height - 5)) : labelBaseline,
+        fill: color, 'font-size': 12, 'font-family': 'Arial, sans-serif', 'text-anchor': 'middle'
+      }, label) });
     });
     appendFittedRulerLabels(svg, candidates, 0, width, 4);
   }

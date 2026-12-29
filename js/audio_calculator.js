@@ -79,8 +79,7 @@ window.addEventListener('DOMContentLoaded', () => {
   let panelView = DEFAULT_PANEL_VIEW;
   let instrumentGuidesLayer = null;
   let instrumentRulersLayer = null;
-  let sampleRateRulerLabels = [];
-  let bitDepthRulerLabels = [];
+  let instrumentBrightFrame = null;
   let resizeObserver = null;
   const svgUtils = window.PekoSvgUtils;
   const timelineUtils = window.PekoSvgTimeline;
@@ -770,26 +769,59 @@ window.addEventListener('DOMContentLoaded', () => {
     instrumentGuidesLayer?.setAttribute('display', guides ? 'inline' : 'none');
     instrumentRulersLayer?.setAttribute('display', rulers ? 'inline' : 'none');
     refs.grid.classList.toggle('grid-bright', bright);
-    if (rulers) fitSampleRateRulers();
+    instrumentBrightFrame?.setAttribute('display', bright ? 'inline' : 'none');
+    if (rulers) renderInstrumentRulers();
   }
 
-  function fitSampleRateRulers() {
+  function renderInstrumentRulers() {
     if (!geometry || instrumentRulersLayer?.getAttribute('display') !== 'inline') return;
-    function fitPairs(pairs, vertical, selected, limit) {
-      const candidates = pairs.map((pair, index) => {
-        const boxes = pair.map(label => label.getBBox());
-        return {
-          pair, priority: index === selected ? 1 : 0,
-          start: Math.min(...boxes.map(box => vertical ? box.y : box.x)),
-          end: Math.max(...boxes.map(box => vertical ? box.y + box.height : box.x + box.width))
-        };
-      });
-      const visible = timelineUtils.selectRulerLabels(candidates, 0, limit, 4);
-      candidates.forEach(candidate => candidate.pair.forEach(label =>
-        label.setAttribute('visibility', visible.has(candidate) ? 'visible' : 'hidden')));
-    }
-    fitPairs(sampleRateRulerLabels, false, config.sampleRates.indexOf(Number(refs.sampleRate.value)), geometry.viewportWidth);
-    fitPairs(bitDepthRulerLabels, true, config.bitDepths.indexOf(Number(refs.bitDepth.value)), geometry.viewportHeight);
+    const { viewportWidth: w, viewportHeight: h, marginX: x, marginY: y,
+      innerWidth: width, innerHeight: height, cellWidth, cellHeight } = geometry;
+    const color = 'var(--instrument-reference-color)';
+    instrumentRulersLayer.replaceChildren();
+    const band = (left, top, bandWidth, bandHeight, axis) => {
+      const svg = createSvgNode('svg', { x: left, y: top, width: bandWidth, height: bandHeight,
+        viewBox: `0 0 ${bandWidth} ${bandHeight}`, preserveAspectRatio: 'none', 'data-quality-axis': axis, 'aria-hidden': 'true' });
+      instrumentRulersLayer.appendChild(svg);
+      return svg;
+    };
+    const cols = config.sampleRates.map((_, index) => ({ position: index * cellWidth, drawLine: index > 0 })).slice(1);
+    const rows = config.bitDepths.map((_, index) => ({ position: index * cellHeight, drawLine: index > 0 })).slice(1);
+    const selected = Number(refs.sampleRate.value);
+    const rateLabels = config.sampleRates.map((rate, index) => ({
+      position: (index + 0.5) * cellWidth, label: formatSampleRate(rate), priority: rate === selected ? 2 : 1
+    }));
+    const nyquistLabels = config.sampleRates.map((rate, index) => ({
+      position: (index + 0.5) * cellWidth, label: formatSampleRate(rate / 2), priority: rate === selected ? 2 : 1
+    }));
+    const bitLabels = config.bitDepths.map((depth, index) => ({
+      position: height - (index + 0.5) * cellHeight, label: String(depth)
+    }));
+    const rangeLabels = config.bitDepths.map((depth, index) => ({
+      position: height - (index + 0.5) * cellHeight, label: (20 * Math.log10(2 ** depth)).toFixed(0)
+    }));
+    const common = { color, sideBorders: true, drawAxis: false };
+    // When columns become narrow, short ticks keep the 12px label band clear.
+    // The shared label fitter then thins the centered values instead of shrinking text.
+    const shortTicks = cellWidth < 38;
+    const horizontal = { ...common, width, height: y, ticks: cols, tickLength: shortTicks ? 6 : y };
+    timelineUtils.drawHorizontalRuler(band(x, 0, width, y, 'nyquist'),
+      { ...horizontal, labels: nyquistLabels, labelBaseline: shortTicks ? y - 10 : undefined });
+    timelineUtils.drawHorizontalRuler(band(x, h - y, width, y, 'sample-rate'),
+      { ...horizontal, labels: rateLabels, axisPosition: 'top', labelBaseline: shortTicks ? y - 5 : undefined });
+    const vertical = { ...common, width: x, height, ticks: rows };
+    timelineUtils.drawVerticalRuler(band(0, y, x, height, 'bit-depth'), { ...vertical, labels: bitLabels });
+    timelineUtils.drawVerticalRuler(band(w - x, y, x, height, 'dynamic-range'), { ...vertical, labels: rangeLabels, axisPosition: 'left' });
+
+    // One uninterrupted frame for all four bands and four corners.
+    const lineWidth = 1 / (window.devicePixelRatio || 1);
+    const line = (x1, y1, x2, y2) => instrumentRulersLayer.appendChild(svgUtils.createLine({
+      x1, y1, x2, y2, color, width: lineWidth, snap: false
+    }));
+    line(x - 0.5, 0, x - 0.5, h);
+    line(w - x + 0.5, 0, w - x + 0.5, h);
+    line(0, y - 0.5, w, y - 0.5);
+    line(0, h - y + 0.5, w, h - y + 0.5);
   }
 
   function setCellRect(rect, sampleRateIndex, bitDepthIndex) {
@@ -869,17 +901,15 @@ window.addEventListener('DOMContentLoaded', () => {
     const viewportWidth = Math.round(refs.grid.clientWidth || FALLBACK_VIEWPORT_WIDTH);
     const viewportHeight = Math.round(refs.grid.clientHeight || FALLBACK_VIEWPORT_HEIGHT);
     const rulers = getInstrumentDisplay(instrumentDisplay[2]);
-    const fontSize = parseFloat(getComputedStyle(refs.grid).getPropertyValue('--font-size')) || 20;
-    // Reserve room for the three-digit dynamic-range labels even on phones.
-    const marginX = rulers ? Math.min(96, Math.max(44, Math.round(viewportWidth * 0.07), Math.ceil(fontSize * 1.8) + 18)) : 0.5;
-    const marginY = rulers ? Math.min(72, Math.max(34, Math.round(viewportHeight * 0.14))) : 0.5;
+    const marginX = rulers ? Math.min(48, Math.max(0, (viewportWidth - 32) / 2)) : 0;
+    const marginY = rulers ? Math.min(24, Math.max(0, (viewportHeight - 16) / 2)) : 0;
     const innerWidth = viewportWidth - (2 * marginX);
     const innerHeight = viewportHeight - (2 * marginY);
     const cellWidth = innerWidth / config.sampleRates.length;
     const cellHeight = innerHeight / config.bitDepths.length;
 
     refs.grid.setAttribute('viewBox', `0 0 ${viewportWidth} ${viewportHeight}`);
-    refs.grid.setAttribute('preserveAspectRatio', 'xMinYMin meet');
+    refs.grid.setAttribute('preserveAspectRatio', 'none');
     refs.grid.innerHTML = '';
     clearHoverCell();
 
@@ -894,75 +924,29 @@ window.addEventListener('DOMContentLoaded', () => {
       innerHeight
     };
 
-    instrumentGuidesLayer = createSvgNode('g', { id: 'quality-grid-guides', 'aria-hidden': 'true' });
-    refs.grid.appendChild(instrumentGuidesLayer);
+    instrumentGuidesLayer = createSvgNode('g', { id: 'quality-grid-guides', 'aria-hidden': 'true', 'pointer-events': 'none' });
     const lineWidth = 1 / (window.devicePixelRatio || 1);
-    for (let i = 0; i <= config.sampleRates.length; i += 1) {
-      const x = marginX + (i * cellWidth);
+    const color = 'var(--instrument-reference-color)';
+    const horizontal = config.sampleRates.map((_, index) => ({ position: index * cellWidth, drawLine: index > 0 }));
+    const vertical = config.bitDepths.map((_, index) => ({ position: index * cellHeight, drawLine: index > 0 }));
+    for (const [x1, y1, x2, y2] of timelineUtils.getTickExtensionLines({
+      width: innerWidth, height: innerHeight, horizontal, vertical
+    })) {
+      const isVertical = x1 === x2;
       instrumentGuidesLayer.appendChild(svgUtils.createLine({
-        x1: x, y1: marginY, x2: x, y2: viewportHeight - marginY,
-        color: 'var(--instrument-reference-color)', width: lineWidth, snap: false
+        x1: isVertical ? marginX + x1 : rulers ? marginX - 0.5 : 0,
+        y1: isVertical ? rulers ? marginY - 0.5 : 0 : marginY + y1,
+        x2: isVertical ? marginX + x2 : rulers ? viewportWidth - marginX + 0.5 : viewportWidth,
+        y2: isVertical ? rulers ? viewportHeight - marginY + 0.5 : viewportHeight : marginY + y2,
+        color, width: lineWidth, snap: false
       }));
     }
-
-    for (let i = 0; i <= config.bitDepths.length; i += 1) {
-      const y = marginY + (i * cellHeight);
-      instrumentGuidesLayer.appendChild(svgUtils.createLine({
-        x1: marginX, y1: y, x2: viewportWidth - marginX, y2: y,
-        color: 'var(--instrument-reference-color)', width: lineWidth, snap: false
-      }));
+    instrumentRulersLayer = createSvgNode('g', { id: 'quality-grid-rulers', 'aria-hidden': 'true', 'pointer-events': 'none' });
+    instrumentBrightFrame = createSvgNode('g', { id: 'quality-grid-bright-frame', 'aria-hidden': 'true', 'pointer-events': 'none' });
+    for (const [x, y, width, height] of [[0, 0, viewportWidth, lineWidth], [0, viewportHeight - lineWidth, viewportWidth, lineWidth],
+      [0, lineWidth, lineWidth, viewportHeight - 2 * lineWidth], [viewportWidth - lineWidth, lineWidth, lineWidth, viewportHeight - 2 * lineWidth]]) {
+      instrumentBrightFrame.appendChild(createSvgNode('rect', { x, y, width, height, fill: color, 'shape-rendering': 'crispEdges' }));
     }
-
-    instrumentRulersLayer = createSvgNode('g', { id: 'quality-grid-rulers' });
-    refs.grid.appendChild(instrumentRulersLayer);
-
-    sampleRateRulerLabels = config.sampleRates.map((rate, index) => {
-      const x = marginX + (index * cellWidth) + (cellWidth / 2);
-
-      const bottomLabel = createSvgNode('text', {
-        class: 'grid-label',
-        x,
-        y: viewportHeight - marginY + 24,
-        'text-anchor': 'middle'
-      });
-      bottomLabel.textContent = formatSampleRate(rate);
-      instrumentRulersLayer.appendChild(bottomLabel);
-
-      const topLabel = createSvgNode('text', {
-        class: 'grid-label',
-        x,
-        y: marginY - 12,
-        'text-anchor': 'middle'
-      });
-      topLabel.textContent = Math.round((rate / 2) / 1000);
-      instrumentRulersLayer.appendChild(topLabel);
-      return [bottomLabel, topLabel];
-    });
-
-    bitDepthRulerLabels = config.bitDepths.map((depth, index) => {
-      const y = viewportHeight - marginY - (index * cellHeight) - (cellHeight / 2);
-
-      const leftLabel = createSvgNode('text', {
-        class: 'grid-label',
-        x: marginX - 14,
-        y,
-        'text-anchor': 'end',
-        'dominant-baseline': 'middle'
-      });
-      leftLabel.textContent = depth;
-      instrumentRulersLayer.appendChild(leftLabel);
-
-      const dynamicRangeLabel = createSvgNode('text', {
-        class: 'grid-label',
-        x: viewportWidth - marginX + 14,
-        y,
-        'text-anchor': 'start',
-        'dominant-baseline': 'middle'
-      });
-      dynamicRangeLabel.textContent = (20 * Math.log10(Math.pow(2, depth))).toFixed(0);
-      instrumentRulersLayer.appendChild(dynamicRangeLabel);
-      return [leftLabel, dynamicRangeLabel];
-    });
 
     const hoverCell = createSvgNode('rect', {
       class: 'hover-cell',
@@ -973,6 +957,9 @@ window.addEventListener('DOMContentLoaded', () => {
 
     const selectedCell = createSvgNode('rect', { class: 'selected-cell', id: 'selected-cell' });
     refs.grid.appendChild(selectedCell);
+    refs.grid.appendChild(instrumentGuidesLayer);
+    refs.grid.appendChild(instrumentRulersLayer);
+    refs.grid.appendChild(instrumentBrightFrame);
     const selectedCellLabel = createSvgNode('text', {
       class: 'selected-cell-label',
       id: 'selected-cell-label',
@@ -1005,7 +992,7 @@ window.addEventListener('DOMContentLoaded', () => {
     label.setAttribute('y', String(geometry.marginY + (config.bitDepths.length - bitDepthIndex - 0.5) * geometry.cellHeight));
     label.style.setProperty('--selected-cell-font-size', `${Math.min(geometry.cellWidth * 0.65, geometry.cellHeight * 0.6)}px`);
     label.textContent = refs.channels.value;
-    fitSampleRateRulers();
+    renderInstrumentRulers();
   }
 
   function selectFromGridPoint(clientX, clientY) {

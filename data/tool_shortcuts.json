@@ -169,6 +169,7 @@
   },
   "notepad": {
     "bindings": [
+      ["O", "#notepad-open-button", "Open text file", ["Instrument|Open"]],
       ["P", "#notepad-speech-button", "Start or stop reading the text", ["Instrument|Speech"]],
       ["S", "#notepad-download-button", "Download text", ["Instrument|Download"]]
     ]

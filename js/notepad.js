@@ -28,7 +28,55 @@ function downloadText() {
   URL.revokeObjectURL(url);
 }
 
-document.addEventListener('DOMContentLoaded', function () {
+// Read plain text strictly, so binary files renamed to .txt cannot replace notes.
+const NotepadTextFile = (() => {
+  const MAX_BYTES = 1024 * 1024;
+  const validType = type => !type || type === 'application/octet-stream' || type.split(';')[0].trim() === 'text/plain';
+
+  function validate(file) {
+    if (!file || !/\.txt$/i.test(file.name || '') || !validType(file.type)) {
+      throw new Error('Choose a plain text (.txt) file.');
+    }
+    if (file.size > MAX_BYTES) throw new Error('Text files must be 1 MB or smaller.');
+  }
+
+  function decode(buffer) {
+    const bytes = new Uint8Array(buffer);
+    let encoding = 'utf-8';
+    if (bytes[0] === 0xff && bytes[1] === 0xfe) encoding = 'utf-16le';
+    else if (bytes[0] === 0xfe && bytes[1] === 0xff) encoding = 'utf-16be';
+    let text;
+    try {
+      text = new TextDecoder(encoding, {fatal: true}).decode(bytes);
+    } catch {
+      throw new Error('Could not read this file as UTF-8 or BOM-marked UTF-16 text.');
+    }
+    // Preserve line breaks, tabs and ordinary Unicode, reject binary control bytes.
+    if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(text)) {
+      throw new Error('This file contains binary data, not plain text.');
+    }
+    return text.replace(/\r\n?/g, '\n');
+  }
+
+  async function read(file) {
+    validate(file);
+    return decode(await file.arrayBuffer());
+  }
+
+  function canDrop(dataTransfer) {
+    const items = Array.from(dataTransfer?.items || []).filter(item => item.kind === 'file');
+    return !items.length || (items.length === 1 && validType(items[0].type));
+  }
+
+  return {validate, decode, read, canDrop};
+})();
+
+if (typeof module !== 'undefined' && module.exports) module.exports = NotepadTextFile;
+
+if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', function () {
+  const openButton = document.getElementById('notepad-open-button');
+  const fileInput = document.getElementById('notepad-file-input');
+  const toolContainer = document.getElementById('tool-container');
   const clearButton = document.getElementById('notepad-clear-button');
   const speechButton = document.getElementById('notepad-speech-button');
   const downloadButton = document.getElementById('notepad-download-button');
@@ -49,6 +97,8 @@ document.addEventListener('DOMContentLoaded', function () {
   let isSpeaking = false;
   let beforeInputSnapshot = null;
   let isRestoringHistory = false;
+  let openRequest = 0;
+  let dragDepth = 0;
   const undoStack = [];
   const redoStack = [];
 
@@ -85,23 +135,23 @@ document.addEventListener('DOMContentLoaded', function () {
     updateButtonState(selectNoneButton, !hasSelection);
   }
 
-  function persistTextAndUpdateButtons() {
-    localStorage.setItem(STORAGE_KEY, textarea.value);
+  function persistTextAndUpdateButtons(alreadySaved = false) {
+    if (!alreadySaved) localStorage.setItem(STORAGE_KEY, textarea.value);
     updateTextActionButtonStates();
     updateSelectionButtonStates();
     updateHistoryButtonStates();
   }
 
-  function rememberTextChange(beforeSnapshot) {
+  function rememberTextChange(beforeSnapshot, alreadySaved = false) {
     const afterSnapshot = getTextSnapshot();
     if (!beforeSnapshot || snapshotsMatch(beforeSnapshot, afterSnapshot)) {
-      persistTextAndUpdateButtons();
+      persistTextAndUpdateButtons(alreadySaved);
       return;
     }
     undoStack.push(beforeSnapshot);
     if (undoStack.length > MAX_HISTORY_ENTRIES) undoStack.shift();
     redoStack.length = 0;
-    persistTextAndUpdateButtons();
+    persistTextAndUpdateButtons(alreadySaved);
   }
 
   function restoreTextSnapshot(snapshot) {
@@ -166,6 +216,7 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   function resetNotepad() {
+    openRequest++;
     dictation?.abort();
     localStorage.removeItem('notepad.panel_wrap');
     localStorage.removeItem('notepad.fixed_width');
@@ -181,6 +232,106 @@ document.addEventListener('DOMContentLoaded', function () {
     updateSelectionButtonStates();
     updateHistoryButtonStates();
   }
+
+  function showFileStatus(message) {
+    window.PekoStatus?.show(message);
+  }
+
+  async function openTextFile(files) {
+    const request = ++openRequest;
+    if (!files?.length) return;
+    if (files.length !== 1) {
+      showFileStatus('Open one .txt file at a time.');
+      return;
+    }
+    const startingText = textarea.value;
+    try {
+      const text = await NotepadTextFile.read(files[0]);
+      if (request !== openRequest) return;
+      if (textarea.value !== startingText) {
+        showFileStatus('The note changed while opening the file. Open it again.');
+        return;
+      }
+      if (text === startingText) {
+        showFileStatus('The file already matches the note.');
+        return;
+      }
+      if (startingText && !window.confirm('Replace the current note with this text file? Undo restores the previous text until you reload the page.')) return;
+      const beforeSnapshot = getTextSnapshot();
+      // Commit storage before changing the editor, so quota or permission errors
+      // cannot leave an apparently imported note unsaved.
+      try {
+        localStorage.setItem(STORAGE_KEY, text);
+      } catch {
+        showFileStatus('Not enough browser storage to open this file. The note is unchanged.');
+        return;
+      }
+      dictation?.abort();
+      stopSpeech();
+      textarea.value = text;
+      textarea.setSelectionRange(0, 0);
+      textarea.scrollTop = 0;
+      textarea.scrollLeft = 0;
+      textarea.focus();
+      rememberTextChange(beforeSnapshot, true);
+      showFileStatus('Text file opened.');
+    } catch (error) {
+      if (request === openRequest) showFileStatus(error.message || 'Could not open this text file.');
+    }
+  }
+
+  function isFileDrag(event) {
+    return Array.from(event.dataTransfer?.types || []).includes('Files');
+  }
+
+  function clearDropTarget() {
+    dragDepth = 0;
+    toolContainer.classList.remove('notepad-drop-target');
+  }
+
+  openButton?.addEventListener('click', () => fileInput?.click());
+  fileInput?.addEventListener('change', () => {
+    const files = Array.from(fileInput.files || []);
+    fileInput.value = '';
+    void openTextFile(files);
+  });
+  toolContainer.addEventListener('dragenter', event => {
+    if (!isFileDrag(event)) return;
+    event.preventDefault();
+    dragDepth++;
+    toolContainer.classList.toggle('notepad-drop-target', NotepadTextFile.canDrop(event.dataTransfer));
+  });
+  toolContainer.addEventListener('dragleave', event => {
+    if (!isFileDrag(event)) return;
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (!dragDepth) clearDropTarget();
+  });
+  toolContainer.addEventListener('dragover', event => {
+    if (!isFileDrag(event)) return;
+    event.preventDefault();
+    const accepted = NotepadTextFile.canDrop(event.dataTransfer);
+    event.dataTransfer.dropEffect = accepted ? 'copy' : 'none';
+    toolContainer.classList.toggle('notepad-drop-target', accepted);
+  });
+  toolContainer.addEventListener('drop', event => {
+    if (!isFileDrag(event)) return;
+    event.preventDefault();
+    clearDropTarget();
+    void openTextFile(Array.from(event.dataTransfer.files || []));
+  });
+  // File drags outside Instrument must never navigate away from the current note.
+  document.addEventListener('dragover', event => {
+    if (!isFileDrag(event)) return;
+    event.preventDefault();
+    if (!toolContainer.contains(event.target)) event.dataTransfer.dropEffect = 'none';
+  });
+  document.addEventListener('drop', event => {
+    if (!isFileDrag(event)) return;
+    event.preventDefault();
+    clearDropTarget();
+  });
+  document.addEventListener('dragend', clearDropTarget);
+  window.addEventListener('blur', clearDropTarget);
 
   function getSelectedOrAllText() {
     const { selectionStart, selectionEnd, value } = textarea;

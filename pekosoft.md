@@ -1148,6 +1148,8 @@ attachments stay local to the browser; playback stays local to the tab.
 
 ## Notepad
 
+Notepad Instrument Open and file drag/drop accept one local plain text TXT file, up to 1 MB, with UTF-8 or BOM-marked UTF-16 encoding. Match the shared four-pixel theme-colored drop outline and suppress file navigation outside Instrument. Validate completely before replacing text; confirm replacement of nonempty text, stop dictation and reading only on successful import, store it locally and record one Undo/Redo step. Invalid files, cancelled replacement, and storage errors leave the current note unchanged. No file upload.
+
 Notepad and Speech Instrument footers offer Dictate using the existing microphone icon. Dictation starts only on explicit user action, uses the browser speech recognition service in the browser’s language, inserts only finalized phrases at the cursor without replacing existing text, and stops on request or navigation. Never send microphone audio to Pekosoft; the browser may use its own online recognition provider. Disable the control when recognition is unavailable. Notepad records dictation changes in Undo/Redo and browser-local note storage. Speech does not automatically play dictated text or add a playlist entry.
 
 Notepad Instrument Wrap follows the shared Panel Wrap settings and allows horizontal scrolling when off. Fixed width switches between Consolas and Arial, defaults to off, and is persisted locally. Neither toggle changes the note.

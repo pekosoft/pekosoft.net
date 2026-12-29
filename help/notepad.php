@@ -14,7 +14,16 @@
   </svg>
   <div class="justify">
     <h1>Instrument <span class="object">module</span></h1>
-    This is the text area.
+    This is the text area. Drop one .txt file onto Instrument to open it. The module highlights while dragging a supported file.
+  </div>
+</div>
+
+<div class="feature-row border"><svg class="standard-image-help">
+    <use href="/icons.svg#open"></use>
+  </svg>
+  <div class="justify">
+    <h1>Open <span class="object">button</span></h1>
+    Opens one plain text (.txt) file locally in the browser. Supports UTF-8 and UTF-16 with a byte-order mark, up to 1 MB. The file replaces the entire note after confirmation if text already exists. Undo restores the previous note until reload; the opened text is saved locally. Unsupported files leave your note unchanged.
   </div>
 </div>
 

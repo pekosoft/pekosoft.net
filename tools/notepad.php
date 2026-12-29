@@ -23,6 +23,12 @@
     </div>
     <div class="module-footer wrapper colored">
 
+      <button type="button" id="notepad-open-button" class="square" title="Open text file" data-help-entry="Open">
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#open" /></svg>
+        <span class="button-text">Open</span>
+      </button>
+      <input type="file" id="notepad-file-input" accept=".txt,text/plain" hidden>
+
       <button id="notepad-undo-button" class="square grey" title="Undo" disabled aria-disabled="true">
         <svg class="icons">
           <use href="/icons.svg#undo" />

@@ -35,7 +35,7 @@
 
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#ruler" /></svg>
-  <div class="justify"><h1 data-help-entry="Instrument rulers">Rulers <span class="object">button</span></h1>Shows or hides the time, BPM, and Hz scales on the Instrument curve. BPM is on the left and tone frequency is on the right. Both scales stay visible when Beat or Tone is off. The curve expands when Rulers is off. <span class="default">Default: on.</span></div>
+  <div class="justify"><h1 data-help-entry="Instrument rulers">Rulers <span class="object">button</span></h1>Shows or hides the shared-style ruler bands for time across the top, BPM on the left and Hz on the right. BPM is on the left and tone frequency is on the right. Both scales stay visible when Beat or Tone is off. The curve expands when Rulers is off. <span class="default">Default: on.</span></div>
 </div>
 
 <div class="feature-row border">

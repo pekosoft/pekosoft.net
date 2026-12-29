@@ -60,7 +60,7 @@
 }
 
 #curve-grid text {
-  fill: var(--grey2);
+  fill: var(--grey1);
   font-size: 12px;
   pointer-events: none;
   user-select: none;

@@ -19,6 +19,24 @@
 </div>
 
 <div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#ruler"></use></svg>
+  <div class="justify"><h1>Instrument rulers <span class="object">button</span></h1>
+    Shows the angular scale around the wheel, with 30-degree chord sectors and 5-degree tick marks. The scale stays fixed when the wheel rotates.
+  </div>
+</div>
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#sun"></use></svg>
+  <div class="justify"><h1>Instrument bright <span class="object">button</span></h1>
+    Makes the angular ruler white. Does not alter chord colors or the Timeline rulers.
+  </div>
+</div>
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#pendulum_motion"></use></svg>
+  <div class="justify"><h1>Instrument animation <span class="object">button</span></h1>
+    Smoothly animates rotation when the selected key moves around the wheel. Turn off for immediate rotation. Chord labels remain upright.
+  </div>
+</div>
+<div class="feature-row border">
   <svg class="standard-image-help">
     <use href="/icons.svg#arrows"></use>
   </svg>

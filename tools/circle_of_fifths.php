@@ -20,6 +20,7 @@
     <div class="module-body circle-fifths-view circular-instrument border">
       <div class="circle-wheel-wrap no-swipe">
         <svg id="circle-wheel" class="circle-wheel" viewBox="0 0 640 640" preserveAspectRatio="xMidYMid meet" aria-label="Circle of fifths">
+          <g id="circle-angular-ruler" aria-hidden="true" display="none"></g>
           <g id="major-ring"></g>
           <g id="minor-ring"></g>
           <g id="dim-ring"></g>
@@ -36,6 +37,18 @@
     </div>
 
     <div class="module-footer wrapper colored">
+      <button id="instrument-rulers-button" class="square" type="button" title="Toggle angular ruler" aria-pressed="false" data-help-entry="Instrument rulers">
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#ruler" /></svg>
+        <span class="button-text">Rulers</span>
+      </button>
+      <button id="instrument-bright-button" class="square" type="button" title="Toggle ruler brightness" aria-pressed="false" data-help-entry="Instrument bright">
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#sun" /></svg>
+        <span class="button-text">Bright</span>
+      </button>
+      <button id="instrument-animation-button" class="square" type="button" title="Toggle smooth wheel rotation" aria-pressed="false" data-help-entry="Instrument animation">
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#pendulum_motion" /></svg>
+        <span class="button-text">Animation</span>
+      </button>
       <button id="rotate-button" class="square" title="Toggle selected key at top">
         <svg class="icons" role="img"><use href="/icons.svg#rotate" /></svg>
         <span class="button-text">Rotate</span>

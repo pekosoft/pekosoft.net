@@ -211,15 +211,17 @@
 
   function drawVerticalRuler(svg, options) {
     if (!svg) return;
-    const { width, height, title = '', titleY = 24, ticks = [], labels = [], icons = [], color, bright = false, sideBorders = false, topBorder = false, bottomBorder = true, tickLength = width } = options || {};
+    const { width, height, title = '', titleY = 24, ticks = [], labels = [], icons = [], color, bright = false, sideBorders = false, topBorder = false, bottomBorder = true, tickLength = width, axisPosition = "right" } = options || {};
     const inset = sideBorders ? 0.5 : 0;
-    const axisX = Math.max(0, width - inset);
+    const axisOnLeft = axisPosition === "left";
+    const axisX = axisOnLeft ? inset : Math.max(0, width - inset);
+    const outerX = axisOnLeft ? width - inset : inset;
     svg.replaceChildren();
     if (bright) {
       svg.appendChild(createRulerElement('line', {
-        x1: inset,
+        x1: outerX,
         y1: 0,
-        x2: inset,
+        x2: outerX,
         y2: height,
         stroke: color
       }));
@@ -256,8 +258,8 @@
       : [];
     const addLabel = (label, baselines, priority = 0) => {
       if (label === undefined || label === null || label === '') return;
-      const x = Math.max(0, width - 8);
-      if (measureRulerText(label) > x) return;
+      const x = axisOnLeft ? 8 : Math.max(0, width - 8);
+      if (measureRulerText(label) > width - 8) return;
       // A 12px Arial line needs room above and below its baseline.
       const y = baselines.map(baseline => Math.max(12, Math.min(height - 4, baseline)))
         .find(baseline => rulerSpanFits(baseline - 11, baseline + 3, 0, height, tickPositions));
@@ -266,7 +268,7 @@
         start: y - 11, end: y + 3, priority,
         element: createRulerElement('text', {
           x, y, fill: color, 'font-size': 12,
-          'font-family': 'Arial, sans-serif', 'text-anchor': 'end'
+          'font-family': 'Arial, sans-serif', 'text-anchor': axisOnLeft ? 'start' : 'end'
         }, label)
       });
     };
@@ -292,9 +294,9 @@
       if (drawLine && !drawnTicks.has(y)) {
         drawnTicks.add(y);
         svg.appendChild(createRulerElement('line', {
-          x1: Math.max(0, width - tickLength),
+          x1: axisOnLeft ? 0 : Math.max(0, width - tickLength),
           y1: y,
-          x2: width,
+          x2: axisOnLeft ? Math.min(width, tickLength) : width,
           y2: y,
           stroke: color
         }));

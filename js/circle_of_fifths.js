@@ -83,6 +83,10 @@
       this.minorGroup = document.getElementById("minor-ring");
       this.dimGroup = document.getElementById("dim-ring");
       this.spokesGroup = document.getElementById("spokes");
+      this.angularRulerGroup = document.getElementById("circle-angular-ruler");
+      this.instrumentRulersButton = document.getElementById("instrument-rulers-button");
+      this.instrumentBrightButton = document.getElementById("instrument-bright-button");
+      this.instrumentAnimationButton = document.getElementById("instrument-animation-button");
       this.keyDisplay = document.getElementById("key-display");
       this.relativeDisplay = document.getElementById("relative-display");
       this.signatureDisplay = document.getElementById("signature-display");
@@ -131,6 +135,16 @@
       this.showSignatures = false;
       this.showArrows = true;
       this.guidesOn = true;
+      this.instrumentRulers = localStorage.getItem("circle_of_fifths.instrument_rulers") === null
+        ? (window.PekoRulers?.getGlobal() ?? true)
+        : localStorage.getItem("circle_of_fifths.instrument_rulers") === "true";
+      this.instrumentBright = localStorage.getItem("circle_of_fifths.instrument_bright") === null
+        ? (window.PekoBrightGuides?.getGlobal() || false)
+        : localStorage.getItem("circle_of_fifths.instrument_bright") === "true";
+      this.animateRotation = !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      this.lastRenderedRotation = null;
+      this.wheelRotationAngle = 0;
+      this.wheelAnimationFrame = null;
       this.timelineRulers = localStorage.getItem("circle_of_fifths.rulers") === null
         ? (window.PekoRulers?.getGlobal() ?? true)
         : localStorage.getItem("circle_of_fifths.rulers") === "true";
@@ -196,6 +210,7 @@
         if (Number.isFinite(saved.volume)) this.volume = this.clamp(saved.volume, 0, 100);
         if (Number.isFinite(saved.rotationOffset)) this.rotationOffset = this.normalizeIndex(saved.rotationOffset);
         if (typeof saved.rotateOn === "boolean") this.rotateOn = saved.rotateOn;
+        if (typeof saved.animateRotation === "boolean") this.animateRotation = saved.animateRotation;
         if (saved.tone && this.toneSelect?.querySelector(`option[value="${saved.tone}"]`)) {
           this.toneSelect.value = saved.tone;
           window.syncControlMenuKnob?.(this.toneSelect);
@@ -228,6 +243,7 @@
         volume: this.volume,
         rotationOffset: this.rotationOffset,
         rotateOn: this.rotateOn,
+        animateRotation: this.animateRotation,
         tone: this.toneSelect?.value || "piano"
       };
 
@@ -305,6 +321,24 @@
       this.bindHoldButton(this.volumeDownButton, () => this.bumpVolume(-2));
       this.bindHoldButton(this.volumeUpButton, () => this.bumpVolume(2));
       this.toneSelect?.addEventListener("change", () => this.saveSettings());
+      this.instrumentRulersButton?.addEventListener("click", () => {
+        this.instrumentRulers = !this.instrumentRulers;
+        localStorage.setItem("circle_of_fifths.instrument_rulers", String(this.instrumentRulers));
+        this.renderAngularRuler();
+        this.updateControls();
+      });
+      this.instrumentBrightButton?.addEventListener("click", () => {
+        this.instrumentBright = !this.instrumentBright;
+        localStorage.setItem("circle_of_fifths.instrument_bright", String(this.instrumentBright));
+        this.renderAngularRuler();
+        this.updateControls();
+      });
+      this.instrumentAnimationButton?.addEventListener("click", () => {
+        this.animateRotation = !this.animateRotation;
+        if (!this.animateRotation) this.stopWheelAnimation();
+        this.updateControls();
+        this.saveSettings();
+      });
       this.timelineGuidesButton?.addEventListener("click", () => {
         this.guidesOn = !this.guidesOn;
         this.updateControls();
@@ -325,11 +359,15 @@
       });
       window.addEventListener("pekosoft:rulers-global-change", (event) => {
         this.timelineRulers = !!event.detail?.enabled;
+        this.instrumentRulers = this.timelineRulers;
+        this.renderAngularRuler();
         this.updateControls();
         this.drawTimeline();
       });
       window.addEventListener("pekosoft:bright-guides-global-change", (event) => {
         this.timelineBright = !!event.detail?.enabled;
+        this.instrumentBright = this.timelineBright;
+        this.renderAngularRuler();
         this.updateControls();
         this.drawTimeline();
       });
@@ -382,6 +420,13 @@
       this.showSignatures = false;
       this.guidesOn = true;
       this.showArrows = true;
+      this.instrumentRulers = window.PekoRulers?.getGlobal() ?? true;
+      this.instrumentBright = window.PekoBrightGuides?.getGlobal() || false;
+      this.animateRotation = !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      localStorage.removeItem("circle_of_fifths.instrument_rulers");
+      localStorage.removeItem("circle_of_fifths.instrument_bright");
+      this.stopWheelAnimation();
+      this.lastRenderedRotation = null;
       this.timelineRulers = true;
       localStorage.setItem("circle_of_fifths.rulers", "true");
       this.soundEnabled = true;
@@ -409,7 +454,10 @@
       const focused = document.activeElement;
       const focusedSector = this.svg.contains(focused) && focused?.matches("path.circle-sector")
         ? { index: focused.dataset.index, mode: focused.dataset.mode } : null;
-      this.svg.setAttribute("viewBox", this.showSignatures ? "-32 -32 704 704" : "0 0 640 640");
+      const oldRotation = this.lastRenderedRotation;
+      const oldAngle = this.wheelRotationAngle;
+      this.stopWheelAnimation();
+      this.renderAngularRuler();
       this.majorGroup.replaceChildren();
       this.minorGroup.replaceChildren();
       this.dimGroup.replaceChildren();
@@ -429,10 +477,85 @@
       });
 
       this.dimGroup.style.display = this.showDim ? "" : "none";
+      this.lastRenderedRotation = this.rotationOffset;
+      if (this.animateRotation && Number.isFinite(oldRotation)) {
+        const delta = ((oldRotation * 30 + oldAngle - this.rotationOffset * 30 + 540) % 360) - 180;
+        if (Math.abs(delta) > 0.01) this.animateWheelRotation(delta);
+      }
       if (focusedSector && (focusedSector.mode !== "dim" || this.showDim)) {
         this.svg.querySelector(`path.circle-sector[data-index="${focusedSector.index}"][data-mode="${focusedSector.mode}"]`)?.focus({ preventScroll: true });
       }
       this.highlightPianoScale();
+    }
+
+    renderAngularRuler() {
+      if (!this.angularRulerGroup) return;
+      const rulerPadding = this.instrumentRulers ? (this.showSignatures ? 80 : 50) : (this.showSignatures ? 32 : 0);
+      const size = WHEEL_CENTER * 2 + rulerPadding * 2;
+      this.svg.setAttribute("viewBox", [-rulerPadding, -rulerPadding, size, size].join(" "));
+      this.angularRulerGroup.setAttribute("display", this.instrumentRulers ? "inline" : "none");
+      this.angularRulerGroup.classList.toggle("bright-guides", this.instrumentBright);
+      this.angularRulerGroup.replaceChildren();
+      if (!this.instrumentRulers) return;
+      const inner = WHEEL_OUTER_RADIUS + (this.showSignatures ? 42 : 8);
+      const outer = inner + 13;
+      const fragment = document.createDocumentFragment();
+      const circle = document.createElementNS(SVG_NS, "circle");
+      circle.setAttribute("cx", String(WHEEL_CENTER));
+      circle.setAttribute("cy", String(WHEEL_CENTER));
+      circle.setAttribute("r", String(outer));
+      fragment.appendChild(circle);
+      for (let degrees = 0; degrees < 360; degrees += 5) {
+        const angle = (degrees - 90) * Math.PI / 180;
+        const length = degrees % 30 === 0 ? 13 : degrees % 15 === 0 ? 9 : 5;
+        const from = this.polar(WHEEL_CENTER, WHEEL_CENTER, outer - length, angle);
+        const to = this.polar(WHEEL_CENTER, WHEEL_CENTER, outer, angle);
+        const tick = document.createElementNS(SVG_NS, "line");
+        tick.setAttribute("x1", from.x.toFixed(2));
+        tick.setAttribute("y1", from.y.toFixed(2));
+        tick.setAttribute("x2", to.x.toFixed(2));
+        tick.setAttribute("y2", to.y.toFixed(2));
+        fragment.appendChild(tick);
+        if (degrees % 30 !== 0) continue;
+        const position = this.polar(WHEEL_CENTER, WHEEL_CENTER, outer + 20, angle);
+        const text = document.createElementNS(SVG_NS, "text");
+        text.setAttribute("x", position.x.toFixed(2));
+        text.setAttribute("y", position.y.toFixed(2));
+        text.textContent = String(degrees) + "\u00b0";
+        fragment.appendChild(text);
+      }
+      this.angularRulerGroup.appendChild(fragment);
+    }
+
+    setWheelRotationAngle(angle) {
+      this.wheelRotationAngle = angle;
+      for (const group of [this.majorGroup, this.minorGroup, this.dimGroup, this.spokesGroup]) {
+        if (!group) continue;
+        if (angle) group.setAttribute("transform", "rotate(" + angle + " 320 320)");
+        else group.removeAttribute("transform");
+        for (const label of group.querySelectorAll(".wheel-label")) {
+          const origin = label.dataset.labelOrigin;
+          if (origin) label.setAttribute("transform", origin + (angle ? " rotate(" + (-angle) + ")" : ""));
+        }
+      }
+    }
+
+    stopWheelAnimation() {
+      if (this.wheelAnimationFrame != null) window.cancelAnimationFrame(this.wheelAnimationFrame);
+      this.wheelAnimationFrame = null;
+      this.setWheelRotationAngle(0);
+    }
+
+    animateWheelRotation(delta) {
+      this.setWheelRotationAngle(delta);
+      const start = performance.now();
+      const duration = 240;
+      const tick = now => {
+        const progress = Math.max(0, Math.min(1, (now - start) / duration));
+        this.setWheelRotationAngle(delta * Math.pow(1 - progress, 3));
+        this.wheelAnimationFrame = progress < 1 ? window.requestAnimationFrame(tick) : null;
+      };
+      this.wheelAnimationFrame = window.requestAnimationFrame(tick);
     }
 
     appendSector(group, index, mode, innerRadius, outerRadius, startAngle, endAngle, label, labelRadius, related) {
@@ -458,6 +581,7 @@
       const labelGroup = document.createElementNS(SVG_NS, "g");
       labelGroup.setAttribute("class", `wheel-label ${className} ${stateClass || ""}`.trim());
       labelGroup.setAttribute("transform", `translate(${position.x.toFixed(2)} ${position.y.toFixed(2)})`);
+      labelGroup.dataset.labelOrigin = labelGroup.getAttribute("transform");
       labelGroup.setAttribute("aria-label", label);
       labelGroup.dataset.label = label;
       this.appendLabelText(labelGroup, label, className);
@@ -619,6 +743,10 @@
       this.toggleArrowsButton?.setAttribute("aria-pressed", String(this.showArrows));
       this.centerArrowControls?.setAttribute("display", this.showArrows ? "inline" : "none");
       this.centerArrowControls?.setAttribute("aria-hidden", String(!this.showArrows));
+      for (const [button, active] of [[this.instrumentRulersButton, this.instrumentRulers], [this.instrumentBrightButton, this.instrumentBright], [this.instrumentAnimationButton, this.animateRotation]]) {
+        button?.classList.toggle("button-on", Boolean(active));
+        button?.setAttribute("aria-pressed", String(Boolean(active)));
+      }
       this.timelineGuidesButton?.classList.toggle("button-on", this.guidesOn);
       this.timelineBrightButton?.classList.toggle("button-on", this.timelineBright);
       this.timelineRulersButton?.classList.toggle("button-on", this.timelineRulers);

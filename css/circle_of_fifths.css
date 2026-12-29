@@ -29,6 +29,32 @@
   height: 100%;
 }
 
+#circle-angular-ruler {
+  color: var(--grey1);
+  pointer-events: none;
+  user-select: none;
+}
+
+#circle-angular-ruler.bright-guides {
+  color: var(--white);
+}
+
+#circle-angular-ruler :is(line, circle) {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+#circle-angular-ruler text {
+  fill: currentColor;
+  font-family: Arial, sans-serif;
+  font-size: 18px;
+  font-weight: normal;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
 #center-disc {
   fill: var(--black);
 }

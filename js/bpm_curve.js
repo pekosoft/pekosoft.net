@@ -1413,7 +1413,7 @@ class BPMCurve {
     const position = this.getSvgPosition(event);
     const pointElement = event.target.closest('.curve-point');
     if (!pointElement && this.isInstrumentRulersVisible &&
-        position.x > this.svgWidth - this.padding.right) return;
+        (position.x < this.padding.left || position.x > this.svgWidth - this.padding.right || position.y < this.padding.top)) return;
     let pointId = Number.parseInt(pointElement?.getAttribute('data-point-id') || '', 10);
 
     if (!Number.isFinite(pointId)) {
@@ -1748,106 +1748,106 @@ class BPMCurve {
   }
 
   renderGrid() {
-    if (!this.isGuidesVisible && !this.isInstrumentRulersVisible && !this.isBeatsVisible) {
-      this.gridLayer.replaceChildren();
-      return;
-    }
-
     const duration = this.getDuration();
     const innerWidth = this.getInnerWidth();
+    const innerHeight = this.getInnerHeight();
+    const range = this.getBpmRange();
+    const scale = this.getSvgScaleFactors();
     const fragment = document.createDocumentFragment();
-    if (this.isGuidesVisible || this.isInstrumentRulersVisible) {
-      const range = this.getBpmRange();
-      const innerHeight = this.getInnerHeight();
-      const scale = this.getSvgScaleFactors();
-      const timeLabels = [];
-      const tempoLabels = [];
+    const ns = 'http://www.w3.org/2000/svg';
+    const colors = getComputedStyle(document.documentElement);
+    const color = colors.getPropertyValue(this.isInstrumentBright ? '--white' : '--grey1').trim();
+    const width = innerWidth * scale.x;
+    const height = innerHeight * scale.y;
+    const left = this.padding.left;
+    const top = this.padding.top;
+    const right = left + innerWidth;
+    const bottom = top + innerHeight;
 
-      const verticalCount = Math.max(2, Math.round(duration));
-      for (let index = 0; index <= verticalCount; index++) {
-        const time = (duration / verticalCount) * index;
-        const x = this.padding.left + (time / duration) * innerWidth;
-        if (this.isGuidesVisible) {
-          const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-          line.setAttribute('x1', x.toFixed(2));
-          line.setAttribute('y1', this.padding.top);
-          line.setAttribute('x2', x.toFixed(2));
-          line.setAttribute('y2', (this.svgHeight - this.padding.bottom).toFixed(2));
-          fragment.appendChild(line);
-        }
-        if (!this.isInstrumentRulersVisible) continue;
+    // Prefer round increments that remain readable at the current viewport.
+    const maxTicks = Math.max(2, Math.min(64, Math.floor(width / 45)));
+    const requestedStep = Math.max(duration > 2 ? 1 : 0.1, duration / maxTicks);
+    const magnitude = 10 ** Math.floor(Math.log10(requestedStep));
+    const step = [1, 2, 5, 10].find(n => n * magnitude >= requestedStep) * magnitude;
+    const times = [0];
+    for (let t = step; t < duration - 1e-6; t += step) times.push(t);
+    times.push(duration);
+    const timeTicks = times.map((time, index) => ({
+      position: index === 0 ? 0.01 : width * time / duration,
+      label: time.toFixed(step < 1 ? 1 : Number.isInteger(time) ? 0 : 1) + 's',
+      labelPosition: index === times.length - 1 ? 'before' : 'after',
+      drawLine: index > 0 && index < times.length - 1
+    }));
+    const bpmStep = height >= 560 ? 20 : height >= 200 ? 40 : 80;
+    const bpms = [range.max];
+    for (let bpm = Math.floor((range.max - 1e-6) / bpmStep) * bpmStep; bpm > range.min; bpm -= bpmStep) bpms.push(bpm);
+    bpms.push(range.min);
+    const bpmTicks = bpms.map((bpm, index) => ({
+      position: height * (range.max - bpm) / (range.max - range.min || 1),
+      label: String(Math.round(bpm)), hz: this.getHzRulerLabel(bpm),
+      drawLine: index > 0 && index < bpms.length - 1
+    }));
+    const line = (x1, y1, x2, y2) => {
+      const element = document.createElementNS(ns, 'line');
+      Object.entries({ x1, y1, x2, y2, stroke: color }).forEach(([key, value]) => element.setAttribute(key, value));
+      fragment.appendChild(element);
+    };
 
-        const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        label.setAttribute('x', '0');
-        label.setAttribute('y', '0');
-        label.setAttribute('text-anchor', 'middle');
-        label.setAttribute('dominant-baseline', 'middle');
-        label.textContent = `${time.toFixed(1)}`;
-        const labelGroup = this.createNonStretchGroup(x, this.svgHeight - 28, scale);
-        labelGroup.appendChild(label);
-        const halfWidth = this.svgTimeline.measureRulerText(label.textContent) / 2;
-        timeLabels.push({ start: x * scale.x - halfWidth, end: x * scale.x + halfWidth, groups: [labelGroup] });
+    if (this.isGuidesVisible) {
+      for (const tick of timeTicks) if (tick.drawLine) {
+        const x = left + tick.position / scale.x;
+        line(x, top, x, bottom);
       }
-
-      const horizontalCount = 6;
-      for (let index = 0; index <= horizontalCount; index++) {
-        const bpm = range.min + ((range.max - range.min) / horizontalCount) * index;
-        const y = this.getYFromBpm(bpm);
-        if (this.isGuidesVisible) {
-          const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-          line.setAttribute('x1', this.padding.left);
-          line.setAttribute('y1', y.toFixed(2));
-          line.setAttribute('x2', (this.svgWidth - this.padding.right).toFixed(2));
-          line.setAttribute('y2', y.toFixed(2));
-          fragment.appendChild(line);
-        }
-        if (!this.isInstrumentRulersVisible) continue;
-
-        const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        label.setAttribute('x', '0');
-        label.setAttribute('y', '0');
-        label.setAttribute('dominant-baseline', 'middle');
-        label.textContent = `${Math.round(bpm)}`;
-        const labelGroup = this.createNonStretchGroup(12, y + 4, scale);
-        labelGroup.appendChild(label);
-
-        const hzLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        hzLabel.setAttribute('text-anchor', 'end');
-        hzLabel.setAttribute('dominant-baseline', 'middle');
-        hzLabel.setAttribute('data-curve-ruler', 'hz');
-        hzLabel.textContent = this.getHzRulerLabel(bpm);
-        const hzGroup = this.createNonStretchGroup(this.svgWidth - 7 / scale.x, y + 4, scale);
-        hzGroup.appendChild(hzLabel);
-        const baseline = (y + 4) * scale.y;
-        tempoLabels.push({ start: baseline - 7, end: baseline + 7, groups: [labelGroup, hzGroup] });
+      for (const tick of bpmTicks) if (tick.drawLine) {
+        const y = top + tick.position / scale.y;
+        line(left, y, right, y);
       }
-      for (const [labels, max] of [[timeLabels, this.svgWidth * scale.x], [tempoLabels, this.svgHeight * scale.y]]) {
-        const visible = this.svgTimeline.selectRulerLabels(labels, 0, max, 4);
-        labels.forEach(candidate => {
-          if (visible.has(candidate)) candidate.groups.forEach(group => fragment.appendChild(group));
-        });
-      }
+    }
+
+    if (this.isInstrumentRulersVisible && width > 0 && height > 0) {
+      // Render the shared pixel-based ruler geometry within the editor SVG so
+      // Save and Copy include the same visible ruler bands.
+      const band = (x, y, w, h, axis) => {
+        const svg = document.createElementNS(ns, 'svg');
+        Object.entries({ x, y, width: w / scale.x, height: h / scale.y,
+          viewBox: `0 0 ${w} ${h}`, preserveAspectRatio: 'none', 'data-curve-axis': axis,
+          'aria-hidden': 'true' }).forEach(([key, value]) => svg.setAttribute(key, value));
+        fragment.appendChild(svg);
+        return svg;
+      };
+      const leftWidth = left * scale.x;
+      const rightWidth = this.padding.right * scale.x;
+      const topHeight = top * scale.y;
+      const bright = this.isInstrumentBright;
+      const corner = band(0, 0, leftWidth, topHeight, 'corner');
+      this.svgTimeline.drawRulerCorner(corner, { width: leftWidth, height: topHeight, color, bright, title: 'BPM', sideBorders: true });
+      const horizontal = band(left, 0, width, topHeight, 'time');
+      this.svgTimeline.drawHorizontalRuler(horizontal, { width, height: topHeight, color, bright, ticks: timeTicks, sideBorders: true, leftBorder: false });
+      const vertical = band(0, top, leftWidth, height, 'bpm');
+      this.svgTimeline.drawVerticalRuler(vertical, { width: leftWidth, height, color, bright, ticks: bpmTicks, sideBorders: true, bottomBorder: false });
+      const hz = band(right, top, rightWidth, height, 'hz');
+      this.svgTimeline.drawVerticalRuler(hz, { width: rightWidth, height, color, bright, sideBorders: true, bottomBorder: false, axisPosition: 'left',
+        ticks: bpmTicks.map(tick => ({ ...tick, label: tick.hz })) });
+    }
+
+    if (this.isInstrumentBright) {
+      const insetX = 0.5 / scale.x, insetY = 0.5 / scale.y;
+      line(insetX, insetY, this.svgWidth - insetX, insetY);
+      line(insetX, this.svgHeight - insetY, this.svgWidth - insetX, this.svgHeight - insetY);
+      line(insetX, insetY, insetX, this.svgHeight - insetY);
+      line(this.svgWidth - insetX, insetY, this.svgWidth - insetX, this.svgHeight - insetY);
     }
 
     if (this.isBeatsVisible) {
-      const beatTimes = this.getBeatTimes();
-      const drawBeatLine = (time) => {
-        const x = this.padding.left + (time / duration) * innerWidth;
-        const beatBpm = this.sampleBpmAt(time);
-        const curveY = this.getYFromBpm(beatBpm);
-        const beatLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        beatLine.setAttribute('class', 'curve-beat-line');
-        beatLine.setAttribute('x1', x.toFixed(2));
-        beatLine.setAttribute('y1', curveY.toFixed(2));
-        beatLine.setAttribute('x2', x.toFixed(2));
-        beatLine.setAttribute('y2', (this.svgHeight - this.padding.bottom).toFixed(2));
+      const drawBeatLine = time => {
+        const x = left + (time / duration) * innerWidth;
+        const beatLine = document.createElementNS(ns, 'line');
+        Object.entries({ class: 'curve-beat-line', x1: x, y1: this.getYFromBpm(this.sampleBpmAt(time)),
+          x2: x, y2: bottom }).forEach(([key, value]) => beatLine.setAttribute(key, value));
         fragment.appendChild(beatLine);
       };
-
       drawBeatLine(0);
-      beatTimes.forEach((time) => {
-        drawBeatLine(time);
-      });
+      this.getBeatTimes().forEach(drawBeatLine);
     }
 
     this.gridLayer.replaceChildren(fragment);
@@ -2016,15 +2016,15 @@ class BPMCurve {
 
   renderInstrument() {
     this.gridLayer.style.setProperty('--curve-guide-width', String(1 / (window.devicePixelRatio || 1)) + 'px');
+    const { x, y } = this.getSvgScaleFactors();
+    const edgeX = (this.pointRadius + 1) / x;
+    const edgeY = (this.pointRadius + 1) / y;
+    // Fixed CSS-pixel ruler bands, with room for the editable handles.
     if (this.isInstrumentRulersVisible) {
-      const { x } = this.getSvgScaleFactors();
-      // Keep the Hz labels readable at phone widths, where the SVG is scaled down.
-      this.padding = { ...this.rulerPadding, right: Math.max(this.rulerPadding.right, 62 / x) };
+      const totalWidth = this.svgWidth * x;
+      const bandScale = Math.min(1, Math.max(0.5, (totalWidth - 60) / 116));
+      this.padding = { left: 48 * bandScale / x, right: 68 * bandScale / x, top: 24 / y, bottom: edgeY };
     } else {
-      // Free the ruler bands and leave just enough room for the editable handles.
-      const { x, y } = this.getSvgScaleFactors();
-      const edgeX = (this.pointRadius + 1) / x;
-      const edgeY = (this.pointRadius + 1) / y;
       this.padding = { left: edgeX, right: edgeX, top: edgeY, bottom: edgeY };
     }
     this.renderGrid();

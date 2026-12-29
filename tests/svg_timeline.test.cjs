@@ -232,3 +232,19 @@ test('ruler labels never straddle their neighbors even when all tick lines remai
     assert.ok(timelineUtils.rulerSpanFits(y - 11, y + 3, 0, 120, horizontal.map(line => Number(line.attributes.y1))));
   }
 });
+
+test('right-hand vertical ruler mirrors axis, tick direction and label alignment', () => {
+  const { verticalRuler, timelineUtils } = createRulers();
+  timelineUtils.drawVerticalRuler(verticalRuler, { width: 68, height: 256,
+    color: '#fff', sideBorders: true, axisPosition: 'left', tickLength: 5,
+    ticks: [{ position: 64, label: '440 Hz' }] });
+  const axis = verticalRuler.children.find(n => n.name === 'line' && n.attributes.x1 === n.attributes.x2);
+  assert.equal(axis.attributes.x1, '0.5');
+  const tick = verticalRuler.children.find(n => n.name === 'line' && n.attributes.y1 === n.attributes.y2);
+  assert.equal(tick.attributes.x1, '0');
+  assert.equal(tick.attributes.x2, '5');
+  const label = verticalRuler.children.find(n => n.name === 'text');
+  assert.equal(label.attributes['text-anchor'], 'start');
+  assert.equal(label.attributes.x, '8');
+  assert.equal(label.textContent, '440 Hz');
+});

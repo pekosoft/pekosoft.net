@@ -39,6 +39,14 @@
 </div>
 
 <div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#viewport" /></svg>
+  <div class="justify">
+    <h1>Fill <span class="object">button</span></h1>
+    Fills the Instrument viewport without stretching the video or camera preview, cropping the excess picture. Automatically adjusts Zoom when the viewport changes. Switch off to fit the whole picture at 100%, or adjust Zoom manually to leave Fill. Does not change the original media or export. <span class="default">Default: off.</span>
+  </div>
+</div>
+
+<div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#color_depth" /></svg>
   <div class="justify">
     <h1>Grayscale <span class="object">button</span></h1>
@@ -50,7 +58,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#about" /></svg>
   <div class="justify">
     <h1>Info <span class="object">button</span></h1>
-    Shows the file or camera name, frame dimensions, frames per second (FPS), dropped frames and bitrate over the picture. Source FPS and video bitrate are sampled from the file when available. An unencoded live preview has no bitrate. <span class="default">Default: off.</span>
+    Shows the file or camera name, resolution, aspect ratio, viewport dimensions, actual Zoom, Speed during file playback, Brightness, Contrast, Grayscale, frames per second (FPS), dropped frames and bitrate over the picture. Source FPS and video bitrate are sampled from the file when available. An unencoded live preview has no bitrate. <span class="default">Default: off.</span>
   </div>
 </div>
 
@@ -194,7 +202,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#zoom_in" /></svg>
   <div class="justify">
     <h1 data-help-entry="Zoom preview">Zoom <span class="object">knob</span></h1>
-    Magnifies the video or live camera preview without changing its aspect ratio. The lowest setting fits the entire picture. Drag the zoomed-in picture to move around it, or use a mouse wheel or trackpad. Preview zoom and position do not affect fullscreen or the exported file. The Zoom field shows and sets the same value in percent of fit, from 100 to 400.
+    Magnifies the video or live camera preview without changing its aspect ratio. The lowest setting fits the entire picture. Drag the zoomed-in picture to move around it, or use a mouse wheel or trackpad. Preview zoom and position do not affect fullscreen or the exported file. The Zoom field shows and sets the same value in percent of fit, from 100 to 400. Fill can calculate a larger value for extreme aspect ratios.
   </div>
 </div>
 

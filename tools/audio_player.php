@@ -84,6 +84,10 @@
         <svg class="icons" aria-hidden="true"><use href="/icons.svg#copy" /></svg>
         <span class="button-text">Copy</span>
       </button>
+      <button id="video-preview-fill" type="button" class="square" title="Toggle fill viewport without stretching" aria-label="Fill" data-help-entry="Fill" aria-pressed="false">
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#viewport" /></svg>
+        <span class="button-text">Fill</span>
+      </button>
       <button id="video-preview-grayscale" type="button" class="square" title="Toggle grayscale preview" aria-label="Grayscale" data-help-entry="Grayscale" aria-pressed="false">
         <svg class="icons" aria-hidden="true"><use href="/icons.svg#color_depth" /></svg>
         <span class="button-text">Grayscale</span>

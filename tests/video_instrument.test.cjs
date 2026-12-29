@@ -14,9 +14,10 @@ function node(extra = {}) {
         properties: {},
         disabled: false,
         hidden: false,
-        style: { setProperty(key, val) { this[key] = val; } },
+        style: { setProperty(key, val) { this[key] = val; }, getPropertyValue(key) { return this[key] || ""; } },
         classList: { toggle() {} },
         setAttribute(key, value) { this.attributes[key] = value; },
+        getAttribute(key) { return this.attributes[key] ?? null; },
         addEventListener(event, listener, options) {
             callbacks.set(event, [...(callbacks.get(event) || []), { listener, options }]);
         },
@@ -63,7 +64,7 @@ function harness({ saved = [], nativeFilter = true } = {}) {
     const video = node({
         ownerDocument: doc, paused: false, currentSrc: "blob:clip",
         parentElement: node({ clientWidth: 300, clientHeight: 200 }),
-        readyState: 2, currentTime: 0,
+        readyState: 2, currentTime: 0, playbackRate: 1,
         videoWidth: 600, videoHeight: 300,
         pause() { this.paused = true; paused++; },
         async play() { this.paused = false; await this.fire('play'); },
@@ -71,7 +72,7 @@ function harness({ saved = [], nativeFilter = true } = {}) {
     });
     const recordButton = node();
     for (const id of ['video-camera', 'video-microphone', 'video-record-format', 'video-preview-camera', 'video-preview-zoom', 'video-preview-brightness', 'video-preview-contrast', 'video-preview-contrast-value', 'video-preview-grayscale',
-        'video-preview-download', 'video-preview-copy', 'video-preview-info-overlay', 'video-status']) {
+        'video-preview-download', 'video-preview-copy', 'video-preview-info-overlay', 'video-preview-info', 'video-preview-fill', 'video-preview-zoom-value', 'video-status']) {
         elements.set(id, node());
     }
     elements.set('video-camera-preview', node({
@@ -113,6 +114,7 @@ function harness({ saved = [], nativeFilter = true } = {}) {
         performance: { now: () => time },
         setTimeout(fn) { const id = Symbol(); timers.set(id, fn); return id; },
         clearTimeout: id => timers.delete(id),
+        setInterval() { return Symbol(); }, clearInterval() {},
         localStorage: { getItem: k => storage.get(k), setItem: (k, v) => storage.set(k, String(v)) },
         bindKnobControl: (knob, handlers) => knobs.set(knob, handlers),
         triggerDownloadFromCanvas: canvas => bitmaps.push(canvas),
@@ -211,6 +213,46 @@ test('preview zoom uses a continuous fit-based scale and persists only preview s
     assert.match(p.elements.get('video-preview-zoom').attributes['aria-valuetext'], /103.27%/);
     p.controller.resetZoom();
     assert.equal(p.elements.get('video-preview-zoom').attributes['aria-valuetext'], 'Fit');
+});
+
+test('Fill covers the viewport, follows resize, releases on manual zoom, and toggles off', async () => {
+    const p = harness();
+    const fill = p.elements.get('video-preview-fill');
+    assert.equal(fill.attributes['aria-pressed'], 'false');
+    await fill.fire('click');
+    assert.equal(fill.attributes['aria-pressed'], 'true');
+    assert.equal(p.video.style['--video-preview-scale'], '1.34');
+    p.video.parentElement.clientWidth = 100;
+    p.video.parentElement.clientHeight = 500;
+    await p.video.fire('resize');
+    assert.equal(p.video.style['--video-preview-scale'], '10');
+    assert.equal(p.elements.get('video-preview-zoom').attributes['aria-valuemax'], '1000');
+    p.knobHandlers.nudge(-1);
+    assert.equal(fill.attributes['aria-pressed'], 'false');
+    assert.equal(p.video.style['--video-preview-scale'], '4');
+    await fill.fire('click');
+    await fill.fire('click');
+    assert.equal(p.video.style['--video-preview-scale'], '1');
+    assert.equal(p.storage.get('video_player.preview_fill'), 'false');
+});
+
+test('Fill persists and Info uses the actual preview state', async () => {
+    const p = harness({ saved: [['video_player.preview_fill', 'true']] });
+    const fill = p.elements.get('video-preview-fill');
+    assert.equal(fill.attributes['aria-pressed'], 'true');
+    await p.elements.get('video-preview-info').fire('click');
+    const info = p.elements.get('video-preview-info-overlay').textContent;
+    assert.match(info, /Resolution: 600 × 300 px/);
+    assert.match(info, /Aspect ratio: 2:1/);
+    assert.match(info, /Viewport: 300 × 200 px/);
+    assert.match(info, /Zoom: 134\.000% \(Fill\)/);
+    assert.match(info, /Speed: 100\.000%/);
+    assert.match(info, /Brightness: 100\.000%/);
+    assert.match(info, /Contrast: 100\.000%/);
+    assert.match(info, /Grayscale: Off/);
+    p.controller.resetZoom();
+    assert.equal(fill.attributes['aria-pressed'], 'false');
+    assert.equal(p.video.style['--video-preview-scale'], '1');
 });
 
 test('Brightness defaults to original, composes with Grayscale and applies to both bitmap actions', async () => {

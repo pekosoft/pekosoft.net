@@ -14,6 +14,7 @@
     const DEFAULT_CONTRAST = 1;
     const MAX_CONTRAST = 2;
     const ZOOM_KEY = 'video_player.preview_zoom';
+    const FILL_KEY = 'video_player.preview_fill';
     const FORMATS = [
         { key: 'webm', name: 'WebM', type: 'video/webm', choices: [
             'video/webm;codecs=vp8,opus', 'video/webm;codecs=vp9,opus', 'video/webm'
@@ -207,46 +208,95 @@
         root.addEventListener('pagehide', cancelPlaybackToggle);
     }
 
-    function bindZoom(video, knob, pans) {
+    function bindZoom(video, knob, pans, preview) {
         if (!knob) return () => {};
-        const field = video.ownerDocument.getElementById('video-preview-zoom-value');
+        const doc = video.ownerDocument;
+        const field = doc.getElementById('video-preview-zoom-value');
+        const fillButton = doc.getElementById('video-preview-fill');
+        const viewport = video.parentElement;
         let scale = MIN_ZOOM;
+        let filling = false;
+        try { filling = root.localStorage.getItem(FILL_KEY) === 'true'; } catch (_) { /* Default off. */ }
+        function reflectFill(persist = true) {
+            fillButton?.classList.toggle('button-on', filling);
+            fillButton?.setAttribute('aria-pressed', String(filling));
+            if (persist) {
+                try { root.localStorage.setItem(FILL_KEY, String(filling)); } catch (_) { /* Preview still works. */ }
+            }
+        }
         function setZoom(value, persist = true) {
-            scale = Number.isFinite(value) ? Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, value)) : MIN_ZOOM;
+            const max = filling && Number.isFinite(value) ? Math.max(MAX_ZOOM, value) : MAX_ZOOM;
+            scale = Number.isFinite(value) ? Math.max(MIN_ZOOM, Math.min(max, value)) : MIN_ZOOM;
             const percent = Number((scale * 100).toFixed(2));
-            if (field) field.value = String(Math.round(scale * 100));
+            if (field) {
+                field.max = String(Math.ceil(max * 100));
+                field.value = String(Math.round(scale * 100));
+            }
             pans.forEach(pan => pan.setScale(scale));
-            knob.style.setProperty('--knob-angle', `${-135 + (scale - MIN_ZOOM) / (MAX_ZOOM - MIN_ZOOM) * 270}deg`);
+            knob.style.setProperty('--knob-angle', `${-135 + (scale - MIN_ZOOM) / (max - MIN_ZOOM) * 270}deg`);
             knob.setAttribute('role', 'slider');
             knob.setAttribute('aria-valuemin', String(MIN_ZOOM * 100));
-            knob.setAttribute('aria-valuemax', String(MAX_ZOOM * 100));
+            knob.setAttribute('aria-valuemax', String(Math.ceil(max * 100)));
             knob.setAttribute('aria-valuenow', String(percent));
             knob.setAttribute('aria-valuetext', scale === MIN_ZOOM ? 'Fit' : `${percent}% of fit`);
             if (persist) {
                 try { root.localStorage.setItem(ZOOM_KEY, String(scale)); } catch (_) { /* Preview still works. */ }
             }
         }
+        function applyFill() {
+            if (!filling) return;
+            const picture = preview?.srcObject && !preview.hidden ? preview : video;
+            const width = viewport?.clientWidth || 0;
+            const height = viewport?.clientHeight || 0;
+            if (!width || !height || !picture.videoWidth || !picture.videoHeight) return;
+            const x = width * picture.videoHeight;
+            const y = height * picture.videoWidth;
+            // Round up to the next full percentage so no subpixel bar remains.
+            setZoom(Math.ceil(100 * Math.max(x, y) / Math.min(x, y)) / 100);
+        }
+        function manualZoom(value) {
+            if (filling) {
+                filling = false;
+                reflectFill();
+            }
+            setZoom(value);
+        }
+        const reset = () => manualZoom(MIN_ZOOM);
         let saved;
         try { saved = Number.parseFloat(root.localStorage.getItem(ZOOM_KEY)); } catch (_) { /* Use Fit. */ }
-        setZoom(saved, false);
+        setZoom(filling ? MIN_ZOOM : saved, false);
+        reflectFill(false);
+        applyFill();
+        fillButton?.addEventListener('click', () => {
+            filling = !filling;
+            reflectFill();
+            setZoom(MIN_ZOOM);
+            applyFill();
+        });
         field?.addEventListener('change', () => {
             const value = Number.parseFloat(field.value);
-            setZoom(Number.isFinite(value) ? value / 100 : scale);
+            manualZoom(Number.isFinite(value) ? value / 100 : scale);
         });
-        const reset = () => setZoom(MIN_ZOOM);
+        for (const picture of [video, preview].filter(Boolean)) {
+            for (const event of ['resize', 'loadedmetadata', 'playing', 'emptied']) picture.addEventListener(event, applyFill);
+        }
+        if (viewport && root.ResizeObserver) new root.ResizeObserver(applyFill).observe(viewport);
+        if (preview && root.MutationObserver) {
+            new root.MutationObserver(applyFill).observe(preview, { attributes: true, attributeFilter: ['hidden'] });
+        }
         const connect = () => {
             if (typeof root.bindKnobControl !== 'function') return;
             root.bindKnobControl(knob, {
                 get: () => scale,
-                nudge: direction => setZoom(scale + direction * 0.05),
-                drag: (startingValue, delta) => setZoom(startingValue + delta / 100),
+                nudge: direction => manualZoom(scale + direction * 0.05),
+                drag: (startingValue, delta) => manualZoom(startingValue + delta / 100),
                 home: reset,
-                end: () => setZoom(MAX_ZOOM),
+                end: () => manualZoom(MAX_ZOOM),
                 reset
             });
         };
         if (typeof root.bindKnobControl === 'function') connect();
-        else video.ownerDocument.addEventListener('DOMContentLoaded', connect, { once: true });
+        else doc.addEventListener('DOMContentLoaded', connect, { once: true });
         return reset;
     }
 
@@ -362,7 +412,18 @@
                 }
             } else sample = null;
 
-            const lines = [name, `${picture.videoWidth} × ${picture.videoHeight}`];
+            const lines = [`${track ? 'Camera' : file ? 'File name' : 'Source'}: ${name}`, `Resolution: ${picture.videoWidth} × ${picture.videoHeight} px`];
+            const gcd = (a, b) => b ? gcd(b, a % b) : a;
+            const divisor = gcd(picture.videoWidth, picture.videoHeight);
+            const zoom = Number(picture.style.getPropertyValue('--video-preview-scale')) || 1;
+            const filling = doc.getElementById('video-preview-fill')?.getAttribute('aria-pressed') === 'true';
+            lines.push(`Aspect ratio: ${picture.videoWidth / divisor}:${picture.videoHeight / divisor}`);
+            lines.push(`Viewport: ${viewport.clientWidth} × ${viewport.clientHeight} px`);
+            lines.push(`Zoom: ${(zoom * 100).toFixed(3)}%${filling ? ' (Fill)' : ''}`);
+            if (!track && Number.isFinite(picture.playbackRate)) lines.push(`Speed: ${(picture.playbackRate * 100).toFixed(3)}%`);
+            lines.push(`Brightness: ${(brightness * 100).toFixed(3)}%`);
+            lines.push(`Contrast: ${(contrast * 100).toFixed(3)}%`);
+            lines.push(`Grayscale: ${grayscale ? 'On' : 'Off'}`);
             if (track) {
                 lines.push(`Camera FPS: ${number(track.getSettings?.().frameRate)}`);
             } else if (Number.isFinite(details?.fps) && details.fps > 0) {
@@ -482,10 +543,19 @@
             } catch (error) { report('Could not copy bitmap. ' + error.message); }
         });
         for (const picture of [video, preview].filter(Boolean)) {
-            for (const event of ['emptied', 'loadeddata', 'playing', 'pause', 'seeking', 'seeked', 'resize']) {
+            for (const event of ['emptied', 'loadeddata', 'playing', 'pause', 'seeking', 'seeked', 'resize', 'ratechange']) {
                 picture.addEventListener(event, sync);
             }
         }
+        // Refresh actual picture controls promptly without waiting for the FPS sample interval.
+        if (root.MutationObserver) {
+            const observer = new root.MutationObserver(() => { if (info) sync(); });
+            for (const control of [doc.getElementById('video-preview-zoom'), brightnessKnob, contrastKnob,
+                grayscaleButton, doc.getElementById('video-preview-fill')].filter(Boolean)) {
+                observer.observe(control, { attributes: true, attributeFilter: ['aria-valuenow', 'aria-pressed'] });
+            }
+        }
+        if (viewport && root.ResizeObserver) new root.ResizeObserver(() => { if (info) sync(); }).observe(viewport);
         root.addEventListener('pagehide', stopUpdates);
         root.addEventListener('pageshow', syncInfo);
         syncPictureFilter();
@@ -531,7 +601,7 @@
                 if (preview.paused) monitor(null);
             });
         }
-        const resetZoom = bindZoom(video, doc.getElementById('video-preview-zoom'), [videoPan, previewPan].filter(Boolean));
+        const resetZoom = bindZoom(video, doc.getElementById('video-preview-zoom'), [videoPan, previewPan].filter(Boolean), preview);
 
         function addOption(select, value, name) {
             const option = doc.createElement('option');

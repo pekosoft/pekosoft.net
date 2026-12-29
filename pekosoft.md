@@ -724,7 +724,7 @@ layouts. The Zoom knob belongs in Controls alongside Speed. Fit shows the
 whole picture without stretching. Zoom crops at the edges of the available
 area for both loaded video and camera preview.
 Drag or scroll to move a zoomed-in picture, clamped to the picture edges.
-Fit recenters the picture. A drag must not pause playback or toggle fullscreen.
+Fit recenters the picture. Fill is a default-off, saved Instrument footer toggle: it covers the viewport without distortion, follows geometry changes, and turns off when Zoom is changed manually. Switching Fill off restores 100%. Automatic Fill may exceed the manual 400% maximum for extreme aspect ratios. A drag must not pause playback or toggle fullscreen.
 Fullscreen and video export do not use preview zoom or position.
 
 Instrument's Download bitmap and Copy bitmap capture the current full frame
@@ -732,7 +732,7 @@ at its native resolution, including Grayscale, Brightness and Contrast but witho
 Grayscale, Brightness, Contrast and Info are preview preferences and never affect the recording or
 video export. Info inherits site typography and uses white text with no shadow
 or backing. The overlay must not intercept picture gestures.
-Show measured or reported values only. Distinguish sampled
+Label each Info line and show resolution, aspect ratio, viewport size, actual Zoom (including Fill), playback Speed when applicable, Brightness, Contrast and Grayscale. Show measured or reported values only. Distinguish sampled
 video bitrate, average total file bitrate and the recorder's bitrate target.
 Keep Info out of picture-only fullscreen.
 During Video Player recording, Position counts elapsed capture time from zero using a monotonic clock. Clear Duration, Selection and Remain and their playback bars until recording ends. Restore playback fields before opening the finished recording; stop the clock on every stop, error or page exit.

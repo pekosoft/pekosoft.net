@@ -72,7 +72,7 @@ test('Video Player shares Player modules, with video and independent camera prev
   }
   assert.match(controls, /class="controls-knobs wrapper">[\s\S]*id="speed-knob"[\s\S]*id="video-preview-zoom" class="knob-control"[\s\S]*id="video-preview-brightness" class="knob-control"/);
   for (const [id, label] of [['download', 'Download bitmap'], ['copy', 'Copy bitmap'],
-      ['grayscale', 'Grayscale'], ['info', 'Info']]) {
+      ['fill', 'Fill'], ['grayscale', 'Grayscale'], ['info', 'Info']]) {
     assert.match(instrument, new RegExp(`id="video-preview-${id}"[^>]*aria-label="${label}"[^>]*data-help-entry="${label}"`));
   }
   assert.match(instrument, /id="video-preview-info-overlay"[^>]*hidden/);

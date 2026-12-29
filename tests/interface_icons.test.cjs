@@ -469,3 +469,11 @@ test('Loop rounds only its two bends while keeping sharp heads and flat ends', (
   assert.match(data, /V281\.6h51\.2/);
   assert.match(data, /v89\.6H76\.8Z$/);
 });
+
+test('six sense illustrations are unique scalable standalone monochrome symbols', () => {
+  for (const id of ['ear', 'eye', 'hand', 'nose', 'mouth', 'alien']) {
+    const shape = content(id);
+    assert.match(shape, /<path\b/, id);
+    assert.doesNotMatch(shape, /<(?:text|use|image)\b|\b(?:fill|stroke|style)\s*=/i, id);
+  }
+});

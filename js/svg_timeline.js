@@ -211,7 +211,7 @@
 
   function drawVerticalRuler(svg, options) {
     if (!svg) return;
-    const { width, height, title = '', titleY = 24, ticks = [], labels = [], icons = [], color, bright = false, sideBorders = false, topBorder = false, bottomBorder = true, tickLength = width, axisPosition = "right" } = options || {};
+    const { width, height, title = '', titleY = 24, ticks = [], labels = [], icons = [], color, bright = false, sideBorders = false, topBorder = false, bottomBorder = true, tickLength = width, axisPosition = "right", drawAxis = true } = options || {};
     const inset = sideBorders ? 0.5 : 0;
     const axisOnLeft = axisPosition === "left";
     const axisX = axisOnLeft ? inset : Math.max(0, width - inset);
@@ -244,7 +244,7 @@
         }));
       }
     }
-    svg.appendChild(createRulerElement('line', {
+    if (drawAxis) svg.appendChild(createRulerElement('line', {
       x1: axisX,
       y1: 0,
       x2: axisX,
@@ -312,7 +312,7 @@
 
   function drawRulerCorner(svg, options) {
     if (!svg) return;
-    const { width, height, color, bright = false, title = '', sideBorders = false, axisPosition = 'bottom' } = options || {};
+    const { width, height, color, bright = false, title = '', sideBorders = false, axisPosition = 'bottom', drawAxis = true } = options || {};
     const inset = sideBorders ? 0.5 : 0;
     const axisAtTop = axisPosition === 'top';
     const axisX = Math.max(0, width - inset);
@@ -334,14 +334,14 @@
         stroke: color
       }));
     }
-    svg.appendChild(createRulerElement('line', {
+    if (drawAxis) svg.appendChild(createRulerElement('line', {
       x1: 0,
       y1: axisY,
       x2: width,
       y2: axisY,
       stroke: color
     }));
-    svg.appendChild(createRulerElement('line', {
+    if (drawAxis) svg.appendChild(createRulerElement('line', {
       x1: axisX,
       y1: 0,
       x2: axisX,
@@ -363,7 +363,7 @@
   function drawHorizontalRuler(svg, options) {
     if (!svg) return;
     const { width, height, ticks = [], color, bright = false, axisPosition = 'bottom', sideBorders = false, leftBorder = true,
-      labelBaseline } = options || {};
+      labelBaseline, drawAxis = true } = options || {};
     const inset = sideBorders ? 0.5 : 0;
     const axisAtTop = axisPosition === 'top';
     const axisY = axisAtTop ? inset : Math.max(0, height - inset);
@@ -382,7 +382,7 @@
         stroke: color
       }));
     }
-    svg.appendChild(createRulerElement('line', {
+    if (drawAxis) svg.appendChild(createRulerElement('line', {
       x1: 0,
       y1: axisY,
       x2: width,

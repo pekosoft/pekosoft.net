@@ -54,3 +54,10 @@ for (const rulers of [true, false]) {
     });
   }
 }
+
+test('center arrows are commands and never use a grey selected or hover state', () => {
+  const css = fs.readFileSync(path.join(__dirname, '..', 'css', 'circle_of_fifths.css'), 'utf8');
+  assert.match(css, /\.center-triangle\s*\{[^}]*fill:\s*var\(--white\)/);
+  assert.doesNotMatch(css, /\.center-triangle(?:\.button-on|:hover)[^{]*\{[^}]*fill:\s*var\(--grey/);
+  assert.doesNotMatch(source, /this\.arrow(?:Up|Down|Left|Right)Button\?\.classList\.toggle\("button-on"/);
+});

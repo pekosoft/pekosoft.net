@@ -334,6 +334,7 @@ class BPMCurve {
       this.isInstrumentBright = !this.isInstrumentBright;
       localStorage.setItem('bpm_curve.instrument_bright', String(this.isInstrumentBright));
       this.syncInstrumentBright();
+      this.renderGrid();
     });
     this.timelineGuidesButton?.addEventListener('click', () => {
       this.isTimelineGuidesVisible = !this.isTimelineGuidesVisible;
@@ -352,6 +353,7 @@ class BPMCurve {
       this.isInstrumentBright = Boolean(event.detail?.enabled);
       this.isTimelineBright = !!event.detail?.enabled;
       this.syncButtonStates();
+      this.renderGrid();
       this.renderTimeline();
     });
     window.addEventListener('interface-color-change', () => this.renderTimeline());
@@ -1793,18 +1795,33 @@ class BPMCurve {
       fragment.appendChild(element);
     };
 
+    const hasRulers = this.isInstrumentRulersVisible && width > 0 && height > 0;
+    const insetX = 0.5 / scale.x, insetY = 0.5 / scale.y;
+    const pixelWidth = 1 / ((window.devicePixelRatio || 1) * scale.x);
+    const pixelHeight = 1 / ((window.devicePixelRatio || 1) * scale.y);
+    const border = (x, y, width, height) => {
+      const element = document.createElementNS(ns, 'rect');
+      Object.entries({ x, y, width, height, fill: color, 'shape-rendering': 'crispEdges' })
+        .forEach(([key, value]) => element.setAttribute(key, value));
+      fragment.appendChild(element);
+    };
     if (this.isGuidesVisible) {
-      for (const tick of timeTicks) if (tick.drawLine) {
-        const x = left + tick.position / scale.x;
-        line(x, top, x, bottom);
-      }
-      for (const tick of bpmTicks) if (tick.drawLine) {
-        const y = top + tick.position / scale.y;
-        line(left, y, right, y);
+      // Match the shared ruler tick coordinates exactly and extend the time
+      // guides through the editing handle margin to the bottom border.
+      for (const [x1, y1, x2, y2] of this.svgTimeline.getTickExtensionLines({
+        width, height, horizontal: timeTicks, vertical: bpmTicks
+      })) {
+        if (x1 === x2) {
+          const x = left + x1 / scale.x;
+          line(x, hasRulers ? top - insetY : top, x, hasRulers ? this.svgHeight : bottom);
+        } else {
+          const y = top + y1 / scale.y;
+          line(hasRulers ? left - insetX : left, y, hasRulers ? right + insetX : right, y);
+        }
       }
     }
 
-    if (this.isInstrumentRulersVisible && width > 0 && height > 0) {
+    if (hasRulers) {
       // Render the shared pixel-based ruler geometry within the editor SVG so
       // Save and Copy include the same visible ruler bands.
       const band = (x, y, w, h, axis) => {
@@ -1818,24 +1835,31 @@ class BPMCurve {
       const leftWidth = left * scale.x;
       const rightWidth = this.padding.right * scale.x;
       const topHeight = top * scale.y;
-      const bright = this.isInstrumentBright;
+      // The bands own ticks and labels; a single parent-level frame owns
+      // every divider, avoiding clipping and duplicate strokes at joins.
+      const bandStyle = { color, sideBorders: true, drawAxis: false };
       const corner = band(0, 0, leftWidth, topHeight, 'corner');
-      this.svgTimeline.drawRulerCorner(corner, { width: leftWidth, height: topHeight, color, bright, title: 'BPM', sideBorders: true });
+      this.svgTimeline.drawRulerCorner(corner, { width: leftWidth, height: topHeight, ...bandStyle, title: 'BPM' });
       const horizontal = band(left, 0, width, topHeight, 'time');
-      this.svgTimeline.drawHorizontalRuler(horizontal, { width, height: topHeight, color, bright, ticks: timeTicks, sideBorders: true, leftBorder: false });
+      this.svgTimeline.drawHorizontalRuler(horizontal, { width, height: topHeight, ...bandStyle, ticks: timeTicks });
       const vertical = band(0, top, leftWidth, height, 'bpm');
-      this.svgTimeline.drawVerticalRuler(vertical, { width: leftWidth, height, color, bright, ticks: bpmTicks, sideBorders: true, bottomBorder: false });
+      this.svgTimeline.drawVerticalRuler(vertical, { width: leftWidth, height, ...bandStyle, ticks: bpmTicks });
       const hz = band(right, top, rightWidth, height, 'hz');
-      this.svgTimeline.drawVerticalRuler(hz, { width: rightWidth, height, color, bright, sideBorders: true, bottomBorder: false, axisPosition: 'left',
+      this.svgTimeline.drawVerticalRuler(hz, { width: rightWidth, height, ...bandStyle, axisPosition: 'left',
         ticks: bpmTicks.map(tick => ({ ...tick, label: tick.hz })) });
+      line(0, top - insetY, this.svgWidth, top - insetY);
+      line(left - insetX, 0, left - insetX, this.svgHeight);
+      line(right + insetX, 0, right + insetX, this.svgHeight);
+      if (!this.isInstrumentBright) border(0, this.svgHeight - pixelHeight, this.svgWidth, pixelHeight);
     }
 
     if (this.isInstrumentBright) {
-      const insetX = 0.5 / scale.x, insetY = 0.5 / scale.y;
-      line(insetX, insetY, this.svgWidth - insetX, insetY);
-      line(insetX, this.svgHeight - insetY, this.svgWidth - insetX, this.svgHeight - insetY);
-      line(insetX, insetY, insetX, this.svgHeight - insetY);
-      line(this.svgWidth - insetX, insetY, this.svgWidth - insetX, this.svgHeight - insetY);
+      // Filled edge strips remain entirely inside the root SVG, including
+      // on fractional layouts and high-DPI displays.
+      border(0, 0, this.svgWidth, pixelHeight);
+      border(0, this.svgHeight - pixelHeight, this.svgWidth, pixelHeight);
+      border(0, pixelHeight, pixelWidth, this.svgHeight - 2 * pixelHeight);
+      border(this.svgWidth - pixelWidth, pixelHeight, pixelWidth, this.svgHeight - 2 * pixelHeight);
     }
 
     if (this.isBeatsVisible) {

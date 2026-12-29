@@ -248,3 +248,16 @@ test('right-hand vertical ruler mirrors axis, tick direction and label alignment
   assert.equal(label.attributes.x, '8');
   assert.equal(label.textContent, '440 Hz');
 });
+test('embedded ruler bands can omit axes while retaining ticks and labels', () => {
+  const { cornerRuler, horizontalRuler, verticalRuler, timelineUtils } = createRulers();
+  const common = { width: 120, height: 24, color: '#fff', sideBorders: true, drawAxis: false };
+  timelineUtils.drawRulerCorner(cornerRuler, { ...common, title: 'BPM' });
+  assert.equal(cornerRuler.children.filter(n => n.name === 'line').length, 0);
+  assert.equal(cornerRuler.children.find(n => n.name === 'text').textContent, 'BPM');
+  timelineUtils.drawHorizontalRuler(horizontalRuler, { ...common, ticks: [{ position: 40, label: '1s' }] });
+  assert.equal(horizontalRuler.children.filter(n => n.name === 'line').length, 1);
+  assert.equal(verticalLines(horizontalRuler).length, 1);
+  timelineUtils.drawVerticalRuler(verticalRuler, { ...common, height: 180, ticks: [{ position: 64, label: '120' }] });
+  assert.equal(verticalRuler.children.filter(n => n.name === 'line').length, 1);
+  assert.equal(verticalLines(verticalRuler).length, 0);
+});

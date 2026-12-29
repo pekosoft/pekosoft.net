@@ -751,8 +751,6 @@
       this.timelineBrightButton?.classList.toggle("button-on", this.timelineBright);
       this.timelineRulersButton?.classList.toggle("button-on", this.timelineRulers);
       this.timelineRulersButton?.setAttribute("aria-pressed", String(this.timelineRulers));
-      this.arrowUpButton?.classList.toggle("button-on", this.selectedMode === "major");
-      this.arrowDownButton?.classList.toggle("button-on", this.selectedMode === "minor");
     }
 
     alignRotationToSelectedKey() {

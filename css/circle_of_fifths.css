@@ -165,14 +165,18 @@
   cursor: pointer;
 }
 
-.center-triangle:focus,
-.center-triangle:focus-visible {
+.center-triangle:focus {
   outline: none;
 }
 
-.center-triangle.button-on,
-.center-triangle:hover {
-  fill: var(--grey2);
+.center-triangle:focus-visible {
+  stroke: var(--color1);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.center-triangle:active {
+  fill: var(--color1);
 }
 
 #controls-container .controls-values {

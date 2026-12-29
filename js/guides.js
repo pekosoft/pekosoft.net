@@ -16,6 +16,7 @@
     "bpm_circle.show_guides",
     "bpm_curve.guides",
     "bpm_curve.timeline_guides",
+    "circle_of_fifths.instrument_guides",
     "circle_of_fifths.timeline_guides",
     "drum_machine.timeline_guides",
     "player.show_guides",

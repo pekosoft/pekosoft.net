@@ -19,6 +19,12 @@
 </div>
 
 <div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#guides"></use></svg>
+  <div class="justify"><h1>Instrument guides <span class="object">button</span></h1>
+    Extends the 12 chord sector dividers to the edge of the Instrument. Guides are independent of the angular ruler and follow the wheel during rotation.
+  </div>
+</div>
+<div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#ruler"></use></svg>
   <div class="justify"><h1>Instrument rulers <span class="object">button</span></h1>
     Shows the angular scale around the wheel, with 30-degree chord sectors and 5-degree tick marks. The scale stays fixed when the wheel rotates.
@@ -27,7 +33,7 @@
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#sun"></use></svg>
   <div class="justify"><h1>Instrument bright <span class="object">button</span></h1>
-    Makes the angular ruler white. Does not alter chord colors or the Timeline rulers.
+    Makes the angular ruler and radial guides white. Does not alter chord colors or the Timeline rulers.
   </div>
 </div>
 <div class="feature-row border">

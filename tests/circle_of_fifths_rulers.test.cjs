@@ -61,3 +61,30 @@ test('center arrows are commands and never use a grey selected or hover state', 
   assert.doesNotMatch(css, /\.center-triangle(?:\.button-on|:hover)[^{]*\{[^}]*fill:\s*var\(--grey/);
   assert.doesNotMatch(source, /this\.arrow(?:Up|Down|Left|Right)Button\?\.classList\.toggle\("button-on"/);
 });
+
+test('radial guides follow all twelve chord boundaries and extend to the viewport edge', () => {
+  const begin = source.indexOf('    renderRadialGuides() {');
+  const finish = source.indexOf('    renderAngularRuler()', begin);
+  const constants = { WHEEL_CENTER: 320, FULL_CIRCLE: Math.PI * 2, KEYS: Array(12), SVG_NS: 'svg' };
+  const document = { createElementNS: () => ({ attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } }) };
+  const drawGuides = vm.runInNewContext(`(function ${source.slice(begin, finish).trim()})`, { ...constants, document });
+  for (const padding of [0, 32, 50, 80]) {
+    const group = { children: [], visible: null, bright: false, setAttribute(k,v) { this[k] = v; },
+      classList: { toggle() {} }, replaceChildren() { this.children = []; }, appendChild(n) { this.children.push(n); } };
+    const instance = { radialGuidesGroup: group, instrumentGuides: true, instrumentBright: true,
+      getRulerPadding: () => padding, polar: (x,y,r,a) => ({x:x+r*Math.cos(a), y:y+r*Math.sin(a)}) };
+    drawGuides.call(instance);
+    assert.equal(group.children.length, 12);
+    for (const [slot, {attrs}] of group.children.entries()) {
+      assert.equal(Number(attrs.x1), 320); assert.equal(Number(attrs.y1), 320);
+      const dx = Number(attrs.x2) - 320, dy = Number(attrs.y2) - 320;
+      assert.ok(Math.max(Math.abs(dx), Math.abs(dy)) >= 320 + padding);
+      const expected = -Math.PI / 2 - Math.PI / 12 + slot * Math.PI / 6;
+      assert.ok(Math.abs(Math.sin(Math.atan2(dy,dx) - expected)) < 0.0001);
+    }
+    instance.instrumentGuides = false;
+    drawGuides.call(instance);
+    assert.equal(group.display, 'none');
+    assert.equal(group.children.length, 0);
+  }
+});

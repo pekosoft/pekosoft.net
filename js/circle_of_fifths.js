@@ -83,6 +83,8 @@
       this.minorGroup = document.getElementById("minor-ring");
       this.dimGroup = document.getElementById("dim-ring");
       this.spokesGroup = document.getElementById("spokes");
+      this.radialGuidesGroup = document.getElementById("circle-radial-guides");
+      this.instrumentGuidesButton = document.getElementById("instrument-guides-button");
       this.angularRulerGroup = document.getElementById("circle-angular-ruler");
       this.instrumentRulersButton = document.getElementById("instrument-rulers-button");
       this.instrumentBrightButton = document.getElementById("instrument-bright-button");
@@ -135,6 +137,7 @@
       this.showSignatures = false;
       this.showArrows = true;
       this.guidesOn = true;
+      this.instrumentGuides = window.PekoGuides?.getModuleState("circle_of_fifths.instrument_guides", window.PekoGuides.getGlobal()) ?? true;
       this.instrumentRulers = localStorage.getItem("circle_of_fifths.instrument_rulers") === null
         ? (window.PekoRulers?.getGlobal() ?? true)
         : localStorage.getItem("circle_of_fifths.instrument_rulers") === "true";
@@ -321,6 +324,12 @@
       this.bindHoldButton(this.volumeDownButton, () => this.bumpVolume(-2));
       this.bindHoldButton(this.volumeUpButton, () => this.bumpVolume(2));
       this.toneSelect?.addEventListener("change", () => this.saveSettings());
+      this.instrumentGuidesButton?.addEventListener("click", () => {
+        this.instrumentGuides = !this.instrumentGuides;
+        localStorage.setItem("circle_of_fifths.instrument_guides", String(this.instrumentGuides));
+        this.renderRadialGuides();
+        this.updateControls();
+      });
       this.instrumentRulersButton?.addEventListener("click", () => {
         this.instrumentRulers = !this.instrumentRulers;
         localStorage.setItem("circle_of_fifths.instrument_rulers", String(this.instrumentRulers));
@@ -356,6 +365,11 @@
         localStorage.setItem("circle_of_fifths.rulers", String(this.timelineRulers));
         this.updateControls();
         this.drawTimeline();
+      });
+      window.addEventListener("pekosoft:guides-global-change", (event) => {
+        this.instrumentGuides = Boolean(event.detail?.enabled);
+        this.renderRadialGuides();
+        this.updateControls();
       });
       window.addEventListener("pekosoft:rulers-global-change", (event) => {
         this.timelineRulers = !!event.detail?.enabled;
@@ -420,6 +434,8 @@
       this.showSignatures = false;
       this.guidesOn = true;
       this.showArrows = true;
+      this.instrumentGuides = window.PekoGuides?.getGlobal() ?? true;
+      localStorage.removeItem("circle_of_fifths.instrument_guides");
       this.instrumentRulers = window.PekoRulers?.getGlobal() ?? true;
       this.instrumentBright = window.PekoBrightGuides?.getGlobal() || false;
       this.animateRotation = !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -448,6 +464,7 @@
       this.updatePanel();
       this.highlightPianoScale();
       this.saveSettings();
+      window.PekoGuides?.syncPageRegistry();
     }
 
     renderWheel() {
@@ -488,9 +505,37 @@
       this.highlightPianoScale();
     }
 
+    getRulerPadding() {
+      return this.instrumentRulers ? (this.showSignatures ? 80 : 50) : (this.showSignatures ? 32 : 0);
+    }
+
+    renderRadialGuides() {
+      if (!this.radialGuidesGroup) return;
+      const group = this.radialGuidesGroup;
+      group.setAttribute("display", this.instrumentGuides ? "inline" : "none");
+      group.classList.toggle("bright-guides", this.instrumentBright);
+      group.replaceChildren();
+      if (!this.instrumentGuides) return;
+      // Extend each sector boundary to the edge of the square viewport.
+      // The wheel overlays the guides and the fixed angular scale stays separate.
+      const radius = Math.SQRT2 * (WHEEL_CENTER + this.getRulerPadding()) + 1;
+      const step = FULL_CIRCLE / KEYS.length;
+      for (let slot = 0; slot < KEYS.length; slot++) {
+        const angle = -Math.PI / 2 - step / 2 + slot * step;
+        const end = this.polar(WHEEL_CENTER, WHEEL_CENTER, radius, angle);
+        const line = document.createElementNS(SVG_NS, "line");
+        line.setAttribute("x1", String(WHEEL_CENTER));
+        line.setAttribute("y1", String(WHEEL_CENTER));
+        line.setAttribute("x2", end.x.toFixed(2));
+        line.setAttribute("y2", end.y.toFixed(2));
+        group.appendChild(line);
+      }
+    }
+
     renderAngularRuler() {
       if (!this.angularRulerGroup) return;
-      const rulerPadding = this.instrumentRulers ? (this.showSignatures ? 80 : 50) : (this.showSignatures ? 32 : 0);
+      const rulerPadding = this.getRulerPadding();
+      this.renderRadialGuides();
       const size = WHEEL_CENTER * 2 + rulerPadding * 2;
       this.svg.setAttribute("viewBox", [-rulerPadding, -rulerPadding, size, size].join(" "));
       this.angularRulerGroup.setAttribute("display", this.instrumentRulers ? "inline" : "none");
@@ -529,7 +574,7 @@
 
     setWheelRotationAngle(angle) {
       this.wheelRotationAngle = angle;
-      for (const group of [this.majorGroup, this.minorGroup, this.dimGroup, this.spokesGroup]) {
+      for (const group of [this.majorGroup, this.minorGroup, this.dimGroup, this.spokesGroup, this.radialGuidesGroup]) {
         if (!group) continue;
         if (angle) group.setAttribute("transform", "rotate(" + angle + " 320 320)");
         else group.removeAttribute("transform");
@@ -743,7 +788,7 @@
       this.toggleArrowsButton?.setAttribute("aria-pressed", String(this.showArrows));
       this.centerArrowControls?.setAttribute("display", this.showArrows ? "inline" : "none");
       this.centerArrowControls?.setAttribute("aria-hidden", String(!this.showArrows));
-      for (const [button, active] of [[this.instrumentRulersButton, this.instrumentRulers], [this.instrumentBrightButton, this.instrumentBright], [this.instrumentAnimationButton, this.animateRotation]]) {
+      for (const [button, active] of [[this.instrumentGuidesButton, this.instrumentGuides], [this.instrumentRulersButton, this.instrumentRulers], [this.instrumentBrightButton, this.instrumentBright], [this.instrumentAnimationButton, this.animateRotation]]) {
         button?.classList.toggle("button-on", Boolean(active));
         button?.setAttribute("aria-pressed", String(Boolean(active)));
       }

@@ -20,6 +20,7 @@
     <div class="module-body circle-fifths-view circular-instrument border">
       <div class="circle-wheel-wrap no-swipe">
         <svg id="circle-wheel" class="circle-wheel" viewBox="0 0 640 640" preserveAspectRatio="xMidYMid meet" aria-label="Circle of fifths">
+          <g id="circle-radial-guides" aria-hidden="true" display="none"></g>
           <g id="circle-angular-ruler" aria-hidden="true" display="none"></g>
           <g id="major-ring"></g>
           <g id="minor-ring"></g>
@@ -37,6 +38,10 @@
     </div>
 
     <div class="module-footer wrapper colored">
+      <button id="instrument-guides-button" data-help-entry="Instrument guides" class="square" type="button" title="Toggle guides" aria-pressed="false">
+        <svg class="icons" aria-hidden="true"><use href="/icons.svg#guides" /></svg>
+        <span class="button-text">Guides</span>
+      </button>
       <button id="instrument-rulers-button" class="square" type="button" title="Toggle rulers" aria-pressed="false" data-help-entry="Instrument rulers">
         <svg class="icons" aria-hidden="true"><use href="/icons.svg#ruler" /></svg>
         <span class="button-text">Rulers</span>

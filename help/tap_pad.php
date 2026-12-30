@@ -4,7 +4,7 @@
   </svg>
   <div class="justify">
     <h1>General</h1>
-    Pekosoft Tap Pad is for measuring BPM (beats per minute). Tap or click the pad, or press Space or Enter key when it has focus. Provides details like current and average BPM and interval, number of taps, and adjustable target BPM.
+    Pekosoft Tap Pad is for measuring BPM (beats per minute). Tap or click the pad, or press Space or Enter key when it has focus. Provides details like current and average BPM and interval, number of taps, and adjustable target BPM. If local storage is full, tapping, BPM readings and the timeline still work, but unsaved session data may be lost when the page is reloaded.
   </div>
 </div>
 

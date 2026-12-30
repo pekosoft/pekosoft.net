@@ -3,6 +3,7 @@
 
 let tapHistory = [];
 let averageBpm = 0;
+let tapStorageWarningShown = false;
 
 const { bpmBetween: bpmBetweenTaps } = window.PekoTapTempo;
 const MIN_TAPS_FOR_AVG = 4; // 4 taps = 3 intervals
@@ -443,7 +444,7 @@ tapButton.addEventListener("click", () => {
 
   const record = { time: now, bpm: currentBpm };
   tapHistory.push(record);
-  localStorage.setItem("tap_pad.history", JSON.stringify(tapHistory));
+  saveTapSessionValue("tap_pad.history", JSON.stringify(tapHistory));
 
   if (tapHistory.length > 1) {
     currentBpmInput.value = currentBpm.toFixed(3);
@@ -494,7 +495,7 @@ tapButton.addEventListener("click", () => {
 
   tapPadText.value += logLine + "\n";
   tapPadText.scrollTop = tapPadText.scrollHeight;
-  localStorage.setItem("tap_pad.panel", tapPadText.value);
+  saveTapSessionValue("tap_pad.panel", tapPadText.value);
 
   redrawTimeline();
   timelineFollow?.followRatio(getTimelinePlayheadRatio());
@@ -816,6 +817,18 @@ function readBoolFromStorage(key, fallback) {
   return v === "1" || v === "true";
 }
 
+// Session data is optional persistence; a full quota must not stop the instrument.
+function saveTapSessionValue(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch (error) {
+    if (!tapStorageWarningShown && window.PekoStatus?.show) {
+      tapStorageWarningShown = true;
+      window.PekoStatus.show("Tap history could not be saved. Tapping still works.");
+    }
+  }
+}
+
 function resetSession({ clearPanel = false } = {}) {
   tapHistory = [];
   averageBpm = 0;
@@ -829,7 +842,7 @@ function resetSession({ clearPanel = false } = {}) {
     localStorage.removeItem("tap_pad.panel");
   }
 
-  localStorage.setItem("tap_pad.history", JSON.stringify(tapHistory));
+  saveTapSessionValue("tap_pad.history", JSON.stringify(tapHistory));
 
   currentBpmInput.value = "0";
   averageBpmInput.value = "0";
@@ -853,7 +866,7 @@ function trimHistoryToLastSession() {
 
   if (cutIndex > 0) {
     tapHistory = tapHistory.slice(cutIndex);
-    localStorage.setItem("tap_pad.history", JSON.stringify(tapHistory));
+    saveTapSessionValue("tap_pad.history", JSON.stringify(tapHistory));
     return true;
   }
 

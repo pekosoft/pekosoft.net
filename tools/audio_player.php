@@ -257,7 +257,7 @@
         <?php endif; ?>
 
         <div class="pair">
-          <label for="monitoring-select" title="Speaker channel monitoring">Monitoring:</label>
+          <label for="monitoring-select" title="Speaker channel monitoring">Monitor:</label>
           <select id="monitoring-select">
             <option value="stereo">Stereo</option>
             <option value="mono">Mono</option>
@@ -376,7 +376,7 @@
           <select id="video-camera"><option value="">Default camera</option></select>
         </div>
         <div class="pair">
-          <label for="video-microphone" title="Recording microphone">Microphone:</label>
+          <label for="video-microphone" title="Recording microphone">Mic:</label>
           <select id="video-microphone"><option value="">Default microphone</option><option value="none">None</option></select>
         </div>
         <div class="pair">

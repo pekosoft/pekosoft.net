@@ -731,7 +731,7 @@
                 if (closed || ticket !== generation || stream !== next) return null;
                 tell(next.getAudioTracks().length
                     ? 'Camera ready. Use headphones when monitoring the microphone.'
-                    : audioChoice === 'none' ? 'Camera ready. Microphone is set to None.'
+                    : audioChoice === 'none' ? 'Camera ready. Mic is set to None.'
                         : 'Camera ready, but no microphone track was returned.');
                 void refreshDevices();
                 return stream;

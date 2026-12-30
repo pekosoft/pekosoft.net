@@ -66,7 +66,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#controls" /></svg>
   <div class="justify">
     <h1>Controls <span class="object">module</span></h1>
-    The transport, volume and playback position control the picture and audio together. The Camera and Microphone menus select recording inputs. Record format and Export format list WebM and MP4 separately when the browser can create them.
+    The transport, volume and playback position control the picture and audio together. The Camera and Mic menus select recording inputs. Record format and Export format list WebM and MP4 separately when the browser can create them.
   </div>
 </div>
 
@@ -145,7 +145,7 @@
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#menu" /></svg>
   <div class="justify">
-    <h1>Microphone <span class="object">menu</span></h1>
+    <h1>Mic <span class="object">menu</span></h1>
     Selects microphone input for recording and live monitoring. Choose None to record without audio.
   </div>
 </div>
@@ -185,8 +185,8 @@
 <div class="feature-row border">
   <svg class="standard-image-help"><use href="/icons.svg#menu" /></svg>
   <div class="justify">
-    <h1>Monitoring <span class="object">menu</span></h1>
-    Selects what you hear through the speakers. Stereo plays the original left and right output channels. Mono and Mid play their average in both channels. Left and Right isolate that channel in both speakers. Side plays half the difference between the channels to hear stereo-only content. Monitoring does not affect Meters, recordings, Timeline or exported files. <span class="default">Default: Stereo.</span>
+    <h1>Monitor <span class="object">menu</span></h1>
+    Selects what you hear through the speakers. Stereo plays the original left and right output channels. Mono and Mid play their average in both channels. Left and Right isolate that channel in both speakers. Side plays half the difference between the channels to hear stereo-only content. The Monitor menu does not affect Meters, recordings, Timeline or exported files. <span class="default">Default: Stereo.</span>
   </div>
 </div>
 
@@ -266,7 +266,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#record" /></svg>
   <div class="justify">
     <h1>Record <span class="object">button</span></h1>
-    Starts or stops capturing from the selected camera and microphone. Choose None in Microphone to record without sound. Switching off recording opens the resulting clip in Video Player to preview, edit or export.
+    Starts or stops capturing from the selected camera and microphone. Choose None in Mic to record without sound. Switching off recording opens the resulting clip in Video Player to preview, edit or export.
   </div>
 </div>
 

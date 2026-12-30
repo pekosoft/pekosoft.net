@@ -93,14 +93,14 @@ test('monitoring restores the chosen mode and falls back safely for invalid sett
     assert.match(source, /initPlayerKnobs\(\);\s*initMonitoring\(\);/);
 });
 
-test('both shared Player Controls and Help provide the same Monitoring choices', () => {
+test('both shared Player Controls and Help provide the same Monitor choices', () => {
     const markup = fs.readFileSync(path.join(root, 'tools/audio_player.php'), 'utf8');
-    const block = markup.match(/<label for="monitoring-select"[^>]*>Monitoring:<\/label>\s*<select id="monitoring-select">([\s\S]*?)<\/select>/)[1];
+    const block = markup.match(/<label for="monitoring-select"[^>]*>Monitor:<\/label>\s*<select id="monitoring-select">([\s\S]*?)<\/select>/)[1];
     assert.deepEqual(Array.from(block.matchAll(/<option value="([^"]+)">([^<]+)<\/option>/g), m => [m[1], m[2]]),
         ['Stereo', 'Mono', 'Left', 'Right', 'Mid', 'Side'].map(label => [label.toLowerCase(), label]));
     assert.match(fs.readFileSync(path.join(root, 'tools/video_player.php'), 'utf8'), /audio_player\.php/);
     for (const tool of ['audio_player', 'video_player']) {
         const help = fs.readFileSync(path.join(root, 'help', tool + '.php'), 'utf8');
-        assert.match(help, /<h1>Monitoring <span class="object">menu<\/span><\/h1>/);
+        assert.match(help, /<h1>Monitor <span class="object">menu<\/span><\/h1>/);
     }
 });

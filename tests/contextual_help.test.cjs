@@ -330,7 +330,7 @@ test('Video Player Help contains stable topics for its actual shared and camera 
     .flatMap(([, heading]) => heading.trim().split('/').map(name => name.trim()));
   for (const heading of [
     'Sound', 'Reset', 'Curve', 'Response', 'BPM', 'Note', 'Position', 'Duration', 'Selection', 'Remain',
-    'Speed', 'Camera', 'Microphone', 'Record format', 'Export format', 'Volume',
+    'Speed', 'Camera', 'Mic', 'Monitor', 'Record format', 'Export format', 'Volume',
     'Guides', 'Rulers', 'Bright', 'Snap', 'Pan', 'Show markers', 'Show lines', 'Lock',
     'Custom', 'Randomize', 'Clear', 'Auto', 'Load', 'Save', 'Meta', 'Wrap', 'Color'
   ]) assert.ok(headings.includes(heading), heading);
@@ -407,5 +407,31 @@ test('Explicit status labels support Stats table headings, cells and summary val
     }
     help.dispatch('mouseout', control);
     assert.equal(help.text.textContent, 'Ready');
+  }
+});
+
+test('short Player labels retain their descriptive tooltips and contextual Help links', () => {
+  const markup = fs.readFileSync(path.join(__dirname, '..', 'tools/audio_player.php'), 'utf8');
+  for (const [release, id, name, tooltip] of [
+    ['audio_player', 'monitoring-select', 'Monitor', 'Speaker channel monitoring'],
+    ['video_player', 'monitoring-select', 'Monitor', 'Speaker channel monitoring'],
+    ['video_player', 'video-microphone', 'Mic', 'Recording microphone']
+  ]) {
+    assert.ok(markup.includes(`<label for="${id}" title="${tooltip}">${name}:</label>`));
+    const label = createElement('label', {for: id, title: tooltip}, name + ':');
+    const menu = createElement('select', {id});
+    createElement('div', {class: 'pair'}, '', [label, menu]);
+    const help = createHelp('/' + release);
+    const descriptor = help.getStatusDescriptor(menu);
+    assert.equal(descriptor.label, name + ': ' + tooltip + '.');
+    assert.equal(help.getStatusHelpHref(descriptor), `/help?t=${release}&e=${name.toLowerCase()}&k=menu`);
+    const labelDescriptor = help.getStatusDescriptor(label);
+    assert.equal(labelDescriptor.entry, name);
+    const helpContent = fs.readFileSync(path.join(__dirname, '..', 'help', release + '.php'), 'utf8');
+    assert.ok(helpContent.includes(`<h1>${name} <span class="object">menu</span></h1>`));
+    const helpPage = createHelp(help.getStatusHelpHref(labelDescriptor));
+    const row = helpPage.addHeading(name, 'menu');
+    helpPage.scrollToRequestedHelpEntry();
+    assert.equal(row.scrolled, true);
   }
 });

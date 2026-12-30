@@ -239,7 +239,7 @@ test('More closes from its header or bottom Close button and survives outside, m
     toggleModule: () => container.classList.toggle('hidden')
   });
   container.requestFullscreen = async () => { context.document.fullscreenElement = container; };
-  vm.runInContext(extractSource('  function collapseMore() {', '  const body = container.querySelector'), context);
+  vm.runInContext(extractSource('function moduleOwnsFullscreen(', 'async function toggleModule(') + extractSource('  function collapseMore() {', '  const body = container.querySelector'), context);
   const assertOpen = () => {
     assert.equal(iconPanel.hidden, false);
     assert.equal(controls.moreBtn.attributes['aria-expanded'], 'true');

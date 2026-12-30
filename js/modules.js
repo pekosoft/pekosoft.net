@@ -93,7 +93,28 @@ function isLockedModule(container) {
   return container?.classList.contains("one-module-tool");
 }
 
-function toggleModule(id) {
+function moduleOwnsFullscreen(container) {
+  const fullscreen = document.fullscreenElement;
+  return Boolean(fullscreen && (fullscreen === container || container.contains(fullscreen)));
+}
+
+async function exitModuleFullscreen(container) {
+  try {
+    // Fullscreen elements can be nested. Leave this module's fullscreen
+    // levels without leaving page-wide fullscreen or an unrelated module.
+    while (moduleOwnsFullscreen(container)) {
+      const previous = document.fullscreenElement;
+      await document.exitFullscreen();
+      if (document.fullscreenElement === previous) return false;
+    }
+    return true;
+  } catch (err) {
+    console.warn("Fullscreen error:", err);
+    return false;
+  }
+}
+
+async function toggleModule(id) {
   const container = document.getElementById(id + "-container");
   const pageButton = document.getElementById(id + "-toggle");
   const tocButton = document.getElementById(id + "-toggle-toc-button");
@@ -106,6 +127,10 @@ function toggleModule(id) {
     localStorage.setItem("module_" + id, "visible");
     return;
   }
+
+  // Do not hide a fullscreen module until its fullscreen session ends.
+  if (!container.classList.contains("hidden") && moduleOwnsFullscreen(container) &&
+      !await exitModuleFullscreen(container)) return;
 
   const isNowHidden = container.classList.toggle("hidden");
   const stateKey = "module_" + id + "_state";
@@ -567,8 +592,9 @@ function setupModuleHeader(id) {
     collapseMore();
   });
 
-  minimizeBtn.addEventListener("click", () => {
+  minimizeBtn.addEventListener("click", async () => {
     if (isLockedModule(container) || isTwoColumnLayoutActive()) return;
+    if (moduleOwnsFullscreen(container) && !await exitModuleFullscreen(container)) return;
     const isMinimized = container.classList.toggle("module-minimized");
     container.classList.remove("module-maximized");
     minimizeBtn.classList.toggle("button-on", isMinimized);
@@ -609,9 +635,9 @@ function setupModuleHeader(id) {
     fullscreenBtn.classList.toggle("button-on", document.fullscreenElement === container);
   });
 
-  closeBtn.addEventListener("click", () => {
+  closeBtn.addEventListener("click", async () => {
     if (isLockedModule(container)) return;
-    toggleModule(id);
+    await toggleModule(id);
     collapseMore();
   });
 

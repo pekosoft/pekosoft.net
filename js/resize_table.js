@@ -524,7 +524,10 @@ function setupResizableTables() {
       widthKey: (includeMode) => getTableColumnWidthsStorageKey(table, '', includeMode),
       resizeEdge: getResizeEdgeWidth
     });
-    document.getElementById('reset-button')?.addEventListener('click', () => window.TableColumnOrder?.reset(table));
+    document.getElementById('reset-button')?.addEventListener('click', () => {
+      window.TableColumnOrder?.reset(table);
+      if (table.hasAttribute('data-reset-column-widths')) reset();
+    });
     syncColumnWidths();
     table.classList.add('resizable-columns');
     resizableTableControllers.set(table, { reset });

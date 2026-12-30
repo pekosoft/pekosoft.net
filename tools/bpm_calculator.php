@@ -20,7 +20,7 @@
 
   <div id="tool-container" class="container">
     <div class="module-body scrollable table-container border">
-      <table class="over scrollable-table" data-play-after-select data-view-key="bpm_calculator.table_view" data-view-button="table-view-button" data-grid-heading="Value">
+      <table class="over scrollable-table" data-play-after-select data-reset-column-widths data-view-key="bpm_calculator.table_view" data-view-button="table-view-button" data-grid-heading="Value">
         <thead>
           <tr>
             <th id="select-header" title="Select row" data-compact-column><span class="compact-column-label">Select</span></th>

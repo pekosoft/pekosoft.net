@@ -71,7 +71,7 @@ const state = {
   view: 'table',
   sort: 'asc',
   visibility: {
-    bpm: [true, true, true, true, true, true, true, true, true, true],
+    bpm: [true, true, true, true, true, true, true, true, true, true, true],
     tempi: [true, true, true],
     notes: [true, true, true, true, true, true, true, true],
     scales: [true, true, true, true, true, true],
@@ -96,6 +96,7 @@ const buttonLabelCase = {
   HZ: 'Hz',
   MIDI: 'MIDI',
   SPB: 'SPB',
+  'PRIME FACTORS': 'Prime factors',
   'WAVE CM': 'Wave cm'
 };
 
@@ -443,6 +444,26 @@ function getScaleWikiLink(scaleName) {
   return links[scaleName] || null;
 }
 
+function formatPrimeFactors(integer) {
+  if (integer === 1) return '-';
+  const superscripts = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+  const factors = [];
+  let remaining = integer;
+  for (let prime = 2; prime * prime <= remaining; prime++) {
+    let exponent = 0;
+    while (remaining % prime === 0) {
+      remaining /= prime;
+      exponent++;
+    }
+    if (exponent) {
+      factors.push(String(prime) + (exponent > 1
+        ? String(exponent).replace(/[0-9]/g, digit => superscripts[Number(digit)]) : ''));
+    }
+  }
+  if (remaining > 1) factors.push(String(remaining));
+  return factors.join(' × ');
+}
+
 function makeBpmRows() {
   const formatter1 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
   const formatter3 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 3, minimumFractionDigits: 3 });
@@ -491,6 +512,7 @@ function makeBpmRows() {
       { text: formatter1.format(bpm * (2 / 3)), className: 'right' },
       { text: formatter3.format(60 / bpm), className: 'right' },
       { text: formatter3.format(bpm / 60), className: 'right' },
+      { text: formatPrimeFactors(bpm), className: 'left' },
       buildPlayCell('bpm', { bpm })
     ];
   });
@@ -634,8 +656,8 @@ function makePrefixesRows() {
 
 const TABLES = {
   bpm: {
-    columns: ['BPM', 'Writing', 'Parity', 'Half', 'Double', 'Triplet', 'Dotted', 'SPB', 'BPS', 'Play'],
-    aligns: ['right', 'left', 'left', 'right', 'right', 'right', 'right', 'right', 'right', 'center'],
+    columns: ['BPM', 'Writing', 'Parity', 'Half', 'Double', 'Triplet', 'Dotted', 'SPB', 'BPS', 'Prime factors', 'Play'],
+    aligns: ['right', 'left', 'left', 'right', 'right', 'right', 'right', 'right', 'right', 'left', 'center'],
     rows: makeBpmRows()
   },
   tempi: {
@@ -682,6 +704,7 @@ const COLUMN_ICONS = {
   Dotted: '1_4_dotted',
   SPB: 'clock',
   BPS: 'pulse',
+  'Prime factors': 'formula',
   Play: 'play',
   Tempo: 'italy',
   Note: 'tuner',
@@ -756,6 +779,7 @@ const REFERENCE_HEADER_TOOLTIPS = {
     Dotted: 'Dotted note',
     SPB: 'Seconds per beat',
     BPS: 'Beats per second',
+    'Prime factors': 'Prime numbers that multiply to the BPM integer. 1 has no prime factors',
     Play: 'Play note'
   },
   tempi: {
@@ -857,6 +881,10 @@ function loadSettings() {
     const savedVisibility = JSON.parse(savedVisibilityRaw);
     Object.keys(TABLES).forEach((modeKey) => {
       if (!Array.isArray(savedVisibility[modeKey])) return;
+      if (modeKey === 'bpm' && savedVisibility.bpm.length === 10) {
+        // Existing Play visibility stays attached to Play after adding the new column.
+        savedVisibility.bpm.splice(9, 0, true);
+      }
       if (modeKey === 'cables' && savedVisibility[modeKey].length === 17) {
         savedVisibility[modeKey].unshift(true);
       }
@@ -1069,6 +1097,7 @@ function getCardLabel(modeKey, columnLabel) {
       DOTTED: 'Dotted',
       SPB: 'SPB',
       BPS: 'BPS',
+      'PRIME FACTORS': 'Prime factors',
       PLAY: 'Play'
     },
     notes: {
@@ -1154,6 +1183,16 @@ function appendBpmCardBody({ card, rowCells, table, visibility, copyLines }) {
 
   appendPairLine('Half', 'Double');
   appendPairLine('Triplet', 'Dotted');
+
+  const primeFactors = getValue('Prime factors');
+  if (primeFactors) {
+    const factorLine = document.createElement('p');
+    factorLine.className = 'reference-card-line';
+    factorLine.title = 'Prime factors';
+    factorLine.textContent = `Prime factors: ${primeFactors}`;
+    card.appendChild(factorLine);
+    copyLines.push(factorLine.textContent);
+  }
 
   const spbValue = getValue('SPB');
   if (spbValue) {

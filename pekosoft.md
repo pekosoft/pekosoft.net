@@ -1045,6 +1045,7 @@ Meter content stays clipped to its boundaries whether Mask is enabled or not.
 ### Reference data
 
 Reference includes music, timing, metric prefixes and cable tables.
+BPM includes the exact prime factorization for each integer from 1 to 300, using ascending prime bases, superscript exponents for repeated factors and the multiplication sign. Display a hyphen for 1, which has no prime factors. Keep Prime factors available in Table and Grid, including column visibility and card copy. Preserve existing Play column preferences when migrating saved layouts.
 The `a` query parameter selects `bpm`, `tempi`, `notes`, `scales`, `chords`,
 `prefixes` or `cables` ahead of the saved mode. Table selection and Reset update
 the URL without navigation, preserving other query parameters and the fragment.

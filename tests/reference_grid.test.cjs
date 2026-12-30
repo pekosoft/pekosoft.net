@@ -11,7 +11,7 @@ const renderSource = source.slice(0, source.indexOf("modeButtons.bpm.addEventLis
 const spriteSource = fs.readFileSync(path.join(__dirname, '..', 'icons.svg'), 'utf8');
 const spriteIcons = new Set([...spriteSource.matchAll(/<symbol id="([^"]+)"/g)].map(match => match[1]));
 const columnIcons = {
-  bpm: ['bpm', 'text', 'plus_minus', 'triangle_down', 'triangle_up', 'triplet', '1_4_dotted', 'clock', 'pulse', 'play'],
+  bpm: ['bpm', 'text', 'plus_minus', 'triangle_down', 'triangle_up', 'triplet', '1_4_dotted', 'clock', 'pulse', 'formula', 'play'],
   tempi: ['italy', 'bpm', 'play'],
   notes: ['tuner', 'arrow_up_down', 'mic', 'midi', 'wavelength', 'cm', 'piano', 'play'],
   scales: ['timeline', 'ruler', 'quantized_steps', 'letter_c', 'table_rows', 'play'],
@@ -149,7 +149,7 @@ function descendants(node) {
 
 function expectedCopy(mode, row, visibility) {
   const order = {
-    bpm: [0, 1, 2, 3, 4, 5, 6, 7, 8],
+    bpm: [0, 1, 2, 3, 4, 5, 6, 9, 7, 8],
     tempi: [0, 1],
     notes: [0, 1, 2, 4, 5, 6, 3],
     scales: [0, 1, 2, 3, 4],
@@ -157,7 +157,7 @@ function expectedCopy(mode, row, visibility) {
     prefixes: [0, 1, 2, 3, 4],
     cables: Array.from({ length: 18 }, (_, index) => index + 1)
   };
-  const bpmLabels = { 3: 'Half', 4: 'Double', 5: 'Triplet', 6: 'Dotted', 7: 'SPB', 8: 'BPS' };
+  const bpmLabels = { 3: 'Half', 4: 'Double', 5: 'Triplet', 6: 'Dotted', 7: 'SPB', 8: 'BPS', 9: 'Prime factors' };
   return order[mode]
     .filter(index => visibility[index] !== false)
     .map(index => {
@@ -824,4 +824,48 @@ test('Reference Notes uses global SOS in table and grid without changing tuning'
   storage.set('global.speed_of_sound', 'invalid');
   context.updateReferenceTuning(false);
   assert.equal(a4()[5].text, (34300 / 432).toFixed(3));
+});
+
+test('BPM Prime factors are exact for all integers 1–300', () => {
+  const { context, table } = createRenderer('bpm');
+  const index = table.columns.indexOf('Prime factors');
+  assert.equal(index, 9);
+  assert.equal(table.rows.length, 300);
+  const expected = new Map([[1, '-'], [2, '2'], [12, '2² × 3'], [120, '2³ × 3 × 5'], [127, '127'], [256, '2⁸'], [300, '2² × 3 × 5²']]);
+  const superscripts = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+  const isPrime = n => n >= 2 && !Array.from({ length: Math.floor(Math.sqrt(n)) - 1 }, (_, i) => i + 2).some(d => n % d === 0);
+  for (const [i, row] of table.rows.entries()) {
+    const integer = i + 1;
+    const value = row[index].text;
+    if (expected.has(integer)) assert.equal(value, expected.get(integer));
+    if (integer === 1) continue;
+    let product = 1, previous = 1;
+    for (const factor of value.split(' × ')) {
+      const match = factor.match(/^(\d+)([⁰¹²³⁴⁵⁶⁷⁸⁹]*)$/);
+      assert.ok(match, factor);
+      const prime = Number(match[1]);
+      assert.ok(isPrime(prime), factor);
+      assert.ok(prime > previous, factor);
+      previous = prime;
+      const exponent = match[2] ? Number([...match[2]].map(c => superscripts.indexOf(c)).join('')) : 1;
+      assert.ok(exponent >= 1);
+      product *= prime ** exponent;
+    }
+    assert.equal(product, integer);
+  }
+  context.renderTable();
+  const header = context.document.getElementById('header-row').cells[index];
+  assert.match(header.title, /1 has no prime factors/);
+});
+
+test('old BPM visibility preferences keep Play and enable the new Prime factors column', () => {
+  const old = [true, false, true, false, true, true, false, true, true, false];
+  const { context, state, storage } = createRenderer('bpm', {'reference.column_visibility': JSON.stringify({ bpm: old })});
+  context.loadSettings();
+  assert.deepEqual(Array.from(state.visibility.bpm), [...old.slice(0, 9), true, old[9]]);
+  context.toggleColumn(9);
+  context.loadSettings();
+  assert.equal(state.visibility.bpm[9], false);
+  assert.equal(state.visibility.bpm[10], false);
+  assert.equal(JSON.parse(storage.get('reference.column_visibility')).bpm.length, 11);
 });

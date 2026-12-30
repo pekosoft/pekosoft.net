@@ -89,11 +89,11 @@
           <legend class="module-panel-menu-label" title="Columns">Columns:</legend>
           <div class="module-panel-menu-buttons">
             <?php
-            $columnIcons = ['bpm', 'text', 'plus_minus', 'triangle_down', 'triangle_up', 'triplet', '1_4_dotted', 'clock', 'pulse', 'play'];
+            $columnIcons = ['bpm', 'text', 'plus_minus', 'triangle_down', 'triangle_up', 'triplet', '1_4_dotted', 'clock', 'pulse', 'formula', 'play'];
             for ($columnNumber = 1; $columnNumber <= 19; $columnNumber++) {
               $columnIcon = $columnIcons[$columnNumber - 1] ?? 'asterisk';
             ?>
-            <button id="toggle-col-<?php echo $columnNumber; ?>-button" class="square" title="Toggle column <?php echo $columnNumber; ?>"<?php echo $columnNumber > 10 ? ' hidden' : ''; ?>>
+            <button id="toggle-col-<?php echo $columnNumber; ?>-button" class="square" title="Toggle column <?php echo $columnNumber; ?>"<?php echo $columnNumber > 11 ? ' hidden' : ''; ?>>
               <svg class="icons">
                 <use href="/icons.svg#<?php echo $columnIcon; ?>" />
               </svg>

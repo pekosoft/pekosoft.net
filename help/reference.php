@@ -47,7 +47,7 @@
   </svg>
   <div class="justify">
     <h1>Instrument <span class="object">module</span></h1>
-    A full-width scrollable result view that changes by selected mode. Supports Table and Grid views. BPM lists 1 to 300 with writing, parity, half and double values. Tempi lists the 11 Italian tempo names and BPM ranges used by Metronome. Notes lists chromatic notes from A0 to C8 with Helmholtz octave and register names, MIDI (Musical Instrument Digital Interface) note numbers and frequency data. Note frequencies and note, scale and chord previews follow the global A4 frequency in Settings. Wavelengths also follow the global speed of sound (SOS). Scales lists common scale formulas and C examples. Chords lists common chord formulas, semitone stacks and C examples. Prefixes lists all 24 SI prefixes with their symbols, powers of ten, exact decimal multipliers and English short-scale names, plus the unprefixed unit.
+    A full-width scrollable result view that changes by selected mode. Supports Table and Grid views. BPM lists 1 to 300 with writing, parity, half and double values, triplet and dotted values, rates and prime factors. Tempi lists the 11 Italian tempo names and BPM ranges used by Metronome. Notes lists chromatic notes from A0 to C8 with Helmholtz octave and register names, MIDI (Musical Instrument Digital Interface) note numbers and frequency data. Note frequencies and note, scale and chord previews follow the global A4 frequency in Settings. Wavelengths also follow the global speed of sound (SOS). Scales lists common scale formulas and C examples. Chords lists common chord formulas, semitone stacks and C examples. Prefixes lists all 24 SI prefixes with their symbols, powers of ten, exact decimal multipliers and English short-scale names, plus the unprefixed unit.
   </div>
 </div>
 
@@ -57,7 +57,7 @@
   </svg>
   <div class="justify">
     <h1>BPM <span class="object">button</span></h1>
-    Selects BPM mode.
+    Selects BPM mode. Prime factors are the prime numbers that multiply to give an integer. For example, 120 = 2³ × 3 × 5. They show which whole-number divisions are possible. 1 has no prime factors and is marked with a hyphen.
   </div>
 </div>
 

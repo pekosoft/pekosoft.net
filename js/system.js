@@ -71,6 +71,28 @@ function getCpuCores() {
   return navigator.hardwareConcurrency ? `${navigator.hardwareConcurrency} logical cores` : "Unavailable";
 }
 
+// localStorage stores UTF-16 strings; count the logical size of all keys and values.
+// Do not probe the quota with writes, which could disrupt the other tools.
+function getLocalStorageUsage() {
+  try {
+    const storage = window.localStorage;
+    let bytes = 0;
+    for (let index = 0; index < storage.length; index += 1) {
+      const key = storage.key(index);
+      if (key === null) continue;
+      const value = storage.getItem(key);
+      if (value === null) continue;
+      bytes += (key.length + value.length) * 2;
+    }
+    const chromium = /(?:Chrome|Edg|Chromium)\//i.test(navigator.userAgent || "");
+    const size = `${bytes.toLocaleString("en-US")} bytes`;
+    // Chromium uses a 10 MiB quota, counting each UTF-16 code unit as two bytes.
+    return chromium ? `${size} (${formatNumber(bytes / (10 * 1024 * 1024) * 100)}%)` : size;
+  } catch {
+    return "Unavailable";
+  }
+}
+
 function collectSystemInfo() {
   const memory = navigator.deviceMemory ? `${navigator.deviceMemory} GB or more` : "Unavailable";
   const cpu = getCpu();
@@ -95,6 +117,7 @@ function collectSystemInfo() {
     language: languages,
     online: formatBoolean(navigator.onLine),
     cookies: formatBoolean(navigator.cookieEnabled),
+    "local-storage": getLocalStorageUsage(),
     touch: touchPoints ? `${touchPoints} touch points` : "No",
     "user-agent": navigator.userAgent || "Unavailable"
   };
@@ -135,6 +158,7 @@ renderSystemInfo();
 window.addEventListener("resize", renderSystemInfo);
 window.addEventListener("online", renderSystemInfo);
 window.addEventListener("offline", renderSystemInfo);
+window.addEventListener("storage", renderSystemInfo);
 systemUpdateButton?.addEventListener("click", renderSystemInfo);
 systemCopyButton?.addEventListener("click", copySystemInfo);
 

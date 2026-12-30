@@ -104,6 +104,11 @@
           <strong id="system-cookies">Checking...</strong>
         </div>
         <div class="system-row system-row-wide">
+          <button class="system-row-icon square icon-only" type="button" title="Local storage usage (UTF-16 key and value bytes; Chromium quota percentage)" aria-label="Local storage usage"><svg class="icons"><use href="/icons.svg#save" /></svg></button>
+          <span>Local storage:</span>
+          <strong id="system-local-storage">Checking...</strong>
+        </div>
+        <div class="system-row system-row-wide">
           <button class="system-row-icon square icon-only" type="button" title="Browser user agent" aria-label="Browser user agent"><svg class="icons"><use href="/icons.svg#person" /></svg></button>
           <span>User agent:</span>
           <strong id="system-user-agent">Checking...</strong>

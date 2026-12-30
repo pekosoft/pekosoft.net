@@ -180,6 +180,16 @@
 
 <div class="feature-row border">
   <svg class="standard-image-help">
+    <use href="/icons.svg#save"></use>
+  </svg>
+  <div class="justify">
+    <h1>Local storage <span class="object">field</span></h1>
+    Shows the combined logical UTF-16 size of the site's localStorage keys and values. In Chromium browsers, the percentage uses the 10 MiB quota (two bytes per UTF-16 code unit). This is not physical disk usage and does not include IndexedDB or sessionStorage.
+  </div>
+</div>
+
+<div class="feature-row border">
+  <svg class="standard-image-help">
     <use href="/icons.svg#person"></use>
   </svg>
   <div class="justify">

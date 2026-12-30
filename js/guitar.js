@@ -1127,6 +1127,7 @@
     localStorage.removeItem('guitar.bright');
     syncInstrumentRulers();
     syncInstrumentBright();
+    timeline.resetRulers();
     setToggle(rotate, 'rotate', 'rotated', true);
     volume.value = '100';
     window.syncLinkedRangeField?.(volume);

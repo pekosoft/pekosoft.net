@@ -57,6 +57,11 @@
       draw();
     }
 
+    function resetRulers() {
+      localStorage.removeItem('guitar.timeline_rulers');
+      rulers?.setVisible(window.PekoRulers.getGlobal(), false);
+    }
+
     function startPlayback(event) {
       if (isHelp(event) || recording || playback !== null || !take.length || !useAudio()) return;
       playback = getAudioTime() + .04;
@@ -195,6 +200,6 @@
     window.addEventListener('pekosoft:timeline-bright-change', draw);
     new ResizeObserver(draw).observe(roll);
     updateButtons();
-    return { note, stop };
+    return { note, stop, resetRulers };
   };
 })();

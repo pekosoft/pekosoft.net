@@ -123,7 +123,7 @@ test('reset restores natural motion and disables Bend', () => {
     metronomeTimelineFollow: null,
     updateTimelineControlButtons() {},
     volumeSlider: null,
-    btnGuides: { classList: { remove() {} } },
+    btnGuides: { classList: { toggle() {} }, setAttribute() {} },
     btnHaptic: { classList: { remove() {} } },
     updateToggleButtons() {},
     updateInstrumentGuides() {},
@@ -175,7 +175,7 @@ test('Instrument guides match the swing limits and instrument size while retaini
       createElementNS: (namespace, tag) => Object.assign(element(), { tag })
     }
   });
-  vm.runInContext(source.slice(source.indexOf('function updateInstrumentGuides()'), source.indexOf("instrumentGuidesButton.addEventListener")), context);
+  vm.runInContext(source.slice(source.indexOf('function updateInstrumentGuides('), source.indexOf("instrumentGuidesButton.addEventListener")), context);
   context.updateInstrumentGuides();
   assert.equal(guides.style.display, 'none');
   assert.equal(context.instrumentGuidesButton.attributes['aria-pressed'], 'false');

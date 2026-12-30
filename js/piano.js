@@ -294,7 +294,7 @@ class Piano {
     this.hapticEnabled = false;
     this.glideEnabled = true;
     this.volume = 100;
-    this.timelineGuides = true;
+    this.timelineGuides = window.PekoGuides.getGlobal();
     this.rangeMode = 'two';
     this.startOctave = 4;
     this.rollNotes = [];
@@ -315,6 +315,9 @@ class Piano {
     document.getElementById('volume-slider').value = '100';
     globalThis.syncLinkedRangeField?.(document.getElementById('volume-slider'));
     this.applyRangeMode(false);
+    this.updateTimelineGuidesButton();
+    this.renderRollGuides();
+    window.PekoGuides.syncPageRegistry();
     document.getElementById('recordingText').classList.remove('error');
     document.getElementById('copy-button').classList.remove('copied');
     this.isLooping = false;
@@ -742,15 +745,21 @@ class Piano {
     this.drawPianoRoll();
   }
 
+  updateTimelineGuidesButton() {
+    const button = document.getElementById('timeline-guides-button');
+    button.classList.toggle('button-on', this.timelineGuides);
+    button.setAttribute('aria-pressed', String(this.timelineGuides));
+  }
+
   initTimelineButtons() {
     const guidesButton = document.getElementById('timeline-guides-button');
     const brightButton = document.getElementById('timeline-bright-button');
 
-    guidesButton.classList.toggle('button-on', this.timelineGuides);
+    this.updateTimelineGuidesButton();
     brightButton.classList.toggle('button-on', this.timelineBright);
     guidesButton.addEventListener('click', () => {
       this.timelineGuides = !this.timelineGuides;
-      guidesButton.classList.toggle('button-on', this.timelineGuides);
+      this.updateTimelineGuidesButton();
       this.renderRollGuides();
       this.saveSettings();
       this.updateActionButtonStates();

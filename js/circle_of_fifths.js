@@ -138,7 +138,8 @@
       this.showDim = true;
       this.showSignatures = false;
       this.showArrows = true;
-      this.guidesOn = true;
+      const defaultTimelineGuides = window.PekoGuides?.getGlobal() ?? (localStorage.getItem("global.guides") !== "false");
+      this.guidesOn = window.PekoGuides?.getModuleState("circle_of_fifths.timeline_guides", defaultTimelineGuides) ?? defaultTimelineGuides;
       this.instrumentGuides = window.PekoGuides?.getModuleState("circle_of_fifths.instrument_guides", false) ?? false;
       this.instrumentRulers = localStorage.getItem("circle_of_fifths.instrument_rulers") === null
         ? localStorage.getItem("global.rulers") === "true"
@@ -375,8 +376,10 @@
       });
       window.addEventListener("pekosoft:guides-global-change", (event) => {
         this.instrumentGuides = Boolean(event.detail?.enabled);
+        this.guidesOn = this.instrumentGuides;
         this.renderRadialGuides();
         this.updateControls();
+        this.drawTimeline();
       });
       window.addEventListener("pekosoft:rulers-global-change", (event) => {
         this.timelineRulers = !!event.detail?.enabled;
@@ -440,7 +443,7 @@
       this.panelMode = "selected";
       this.showDim = true;
       this.showSignatures = false;
-      this.guidesOn = true;
+      this.guidesOn = window.PekoGuides?.getGlobal() ?? (localStorage.getItem("global.guides") !== "false");
       this.showArrows = true;
       this.instrumentGuides = false;
       localStorage.setItem("circle_of_fifths.instrument_guides", "false");
@@ -451,8 +454,8 @@
       localStorage.removeItem("circle_of_fifths.instrument_bright");
       this.stopWheelAnimation();
       this.lastRenderedRotation = null;
-      this.timelineRulers = true;
-      localStorage.setItem("circle_of_fifths.rulers", "true");
+      this.timelineRulers = window.PekoRulers?.getGlobal() ?? (localStorage.getItem("global.rulers") !== "false");
+      localStorage.removeItem("circle_of_fifths.rulers");
       this.soundEnabled = true;
       this.playbackSpeed = DEFAULT_PLAYBACK_SPEED;
       this.volume = 70;
@@ -471,6 +474,7 @@
       this.updateControls();
       this.updatePanel();
       this.highlightPianoScale();
+      this.drawTimeline();
       this.saveSettings();
       window.PekoGuides?.syncPageRegistry();
     }

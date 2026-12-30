@@ -194,7 +194,7 @@
   </svg>
   <div class="justify">
     <h1>Reset <span class="object">button</span></h1>
-    Clears the working recording and restores Piano settings to defaults without deleting Playlist recordings.
+    Clears the working recording and restores Piano settings to defaults without deleting Playlist recordings. Timeline Guides and Rulers follow Settings.
   </div>
 </div>
 

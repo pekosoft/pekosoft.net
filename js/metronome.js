@@ -214,8 +214,10 @@ function updateMetronomeScale() {
   updateInstrumentGuides();
 }
 
-function updateInstrumentGuides() {
-  const enabled = window.PekoGuides.getModuleState('metronome.instrument_guides', false);
+function updateInstrumentGuides(resetState) {
+  // Reset must not fall back to a stale saved module registry entry.
+  const enabled = typeof resetState === 'boolean' ? resetState
+    : window.PekoGuides.getModuleState('metronome.instrument_guides', false);
   const savedBright = localStorage.getItem('metronome.instrument_bright');
   const bright = savedBright === null ? window.PekoBrightGuides.getGlobal() : savedBright === 'true';
   instrumentGuidesButton.classList.toggle('button-on', enabled);
@@ -1208,6 +1210,7 @@ function loadSettings() {
     globalThis.syncLinkedRangeField?.(volumeSlider);
   }
   btnGuides.classList.toggle('button-on', show_guides);
+  btnGuides.setAttribute('aria-pressed', String(show_guides));
   btnHaptic.classList.toggle('button-on', hapticMode);
   updateToggleButtons();
   renderPanelView();
@@ -1235,6 +1238,7 @@ function setupMetronomeTimelineFollow() {
 btnGuides.addEventListener('click', () => {
   show_guides = !show_guides;
   btnGuides.classList.toggle('button-on', show_guides);
+  btnGuides.setAttribute('aria-pressed', String(show_guides));
   localStorage.setItem('metronome.show_guides', show_guides);
   redrawTimeline();
 });
@@ -1362,7 +1366,7 @@ resetButton.addEventListener('click', () => {
   isBlinkOn = false;
   bendOn = false;
   tempoBend.setEnabled(false);
-  show_guides = localStorage.getItem('global.guides') !== 'false';
+  show_guides = window.PekoGuides?.getGlobal?.() ?? (localStorage.getItem('global.guides') !== 'false');
   hapticMode = false;
   accentOn = true;
   showBaseBpm = false;
@@ -1393,11 +1397,13 @@ resetButton.addEventListener('click', () => {
     volumeSlider.value = String(soundVolume);
     globalThis.syncLinkedRangeField?.(volumeSlider);
   }
-  btnGuides.classList.remove('button-on');
+  btnGuides.classList.toggle('button-on', show_guides);
+  btnGuides.setAttribute('aria-pressed', String(show_guides));
   btnHaptic.classList.remove('button-on');
   updateToggleButtons();
-  updateInstrumentGuides();
-  metronomeTimelineRulers?.setVisible(true, false);
+  updateInstrumentGuides(false);
+  metronomeTimelineRulers?.setVisible(window.PekoRulers?.getGlobal?.() ?? (localStorage.getItem('global.rulers') !== 'false'), false);
+  window.PekoGuides?.syncPageRegistry?.();
   clearBeatSessionData();
   updateBaseText();
 });

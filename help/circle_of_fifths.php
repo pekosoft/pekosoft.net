@@ -165,7 +165,7 @@
   </svg>
   <div class="justify">
     <h1>Reset <span class="object">button</span></h1>
-    Resets session data and tool-specific settings.
+    Resets session data and tool-specific settings. Instrument Guides and Rulers return to off; Timeline Guides and Rulers follow Settings.
   </div>
 </div>
 

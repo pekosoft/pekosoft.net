@@ -111,7 +111,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#reset"></use></svg>
   <div class="justify">
     <h1>Reset <span class="object">button</span></h1>
-    Stops playing notes and restores the open C major chord and default controls. Keeps your saved chords.
+    Stops playing notes and restores the open C major chord and default controls. Keeps your saved chords. Timeline Rulers follow Settings.
   </div>
 </div>
 

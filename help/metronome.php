@@ -242,7 +242,7 @@
   </svg>
   <div class="justify">
     <h1>Reset <span class="object">button</span></h1>
-    Resets session data and tool-specific settings without changing Settings preferences. Returns the pendulum to center. Clearing saved songs requires confirmation.
+    Resets session data and tool-specific settings without changing Settings preferences. Returns the pendulum to center. Instrument Guides return to off, and Timeline Guides and Rulers follow Settings. Clearing saved songs requires confirmation.
   </div>
 </div>
 

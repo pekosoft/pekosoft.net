@@ -1276,6 +1276,8 @@ class BPMCurve {
     localStorage.removeItem('bpm_curve.guides');
     localStorage.removeItem('bpm_curve.timeline_guides');
     localStorage.removeItem('bpm_curve.instrument_bright');
+    localStorage.removeItem('bpm_curve.timeline_bright');
+    this.isTimelineBright = window.PekoBrightGuides?.getGlobal?.() ?? (localStorage.getItem('global.bright_guides') === 'true');
     localStorage.removeItem('bpm_curve.instrument_rulers');
     this.isInstrumentBright = window.PekoBrightGuides.getGlobal();
     localStorage.removeItem('bpm_curve.rulers');

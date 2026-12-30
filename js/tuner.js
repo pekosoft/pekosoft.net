@@ -1055,6 +1055,7 @@ function resetAll() {
   state.showGuides = localStorage.getItem('global.guides') !== 'false';
   state.timeline = [];
   state.lastTimelineTs = 0;
+  window.PekoBrightGuides?.resetTimelineBright?.();
   localStorage.removeItem('tuner.rulers');
   tunerTimelineRulers?.setVisible(window.PekoRulers?.getGlobal?.() ?? true, false);
   state.lastPanelTs = 0;

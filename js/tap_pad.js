@@ -387,6 +387,7 @@ document.getElementById("reset-button").addEventListener("click", () => {
   timelineFollow?.setEnabled(followTimeline);
   timelineFollow?.reset();
   tapTimelineRulers?.setVisible(window.PekoRulers?.getGlobal?.() ?? (localStorage.getItem('global.rulers') !== 'false'), false);
+  window.PekoBrightGuides?.resetTimelineBright?.();
   applyTimelineControlButtons();
   applyBlinkButtonUI();
   applyBrightButtonUI();

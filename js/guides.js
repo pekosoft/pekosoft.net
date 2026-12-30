@@ -297,6 +297,14 @@
     button.setAttribute("aria-pressed", String(enabled));
   }
 
+  function resetTimelineBright() {
+    localStorage.removeItem(getTimelineBrightStorageKey());
+    syncTimelineBrightButton();
+    window.dispatchEvent(new CustomEvent("pekosoft:timeline-bright-change", {
+      detail: { enabled: getTimelineBright() }
+    }));
+  }
+
   function toggleTimelineBright() {
     localStorage.setItem(getTimelineBrightStorageKey(), String(!getTimelineBright()));
     syncTimelineBrightButton();
@@ -321,6 +329,7 @@
   window.PekoBrightGuides = {
     getGlobal: getBrightGlobal,
     setGlobal: setBrightGlobal,
+    resetTimelineBright,
     updateSettingsButton: updateBrightSettingsButton,
     getTimelineBright,
     getTimelineGuideColor

@@ -1128,6 +1128,7 @@
     syncInstrumentRulers();
     syncInstrumentBright();
     timeline.resetRulers();
+    window.PekoBrightGuides?.resetTimelineBright?.();
     setToggle(rotate, 'rotate', 'rotated', true);
     volume.value = '100';
     window.syncLinkedRangeField?.(volume);

@@ -20,7 +20,7 @@ function createTool(values) {
     map.get(type).push(fn);
   };
   const fire = (map, type, event) => map.get(type)?.forEach(fn => fn(event));
-  const buttons = new Map(['reset-button', 'timeline-guides-button', 'timeline-rulers-button', 'instrument-guides-button', 'instrument-rulers-button'].map(id => {
+  const buttons = new Map(['reset-button', 'timeline-guides-button', 'timeline-rulers-button', 'instrument-guides-button', 'instrument-rulers-button', 'timeline-bright-button'].map(id => {
     const classes = new Set(), listeners = new Map();
     const button = { id,
       classList: { contains: key => classes.has(key), toggle: (key, state) => state ? classes.add(key) : classes.delete(key) },
@@ -69,6 +69,7 @@ for (const guides of [false, true]) for (const rulers of [false,true]) {
       ['circle_of_fifths.settings', JSON.stringify({ guidesOn: !guides, selectedIndex: 4 })],
       ['circle_of_fifths.rulers', String(!rulers)],
       ['circle_of_fifths.instrument_guides', 'true'], ['circle_of_fifths.instrument_rulers', 'true'],
+      ['global.bright_guides', String(rulers)], ['circle_of_fifths.timeline_bright', String(!rulers)],
     ]);
     const f = createTool(values);
     assert.equal(f.active('timeline-guides-button'), !guides);
@@ -81,6 +82,9 @@ for (const guides of [false, true]) for (const rulers of [false,true]) {
     assert.equal(f.active('instrument-rulers-button'), false);
     assert.deepEqual(f.tool.rendered, [guides,rulers]);
     assert.equal(values.has('circle_of_fifths.rulers'), false);
+    assert.equal(values.has('circle_of_fifths.timeline_bright'), false);
+    assert.equal(f.tool.timelineBright, rulers);
+    assert.equal(f.active('timeline-bright-button'), rulers);
     assert.equal(JSON.parse(values.get('circle_of_fifths.settings')).guidesOn, guides);
     assert.equal(values.get('global.guides'), String(guides));
     assert.equal(values.get('global.rulers'), String(rulers));

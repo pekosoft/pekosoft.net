@@ -16,7 +16,8 @@ function fixture(guides, rulers) {
     'global.default_bpm': '90',
     'piano.settings': JSON.stringify({ timelineGuides: !guides, volume: 75 }),
     'piano.rulers': String(!rulers),
-    'piano.timeline_bright': 'true',
+    'global.bright_guides': String(rulers),
+    'piano.timeline_bright': String(!rulers),
     [registryKey]: JSON.stringify({ 'piano.timeline_guides': !guides, 'audio_calculator.instrument_guides': guides })
   }));
   const nodes = new Map();
@@ -59,7 +60,7 @@ function fixture(guides, rulers) {
   vm.runInContext(source + '\nglobalThis.PianoClass = Piano;', context);
   const piano = Object.assign(Object.create(context.PianoClass.prototype), {
     recordingNotesHeld: new Set(), activeRollNotes: new Map(),
-    timelineGuides: !guides, timelineBright: true,
+    timelineGuides: !guides, timelineBright: !rulers,
     rollScroll: { clientWidth: 800, clientHeight: 200, scrollTop: 0 },
     rollWindowMs: 8000, rollKeys: [{ note: 'C4' }], rollRowHeight: 24,
     rollGuidePlot: { replaceChildren() { events.push('clear-plot'); }, appendChild() {} },
@@ -94,7 +95,9 @@ for (const guides of [false, true]) for (const rulers of [false, true]) {
     const registry = JSON.parse(storage.get(registryKey));
     assert.equal(registry['piano.timeline_guides'], guides);
     assert.equal(registry['audio_calculator.instrument_guides'], guides);
-    assert.equal(storage.get('piano.timeline_bright'), 'true');
+    assert.equal(storage.has('piano.timeline_bright'), false);
+    assert.equal(piano.timelineBright, storage.get('global.bright_guides') === 'true');
+    assert.equal(node('timeline-bright-button').classList.contains('button-on'), piano.timelineBright);
     assert.equal(piano.bpm, 90);
     // A manual toggle after Reset must still keep the button and drawing in sync.
     events.length = 0;

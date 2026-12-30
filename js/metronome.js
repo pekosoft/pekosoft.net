@@ -1402,6 +1402,7 @@ resetButton.addEventListener('click', () => {
   btnHaptic.classList.remove('button-on');
   updateToggleButtons();
   updateInstrumentGuides(false);
+  window.PekoBrightGuides?.resetTimelineBright?.();
   metronomeTimelineRulers?.setVisible(window.PekoRulers?.getGlobal?.() ?? (localStorage.getItem('global.rulers') !== 'false'), false);
   window.PekoGuides?.syncPageRegistry?.();
   clearBeatSessionData();

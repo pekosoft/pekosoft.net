@@ -452,6 +452,8 @@
       this.animateRotation = !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
       localStorage.setItem("circle_of_fifths.instrument_rulers", "false");
       localStorage.removeItem("circle_of_fifths.instrument_bright");
+      localStorage.removeItem("circle_of_fifths.timeline_bright");
+      this.timelineBright = window.PekoBrightGuides?.getGlobal?.() ?? (localStorage.getItem("global.bright_guides") === "true");
       this.stopWheelAnimation();
       this.lastRenderedRotation = null;
       this.timelineRulers = window.PekoRulers?.getGlobal() ?? (localStorage.getItem("global.rulers") !== "false");

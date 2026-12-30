@@ -295,6 +295,8 @@ class Piano {
     this.glideEnabled = true;
     this.volume = 100;
     this.timelineGuides = window.PekoGuides.getGlobal();
+    localStorage.removeItem('piano.timeline_bright');
+    this.timelineBright = window.PekoBrightGuides?.getGlobal?.() ?? (localStorage.getItem('global.bright_guides') === 'true');
     this.rangeMode = 'two';
     this.startOctave = 4;
     this.rollNotes = [];
@@ -316,6 +318,7 @@ class Piano {
     globalThis.syncLinkedRangeField?.(document.getElementById('volume-slider'));
     this.applyRangeMode(false);
     this.updateTimelineGuidesButton();
+    document.getElementById('timeline-bright-button').classList.toggle('button-on', this.timelineBright);
     this.renderRollGuides();
     window.PekoGuides.syncPageRegistry();
     document.getElementById('recordingText').classList.remove('error');

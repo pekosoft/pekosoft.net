@@ -52,7 +52,8 @@ for (const globalOn of [true, false]) {
         getElementById: id => buttons.find(b => b.id === id) || null,
         querySelector: () => null, addEventListener() {}
       },
-      window: { location: { pathname: '/metronome' }, matchMedia: () => ({ matches: false }), addEventListener() {} },
+      window: { location: { pathname: '/metronome' }, matchMedia: () => ({ matches: false }), addEventListener() {}, dispatchEvent() {} },
+      CustomEvent: class { constructor(type, options) { this.type = type; this.detail = options.detail; } },
       localStorage: {
         getItem: key => storage.get(key) ?? null,
         setItem: (key, value) => storage.set(key, String(value)),

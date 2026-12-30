@@ -1288,6 +1288,7 @@ resetButton.addEventListener('click', () => {
   state = createDefaultState();
   timelineFollow?.setEnabled(state.followTimeline);
   timelineFollow?.reset();
+  window.PekoBrightGuides?.resetTimelineBright?.();
   localStorage.removeItem('bpm_calculator.rulers');
   bpmTimelineRulers?.setVisible(window.PekoRulers?.getGlobal?.() ?? (localStorage.getItem('global.rulers') !== 'false'), false);
 

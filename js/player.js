@@ -3543,6 +3543,8 @@ resetButton.addEventListener('click', async () => {
         }
     }
     workspaceOwner = null;
+    // Audio Player uses its page key for Timeline Bright, not always the player.* prefix.
+    window.PekoBrightGuides?.resetTimelineBright?.();
     // Clear all current-tool keys (settings + session data) without touching sitewide state.
     const toolPrefix = isVideoPlayer ? 'video_player.' : 'player.';
     for (let i = localStorage.length - 1; i >= 0; i--) {

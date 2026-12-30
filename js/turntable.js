@@ -1290,6 +1290,7 @@ resetButton.addEventListener('click', () => {
     'turntable.label_l'
   ].forEach(key => localStorage.removeItem(key));
   turntableTimelineRulers?.setVisible(window.PekoRulers.getGlobal(), false);
+  window.PekoBrightGuides?.resetTimelineBright?.();
   localStorage.setItem('turntable.instrument_guides', 'false');
   setTurntableBody(false, false);
   updateInstrumentGuides();

@@ -3485,6 +3485,8 @@
       this.stopAll(true);
       localStorage.removeItem(STORAGE_KEY);
       localStorage.removeItem(TIMELINE_RULERS_KEY);
+      localStorage.removeItem("drum_machine.timeline_bright");
+      this.timelineBright = window.PekoBrightGuides?.getGlobal?.() ?? (localStorage.getItem("global.bright_guides") === "true");
       this.timelineRulers?.setVisible(window.PekoRulers.getGlobal(), false);
       this.recordings = [];
       this.selectedRecordingIndex = -1;

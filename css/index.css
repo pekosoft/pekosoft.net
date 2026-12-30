@@ -526,10 +526,6 @@ table.resizable-columns {
   min-width: 100%;
 }
 
-table.resizable-columns.compact-columns-only {
-  min-width: 0;
-}
-
 th[data-compact-column] .compact-column-label {
   display: inline-block;
   inline-size: max-content;

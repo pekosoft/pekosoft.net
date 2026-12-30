@@ -242,7 +242,7 @@ focus it and use Alt+Left or Alt+Right, to move its column. Save order per
 table and per Reference table selection. Keep the resize gesture, widths
 and the original cell controls attached to the same column. Row-number columns use a narrow authored base width instead of absorbing extra table space. Give the descriptive Name, Recording or Change column the fill behavior. The Markers number column allows room for its selection checkbox. Migrate previously oversized saved index widths with a dedicated width key while keeping the other columns' settings. BPM Calculator's
 Value column uses an authored base width. It can be resized and that choice
-is saved, but it does not grow to take up spare table space.
+is saved, but it does not grow to take up spare table space. Every column remains independently adjustable, including the first, last and automatic fill column. A table always fills at least the available width, may grow wider without a maximum and scrolls horizontally when needed. When narrowing a column would make the table too narrow, assign the deficit to another visible column, never the column being resized unless it is the sole visible column. Preserve manually chosen widths across reload and window resizing, allocating any extra width to a different column. Reset returns to the automatic layout.
 
 The scroller owns a standalone table's left and right edges so they stay
 visible during horizontal scrolling. A table scroller that sits flush

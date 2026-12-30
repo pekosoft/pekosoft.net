@@ -929,8 +929,14 @@
 </symbol>
 
 <symbol id="guitar" viewBox="0 0 512 512">
-  <path fill-rule="evenodd" d="M232 24h48l8 16-10 82h-4v132c33-8 57 11 57 43 0 18 8 29 19 46 30 49 6 137-94 137s-124-88-94-137c11-17 19-28 19-46 0-32 24-51 57-43V122h-4l-10-82Zm24 284a28 28 0 1 0 0 56 28 28 0 1 0 0-56Zm-37 96h74v14h-74Z"/>
-  <path d="M222 46h-8v-3h-9l-3 3v8l3 3h9v-3h9Zm3 23h-8v-3h-9l-3 3v8l3 3h9v-3h9Zm3 23h-8v-3h-9l-3 3v8l3 3h9v-3h9Zm62-46h8v-3h9l3 3v8l-3 3h-9v-3h-9Zm-3 23h8v-3h9l3 3v8l-3 3h-9v-3h-9Zm-3 23h8v-3h9l3 3v8l-3 3h-9v-3h-9Z"/>
+  <g transform="translate(256 256) scale(0.73534) translate(-401.50 -407.50) rotate(5 400 400)">
+    <path fill-rule="evenodd" d="M570 174L605 203L467 376C446 402 450 426 476 441C491 449 513 452 515 465C519 482 498 500 475 515C449 532 440 551 437 582C432 631 416 674 382 700C342 732 294 737 249 721C211 708 167 675 138 643C103 605 92 570 104 525C114 483 148 450 187 430C218 414 247 409 266 394C285 379 289 353 305 332C335 290 385 296 433 333L570 174ZM358 408A58 58 0 1 0 358 524A58 58 0 1 0 358 408ZM214 516L335 616L323 631L202 531Z"/>
+    <g transform="translate(625 144) rotate(40)">
+      <path fill-rule="evenodd" d="M-23 53L-33 37L-41-44Q-42-48-37-50L-17-57Q0-60 17-57L37-50Q42-48 41-44L33 37L23 53ZM-21-33a6 6 0 1 0 0 12a6 6 0 1 0 0-12ZM21-33a6 6 0 1 0 0 12a6 6 0 1 0 0-12ZM-21-4a6 6 0 1 0 0 12a6 6 0 1 0 0-12ZM21-4a6 6 0 1 0 0 12a6 6 0 1 0 0-12ZM-17 25a6 6 0 1 0 0 12a6 6 0 1 0 0-12ZM17 25a6 6 0 1 0 0 12a6 6 0 1 0 0-12Z"/>
+      <g transform="translate(-39.5 -28.5) rotate(-6)"><rect x="-10" y="-2.5" width="11" height="5" rx="2.5"/><ellipse cx="-9.5" cy="0" rx="6.5" ry="8"/></g><g transform="translate(-37 0.5) rotate(-6)"><rect x="-10" y="-2.5" width="11" height="5" rx="2.5"/><ellipse cx="-9.5" cy="0" rx="6.5" ry="8"/></g><g transform="translate(-34.5 29.5) rotate(-6)"><rect x="-10" y="-2.5" width="11" height="5" rx="2.5"/><ellipse cx="-9.5" cy="0" rx="6.5" ry="8"/></g>
+      <g transform="translate(39.5 -28.5) rotate(6)"><rect x="-1" y="-2.5" width="11" height="5" rx="2.5"/><ellipse cx="9.5" cy="0" rx="6.5" ry="8"/></g><g transform="translate(37 0.5) rotate(6)"><rect x="-1" y="-2.5" width="11" height="5" rx="2.5"/><ellipse cx="9.5" cy="0" rx="6.5" ry="8"/></g><g transform="translate(34.5 29.5) rotate(6)"><rect x="-1" y="-2.5" width="11" height="5" rx="2.5"/><ellipse cx="9.5" cy="0" rx="6.5" ry="8"/></g>
+    </g>
+  </g>
 </symbol>
 
 <symbol id="guitar_amplifier" viewBox="0 0 512 512">

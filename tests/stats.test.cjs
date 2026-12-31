@@ -76,9 +76,11 @@ test('The archive note shares the table bottom border rather than doubling it', 
   assert.match(style, /#stats \.scrollable \+ \.stats-caption\.border\s*\{[^}]*border-top-width:\s*0;/);
 });
 
-test('Cake diagram uses two outlined pieces in the standard icon viewBox', () => {
+test('Cake diagram has a full circular outline with the slice inside', () => {
   const sprite = fs.readFileSync(path.join(root, 'icons.svg'), 'utf8');
   const cake = sprite.match(/<symbol id="cake_diagram" viewBox="0 0 512 512">([\s\S]*?)<\/symbol>/)[1];
-  assert.equal((cake.match(/fill-rule="evenodd"/g) || []).length, 2);
+  assert.equal((cake.match(/fill-rule="evenodd"/g) || []).length, 1);
+  assert.match(cake, /M256 0A256 256 0 1 1 256 512A256 256 0 1 1 256 0Z/);
+  assert.equal((cake.match(/A224 224/g) || []).length, 2);
   assert.doesNotMatch(cake, /(?:fill|stroke)="(?:#|rgb)/);
 });

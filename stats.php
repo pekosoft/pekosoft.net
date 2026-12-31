@@ -78,9 +78,6 @@ function statsMonthLabel(array $report): string {
             </tbody>
           </table>
         </div>
-        <?php if ($hasSplit): ?>
-          <p class="stats-caption border">* Archived report. † Current report. Separate reports for a migration month are shown without combining their counts because visitors may overlap.</p>
-        <?php endif; ?>
       </section>
     <?php else: ?>
       <section class="stats-module border">
@@ -88,7 +85,12 @@ function statsMonthLabel(array $report): string {
         <p class="stats-caption">Statistics are not available right now.</p>
       </section>
     <?php endif; ?>
-    <p class="stats-caption border">HTTPS traffic estimates from AWStats. Automated traffic and testing may affect counts. No additional tracking or personal visitor data. Includes available archived and current hosting reports.</p>
+    <div class="stats-caption border justify">
+      HTTPS traffic estimates from AWStats. Automated traffic and testing may affect counts. No additional tracking or personal visitor data. Includes available archived and current hosting reports.
+      <?php if ($hasSplit): ?>
+        * Archived report. † Current report. Separate reports for a migration month are shown without combining their counts because visitors may overlap.
+      <?php endif; ?>
+    </div>
   </main>
   <?php require($_SERVER['DOCUMENT_ROOT'] . '/elements/footer.php'); ?>
 </body>

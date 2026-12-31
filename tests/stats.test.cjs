@@ -71,16 +71,24 @@ test('Stats uses the shared page frame without additional outer padding', () => 
   assert.match(style, /#stats\s*\{[^}]*padding:\s*0;/);
 });
 
-test('The archive note shares the table bottom border rather than doubling it', () => {
+test('Stats ends with one justified explanation and the conditional archive note', () => {
+  const page = fs.readFileSync(path.join(root, 'stats.php'), 'utf8');
   const style = fs.readFileSync(path.join(root, 'css/stats.css'), 'utf8');
-  assert.match(style, /#stats \.scrollable \+ \.stats-caption\.border\s*\{[^}]*border-top-width:\s*0;/);
+  const sharedStyle = fs.readFileSync(path.join(root, 'css/index.css'), 'utf8');
+  const blocks = [...page.matchAll(/<div class="stats-caption border justify">([\s\S]*?)<\/div>/g)];
+  assert.equal(blocks.length, 1);
+  assert.match(blocks[0][1], /HTTPS traffic estimates from AWStats\.[\s\S]*?<\?php if \(\$hasSplit\): \?>\s*\* Archived report\. \u2020 Current report\.[\s\S]*?<\?php endif; \?>/);
+  assert.equal((page.match(/\* Archived report\./g) || []).length, 1);
+  assert.match(page, /<\/table>[\s\S]*?<\/section>[\s\S]*?<div class="stats-caption border justify">[\s\S]*?<\/div>\s*<\/main>/);
+  assert.doesNotMatch(style, /\.scrollable \+ \.stats-caption\.border/);
+  assert.match(sharedStyle, /\.justify\s*\{[^}]*text-align:\s*justify;/);
 });
 
-test('Cake diagram has a full circular outline with the slice inside', () => {
+test('Cake diagram has a full circular outline with a filled quarter slice', () => {
   const sprite = fs.readFileSync(path.join(root, 'icons.svg'), 'utf8');
   const cake = sprite.match(/<symbol id="cake_diagram" viewBox="0 0 512 512">([\s\S]*?)<\/symbol>/)[1];
   assert.equal((cake.match(/fill-rule="evenodd"/g) || []).length, 1);
   assert.match(cake, /M256 0A256 256 0 1 1 256 512A256 256 0 1 1 256 0Z/);
-  assert.equal((cake.match(/A224 224/g) || []).length, 2);
+  assert.equal((cake.match(/A224 224/g) || []).length, 1);
   assert.doesNotMatch(cake, /(?:fill|stroke)="(?:#|rgb)/);
 });

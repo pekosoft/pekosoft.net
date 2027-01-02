@@ -37,28 +37,16 @@
     if (Number.isFinite(value) && value >= -200 && value <= 200) setBend(value, false);
   });
   bendValue.addEventListener('change', () => setBend(bendValue.valueAsNumber));
-  let bendPointer = null;
+  let bendActive = false;
   let bendWheelTimer = null;
   const bendKey = key => ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(key);
   function releaseBend() {
     window.clearTimeout(bendWheelTimer);
     bendWheelTimer = null;
+    bendActive = false;
     setBend(0);
   }
   bendValue.addEventListener('blur', releaseBend);
-  bendKnob.addEventListener('pointerdown', event => {
-    if (event.isPrimary && event.button === 0) {
-      window.clearTimeout(bendWheelTimer);
-      bendPointer = event.pointerId;
-    }
-  });
-  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-    bendKnob.addEventListener(type, event => {
-      if (event.pointerId !== bendPointer) return;
-      bendPointer = null;
-      releaseBend();
-    });
-  }
   bendKnob.addEventListener('keydown', event => {
     if (bendKey(event.key)) window.clearTimeout(bendWheelTimer);
   });
@@ -66,7 +54,7 @@
     if (bendKey(event.key)) releaseBend();
   });
   bendKnob.addEventListener('wheel', event => {
-    if (!event.deltaY || bendPointer !== null) return;
+    if (!event.deltaY || bendActive) return;
     window.clearTimeout(bendWheelTimer);
     bendWheelTimer = window.setTimeout(releaseBend, 180);
   }, { passive: true });
@@ -75,6 +63,8 @@
   document.addEventListener('DOMContentLoaded', () => {
     window.bindKnobControl?.(bendKnob, {
       get: () => bendCents,
+      onStart: () => { window.clearTimeout(bendWheelTimer); bendActive = true; },
+      onEnd: releaseBend,
       nudge: direction => setBend(bendCents + direction),
       drag: (start, pixels) => setBend(start + pixels * 4),
       home: () => setBend(-200),
@@ -612,34 +602,10 @@
   });
   direction.addEventListener('change', () => localStorage.setItem('guitar.direction', direction.value));
   volume.addEventListener('input', () => { localStorage.setItem('guitar.volume', volume.value); applySound(); });
-  function bindVolumeStep(id, delta) {
-    const button = document.getElementById(id);
-    let timer = null;
-    let pointer = null;
-    const adjust = () => {
-      volume.value = String(Math.max(0, Math.min(100, Number(volume.value) + delta)));
-      volume.dispatchEvent(new Event('input', { bubbles: true }));
-    };
-    const stop = () => {
-      window.clearTimeout(timer);
-      timer = pointer = null;
-    };
-    button.addEventListener('pointerdown', event => {
-      if (event.button !== 0 || event.ctrlKey || event.metaKey || pointer !== null) return;
-      pointer = event.pointerId;
-      button.setPointerCapture(pointer);
-      timer = window.setTimeout(function repeat() {
-        if (pointer === null) return;
-        adjust();
-        timer = window.setTimeout(repeat, 100);
-      }, 350);
-    });
-    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => button.addEventListener(type, stop));
-    window.addEventListener('blur', stop);
-    button.addEventListener('click', event => { if (!event.ctrlKey && !event.metaKey) adjust(); });
-  }
-  bindVolumeStep('volume-decrease-button', -1);
-  bindVolumeStep('volume-increase-button', 1);
+  // Use the same range button implementation as the other tools.
+  window.bindPekosoftRangeButtons(volume,
+    document.getElementById('volume-decrease-button'), document.getElementById('volume-increase-button'),
+    { holdDelay: 350, repeatDelay: 100 });
 
   document.getElementById('guitar-save').addEventListener('click', event => {
     if (event.ctrlKey || event.metaKey) return;

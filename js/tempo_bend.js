@@ -46,9 +46,10 @@
     });
     slider.addEventListener('blur', finish);
     window.addEventListener('blur', finish);
+    window.addEventListener('pagehide', finish);
+    if (typeof document !== 'undefined') document.addEventListener?.('visibilitychange', () => { if (document.hidden) finish(); });
 
     function bindHold(start, stop, activate, element) {
-      let activePointerId = null;
       const activeKeys = new Set();
       let bending = false;
 
@@ -62,37 +63,18 @@
         bending = false;
         finish();
       };
-      const stopPointer = (event) => {
-        if (activePointerId === null || (event && event.pointerId !== activePointerId)) return;
-        const id = activePointerId;
-        activePointerId = null;
+      const pointerHold = window.bindPekosoftPointerHold(element, start, () => {
         stop();
         endHold();
-        if (event && typeof element.releasePointerCapture === 'function') {
-          try {
-            element.releasePointerCapture(id);
-          } catch (_) {}
-        }
-      };
-      element.addEventListener('pointerdown', (event) => {
-        if (event.button !== 0 || activePointerId !== null || activeKeys.size) return;
-        event.preventDefault();
+      }, { canStart: () => {
+        if (activeKeys.size) return false;
         beginHold();
-        activePointerId = event.pointerId;
-        if (typeof element.setPointerCapture === 'function') {
-          try {
-            element.setPointerCapture(activePointerId);
-          } catch (_) {}
-        }
-        start();
-      });
-      element.addEventListener('pointerup', stopPointer);
-      element.addEventListener('pointercancel', stopPointer);
-      element.addEventListener('lostpointercapture', stopPointer);
+        return true;
+      } });
       element.addEventListener('keydown', (event) => {
         if (event.key !== 'Enter' && event.key !== ' ') return;
         event.preventDefault();
-        if (activePointerId !== null) return;
+        if (pointerHold.active) return;
         if (activeKeys.size === 0) beginHold();
         activeKeys.add(event.key);
         activate();
@@ -101,7 +83,7 @@
         if (activeKeys.delete(event.key) && activeKeys.size === 0) endHold();
       });
       const cancel = () => {
-        stopPointer();
+        pointerHold.cancel();
         if (activeKeys.size) {
           activeKeys.clear();
           endHold();

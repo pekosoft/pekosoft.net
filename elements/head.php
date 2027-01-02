@@ -180,6 +180,7 @@ try {
 } catch (_) {}
 </script>
 <script src="/js/audio_playlist_media.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/audio_playlist_media.js'); ?>"></script>
+<script src="/js/pointer_hold.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/pointer_hold.js'); ?>"></script>
 <script src="/js/output_volume.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/output_volume.js'); ?>"></script>
 <script src="/js/interface_color.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/interface_color.js'); ?>"></script>
 <script defer src="/js/control_grid.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/control_grid.js'); ?>"></script>

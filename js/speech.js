@@ -350,9 +350,7 @@
       });
     }
     volumeSlider.addEventListener('input', () => applyControl('volume', volumeSlider.value));
-    for (const [name, delta] of [['decrease', -1], ['increase', 1]]) {
-      get('volume-' + name).addEventListener('click', () => applyControl('volume', settings.volume + delta));
-    }
+    window.bindPekosoftRangeButtons(volumeSlider, get('volume-decrease'), get('volume-increase'));
 
     const getOutput = () => window.getOutputVolumeLevel?.() ?? 1;
     const soundOn = () => window.PekoSound?.getGlobal() ?? true;

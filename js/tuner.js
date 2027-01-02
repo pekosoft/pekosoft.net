@@ -1153,45 +1153,7 @@ volumeSlider.addEventListener('input', () => {
 });
 
 function bindHoldAction(button, action) {
-  let interval = null;
-  let activePointerId = null;
-
-  const start = () => {
-    action();
-    interval = setInterval(action, 100);
-  };
-
-  const stop = () => {
-    clearInterval(interval);
-    interval = null;
-  };
-
-  const stopPointer = (event) => {
-    if (activePointerId === null) return;
-    if (event && event.pointerId !== activePointerId) return;
-    if (event && typeof button.releasePointerCapture === 'function') {
-      try {
-        button.releasePointerCapture(activePointerId);
-      } catch (_) {}
-    }
-    activePointerId = null;
-    stop();
-  };
-
-  button.addEventListener('pointerdown', (event) => {
-    if (event.button !== 0) return;
-    event.preventDefault();
-    activePointerId = event.pointerId;
-    if (typeof button.setPointerCapture === 'function') {
-      try {
-        button.setPointerCapture(activePointerId);
-      } catch (_) {}
-    }
-    start();
-  });
-
-  button.addEventListener('pointerup', stopPointer);
-  button.addEventListener('pointercancel', stopPointer);
+  window.bindPekosoftRepeat(button, action);
 }
 
 bindHoldAction(volumeIncreaseButton, () => {

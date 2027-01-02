@@ -600,16 +600,13 @@ window.addEventListener('DOMContentLoaded', () => {
           : Array.from(field.options).findIndex((option) => option.value === defaultValue));
       });
 
-      knob.addEventListener('pointerdown', (event) => {
-        if (!event.isPrimary || event.button !== 0) return;
-        event.preventDefault();
+      window.bindPekosoftPointerHold(knob, (event) => {
         knob.focus({ preventScroll: true });
         clearTimeout(clickTimer);
         clickTimer = null;
         suppressClick = false;
         drag = { pointerId: event.pointerId, y: event.clientY, index: getKnobIndex(control), moved: false };
-        knob.setPointerCapture(event.pointerId);
-      });
+      }, () => { suppressClick = Boolean(drag?.moved); drag = null; });
 
       knob.addEventListener('pointermove', (event) => {
         if (!drag || event.pointerId !== drag.pointerId) return;
@@ -621,15 +618,6 @@ window.addEventListener('DOMContentLoaded', () => {
         setIndex(drag.index + deltaSteps);
       });
 
-      const endDrag = (event) => {
-        if (!drag || event.pointerId !== drag.pointerId) return;
-        suppressClick = drag.moved;
-        drag = null;
-        if (knob.hasPointerCapture(event.pointerId)) knob.releasePointerCapture(event.pointerId);
-      };
-      knob.addEventListener('pointerup', endDrag);
-      knob.addEventListener('pointercancel', endDrag);
-      knob.addEventListener('lostpointercapture', endDrag);
     });
   }
 

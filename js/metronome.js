@@ -1547,35 +1547,7 @@ function stopHoldVolumeDecrease() {
 }
 
 function handleHold(startFn, stopFn, activateFn, element) {
-  let activePointerId = null;
-
-  const stop = (event) => {
-    if (activePointerId === null) return;
-    if (event && event.pointerId !== activePointerId) return;
-    if (event && typeof element.releasePointerCapture === 'function') {
-      try {
-        element.releasePointerCapture(activePointerId);
-      } catch (_) {}
-    }
-    activePointerId = null;
-    stopFn();
-  };
-
-  element.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0) return;
-    e.preventDefault();
-    activePointerId = e.pointerId;
-    if (typeof element.setPointerCapture === 'function') {
-      try {
-        element.setPointerCapture(activePointerId);
-      } catch (_) {}
-    }
-    startFn();
-  });
-
-  element.addEventListener('pointerup', stop);
-  element.addEventListener('pointercancel', stop);
-
+  window.bindPekosoftPointerHold(element, startFn, stopFn);
   element.addEventListener('keydown', (event) => {
     if (event.key !== 'Enter' && event.key !== ' ') return;
     event.preventDefault();

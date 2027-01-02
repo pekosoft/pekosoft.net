@@ -37,8 +37,10 @@ function setTurntableBody(enabled, persist = true) {
   turntableBody.toggleAttribute('hidden', !enabled);
   turntableBodyButton.classList.toggle('button-on', enabled);
   turntableBodyButton.setAttribute('aria-pressed', String(enabled));
-  if (persist) localStorage.setItem('turntable.instrument_body', String(enabled));
   drawDiameterGuides();
+  if (persist) {
+    try { localStorage.setItem('turntable.instrument_body', String(enabled)); } catch (_) { /* Keep the current view usable. */ }
+  }
 }
 
 turntableBodyButton.addEventListener('click', () => {
@@ -337,6 +339,10 @@ let metersAnalyserNode = null;
 let preMetersAnalyser = null;
 let meterVolumeGain = null;
 let masterMuteGainNode = null;
+let toneMuteGainNode = null;
+let toneInputNode = null;
+let crackleInputNode = null;
+let outputVolumeGain = null;
 let metersLastActiveSec = 0;
 
 const toggleSoundButton = document.getElementById('toggle-sound-button');
@@ -346,7 +352,7 @@ function ensureMasterMuteGainNode() {
   if (!audioContext) return null;
   if (!masterMuteGainNode) {
     masterMuteGainNode = audioContext.createGain();
-    masterMuteGainNode.gain.value = isTonePlaying && localStorage.getItem('global.sound') !== 'false' ? 1 : 0;
+    masterMuteGainNode.gain.value = localStorage.getItem('global.sound') !== 'false' ? 1 : 0;
     masterMuteGainNode.connect(window.getOutputDestination?.(audioContext) ?? audioContext.destination);
   }
   return masterMuteGainNode;
@@ -374,9 +380,21 @@ function ensureMetersAnalyserNode() {
     metersAnalyserNode.fftSize = 2048;
     meterVolumeGain = audioContext.createGain();
     meterVolumeGain.gain.value = getVolumeGain();
+    toneMuteGainNode = audioContext.createGain();
+    toneMuteGainNode.gain.value = isTonePlaying ? 1 : 0;
+    toneInputNode = audioContext.createGain();
+    crackleInputNode = audioContext.createGain();
+    outputVolumeGain = audioContext.createGain();
+    outputVolumeGain.gain.value = getVolumeGain();
+    // Preserve the calibration/recording signal even when the tone speaker is off.
+    toneInputNode.connect(preMetersAnalyser);
+    toneInputNode.connect(toneMuteGainNode);
+    toneMuteGainNode.connect(outputVolumeGain);
+    crackleInputNode.connect(preMetersAnalyser);
+    crackleInputNode.connect(outputVolumeGain);
     preMetersAnalyser.connect(meterVolumeGain);
     meterVolumeGain.connect(metersAnalyserNode);
-    metersAnalyserNode.connect(ensureMasterMuteGainNode());
+    outputVolumeGain.connect(ensureMasterMuteGainNode());
   }
   return metersAnalyserNode;
 }
@@ -435,7 +453,7 @@ function setTimelineGuides(enabled, persist = true) {
   btnGuides?.classList.toggle('button-on', showGuides);
   btnGuides?.setAttribute('aria-pressed', showGuides ? 'true' : 'false');
   if (persist) {
-    localStorage.setItem('turntable.show_guides', String(showGuides));
+    try { localStorage.setItem('turntable.show_guides', String(showGuides)); } catch (_) { /* Keep the current view usable. */ }
   }
 }
 
@@ -603,6 +621,7 @@ function applyRecordSize(size) {
   recordSize = [0, 7, 10, 12].includes(size) ? size : 12;
   platterWrapper.dataset.recordSize = String(recordSize);
   syncSizeMenu('record', recordSize);
+  globalThis.turntableCrackle?.setRecordSize(recordSize);
 }
 
 function applyLabelMode(mode) {
@@ -692,6 +711,10 @@ function updateVolume(value) {
     const now = audioContext.currentTime;
     meterVolumeGain.gain.cancelScheduledValues(now);
     meterVolumeGain.gain.setTargetAtTime(getVolumeGain(), now, 0.015);
+    if (outputVolumeGain) {
+      outputVolumeGain.gain.cancelScheduledValues(now);
+      outputVolumeGain.gain.setTargetAtTime(getVolumeGain(), now, 0.015);
+    }
   }
   // masterMuteGainNode is mute-only (0 or 1), not used for volume.
   saveSettings();
@@ -1028,6 +1051,7 @@ function animateTurntable(timestamp) {
     }
 
     freezePlatter();
+    window.turntableCrackle?.stop();
     isAnimating = false;
     return;
   }
@@ -1054,6 +1078,7 @@ function animateTurntable(timestamp) {
   }
 
   if (!isScratching) renderPlatter(currentSpeed, deltaTime, currentSpeed === motorTargetSpeed);
+  window.turntableCrackle?.tick();
 
   recordTimelineSample(timestamp);
   logRPM();
@@ -1084,6 +1109,7 @@ btnStop.addEventListener('click', () => {
   cancelScratch();
   isPlaying = false;
   stopAnimation();
+  window.turntableCrackle?.stop();
   currentSpeed = 0;
   freezePlatter();
   setPlatterAngle(0);
@@ -1171,9 +1197,11 @@ dpsField.addEventListener('input', () => {
   saveSettings();
 });
 
-dpsField.addEventListener('blur', () => {
-  dpsField.value = state.dps.toFixed(3);
-});
+// An empty or out-of-range input never becomes the actual motor target.
+// Restore the last valid value when editing ends, on all three linked fields.
+for (const [field, key] of [[rpmInput, 'rpm'], [sprField, 'spr'], [dpsField, 'dps']]) {
+  field.addEventListener('blur', () => { field.value = state[key].toFixed(3); });
+}
 
 reverseButton.addEventListener('click', () => {
   direction *= -1;
@@ -1217,6 +1245,11 @@ resetButton.addEventListener('click', () => {
   togglePlayButton.classList.remove('button-on');
   isTonePlaying = false;
   applySoundButtonUI();
+  if (typeof toneMuteGainNode !== 'undefined' && toneMuteGainNode) {
+    toneMuteGainNode.gain.cancelScheduledValues(audioContext.currentTime);
+    toneMuteGainNode.gain.value = 0;
+  }
+  window.turntableCrackle?.setAmount(0, false);
   direction = 1;
   reverseButton.classList.remove('button-on');
   torqueMode = true;
@@ -1265,6 +1298,7 @@ resetButton.addEventListener('click', () => {
     'turntable.haptic',
     'turntable.volume',
     'turntable.tone_type',
+    'turntable.crackle',
     'turntable.speed_btn',
     'turntable.record_size',
     'turntable.ring7',
@@ -1493,12 +1527,13 @@ function startTone() {
   referenceFrequency = rpmToReferenceHz(currentSpeed);
   ensureMetersAnalyserNode();
   meterVolumeGain.gain.value = getVolumeGain();
+  outputVolumeGain.gain.value = getVolumeGain();
   if (typeof window.createSustainedToneVoice === 'function') {
     toneVoice = window.createSustainedToneVoice({
       audioContext,
       tone: normalizeToneType(toneType),
       frequency: referenceFrequency,
-      destinationNode: preMetersAnalyser,
+      destinationNode: toneInputNode,
       standardGain: 1,
       pianoPeakGain: 1,
       pianoBodyGain: 0.5
@@ -1522,7 +1557,7 @@ function startTone() {
   oscillator.frequency.setValueAtTime(referenceFrequency, audioContext.currentTime);
   gainNode.gain.setValueAtTime(0, audioContext.currentTime);
   gainNode.gain.linearRampToValueAtTime(1, audioContext.currentTime + 0.05);
-  oscillator.connect(gainNode).connect(preMetersAnalyser);
+  oscillator.connect(gainNode).connect(toneInputNode);
   oscillator.start();
   toneVoice = { oscillator, gainNode, tone: selectedTone };
   touchMetersActivity(audioContext.currentTime);
@@ -1566,33 +1601,16 @@ function stopTone() {
   }
 }
 
-function endPointerScratch(event) {
-  if (event.pointerId !== scratchPointerId) return;
-  if (turntable.hasPointerCapture(event.pointerId)) {
-    turntable.releasePointerCapture(event.pointerId);
-  }
-  endScratch();
-}
-
-turntable.addEventListener('pointerdown', event => {
-  if (!event.isPrimary || event.button !== 0 || scratchPointerId !== null) return;
-  if (!isPointInsidePlatter(event.clientX, event.clientY)) return;
-
+window.bindPekosoftPointerHold(turntable, event => {
   scratchPointerId = event.pointerId;
-  turntable.setPointerCapture(event.pointerId);
   startScratch(event.clientX, event.clientY);
-  event.preventDefault();
-});
+}, endScratch, { canStart: event => scratchPointerId === null && isPointInsidePlatter(event.clientX, event.clientY) });
 
 turntable.addEventListener('pointermove', event => {
   if (event.pointerId !== scratchPointerId) return;
   moveScratch(event.clientX, event.clientY);
   event.preventDefault();
 });
-
-turntable.addEventListener('pointerup', endPointerScratch);
-turntable.addEventListener('pointercancel', endPointerScratch);
-turntable.addEventListener('lostpointercapture', endPointerScratch);
 
 toneTypeSelect.addEventListener('change', () => {
   setToneType(toneTypeSelect.value);
@@ -1608,11 +1626,11 @@ toggleSoundButton.addEventListener('click', () => {
       // Resume is best-effort; the next gesture can retry.
     });
   }
-  const muteGain = ensureMasterMuteGainNode();
+  const muteGain = toneMuteGainNode;
   if (muteGain && audioContext) {
     const now = audioContext.currentTime;
     muteGain.gain.cancelScheduledValues(now);
-    muteGain.gain.setTargetAtTime(isTonePlaying && localStorage.getItem('global.sound') !== 'false' ? 1 : 0, now, 0.015);
+    muteGain.gain.setTargetAtTime(isTonePlaying ? 1 : 0, now, 0.015);
   }
   if (audioContext) {
     touchMetersActivity(audioContext.currentTime);
@@ -1636,7 +1654,7 @@ window.bindMonoWavRecorder({
 window.addEventListener('pekosoft:global-sound-change', () => {
   const muteGain = ensureMasterMuteGainNode();
   if (!muteGain || !audioContext) return;
-  muteGain.gain.setTargetAtTime(isTonePlaying && localStorage.getItem('global.sound') !== 'false' ? 1 : 0, audioContext.currentTime, 0.015);
+  muteGain.gain.setTargetAtTime(localStorage.getItem('global.sound') !== 'false' ? 1 : 0, audioContext.currentTime, 0.015);
 });
 
 volumeSlider.addEventListener('input', () => {
@@ -1645,25 +1663,27 @@ volumeSlider.addEventListener('input', () => {
 
 // Settings
 function saveSettings() {
-  const original = tempoBend.getOriginal();
-  localStorage.setItem('turntable.rpm', original ? original.rpm : state.rpm);
-  localStorage.setItem('turntable.bend_on', bendOn);
-  localStorage.setItem('turntable.direction', direction);
-  localStorage.setItem('turntable.torque', torqueMode);
-  localStorage.setItem('turntable.haptic', hapticMode);
-  localStorage.setItem('turntable.volume', String(soundVolume));
-  localStorage.setItem('turntable.tone_type', toneType);
-  localStorage.setItem('turntable.speed_btn', (original ? original.button : currentSpeedButton)?.id || '');
-  localStorage.setItem('turntable.record_size', String(recordSize));
-  localStorage.setItem('turntable.label_mode', labelMode);
-  localStorage.setItem('turntable.hole_mode', holeMode);
-  localStorage.setItem('turntable.jukebox', String(holeMode === 'large'));
-  localStorage.setItem('turntable.jukebox_adapter', String(jukeboxAdapterEnabled));
-  localStorage.setItem('turntable.show_guides', showGuides);
-  localStorage.setItem('turntable.timeline_rpm', showTimelineRPM);
-  localStorage.setItem('turntable.timeline_speed', showTimelineSpeed);
-  localStorage.setItem('turntable.timeline_playhead', showTimelinePlayhead);
-  localStorage.setItem('turntable.timeline_follow', followTimeline);
+  try {
+    const original = tempoBend.getOriginal();
+    localStorage.setItem('turntable.rpm', original ? original.rpm : state.rpm);
+    localStorage.setItem('turntable.bend_on', bendOn);
+    localStorage.setItem('turntable.direction', direction);
+    localStorage.setItem('turntable.torque', torqueMode);
+    localStorage.setItem('turntable.haptic', hapticMode);
+    localStorage.setItem('turntable.volume', String(soundVolume));
+    localStorage.setItem('turntable.tone_type', toneType);
+    localStorage.setItem('turntable.speed_btn', (original ? original.button : currentSpeedButton)?.id || '');
+    localStorage.setItem('turntable.record_size', String(recordSize));
+    localStorage.setItem('turntable.label_mode', labelMode);
+    localStorage.setItem('turntable.hole_mode', holeMode);
+    localStorage.setItem('turntable.jukebox', String(holeMode === 'large'));
+    localStorage.setItem('turntable.jukebox_adapter', String(jukeboxAdapterEnabled));
+    localStorage.setItem('turntable.show_guides', showGuides);
+    localStorage.setItem('turntable.timeline_rpm', showTimelineRPM);
+    localStorage.setItem('turntable.timeline_speed', showTimelineSpeed);
+    localStorage.setItem('turntable.timeline_playhead', showTimelinePlayhead);
+    localStorage.setItem('turntable.timeline_follow', followTimeline);
+  } catch (_) { /* Storage may be full; keep the current session usable. */ }
 }
 
 function loadSettings() {
@@ -1693,7 +1713,7 @@ function loadSettings() {
     targetSpeed = globalRPM;
     updateStateFromRPM(globalRPM);
     appliedRPM = globalRPM;
-  } else if (!isNaN(savedRPM)) {
+  } else if (Number.isFinite(savedRPM) && savedRPM >= minRPM && savedRPM <= maxRPM) {
     targetSpeed = savedRPM;
     updateStateFromRPM(savedRPM);
     appliedRPM = savedRPM;
@@ -1730,7 +1750,7 @@ function loadSettings() {
     currentSpeedButton = getSpeedButtonForRPM(globalRPM);
   } else if (savedBtnId) {
     const btn = document.getElementById(savedBtnId);
-    currentSpeedButton = btn || getSpeedButtonForRPM(appliedRPM);
+    currentSpeedButton = speedButtons.includes(btn) && getSpeedButtonForRPM(appliedRPM) === btn ? btn : getSpeedButtonForRPM(appliedRPM);
   } else if (appliedRPM !== null) {
     currentSpeedButton = getSpeedButtonForRPM(appliedRPM);
   }
@@ -1872,35 +1892,7 @@ function stopHoldVolumeDecrease() {
 }
 
 function handleHold(startFn, stopFn, activateFn, element) {
-  let activePointerId = null;
-
-  const stop = (event) => {
-    if (activePointerId === null) return;
-    if (event && event.pointerId !== activePointerId) return;
-    if (event && typeof element.releasePointerCapture === 'function') {
-      try {
-        element.releasePointerCapture(activePointerId);
-      } catch (_) {}
-    }
-    activePointerId = null;
-    stopFn();
-  };
-
-  element.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0) return;
-    e.preventDefault();
-    activePointerId = e.pointerId;
-    if (typeof element.setPointerCapture === 'function') {
-      try {
-        element.setPointerCapture(activePointerId);
-      } catch (_) {}
-    }
-    startFn();
-  });
-
-  element.addEventListener('pointerup', stop);
-  element.addEventListener('pointercancel', stop);
-
+  window.bindPekosoftPointerHold(element, startFn, stopFn);
   element.addEventListener('keydown', (event) => {
     if (event.key !== 'Enter' && event.key !== ' ') return;
     event.preventDefault();
@@ -1920,6 +1912,19 @@ if (document.readyState === 'loading') {
 }
 
 loadSettings();
+
+window.turntableCrackle = window.PekoTurntableCrackle?.create({
+  knob: document.getElementById('turntable-crackle-knob'),
+  dust: document.getElementById('turntable-dust'),
+  storage: localStorage,
+  getAudio: () => ({ audio: audioContext, destination: crackleInputNode }),
+  getState: () => ({
+    rpm: isScratching && performance.now() - scratchLastMoveTime > 50 ? 0 : currentSpeed,
+    angle: platterSpin && typeof platterSpin.currentTime === 'number'
+      ? platterSpin.currentTime * rpmToDegreesPerMs(platterRPM) : rotationAngle
+  })
+});
+globalThis.turntableCrackle?.setRecordSize(recordSize);
 
 if (turntableTimelineScroll && turntableSvgTimeline?.createFollowController) {
   turntableTimelineFollow = turntableSvgTimeline.createFollowController({

@@ -57,6 +57,7 @@ function createTurntable() {
     getMotorTargetSpeed() { return context.targetSpeed; },
     updateActualSpeed(value) { context.actualSpeed = value; }
   });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'pointer_hold.js'), 'utf8'), context);
   vm.runInContext(helper, context);
   vm.runInContext(source.slice(source.indexOf('function setSpeed('), source.indexOf("btn8.addEventListener('click'")), context);
   vm.runInContext(source.slice(source.indexOf('function saveSettings()'), source.indexOf('function loadSettings()')), context);

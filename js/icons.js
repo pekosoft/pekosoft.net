@@ -1409,51 +1409,24 @@ function attachKnobBehavior(knob, handlers) {
     handlers.onDoubleClick();
   });
 
-  knob.addEventListener("pointerdown", (event) => {
-    event.preventDefault();
-    if (typeof knob.focus === "function") {
-      knob.focus({ preventScroll: true });
-    }
+  const pointerHold = window.bindPekosoftPointerHold(knob, (event) => {
+    if (typeof knob.focus === 'function') knob.focus({ preventScroll: true });
     isDragging = true;
     dragStartY = event.clientY;
     dragMoved = false;
     suppressClick = false;
     dragStartValue = handlers.onDragStart();
-    if (typeof knob.setPointerCapture === "function") {
-      try {
-        knob.setPointerCapture(event.pointerId);
-      } catch (_) {
-        // Ignore capture failures; drag still works without explicit capture.
-      }
-    }
+  }, () => {
+    isDragging = false;
+    if (dragMoved) suppressClick = true;
   });
 
-  knob.addEventListener("pointermove", (event) => {
-    if (!isDragging) return;
+  knob.addEventListener('pointermove', (event) => {
+    if (!isDragging || !pointerHold.owns(event)) return;
     event.preventDefault();
-    if (Math.abs(event.clientY - dragStartY) >= 6) {
-      dragMoved = true;
-    }
+    if (Math.abs(event.clientY - dragStartY) >= 6) dragMoved = true;
     handlers.onDragMove({ startValue: dragStartValue, deltaY: dragStartY - event.clientY });
   });
-
-  const endDrag = (event) => {
-    if (!isDragging) return;
-    isDragging = false;
-    if (dragMoved) {
-      suppressClick = true;
-    }
-    if (typeof knob.releasePointerCapture === "function") {
-      try {
-        knob.releasePointerCapture(event.pointerId);
-      } catch (_) {
-        // Ignore if capture was never acquired.
-      }
-    }
-  };
-
-  knob.addEventListener("pointerup", endDrag);
-  knob.addEventListener("pointercancel", endDrag);
 }
 
 function updateDisplay() {

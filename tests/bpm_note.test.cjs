@@ -71,7 +71,9 @@ function createControl(overrides = {}) {
     drawCanvas() { stats.drawn++; },
     requestAnimationFrame(callback) { frames.set(++frameId, callback); return frameId; }
   };
+  context.window = { addEventListener() {} };
   vm.createContext(context);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'pointer_hold.js'), 'utf8'), context);
   vm.runInContext(controlSource + noteSource, context);
   const rebuild = (includeRadios = true) => {
     rows = Array.from(context.getVisibleRowDescriptors(), descriptor => {

@@ -51,6 +51,7 @@ function createTool(values) {
     constructor(type, options) { this.type = type; this.detail = options.detail; }
   }});
   vm.runInContext(guidesSource, context);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'pointer_hold.js'), 'utf8'), context);
   vm.runInContext(source.replace('new CircleOfFifths();', 'window.CircleOfFifths = CircleOfFifths;'), context);
   fire(winListeners, 'DOMContentLoaded', {});
   // Keep real constructor, loading, event binding, Reset and UI button updates;

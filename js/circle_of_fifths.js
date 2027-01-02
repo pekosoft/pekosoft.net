@@ -1393,48 +1393,7 @@
     }
 
     bindHoldButton(element, action) {
-      if (!element) return;
-      let intervalId = null;
-      let activePointerId = null;
-
-      const stop = () => {
-        if (intervalId !== null) {
-          window.clearInterval(intervalId);
-          intervalId = null;
-        }
-      };
-
-      const start = () => {
-        stop();
-        action();
-        intervalId = window.setInterval(action, 100);
-      };
-
-      const stopPointer = (event) => {
-        if (activePointerId === null) return;
-        if (event && event.pointerId !== activePointerId) return;
-        if (event && typeof element.releasePointerCapture === "function") {
-          try {
-            element.releasePointerCapture(activePointerId);
-          } catch (_) {}
-        }
-        activePointerId = null;
-        stop();
-      };
-
-      element.addEventListener("pointerdown", (event) => {
-        if (event.button !== 0) return;
-        event.preventDefault();
-        activePointerId = event.pointerId;
-        if (typeof element.setPointerCapture === "function") {
-          try {
-            element.setPointerCapture(activePointerId);
-          } catch (_) {}
-        }
-        start();
-      });
-      element.addEventListener("pointerup", stopPointer);
-      element.addEventListener("pointercancel", stopPointer);
+      window.bindPekosoftRepeat(element, action);
     }
 
     bumpVolume(delta) {

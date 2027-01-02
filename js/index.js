@@ -104,28 +104,17 @@ function bindKnobControl(knob, handlers) {
     handlers.reset();
   });
 
-  knob.addEventListener('pointerdown', (event) => {
-    if (!event.isPrimary || event.button !== 0) return;
-    event.preventDefault();
+  window.bindPekosoftPointerHold(knob, (event) => {
     knob.focus({ preventScroll: true });
     drag = { pointerId: event.pointerId, y: event.clientY, value: handlers.get() };
-    knob.setPointerCapture(event.pointerId);
-  });
+    handlers.onStart?.();
+  }, () => { drag = null; handlers.onEnd?.(); });
 
   knob.addEventListener('pointermove', (event) => {
     if (!drag || event.pointerId !== drag.pointerId) return;
     event.preventDefault();
     handlers.drag(drag.value, drag.y - event.clientY);
   });
-
-  const endDrag = (event) => {
-    if (!drag || event.pointerId !== drag.pointerId) return;
-    drag = null;
-    if (knob.hasPointerCapture(event.pointerId)) knob.releasePointerCapture(event.pointerId);
-  };
-  knob.addEventListener('pointerup', endDrag);
-  knob.addEventListener('pointercancel', endDrag);
-  knob.addEventListener('lostpointercapture', endDrag);
 }
 
 // These knobs are another input for an existing menu, not another setting.
@@ -852,67 +841,6 @@ document.addEventListener('pointerdown', function (event) {
     button.focus({ preventScroll: true });
   }
 }, true);
-
-function bindPekosoftRangeButtons(slider, decreaseButton, increaseButton, options = {}) {
-  if (!slider || !decreaseButton || !increaseButton) return null;
-
-  const holdDelay = Math.max(0, Number(options.holdDelay) || 350);
-  const repeatDelay = Math.max(16, Number(options.repeatDelay) || 80);
-  let holdTimer = null;
-  let repeatTimer = null;
-  let didRepeat = false;
-
-  function step(direction) {
-    direction > 0 ? slider.stepUp() : slider.stepDown();
-    slider.dispatchEvent(new Event('input', { bubbles: true }));
-  }
-
-  function stopRepeating() {
-    clearTimeout(holdTimer);
-    clearInterval(repeatTimer);
-    holdTimer = null;
-    repeatTimer = null;
-  }
-
-  function bind(button, direction) {
-    button.addEventListener('pointerdown', function (event) {
-      if (event.button !== 0 || button.disabled) return;
-      didRepeat = false;
-      try {
-        button.setPointerCapture?.(event.pointerId);
-      } catch (_) {
-        // Capture may be unavailable for synthetic or accessibility pointers.
-      }
-      holdTimer = setTimeout(function () {
-        didRepeat = true;
-        step(direction);
-        repeatTimer = setInterval(function () {
-          step(direction);
-        }, repeatDelay);
-      }, holdDelay);
-    });
-
-    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (eventName) {
-      button.addEventListener(eventName, stopRepeating);
-    });
-
-    button.addEventListener('click', function (event) {
-      if (didRepeat) {
-        event.preventDefault();
-        didRepeat = false;
-        return;
-      }
-      step(direction);
-    });
-  }
-
-  bind(decreaseButton, -1);
-  bind(increaseButton, 1);
-
-  return { destroy: stopRepeating };
-}
-
-window.bindPekosoftRangeButtons = bindPekosoftRangeButtons;
 
 function triggerDownloadFromCanvas(canvas, filename) {
   if (!canvas) return;

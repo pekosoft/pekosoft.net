@@ -696,18 +696,9 @@ class BPMCurve {
 
   bindHoldButton(button, action, canRun) {
     if (!button) return;
-
-    const start = (event) => {
-      event.preventDefault();
-      if (typeof canRun === 'function' && !canRun()) return;
-      this.startHoldAction(button, action);
-    };
-
-    button.addEventListener('pointerdown', start);
-    button.addEventListener('pointerup', () => this.stopHoldAction(button));
-    button.addEventListener('pointerleave', () => this.stopHoldAction(button));
-    button.addEventListener('pointercancel', () => this.stopHoldAction(button));
-    button.addEventListener('click', (event) => event.preventDefault());
+    window.bindPekosoftPointerHold(button, () => this.startHoldAction(button, action),
+      () => this.stopHoldAction(button), { canStart: canRun, capture: false, leave: true });
+    button.addEventListener('click', event => event.preventDefault());
   }
 
   startHoldAction(button, action) {

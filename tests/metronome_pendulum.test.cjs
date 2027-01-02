@@ -322,6 +322,7 @@ function createBend() {
     }
   });
   const helperSource = fs.readFileSync(path.join(__dirname, '..', 'js', 'tempo_bend.js'), 'utf8');
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'pointer_hold.js'), 'utf8'), context);
   vm.runInContext(helperSource, context);
   const bendSource = source.slice(source.indexOf('function finishTempoBend()'), source.indexOf("volumeSlider.addEventListener('input'"));
   vm.runInContext(bendSource, context);

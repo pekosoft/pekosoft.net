@@ -53,7 +53,9 @@ test('the stationary housing and record share a centered stage and explicit defa
   assert.match(markup, /class="turntable-stage">\s*<svg id="turntable-body"[^>]*aria-hidden="true"[^>]*hidden[\s\S]*?<\/svg>\s*<div class="turntable-wrapper" data-record-size="12">/);
   assert.match(markup, /id="instrument-turntable-button"[^>]*aria-pressed="false"[^>]*>[\s\S]*?<use href="\/icons.svg#turntable"\s*\/>[\s\S]*?<span class="button-text">Turntable<\/span>/);
   assert.match(css, /\.turntable-stage\s*\{[^}]*place-items:\s*center/);
-  assert.match(css, /\.turntable-body\s*\{[^}]*background:\s*var\(--black\)[^}]*fill:\s*var\(--grey1\)[^}]*z-index:\s*2[^}]*pointer-events:\s*none/);
+  assert.match(css, /\.turntable-body\s*\{[^}]*fill:\s*var\(--grey1\)[^}]*z-index:\s*2[^}]*pointer-events:\s*none/);
+  assert.match(markup, /<rect class="turntable-body-background" x="81\.92" y="66\.56" width="506\.08"/);
+  assert.match(css, /\.turntable-body-background\s*\{[^}]*fill:\s*var\(--black\)/);
   assert.match(css, /\.diameter-guides\s*\{[^}]*z-index:\s*1/);
   assert.match(css, /\.turntable-wrapper\s*\{[^}]*z-index:\s*3/);
   assert.match(js, /setTurntableBody\(localStorage\.getItem\('turntable\.instrument_body'\) === 'true', false\)/);

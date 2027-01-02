@@ -62,11 +62,12 @@
   width: 100%;
   height: auto;
   transform: translate(-50%, -50%);
-  background: var(--black);
   fill: var(--grey1);
   z-index: 2;
   pointer-events: none;
 }
+
+.turntable-body-background { fill: var(--black); }
 
 .turntable-body[hidden] {
   display: none;
@@ -272,5 +273,16 @@
   background: transparent;
   box-shadow: inset 0 0 0 1px var(--grey2);
 }
+
+.turntable-dust {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: var(--record-size);
+  height: var(--record-size);
+  transform: translate(-50%, -50%);
+  fill: var(--grey1);
+  pointer-events: none;
+}
+.turntable-dust[hidden] { display: none; }
 
 /* END OF FILE */

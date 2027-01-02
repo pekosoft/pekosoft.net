@@ -24,7 +24,8 @@
         <svg id="instrument-guides" class="diameter-guides" aria-hidden="true" focusable="false" hidden></svg>
         <div class="turntable-stage">
           <svg id="turntable-body" class="turntable-body" viewBox="0 66.56 588 378.88" aria-hidden="true" focusable="false" hidden>
-            <path fill-rule="evenodd" d="M0 66.56H588V445.44H0Z
+            <rect class="turntable-body-background" x="81.92" y="66.56" width="506.08" height="378.88"/>
+            <path fill-rule="evenodd" d="M81.92 66.56H588V445.44H81.92Z
               M294 97a159 159 0 1 0 0 318a159 159 0 1 0 0-318Z
               M516.32 183.804v184.836h10.24v40.96h-30.72v-40.96h10.24V183.804c-23.007-2.577-40.96-21.868-40.96-45.564 0-25.449 20.631-46.08 46.08-46.08s46.08 20.631 46.08 46.08c0 23.696-17.953 42.986-40.96 45.564Z"/>
           </svg>
@@ -32,6 +33,7 @@
             <div class="turntable">
               <div class="rotation-line"></div>
               <canvas id="turntable-label-art" width="1" height="1" aria-hidden="true" hidden></canvas>
+              <svg id="turntable-dust" class="turntable-dust" viewBox="0 0 1 1" aria-hidden="true" hidden></svg>
               <div class="diameter-overlay record-diameters">
                 <div class="center-hole">
                   <svg id="jukebox-adapter" viewBox="0 0 512 512" aria-hidden="true" focusable="false" hidden>
@@ -306,6 +308,7 @@
 
       <div class="controls-knobs wrapper">
         <div class="controls-knob"><button id="tone-knob" class="knob-control" type="button" title="Tone type" aria-label="Tone" aria-controls="tone-type" data-control-menu-knob></button><span title="Tone type">Tone</span></div>
+        <div class="controls-knob"><button id="turntable-crackle-knob" class="knob-control" type="button" role="slider" aria-label="Crackle" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Off" title="Crackle: Off"></button><span title="Vinyl crackle and dust">Crackle</span></div>
         <div class="controls-knob"><button id="turntable-record-knob" class="knob-control" type="button" title="Record size" aria-label="Record" aria-controls="turntable-record-value" data-control-menu-knob></button><span title="Record size">Record</span></div>
         <div class="controls-knob"><button id="turntable-label-knob" class="knob-control" type="button" title="Center label size" aria-label="Label" aria-controls="turntable-label-value" data-control-menu-knob></button><span title="Center label size">Label</span></div>
         <div class="controls-knob"><button id="turntable-hole-knob" class="knob-control" type="button" title="Spindle hole size" aria-label="Hole" aria-controls="turntable-hole-value" data-control-menu-knob></button><span title="Spindle hole size">Hole</span></div>
@@ -404,6 +407,7 @@
   <script src="/js/svg_utils.js"></script>
   <script src="/js/tempo_bend.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/tempo_bend.js'); ?>"></script>
   <script src="/js/mono_wav_recorder.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/mono_wav_recorder.js'); ?>"></script>
+  <script src="/js/turntable_crackle.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/turntable_crackle.js'); ?>"></script>
   <script src="/js/<?php echo $release; ?>.js?v=<?php echo filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/' . $release . '.js'); ?>"></script>
   <?php require($_SERVER['DOCUMENT_ROOT'] . "/elements/footer.php"); ?>
 </body>

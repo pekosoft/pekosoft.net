@@ -334,20 +334,16 @@
         });
         knob.addEventListener('dblclick', () => apply(0, 0, true));
         let drag;
-        knob.addEventListener('pointerdown', event => {
-          if (event.button !== 0) return;
+        window.bindPekosoftPointerHold(knob, event => {
           const spec = current();
-          if (!spec) return;
-          knob.setPointerCapture(event.pointerId);
           drag = { id: event.pointerId, x: event.clientX, y: event.clientY, value: spec.value };
-        });
+        }, () => { drag = null; }, { canStart: () => Boolean(current()) });
         knob.addEventListener('pointermove', event => {
           const spec = current();
           if (!spec || drag?.id !== event.pointerId) return;
           const distance = (drag.y - event.clientY + event.clientX - drag.x) * (spec.max - spec.min) / 300;
           apply(Math.round(distance / spec.step) * spec.step, drag.value);
         });
-        for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) knob.addEventListener(name, () => { drag = null; });
         cell.append(knob, caption);
         sourceKnobs.append(cell);
       }
@@ -735,18 +731,15 @@
     }, { passive: false });
     knob.addEventListener('dblclick', () => change(key, defaults(preset)[key]));
     let drag;
-    knob.addEventListener('pointerdown', event => {
-      if (event.button !== 0) return;
-      knob.setPointerCapture(event.pointerId);
+    window.bindPekosoftPointerHold(knob, event => {
       drag = { id: event.pointerId, x: event.clientX, y: event.clientY, value: values[key] };
-    });
+    }, () => { drag = null; });
     knob.addEventListener('pointermove', event => {
       if (drag?.id !== event.pointerId) return;
       const distance = drag.y - event.clientY + event.clientX - drag.x;
       const sensitivity = (Number(field.max) - Number(field.min)) / 280;
       change(key, drag.value + Math.round(distance * sensitivity));
     });
-    for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) knob.addEventListener(name, () => { drag = null; });
   }
 
   byId('synth-export-playlist').addEventListener('click', () => {
@@ -848,8 +841,7 @@
     syncMonitor(true);
   });
   monitorSlider.addEventListener('input', () => { monitor.volume = Number(monitorSlider.value); syncMonitor(true); });
-  byId('synth-volume-down').addEventListener('click', () => { monitor.volume = Math.max(0, monitor.volume - 1); syncMonitor(true); });
-  byId('synth-volume-up').addEventListener('click', () => { monitor.volume = Math.min(100, monitor.volume + 1); syncMonitor(true); });
+  window.bindPekosoftRangeButtons(monitorSlider, byId('synth-volume-down'), byId('synth-volume-up'));
   syncMonitor();
   play.addEventListener('click', preview);
   byId('synth-stop').addEventListener('click', stop);

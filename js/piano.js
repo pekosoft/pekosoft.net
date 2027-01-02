@@ -490,43 +490,7 @@ class Piano {
 
   bindHoldButton(button, action) {
     if (!button) return;
-    let intervalId = null;
-    let activePointerId = null;
-
-    const start = (event) => {
-      if (event.button !== 0) return;
-      event.preventDefault();
-      activePointerId = event.pointerId;
-      if (typeof button.setPointerCapture === 'function') {
-        try {
-          button.setPointerCapture(activePointerId);
-        } catch (_) {}
-      }
-      action();
-      window.clearInterval(intervalId);
-      intervalId = window.setInterval(action, 180);
-    };
-
-    const stop = () => {
-      window.clearInterval(intervalId);
-      intervalId = null;
-    };
-
-    const stopPointer = (event) => {
-      if (activePointerId === null) return;
-      if (event && event.pointerId !== activePointerId) return;
-      if (event && typeof button.releasePointerCapture === 'function') {
-        try {
-          button.releasePointerCapture(activePointerId);
-        } catch (_) {}
-      }
-      activePointerId = null;
-      stop();
-    };
-
-    button.addEventListener('pointerdown', start);
-    button.addEventListener('pointerup', stopPointer);
-    button.addEventListener('pointercancel', stopPointer);
+    window.bindPekosoftRepeat(button, action, 180);
     button.addEventListener('keydown', (event) => {
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
@@ -1106,13 +1070,7 @@ class Piano {
       updateVolume(event.target.value);
     });
 
-    volumeDecreaseButton.addEventListener('click', () => {
-      updateVolume(this.volume - 1);
-    });
-
-    volumeIncreaseButton.addEventListener('click', () => {
-      updateVolume(this.volume + 1);
-    });
+    window.bindPekosoftRangeButtons(volumeSlider, volumeDecreaseButton, volumeIncreaseButton);
   }
 
   vibrate() {

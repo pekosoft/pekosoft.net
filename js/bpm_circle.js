@@ -1070,74 +1070,11 @@ class BPMVisualizer {
   }
 
   initNavigationButtons() {
-    let prevInterval = null;
-    let nextInterval = null;
-    let prevPointerId = null;
-    let nextPointerId = null;
-
-    const capturePointer = (button, event) => {
-      if (typeof button.setPointerCapture !== 'function') return;
-      try {
-        button.setPointerCapture(event.pointerId);
-      } catch (_) {}
-    };
-
-    const releasePointer = (button, pointerId) => {
-      if (pointerId === null || typeof button.releasePointerCapture !== 'function') return;
-      try {
-        button.releasePointerCapture(pointerId);
-      } catch (_) {}
-    };
-
     // Native keyboard activation and shortcut clicks have no pointer click count.
-    this.prevButton.addEventListener('click', (event) => {
-      if (event.detail === 0) this.selectPrevSegment();
-    });
-    this.nextButton.addEventListener('click', (event) => {
-      if (event.detail === 0) this.selectNextSegment();
-    });
-
-    this.prevButton.addEventListener('pointerdown', (event) => {
-      if (event.button !== 0) return;
-      event.preventDefault();
-      prevPointerId = event.pointerId;
-      capturePointer(this.prevButton, event);
-      this.selectPrevSegment();
-      prevInterval = setInterval(() => this.selectPrevSegment(), 200);
-    });
-    this.prevButton.addEventListener('pointerup', (event) => {
-      if (prevPointerId !== null && event.pointerId !== prevPointerId) return;
-      if (prevInterval) clearInterval(prevInterval);
-      releasePointer(this.prevButton, prevPointerId);
-      prevPointerId = null;
-    });
-    this.prevButton.addEventListener('pointercancel', (event) => {
-      if (prevPointerId !== null && event.pointerId !== prevPointerId) return;
-      if (prevInterval) clearInterval(prevInterval);
-      releasePointer(this.prevButton, prevPointerId);
-      prevPointerId = null;
-    });
-
-    this.nextButton.addEventListener('pointerdown', (event) => {
-      if (event.button !== 0) return;
-      event.preventDefault();
-      nextPointerId = event.pointerId;
-      capturePointer(this.nextButton, event);
-      this.selectNextSegment();
-      nextInterval = setInterval(() => this.selectNextSegment(), 200);
-    });
-    this.nextButton.addEventListener('pointerup', (event) => {
-      if (nextPointerId !== null && event.pointerId !== nextPointerId) return;
-      if (nextInterval) clearInterval(nextInterval);
-      releasePointer(this.nextButton, nextPointerId);
-      nextPointerId = null;
-    });
-    this.nextButton.addEventListener('pointercancel', (event) => {
-      if (nextPointerId !== null && event.pointerId !== nextPointerId) return;
-      if (nextInterval) clearInterval(nextInterval);
-      releasePointer(this.nextButton, nextPointerId);
-      nextPointerId = null;
-    });
+    this.prevButton.addEventListener('click', event => { if (event.detail === 0) this.selectPrevSegment(); });
+    this.nextButton.addEventListener('click', event => { if (event.detail === 0) this.selectNextSegment(); });
+    window.bindPekosoftRepeat(this.prevButton, () => this.selectPrevSegment(), 200);
+    window.bindPekosoftRepeat(this.nextButton, () => this.selectNextSegment(), 200);
 
     this.allButton.addEventListener('click', () => this.toggleAllNotes(true));
     this.noneButton.addEventListener('click', () => this.toggleAllNotes(false));
@@ -1328,85 +1265,21 @@ class BPMVisualizer {
       this.updateBPM();
     });
 
-    let downInterval;
-    let downPointerId = null;
-    let upPointerId = null;
-
-    const capturePointer = (button, event) => {
-      if (typeof button.setPointerCapture !== 'function') return;
-      try {
-        button.setPointerCapture(event.pointerId);
-      } catch (_) {}
-    };
-
-    const releasePointer = (button, pointerId) => {
-      if (pointerId === null || typeof button.releasePointerCapture !== 'function') return;
-      try {
-        button.releasePointerCapture(pointerId);
-      } catch (_) {}
-    };
-
-    const startTempoDown = () => {
+    window.bindPekosoftRepeat(downButton, () => {
       const currentValue = parseInt(this.bpmInput.value);
-      if (currentValue > 1) {
+      if (currentValue > Number(slider.min)) {
         this.bpmInput.value = currentValue - 1;
         slider.value = this.bpmInput.value;
         this.updateBPM();
       }
-    };
-    
-    downButton.addEventListener('pointerdown', (event) => {
-      if (event.button !== 0) return;
-      event.preventDefault();
-      downPointerId = event.pointerId;
-      capturePointer(downButton, event);
-      startTempoDown();
-      downInterval = setInterval(startTempoDown, 100);
     });
-    
-    downButton.addEventListener('pointerup', (event) => {
-      if (downPointerId !== null && event.pointerId !== downPointerId) return;
-      clearInterval(downInterval);
-      releasePointer(downButton, downPointerId);
-      downPointerId = null;
-    });
-
-    let upInterval;
-    const startTempoUp = () => {
+    window.bindPekosoftRepeat(upButton, () => {
       const currentValue = parseInt(this.bpmInput.value);
-      if (currentValue < 300) {
+      if (currentValue < Number(slider.max)) {
         this.bpmInput.value = currentValue + 1;
         slider.value = this.bpmInput.value;
         this.updateBPM();
       }
-    };
-    
-    upButton.addEventListener('pointerdown', (event) => {
-      if (event.button !== 0) return;
-      event.preventDefault();
-      upPointerId = event.pointerId;
-      capturePointer(upButton, event);
-      startTempoUp();
-      upInterval = setInterval(startTempoUp, 100);
-    });
-    
-    upButton.addEventListener('pointerup', (event) => {
-      if (upPointerId !== null && event.pointerId !== upPointerId) return;
-      clearInterval(upInterval);
-      releasePointer(upButton, upPointerId);
-      upPointerId = null;
-    });
-    downButton.addEventListener('pointercancel', (event) => {
-      if (downPointerId !== null && event.pointerId !== downPointerId) return;
-      clearInterval(downInterval);
-      releasePointer(downButton, downPointerId);
-      downPointerId = null;
-    });
-    upButton.addEventListener('pointercancel', (event) => {
-      if (upPointerId !== null && event.pointerId !== upPointerId) return;
-      clearInterval(upInterval);
-      releasePointer(upButton, upPointerId);
-      upPointerId = null;
     });
   }
 }

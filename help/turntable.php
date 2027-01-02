@@ -4,7 +4,7 @@
   </svg>
   <div class="justify">
     <h1>General</h1>
-    Pekosoft Turntable simulates vinyl rotation with a selected target speed and a real platter speed. Control playback, visualize record sizes and labels, and inspect RPM (revolutions per minute), SPR (seconds per round), DPS (degrees per second) and calibration tone frequency.
+    Pekosoft Turntable simulates vinyl rotation with a selected target speed and a real platter speed. Control playback, visualize record sizes, artwork, labels and dust, and inspect RPM (revolutions per minute), SPR (seconds per round), DPS (degrees per second) and calibration tone frequency.
   </div>
 </div>
 
@@ -22,7 +22,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#turntable"></use></svg>
   <div class="justify">
     <h1>Turntable <span class="object">button</span></h1>
-    Toggles a stationary turntable body and tonearm around the centered platter. Does not affect rotation, scratching or the sound. <span class="default">Default: off.</span>
+    Toggles an asymmetric stationary turntable body and tonearm. The platter remains centered with the body on or off. Does not affect rotation, scratching or the sound. <span class="default">Default: off.</span>
   </div>
 </div>
 
@@ -30,7 +30,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#guides"></use></svg>
   <div class="justify">
     <h1>Instrument guides <span class="object">button</span></h1>
-    Guides shows straight lines behind the platter at the edges of 7″, 10″ and 12″ records, both center labels and both spindle holes. Two centerlines cross at the spindle. Guides do not change the selected record, label or hole. <span class="default">Default: off.</span>
+    Shows straight guide lines across the Instrument behind the platter and body, including the space outside the body, at the edges of 7″, 10″ and 12″ records, both center labels and both spindle holes. Two centerlines cross at the spindle. Guides do not change the selected record, label or hole. <span class="default">Default: off.</span>
   </div>
 </div>
 
@@ -62,7 +62,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#open"></use></svg>
   <div class="justify">
     <h1>Import <span class="object">button</span></h1>
-    In Instrument &gt; More &gt; Artwork, use Import to open a photo from your device. Supports PNG, JPEG, WebP and BMP. The photo is cropped from the center to fill the entire record and spins with it. Import again to replace it. The photo stays on your device.
+    In Instrument &gt; More &gt; Artwork, use Import to open a photo from your device. Supports PNG, JPEG, WebP and BMP. The photo is cropped from the center to fill the entire record and spins with it. Crackle dust remains visible on top of the artwork. Import again to replace it. The photo stays on your device.
   </div>
 </div>
 
@@ -97,7 +97,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#menu"></use></svg>
   <div class="justify">
     <h1>Record <span class="object">menu</span></h1>
-    Selects Off or a 7″, 10″ or 12″ record. Off removes the record without stopping the platter. <span class="default">Default: 12″.</span>
+    Selects Off or a 7″, 10″ or 12″ record. Off removes the record and its dust and crackle without stopping the platter or removing the label or spindle hole. <span class="default">Default: 12″.</span>
   </div>
 </div>
 
@@ -147,7 +147,7 @@
   </svg>
   <div class="justify">
     <h1>RPM <span class="object">field</span></h1>
-    Sets and displays revolutions per minute. Updates related values accordingly. <span class="default">Default: 33.333.</span>
+    Sets and displays revolutions per minute from 1.000 to 100.000. Updates related values accordingly. Invalid entries return to the last valid value when editing ends. <span class="default">Default: 33.333.</span>
   </div>
 </div>
 
@@ -198,6 +198,13 @@
     Selects the same sound as the Tone menu. Double-click restores Sine.
   </div>
 </div>
+<div class="feature-row border">
+  <svg class="standard-image-help"><use href="/icons.svg#knob"></use></svg>
+  <div class="justify">
+    <h1>Crackle <span class="object">knob</span></h1>
+    Adds simulated vinyl dust and short noise impulses. Round dark-grey dust particles remain fixed on the record, including over artwork. Short generated noise impulses repeat each revolution at the actual platter speed, including reverse rotation. Sets intensity from 0 to 100. Off or Record Off removes the dust and crackle. Volume controls the crackle and reference tone. Double-click restores Off. <span class="default">Default: Off.</span>
+  </div>
+</div>
 
 
 <div class="feature-row border">
@@ -233,7 +240,7 @@
   </svg>
   <div class="justify">
     <h1>Sound <span class="object">button</span></h1>
-    Toggles speaker output for the reference tone. The calibration signal remains available to Meters when sound is off.
+    Toggles speaker output for the reference tone independently of Crackle. The calibration signal remains available to Meters when the reference tone is off.
   </div>
 </div>
 
@@ -241,7 +248,7 @@
   <svg class="standard-image-help"><use href="/icons.svg#record"></use></svg>
   <div class="justify">
     <h1>Record <span class="object">button</span></h1>
-    Select Record in Controls to capture the Turntable tone as the platter plays or is scratched. Select it again to stop and download a mono WAV. Recording follows Volume, works with Sound off and does not use the microphone. Recording stops and downloads automatically after 15 minutes.
+    Select Record in Controls to capture the Turntable tone and any enabled crackle as the platter plays or is scratched. Select it again to stop and download a mono WAV. Recording follows Volume, works with Sound off and does not use the microphone. Recording stops and downloads automatically after 15 minutes.
   </div>
 </div>
 
@@ -294,7 +301,7 @@
   </svg>
   <div class="justify">
     <h1>Reset <span class="object">button</span></h1>
-    Resets session data and tool-specific settings without changing Settings preferences. Restores the global default RPM and Rulers setting; leaves the platter stopped.
+    Resets session data and tool-specific settings without changing Settings preferences. Restores the global default RPM and Rulers setting, turns Crackle and the body off, and leaves the platter stopped.
   </div>
 </div>
 
@@ -314,7 +321,7 @@
   </svg>
   <div class="justify">
     <h1>Volume <span class="object">slider</span></h1>
-    Sets reference tone volume from 0 to 100. Decrease and Increase buttons support hold. <span class="default">Default: 20.</span>
+    Sets reference tone and crackle volume from 0 to 100. Decrease and Increase buttons support hold. <span class="default">Default: 20.</span>
   </div>
 </div>
 
@@ -462,6 +469,6 @@
   </svg>
   <div class="justify">
     <h1>Meters <span class="object">module</span></h1>
-    Shows the reference tone, including when Sound is off. See <a href="/help?t=index&amp;e=meters&amp;k=module">Meters in General Help</a> for all meter views and controls.
+    Shows the calibration tone, including when its Sound button is off, and any enabled crackle. See <a href="/help?t=index&amp;e=meters&amp;k=module">Meters in General Help</a> for all meter views and controls.
   </div>
 </div>
